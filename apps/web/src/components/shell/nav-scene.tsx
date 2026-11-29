@@ -11,6 +11,7 @@ export const NAV_SCENE_POSTER = '/media/nav-scene-poster.webp';
  * The sidebar's night scene: a looping clip of a cabin by a moonlit lake. Decorative only. Under reduced motion (the
  * system setting or "Reduce motion" in Settings) it is the still poster instead, and the clip pauses while the tab
  * is hidden. The sky fades in from the sidebar at the top, and the ground fades into the foot's colour at the bottom.
+ * The square clip is cropped a little below centre, so a short strip (a shorter window) still shows the cabin and lake.
  */
 export function NavScene({ className }: { className?: string }) {
   const reduced = useReducedMotion();
@@ -38,7 +39,7 @@ export function NavScene({ className }: { className?: string }) {
           src={NAV_SCENE_POSTER}
           alt=""
           draggable={false}
-          className="size-full object-cover object-[40%_50%] select-none"
+          className="size-full object-cover object-[40%_70%] select-none"
         />
       ) : (
         <video
@@ -51,7 +52,7 @@ export function NavScene({ className }: { className?: string }) {
           poster={NAV_SCENE_POSTER}
           aria-hidden="true"
           disablePictureInPicture
-          className="size-full object-cover object-[40%_50%]"
+          className="size-full object-cover object-[40%_70%]"
         >
           <source src={NAV_SCENE_VIDEO} type="video/mp4" />
         </video>

@@ -477,8 +477,10 @@ html:has([data-auth-frame]) {
   }
 }
 
-/* Sidebar foot: show the scene only with room for it, and the tagline only with room for both (no overlap with
-   the nav, whatever the viewport height or the number of nav items). */
+/* Sidebar foot: the scene fills whatever room is left under the nav (up to its full 330px), down to a thin strip of
+   hills and cabin on shorter windows (a 1080p screen leaves about 60-120px), and hides only when there's barely any
+   room; the tagline shows only with room for both. Never overlaps the nav, whatever the viewport height or the
+   number of nav items. */
 .sidebar-foot {
   container: sidebar-foot / size;
 }
@@ -486,7 +488,7 @@ html:has([data-auth-frame]) {
 .sidebar-tagline {
   display: none;
 }
-@container sidebar-foot (min-height: 220px) {
+@container sidebar-foot (min-height: 56px) {
   .sidebar-scene {
     display: block;
   }
