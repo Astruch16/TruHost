@@ -328,40 +328,35 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
 @utility animate-view-in {
   animation: th-view-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* The main action button (Button's primary variant, and the cleaner's "Start clean"): see-through with a blue border
-   and blue text. On hover a solid blue fill sweeps in from the left and the label turns white; it sweeps back out
-   when the pointer leaves. On touch screens (no hover) the fill shows while pressed. `btn-sweep-group` does the same
-   when a parent `.group` (a whole-card link) is hovered. Instant under reduced motion (the global rule). */
-@utility btn-sweep {
+/* The main action button (Button's primary variant, and the cleaner's "Start clean"): white with a blue border and
+   blue text. On hover it fades to solid blue with white text; on touch screens (no hover) it turns blue while
+   pressed. No shadow, no movement. `btn-primary-group` does the same when a parent `.group` (a whole-card link) is
+   hovered. Instant under reduced motion (the global rule). */
+@utility btn-primary {
   border: 1px solid var(--color-primary);
+  background-color: var(--color-surface);
   color: var(--color-primary);
-  background-color: transparent;
-  background-image: linear-gradient(var(--color-primary), var(--color-primary));
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 0% 100%;
+  box-shadow: none;
   transition:
-    background-size 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 220ms ease-out,
-    border-color 220ms ease-out,
-    box-shadow 220ms ease-out,
-    transform 120ms ease-out;
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    border-color 200ms ease-out;
   @media (hover: hover) {
     &:hover:not(:disabled, [aria-disabled='true']) {
-      background-size: 100% 100%;
+      background-color: var(--color-primary);
       color: var(--color-primary-ink);
     }
   }
   &:active:not(:disabled, [aria-disabled='true']) {
-    background-size: 100% 100%;
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
     color: var(--color-primary-ink);
-    transform: translateY(1px);
   }
 }
-@utility btn-sweep-group {
+@utility btn-primary-group {
   @media (hover: hover) {
     :where(.group):hover & {
-      background-size: 100% 100%;
+      background-color: var(--color-primary);
       color: var(--color-primary-ink);
     }
   }

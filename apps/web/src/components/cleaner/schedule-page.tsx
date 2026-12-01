@@ -421,7 +421,7 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
           type="button"
           onClick={() => start.mutate()}
           disabled={start.isPending}
-          className="btn-sweep relative z-10 mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep disabled:cursor-progress disabled:opacity-80"
+          className="btn-primary relative z-10 mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep disabled:cursor-progress disabled:opacity-80"
         >
           {start.isPending ? 'Starting…' : action} <ArrowRight aria-hidden className="size-4" />
         </button>
@@ -433,7 +433,7 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
             'pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold',
             c.status === 'COMPLETE'
               ? 'border border-line bg-surface text-ink transition-colors group-hover:bg-ground'
-              : 'btn-sweep btn-sweep-group',
+              : 'btn-primary btn-primary-group',
           )}
         >
           {action} <ArrowRight className="size-4" />
