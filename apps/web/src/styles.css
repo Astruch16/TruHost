@@ -328,6 +328,44 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
 @utility animate-view-in {
   animation: th-view-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* The main action button (Button's primary variant, and the cleaner's "Start clean"): see-through with a blue border
+   and blue text. On hover a solid blue fill sweeps in from the left and the label turns white; it sweeps back out
+   when the pointer leaves. On touch screens (no hover) the fill shows while pressed. `btn-sweep-group` does the same
+   when a parent `.group` (a whole-card link) is hovered. Instant under reduced motion (the global rule). */
+@utility btn-sweep {
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  background-color: transparent;
+  background-image: linear-gradient(var(--color-primary), var(--color-primary));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  transition:
+    background-size 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms ease-out,
+    border-color 220ms ease-out,
+    box-shadow 220ms ease-out,
+    transform 120ms ease-out;
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      background-size: 100% 100%;
+      color: var(--color-primary-ink);
+    }
+  }
+  &:active:not(:disabled, [aria-disabled='true']) {
+    background-size: 100% 100%;
+    color: var(--color-primary-ink);
+    transform: translateY(1px);
+  }
+}
+@utility btn-sweep-group {
+  @media (hover: hover) {
+    :where(.group):hover & {
+      background-size: 100% 100%;
+      color: var(--color-primary-ink);
+    }
+  }
+}
 /* Text links: a thin line a few pixels under the text that draws in from the left on hover or keyboard focus,
    instead of an underline pressed against the letters. Drawn as a background along the bottom of the text's box, so it
    can animate, wraps with the text and moves nothing (links using it have square corners, which would otherwise
