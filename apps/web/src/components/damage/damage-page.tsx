@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { TriangleAlert } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
-import { cx } from '../../lib/cx';
 import { claimWindow } from '../../lib/damage';
 import { todayIso } from '../../lib/dates';
 import { shortDate } from '../../lib/months';
@@ -10,9 +9,11 @@ import { queries } from '../../lib/queries';
 import { KpiCard } from '../dashboard/kpi-card';
 import { DamageIllustration } from '../illustrations/damage';
 import { LoadError } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
+import { FilterPills } from '../ui/filter-pills';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
 import { DamageList } from './damage-list';
@@ -112,41 +113,26 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
           </div>
           <Card>
             <div className="flex flex-col gap-4">
-              <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-                {FILTERS.map((f) => (
-                  <button
-                    key={f.key}
-                    type="button"
-                    aria-pressed={filter === f.key}
-                    onClick={() => setFilter(f.key)}
-                    className={cx(
-                      'inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors',
-                      filter === f.key
-                        ? 'border-primary bg-primary text-primary-ink'
-                        : 'border-line bg-surface text-ink hover:bg-ground',
-                    )}
-                  >
-                    {f.label}
-                    <span
-                      className={cx(
-                        'figure rounded-full px-1.5 text-xs font-semibold',
-                        filter === f.key ? 'bg-white/20 text-primary-ink' : 'bg-ground text-muted',
-                      )}
-                    >
-                      {count(f.key)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {shown.length === 0 ? (
-                <EmptyState size="compact" illustration={<DamageIllustration />} title="Nothing here">
-                  {items.length === 0
-                    ? 'No damage has been reported. Cleaners can report it from their property page.'
-                    : 'No reports match this filter.'}
-                </EmptyState>
-              ) : (
-                <DamageList items={shown} today={today} showProperty={!propertyId} onOpen={setOpen} />
-              )}
+              <FilterPills
+                label="Show"
+                options={FILTERS.map((f) => ({ ...f, count: count(f.key) }))}
+                value={filter}
+                onChange={setFilter}
+              />
+              {/* Switching filter: the list fades in with a slight rise while the card's height glides to fit it. */}
+              <AnimatedHeight>
+                <div key={filter} className="animate-view-in">
+                  {shown.length === 0 ? (
+                    <EmptyState size="compact" illustration={<DamageIllustration />} title="Nothing here">
+                      {items.length === 0
+                        ? 'No damage has been reported. Cleaners can report it from their property page.'
+                        : 'No reports match this filter.'}
+                    </EmptyState>
+                  ) : (
+                    <DamageList items={shown} today={today} showProperty={!propertyId} onOpen={setOpen} />
+                  )}
+                </div>
+              </AnimatedHeight>
             </div>
           </Card>
         </div>
