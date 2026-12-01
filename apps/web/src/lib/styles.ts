@@ -5,8 +5,8 @@ export type ButtonSize = 'sm' | 'md';
 
 /**
  * Button classes, shared by <Button> and by router <Link>s that should look like buttons.
- * Motion is limited to color/border/shadow transitions on state change, except the primary button, whose blue fill
- * sweeps in on hover (styles.css: btn-sweep).
+ * Motion is limited to color/border/shadow transitions on state change. The primary button is white with a blue
+ * border and fades to solid blue on hover (styles.css: btn-primary).
  */
 export function buttonStyles({
   variant = 'primary',
@@ -20,8 +20,8 @@ export function buttonStyles({
     'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     size === 'md' ? 'min-h-11 rounded-control px-4 text-sm' : 'min-h-9 rounded-control-sm px-3 text-sm',
     block && 'w-full',
-    // Outlined blue; the fill sweeps in on hover.
-    variant === 'primary' && 'btn-sweep focus-visible:outline-primary',
+    // White with a blue border; fades to solid blue on hover.
+    variant === 'primary' && 'btn-primary focus-visible:outline-primary',
     variant === 'secondary' &&
       'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-ground focus-visible:outline-sky-deep',
     variant === 'quiet' && 'text-muted hover:bg-ink/5 hover:text-ink focus-visible:outline-sky-deep',
