@@ -329,28 +329,53 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
   animation: th-view-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* The main action button (Button's primary variant, and the cleaner's "Start clean"): white with a blue border and
-   blue text. On hover it fades to solid blue with white text; on touch screens (no hover) it turns blue while
-   pressed. No shadow, no movement. `btn-primary-group` does the same when a parent `.group` (a whole-card link) is
-   hovered. Instant under reduced motion (the global rule). */
+   blue text. On hover it fades to solid blue with white text and rises 2px; on touch screens (no hover) it turns blue
+   while pressed. No shadow. `btn-primary-group` does the same when a parent `.group` (a whole-card link) is hovered.
+   Instant under reduced motion (the global rule).
+
+   The label switches colour in one step partway through the fade rather than fading itself: a blue-to-white label
+   over a white-to-blue fill passes through the fill's own colour and vanishes for a frame (a flash). The switch is
+   at the fill's 55% mark, where white and blue text read equally (about 2.2:1), so the label is always legible:
+   110ms into the fade going in, 90ms going out (each state's own transition applies when entering it).
+   The ::after strip under a raised button keeps the pointer "on" it at the bottom edge, so it doesn't flicker
+   between raised and not. */
 @utility btn-primary {
   border: 1px solid var(--color-primary);
   background-color: var(--color-surface);
   color: var(--color-primary);
   box-shadow: none;
+  transform: translateY(0);
   transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out,
-    border-color 200ms ease-out;
+    background-color 200ms linear,
+    color 0s linear 90ms,
+    border-color 200ms linear,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 0;
+  }
   @media (hover: hover) {
     &:hover:not(:disabled, [aria-disabled='true']) {
       background-color: var(--color-primary);
       color: var(--color-primary-ink);
+      transform: translateY(-2px);
+      transition:
+        background-color 200ms linear,
+        color 0s linear 110ms,
+        border-color 200ms linear,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &:hover:not(:disabled, [aria-disabled='true'])::after {
+      height: 3px;
     }
   }
   &:active:not(:disabled, [aria-disabled='true']) {
     border-color: var(--color-primary-hover);
     background-color: var(--color-primary-hover);
     color: var(--color-primary-ink);
+    transform: translateY(0);
   }
 }
 @utility btn-primary-group {
@@ -358,6 +383,12 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
     :where(.group):hover & {
       background-color: var(--color-primary);
       color: var(--color-primary-ink);
+      transform: translateY(-2px);
+      transition:
+        background-color 200ms linear,
+        color 0s linear 110ms,
+        border-color 200ms linear,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 }
