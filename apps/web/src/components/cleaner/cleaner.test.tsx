@@ -70,8 +70,8 @@ const CAN_NONE = {
 const detail = (over: Partial<Clean> = {}): Clean => ({
   ...summary(),
   rooms: [
-    { id: 'r1', displayName: 'Bedroom', before: [], after: [] },
-    { id: 'r2', displayName: 'Bathroom', before: [], after: [] },
+    { id: 'r1', type: 'BEDROOM', displayName: 'Bedroom', before: [], after: [] },
+    { id: 'r2', type: 'BATHROOM', displayName: 'Bathroom', before: [], after: [] },
   ],
   checklist: checklist(),
   today,
@@ -86,8 +86,20 @@ const working = (current: CleanChecklist['current'], over: Partial<Clean> = {}):
   return detail({
     status: 'IN_PROGRESS',
     rooms: [
-      { id: 'r1', displayName: 'Bedroom', before: shot('r1', 'BEFORE', 0), after: shot('r1', 'AFTER', 3) },
-      { id: 'r2', displayName: 'Bathroom', before: shot('r2', 'BEFORE', 0), after: shot('r2', 'AFTER', 3) },
+      {
+        id: 'r1',
+        type: 'BEDROOM',
+        displayName: 'Bedroom',
+        before: shot('r1', 'BEFORE', 0),
+        after: shot('r1', 'AFTER', 3),
+      },
+      {
+        id: 'r2',
+        type: 'BATHROOM',
+        displayName: 'Bathroom',
+        before: shot('r2', 'BEFORE', 0),
+        after: shot('r2', 'AFTER', 3),
+      },
     ],
     checklist: checklist({
       current,

@@ -29,7 +29,6 @@ import {
   previewRoomName,
   quickSetupCounts,
   reorderedRooms,
-  ROOM_ICONS,
   ROOM_TYPES,
   roomsFromCounts,
   type RoomCounts,
@@ -42,6 +41,9 @@ import { ConfirmDialog } from '../ui/dialog';
 import { Field } from '../ui/field';
 import { Input } from '../ui/input';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
+import { RoomIcon } from '../illustrations/room-icons';
+import { ROOM_TOY_ICON } from '../../lib/toy-icons';
 
 /**
  * The rooms of a property, in walkthrough order (admin). An empty property starts with quick setup: a count per type
@@ -216,7 +218,6 @@ function QuickSetup({
 }
 
 function Counter({ type, value, onChange }: { type: RoomType; value: number; onChange: (n: number) => void }) {
-  const Icon = ROOM_ICONS[type];
   const name = ROOM_TYPE_LABELS[type];
   const id = useId();
   const stepper =
@@ -230,7 +231,7 @@ function Counter({ type, value, onChange }: { type: RoomType; value: number; onC
         value > 0 ? 'border-sky-deep/30' : 'border-line-soft',
       )}
     >
-      <Icon aria-hidden className={cx('size-5 shrink-0', value > 0 ? 'text-sky-deep' : 'text-muted')} />
+      <RoomIcon type={type} size={20} className={cx('shrink-0', value > 0 ? 'text-sky-deep' : 'text-muted')} />
       <span id={id} className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
         {name}
       </span>
@@ -389,7 +390,6 @@ function TypeChips({
   return (
     <div ref={group} role="radiogroup" aria-label="Room type" onKeyDown={onKey} className="flex flex-wrap gap-1.5">
       {ROOM_TYPES.map((t) => {
-        const Icon = ROOM_ICONS[t];
         const selected = t === value;
         return (
           <button
@@ -409,7 +409,7 @@ function TypeChips({
                 : 'border-line bg-surface text-ink hover:border-ink/25 hover:bg-ground',
             )}
           >
-            <Icon aria-hidden className={compact ? 'size-3.5' : 'size-4'} />
+            <RoomIcon type={t} size={compact ? 14 : 16} className={selected ? 'text-white' : undefined} />
             {ROOM_TYPE_LABELS[t]}
           </button>
         );
@@ -507,8 +507,6 @@ function SortableRoom({
     id: room.id,
     disabled: editing,
   });
-  const Icon = ROOM_ICONS[room.type];
-
   return (
     <li
       ref={setNodeRef}
@@ -543,7 +541,7 @@ function SortableRoom({
           <span className="figure grid size-6 shrink-0 place-items-center rounded-full bg-ground text-xs font-semibold text-muted">
             {index + 1}
           </span>
-          <Icon aria-hidden className="size-4 shrink-0 text-sky-deep" />
+          <ToyIcon name={ROOM_TOY_ICON[room.type]} size={36} className="mx-0.5" />
           <span className="min-w-0 flex-1 py-1 text-sm font-medium [overflow-wrap:anywhere] text-ink">
             {/* Keep the dot with the label when the name wraps: "Bedroom / · Primary". */}
             {room.displayName.replace(' · ', ' ·\u00a0')}

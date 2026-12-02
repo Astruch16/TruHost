@@ -612,6 +612,7 @@ export class CleansService {
       ...summary!,
       rooms: rooms.map((room) => ({
         id: room.id,
+        type: room.type,
         displayName: names.get(room.id) ?? '',
         before: photos.filter((p) => p.roomId === room.id && p.phase === 'BEFORE'),
         after: photos.filter((p) => p.roomId === room.id && p.phase === 'AFTER'),

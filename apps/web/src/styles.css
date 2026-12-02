@@ -584,3 +584,76 @@ html:has([data-auth-frame]) {
     color: var(--color-icon);
   }
 }
+
+/* 3D toy icons (components/ui/toy-icon.tsx): full-colour pictures on white, so a tile is plain white to match their
+   baked-in background. `--toy-size` is the picture's size; the tile is 1.45× that. In the components layer so a
+   utility on the icon (a margin, `shrink-0`) still wins. */
+@layer components {
+  .toy-icon {
+    --toy-size: 56px;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+  .toy-icon--tile {
+    width: calc(var(--toy-size) * 1.45);
+    height: calc(var(--toy-size) * 1.45);
+    border-radius: calc(var(--toy-size) * 0.38);
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgb(13 58 92 / 0.06),
+      0 6px 18px -6px rgb(13 58 92 / 0.18);
+  }
+  .toy-icon__img {
+    display: block;
+    width: var(--toy-size);
+    height: var(--toy-size);
+    user-select: none;
+    transform-origin: 50% 85%;
+  }
+
+  /* Rooms and categories: a small lift and tilt when the icon, or the link, button or `.toy-hover-target` around it,
+     is hovered or focused. Left out entirely under reduced motion (the system setting or Settings). */
+  .toy-icon--hover .toy-icon__img {
+    transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduced'])
+      :is(a, button, [role='button'], .toy-hover-target):is(:hover, :focus-visible)
+      .toy-icon--hover
+      .toy-icon__img,
+    :root:not([data-motion='reduced']) .toy-icon--hover:hover .toy-icon__img {
+      transform: translateY(-3px) rotate(-6deg) scale(1.06);
+    }
+  }
+
+  /* Empty states: spring in once, then a slow float. The global reduced-motion rules leave it still and in place. */
+  .toy-icon--empty .toy-icon__img {
+    animation:
+      th-toy-pop 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+      th-toy-float 4.2s ease-in-out 700ms infinite;
+  }
+}
+
+@keyframes th-toy-pop {
+  0% {
+    transform: translateY(10px) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes th-toy-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}

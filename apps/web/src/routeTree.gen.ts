@@ -18,6 +18,7 @@ import { Route as AppCleanerRouteImport } from './routes/_app/cleaner'
 import { Route as AppOwnerRouteImport } from './routes/_app/owner'
 import { Route as DevBookingsRouteImport } from './routes/dev/bookings'
 import { Route as DevCalendarRouteImport } from './routes/dev/calendar'
+import { Route as DevCleanRouteImport } from './routes/dev/clean'
 import { Route as DevDamageRouteImport } from './routes/dev/damage'
 import { Route as DevDashboardRouteImport } from './routes/dev/dashboard'
 import { Route as DevLoadingRouteImport } from './routes/dev/loading'
@@ -106,6 +107,11 @@ const DevBookingsRoute = DevBookingsRouteImport.update({
 const DevCalendarRoute = DevCalendarRouteImport.update({
   id: '/dev/calendar',
   path: '/dev/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevCleanRoute = DevCleanRouteImport.update({
+  id: '/dev/clean',
+  path: '/dev/clean',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevDamageRoute = DevDamageRouteImport.update({
@@ -347,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/owner': typeof AppOwnerRouteWithChildren
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
+  '/dev/clean': typeof DevCleanRoute
   '/dev/damage': typeof DevDamageRoute
   '/dev/dashboard': typeof DevDashboardRoute
   '/dev/loading': typeof DevLoadingRoute
@@ -397,6 +404,7 @@ export interface FileRoutesByTo {
   '/sso-callback': typeof SsoCallbackRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
+  '/dev/clean': typeof DevCleanRoute
   '/dev/damage': typeof DevDamageRoute
   '/dev/dashboard': typeof DevDashboardRoute
   '/dev/loading': typeof DevLoadingRoute
@@ -454,6 +462,7 @@ export interface FileRoutesById {
   '/_app/owner': typeof AppOwnerRouteWithChildren
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
+  '/dev/clean': typeof DevCleanRoute
   '/dev/damage': typeof DevDamageRoute
   '/dev/dashboard': typeof DevDashboardRoute
   '/dev/loading': typeof DevLoadingRoute
@@ -512,6 +521,7 @@ export interface FileRouteTypes {
     | '/owner'
     | '/dev/bookings'
     | '/dev/calendar'
+    | '/dev/clean'
     | '/dev/damage'
     | '/dev/dashboard'
     | '/dev/loading'
@@ -562,6 +572,7 @@ export interface FileRouteTypes {
     | '/sso-callback'
     | '/dev/bookings'
     | '/dev/calendar'
+    | '/dev/clean'
     | '/dev/damage'
     | '/dev/dashboard'
     | '/dev/loading'
@@ -618,6 +629,7 @@ export interface FileRouteTypes {
     | '/_app/owner'
     | '/dev/bookings'
     | '/dev/calendar'
+    | '/dev/clean'
     | '/dev/damage'
     | '/dev/dashboard'
     | '/dev/loading'
@@ -671,6 +683,7 @@ export interface RootRouteChildren {
   SsoCallbackRoute: typeof SsoCallbackRoute
   DevBookingsRoute: typeof DevBookingsRoute
   DevCalendarRoute: typeof DevCalendarRoute
+  DevCleanRoute: typeof DevCleanRoute
   DevDamageRoute: typeof DevDamageRoute
   DevDashboardRoute: typeof DevDashboardRoute
   DevLoadingRoute: typeof DevLoadingRoute
@@ -752,6 +765,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/calendar'
       fullPath: '/dev/calendar'
       preLoaderRoute: typeof DevCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/clean': {
+      id: '/dev/clean'
+      path: '/dev/clean'
+      fullPath: '/dev/clean'
+      preLoaderRoute: typeof DevCleanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/damage': {
@@ -1193,6 +1213,7 @@ const rootRouteChildren: RootRouteChildren = {
   SsoCallbackRoute: SsoCallbackRoute,
   DevBookingsRoute: DevBookingsRoute,
   DevCalendarRoute: DevCalendarRoute,
+  DevCleanRoute: DevCleanRoute,
   DevDamageRoute: DevDamageRoute,
   DevDashboardRoute: DevDashboardRoute,
   DevLoadingRoute: DevLoadingRoute,

@@ -170,6 +170,8 @@ describe('cleans', () => {
       });
       expect(c.stay).toEqual({ kind: 'GUEST', checkInDate: '2026-11-10', checkOutDate: '2026-11-13' });
       expect(c.rooms.map((r: { displayName: string }) => r.displayName)).toEqual(['Bedroom', 'Bathroom']);
+      // Each room's type, for its picture on the checklist.
+      expect(c.rooms.map((r: { type: string }) => r.type)).toEqual(['BEDROOM', 'BATHROOM']);
       expect(c.progress).toEqual({ rooms: 2, done: 0 });
       expect(c.today).toBe('2026-11-20');
       expect(c.can).toEqual({

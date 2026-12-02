@@ -7,42 +7,10 @@ import {
   roomTypeNeedsLabel,
   type Room,
 } from '@truhost/shared';
-import type { LucideIcon } from 'lucide-react';
-import {
-  Bath,
-  BedDouble,
-  Briefcase,
-  CookingPot,
-  DoorOpen,
-  Fence,
-  Shapes,
-  Sofa,
-  Toilet,
-  UtensilsCrossed,
-  Warehouse,
-  WashingMachine,
-  Waves,
-} from 'lucide-react';
 
 /** Room types in the order they're offered. */
 export const ROOM_TYPES = RoomType.options;
 export type { RoomType };
-
-export const ROOM_ICONS: Record<RoomType, LucideIcon> = {
-  BEDROOM: BedDouble,
-  BATHROOM: Bath,
-  HALF_BATH: Toilet,
-  KITCHEN: CookingPot,
-  LIVING: Sofa,
-  DINING: UtensilsCrossed,
-  LAUNDRY: WashingMachine,
-  ENTRY: DoorOpen,
-  OFFICE: Briefcase,
-  PATIO_DECK: Fence,
-  HOT_TUB: Waves,
-  GARAGE: Warehouse,
-  OTHER: Shapes,
-};
 
 export const LABEL_PLACEHOLDER = 'Optional, e.g. Primary, Ensuite, Loft';
 export const MAX_PER_TYPE = 20;
