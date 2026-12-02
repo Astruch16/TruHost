@@ -32,7 +32,7 @@ export function AuthCard({
 }
 
 /**
- * The TruHost logo (assets/brand/truhost-logo-day.svg: the house mark and "truhost", navy and light blue, with a
+ * The TruHost logo (assets/brand/truhost-logo-day.svg: a small house mark and "TruHost", navy and light blue, with a
  * soft extruded edge), centred at the top of the sign-in page.
  */
 export function AuthBrand() {
@@ -40,10 +40,10 @@ export function AuthBrand() {
     <img
       src={logoUrl}
       alt="TruHost"
-      width={200}
-      height={56}
+      width={212}
+      height={48}
       draggable={false}
-      className="lg-rise h-12 w-auto select-none sm:h-14"
+      className="lg-rise h-10 w-auto select-none sm:h-12"
     />
   );
 }
