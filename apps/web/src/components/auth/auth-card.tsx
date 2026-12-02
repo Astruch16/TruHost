@@ -1,7 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
-import loginMarkUrl from '../../assets/brand/login-mark.svg?url';
-import wordmarkUrl from '../../assets/brand/truhost-wordmark-light.svg?url';
+import logoUrl from '../../assets/brand/truhost-logo-day.svg?url';
 import { Spinner } from '../ui/spinner';
 
 /**
@@ -32,27 +31,20 @@ export function AuthCard({
   );
 }
 
-/** The TruHost mark (assets/brand/login-mark.svg) and wordmark (truhost-wordmark-light.svg), navy and light blue, centred at the top of the sign-in page. */
+/**
+ * The TruHost logo (assets/brand/truhost-logo-day.svg: the house mark and "truhost", navy and light blue, with a
+ * soft extruded edge), centred at the top of the sign-in page.
+ */
 export function AuthBrand() {
   return (
-    <div className="lg-rise flex items-center gap-3">
-      <img
-        src={loginMarkUrl}
-        alt=""
-        width={48}
-        height={48}
-        draggable={false}
-        className="size-11 select-none sm:size-12"
-      />
-      <img
-        src={wordmarkUrl}
-        alt="TruHost"
-        width={131}
-        height={32}
-        draggable={false}
-        className="h-7 w-auto select-none sm:h-8"
-      />
-    </div>
+    <img
+      src={logoUrl}
+      alt="TruHost"
+      width={200}
+      height={56}
+      draggable={false}
+      className="lg-rise h-12 w-auto select-none sm:h-14"
+    />
   );
 }
 
