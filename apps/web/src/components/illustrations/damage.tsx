@@ -1,15 +1,20 @@
 import { cx } from '../../lib/cx';
+import { ToyIcon } from '../ui/toy-icon';
 import type { IllustrationProps } from './defs';
 import { IconImage } from './icon-image';
 
-/** Damage: a framed picture with a crack across its glass. From the custom set; 96px by default. */
+/**
+ * Damage: a first-aid kit. A 3D toy icon (lib/toy-icons.ts) that springs in, then floats; 96px by default.
+ */
 export function DamageIllustration({ size = 96, className }: IllustrationProps) {
   return (
-    <IconImage
-      path="empty-states/damage"
+    <ToyIcon
+      name="empty-states/damage"
       size={size}
+      motion="empty"
+      tile={false}
+      label="A first-aid kit"
       className={className}
-      label="A framed picture with cracked glass"
     />
   );
 }

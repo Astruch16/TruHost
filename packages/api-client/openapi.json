@@ -18192,6 +18192,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -18330,7 +18348,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },
@@ -18854,6 +18872,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -18992,7 +19028,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },
@@ -19387,6 +19423,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -19525,7 +19579,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },
@@ -19920,6 +19974,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -20058,7 +20130,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },
@@ -20469,6 +20541,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -20607,7 +20697,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },
@@ -21042,6 +21132,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -21180,7 +21288,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },
@@ -21575,6 +21683,24 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "BEDROOM",
+                              "BATHROOM",
+                              "HALF_BATH",
+                              "KITCHEN",
+                              "LIVING",
+                              "DINING",
+                              "LAUNDRY",
+                              "ENTRY",
+                              "OFFICE",
+                              "PATIO_DECK",
+                              "HOT_TUB",
+                              "GARAGE",
+                              "OTHER"
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -21713,7 +21839,7 @@
                             }
                           }
                         },
-                        "required": ["id", "displayName", "before", "after"],
+                        "required": ["id", "type", "displayName", "before", "after"],
                         "additionalProperties": false
                       }
                     },

@@ -1,7 +1,18 @@
+import { ToyIcon } from '../ui/toy-icon';
 import type { IllustrationProps } from './defs';
-import { IconImage } from './icon-image';
 
-/** No receipts: an empty receipt. From the custom set (src/assets/icons/empty-states); 96px by default. */
+/**
+ * No receipts: a blank receipt on a clip. A 3D toy icon (lib/toy-icons.ts) that springs in, then floats; 96px by default.
+ */
 export function ReceiptsIllustration({ size = 96, className }: IllustrationProps) {
-  return <IconImage path="empty-states/no-receipts" size={size} className={className} label="An empty receipt" />;
+  return (
+    <ToyIcon
+      name="empty-states/no-receipts"
+      size={size}
+      motion="empty"
+      tile={false}
+      label="A blank receipt"
+      className={className}
+    />
+  );
 }

@@ -5,14 +5,15 @@ import { Check, Copy, Navigation, Pencil } from 'lucide-react';
 import { useApi } from '../lib/api-context';
 import { AddressMap } from './illustrations/address-map';
 import { DoorOpenIcon, ReadyByIcon } from './illustrations/list-icons';
-import { RoomIcon } from './illustrations/room-icons';
 import { cx } from '../lib/cx';
 import { buttonStyles } from '../lib/styles';
 import { queries } from '../lib/queries';
+import { ROOM_TOY_ICON } from '../lib/toy-icons';
 import { ErrorAlert } from './ui/alert';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Skeleton } from './ui/skeleton';
+import { ToyIcon } from './ui/toy-icon';
 
 /**
  * Address and stay times: what everyone with access to a property can see. A drawn map (not a real one) heads it; the
@@ -130,13 +131,13 @@ export function PropertyRoomsCard({
             {rooms.data.items.map((r, i) => (
               <li
                 key={r.id}
-                className="flex min-w-0 flex-col items-center justify-center gap-2 rounded-inner border border-line-soft bg-ground/60 px-2 py-3 text-center"
+                className="toy-hover-target flex min-w-0 flex-col items-center justify-center gap-2.5 rounded-inner border border-line-soft bg-ground/60 px-2 py-3.5 text-center"
               >
                 <span className="relative shrink-0">
-                  <RoomIcon type={r.type} />
+                  <ToyIcon name={ROOM_TOY_ICON[r.type]} size={44} />
                   <span
                     aria-hidden
-                    className="figure absolute -top-1.5 -right-4 grid size-[18px] place-items-center rounded-full bg-ink text-[10px] font-bold text-white ring-2 ring-surface"
+                    className="figure absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-ink text-[10px] font-bold text-white ring-2 ring-surface"
                   >
                     {i + 1}
                   </span>

@@ -1,10 +1,22 @@
 import { cx } from '../../lib/cx';
+import { ToyIcon } from '../ui/toy-icon';
 import type { IllustrationProps } from './defs';
 import { IconImage } from './icon-image';
 
-/** Supplies, nothing tracked yet: an open, empty box. From the custom set; 96px by default. */
+/**
+ * Supplies, nothing tracked yet: an open, empty box. A 3D toy icon (lib/toy-icons.ts) that springs in, then floats; 96px by default.
+ */
 export function SuppliesIllustration({ size = 96, className }: IllustrationProps) {
-  return <IconImage path="empty-states/no-supplies" size={size} className={className} label="An open, empty box" />;
+  return (
+    <ToyIcon
+      name="empty-states/no-supplies"
+      size={size}
+      motion="empty"
+      tile={false}
+      label="An open, empty box"
+      className={className}
+    />
+  );
 }
 
 /**

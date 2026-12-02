@@ -18,6 +18,7 @@ import { CLEAN_STEPS } from '../../lib/cleans';
 import { cx } from '../../lib/cx';
 import { STATUS_TONE } from '../../lib/damage';
 import { queries } from '../../lib/queries';
+import { ROOM_TOY_ICON } from '../../lib/toy-icons';
 import { LEVEL_OPTIONS } from '../../lib/supplies';
 import { DamageReportDialog } from '../damage/damage-report-dialog';
 import { CleanStepIcon } from '../illustrations/clean-step-icons';
@@ -27,6 +28,7 @@ import { ReportDamageDialog } from '../damage/report-damage-dialog';
 import { ErrorAlert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
 
 /**
  * A clean in progress, as a checklist worked in order: before photos of every room, the damage question (with a
@@ -296,8 +298,12 @@ function RoomPhotos({
                     : 'border-line-soft bg-surface',
               )}
             >
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="min-w-0 truncate text-sm font-semibold text-ink">{room.displayName}</h4>
+              {/* Narrow cells (two to a row on a phone): the picture above the name, so the name has the width. */}
+              <div className="flex flex-col items-center gap-1.5 text-center @2xl/content:flex-row @2xl/content:gap-2.5 @2xl/content:text-left">
+                <ToyIcon name={ROOM_TOY_ICON[room.type]} size={36} />
+                <h4 className="line-clamp-2 min-w-0 text-sm leading-snug font-semibold break-words text-ink @2xl/content:flex-1 @2xl/content:truncate">
+                  {room.displayName}
+                </h4>
                 {photos.length > 0 && <span className="sr-only">Done</span>}
               </div>
               <PhotoSlot clean={c} room={room} phase={phase} photos={photos} onUpdated={onUpdated} />
@@ -673,7 +679,10 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
       <ul className="grid grid-cols-1 gap-3 @xl/content:grid-cols-2">
         {c.rooms.map((room) => (
           <li key={room.id} className="rounded-card border border-line-soft bg-surface p-3.5">
-            <h3 className="px-0.5 font-semibold text-ink">{room.displayName}</h3>
+            <div className="flex items-center gap-3 px-0.5">
+              <ToyIcon name={ROOM_TOY_ICON[room.type]} size={36} />
+              <h3 className="min-w-0 font-semibold text-ink">{room.displayName}</h3>
+            </div>
             <div className="mt-2.5 grid grid-cols-2 gap-2">
               {(['BEFORE', 'AFTER'] as const).map((phase) => {
                 const photo = (phase === 'BEFORE' ? room.before : room.after).at(-1);

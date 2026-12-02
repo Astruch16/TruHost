@@ -8033,6 +8033,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */
@@ -8254,6 +8269,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */
@@ -8420,6 +8450,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */
@@ -8586,6 +8631,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */
@@ -8758,6 +8818,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */
@@ -8936,6 +9011,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */
@@ -9102,6 +9192,21 @@ export interface operations {
             rooms: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              type:
+                | 'BEDROOM'
+                | 'BATHROOM'
+                | 'HALF_BATH'
+                | 'KITCHEN'
+                | 'LIVING'
+                | 'DINING'
+                | 'LAUNDRY'
+                | 'ENTRY'
+                | 'OFFICE'
+                | 'PATIO_DECK'
+                | 'HOT_TUB'
+                | 'GARAGE'
+                | 'OTHER';
               displayName: string;
               before: {
                 /** Format: uuid */

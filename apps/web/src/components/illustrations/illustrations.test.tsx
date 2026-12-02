@@ -8,6 +8,7 @@ import { ExpenseCategoryIcon } from './category-icons';
 import { ComingUpIllustration } from './coming-up';
 import { ExpensesIllustration } from './expenses';
 import { CleanStepIcon } from './clean-step-icons';
+import { DamageIllustration } from './damage';
 import {
   CleanDoneIcon,
   CompassIcon,
@@ -21,33 +22,35 @@ import { ReceiptsIllustration } from './receipts';
 import { RoomIcon } from './room-icons';
 import { ROOM_TYPES } from '../../lib/rooms';
 import { RevenueIllustration } from './revenue';
+import { SuppliesIllustration } from './supplies';
 
 const ALL = [
-  [RevenueIllustration, 'A rising bar chart'],
+  [RevenueIllustration, 'A piggy bank'],
   [BookingsIllustration, 'An empty calendar'],
-  [ReceiptsIllustration, 'An empty receipt'],
-  [CareIllustration, 'Two stacked photos'],
-  [ExpensesIllustration, 'A wallet'],
-  [ComingUpIllustration, 'A cabin under a crescent moon'],
-  [AllClearIllustration, 'A shield with a check mark'],
+  [ReceiptsIllustration, 'A blank receipt'],
+  [CareIllustration, 'A camera and a blank photo'],
+  [ExpensesIllustration, 'An empty wallet'],
+  [ComingUpIllustration, 'An hourglass'],
+  [AllClearIllustration, 'A badge with a check mark'],
+  [DamageIllustration, 'A first-aid kit'],
+  [SuppliesIllustration, 'An open, empty box'],
 ] as const;
 
 const icons = (container: HTMLElement) => [...container.querySelectorAll('svg[data-icon]')];
 const srcs = (container: HTMLElement) => icons(container).map((svg) => svg.getAttribute('data-icon'));
 
 describe('empty state illustrations', () => {
-  it.each(ALL)('%o: its own picture, named, 96px by default', (Illustration, label) => {
+  it.each(ALL)('%o: its own 3D picture, named, 96px, springing in without a tile', (Illustration, label) => {
     render(<Illustration />);
     const img = screen.getByRole('img', { name: label });
     expect(img).toHaveAttribute('width', '96');
-    expect(img).toHaveAttribute('viewBox', '0 0 64 64');
-    // Drawn inline in the CSS colour, so it can follow the theme.
-    expect(img).toHaveAttribute('stroke', 'currentColor');
-    expect(img).not.toHaveAttribute('color');
-    expect(img.querySelector('*')).not.toBeNull();
+    expect(img.getAttribute('srcset')).toMatch(/@1x\.webp 1x, .*@2x\.webp 2x, .*@3x\.webp 3x$/);
+    const wrap = img.parentElement!;
+    expect(wrap).toHaveClass('toy-icon--empty');
+    expect(wrap).not.toHaveClass('toy-icon--tile');
   });
 
-  it('draws a different picture for each', () => {
+  it('shows a different picture for each', () => {
     const { container } = render(
       <>
         {ALL.map(([Illustration], i) => (
@@ -55,7 +58,8 @@ describe('empty state illustrations', () => {
         ))}
       </>,
     );
-    expect(new Set(srcs(container)).size).toBe(ALL.length);
+    const names = [...container.querySelectorAll('[data-toy-icon]')].map((el) => el.getAttribute('data-toy-icon'));
+    expect(new Set(names).size).toBe(ALL.length);
   });
 });
 

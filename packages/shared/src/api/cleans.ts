@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BookingKind, CleanKind, CleanStatus, DamageStatus, PhotoPhase } from '../enums.js';
+import { BookingKind, CleanKind, CleanStatus, DamageStatus, PhotoPhase, RoomType } from '../enums.js';
 import { nonNegativeCents } from '../money.js';
 import { id, isoDate, isoDateTime, timeOfDay } from '../primitives.js';
 import { recordSupplyLevels } from './supplies.js';
@@ -81,6 +81,8 @@ export type CleanPhoto = z.infer<typeof cleanPhoto>;
 /** One room of the checklist, in walkthrough order, with its photos (oldest first). */
 export const cleanRoom = z.object({
   id,
+  /** The kind of room, for its picture on the checklist. */
+  type: RoomType,
   displayName: z.string(),
   before: z.array(cleanPhoto),
   after: z.array(cleanPhoto),

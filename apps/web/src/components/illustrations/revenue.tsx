@@ -1,7 +1,18 @@
+import { ToyIcon } from '../ui/toy-icon';
 import type { IllustrationProps } from './defs';
-import { IconImage } from './icon-image';
 
-/** "Where the revenue went" is empty: a rising bar chart. From the custom set (src/assets/icons/empty-states); 96px by default. */
+/**
+ * Revenue, none yet: a piggy bank. A 3D toy icon (lib/toy-icons.ts) that springs in, then floats; 96px by default.
+ */
 export function RevenueIllustration({ size = 96, className }: IllustrationProps) {
-  return <IconImage path="empty-states/revenue" size={size} className={className} label="A rising bar chart" />;
+  return (
+    <ToyIcon
+      name="empty-states/revenue"
+      size={size}
+      motion="empty"
+      tile={false}
+      label="A piggy bank"
+      className={className}
+    />
+  );
 }
