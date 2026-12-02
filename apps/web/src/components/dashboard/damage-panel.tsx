@@ -38,7 +38,7 @@ export function DamagePanel({
       description={items.length ? `${items.length} open` : undefined}
       actions={
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="secondary" size="sm" onClick={onReport}>
+          <Button size="sm" onClick={onReport}>
             <TriangleAlert aria-hidden className="size-4" /> Report damage
           </Button>
           <Link to="/admin/damage" className="text-sm font-semibold text-primary link-underline">

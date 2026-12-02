@@ -45,7 +45,7 @@ export function DamageCard({
       className={className}
       actions={
         canReport ? (
-          <Button variant="secondary" size="sm" onClick={() => setReporting(true)}>
+          <Button size="sm" onClick={() => setReporting(true)}>
             <TriangleAlert aria-hidden className="size-4" /> Report damage
           </Button>
         ) : undefined
