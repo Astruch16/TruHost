@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { OWN_PROPERTY_PLAN_ID } from '@truhost/shared';
 import { House } from 'lucide-react';
-import { FeeIcon, OwnPropertyIcon } from '../illustrations/statement-icons';
 import { useApi } from '../../lib/api-context';
 import { formatBps } from '../../lib/format';
 import { monthLabel } from '../../lib/months';
@@ -13,9 +12,10 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { ConfirmDialog } from '../ui/dialog';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 
 /**
- * The management plan in force and its fee. On a property an admin owns themselves, they can switch it to the 0% Own
+ * The management plan in force and its fee, beside its 3D icon (coins and wallet; the front door on an own property). On a property an admin owns themselves, they can switch it to the 0% Own
  * property plan for every month so far (a correction: TruHost staff don't pay themselves a fee).
  */
 export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string; canMarkOwn: boolean }) {
@@ -51,8 +51,8 @@ export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string;
       ) : plan.isPending ? (
         <Skeleton className="h-16" />
       ) : own ? (
-        <div className="flex items-start gap-3">
-          <OwnPropertyIcon className="shrink-0" />
+        <div className="toy-hover-target flex items-start gap-3">
+          <ToyIcon name="rooms/entry" size={26} className="shrink-0" />
           <div>
             <p className="font-semibold text-ink">No management fee</p>
             <p className="text-sm text-muted">This is your own property, so TruHost doesn’t take a fee.</p>
@@ -60,8 +60,8 @@ export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string;
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex items-start gap-3">
-            <FeeIcon className="shrink-0" />
+          <div className="toy-hover-target flex items-start gap-3">
+            <ToyIcon name="details/cleaner-pay" size={26} className="shrink-0" />
             {current ? (
               <div>
                 <p className="font-semibold text-ink">

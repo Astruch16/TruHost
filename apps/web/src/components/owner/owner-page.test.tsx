@@ -35,6 +35,8 @@ describe('Management fee card', () => {
     });
     renderWith(<ManagementCard propertyId="p1" canMarkOwn />, () => ({ current, history: [current] }), POST);
     expect(await screen.findByText(/TruPlan/)).toHaveTextContent('TruPlan · 22%');
+    // The 3D icons: coins and wallet for a fee, the front door once it's the owner's own property.
+    expect(document.querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'details/cleaner-pay');
     await user.click(screen.getByRole('button', { name: 'No fee: it’s my own property' }));
     const dialog = screen.getByRole('dialog', { name: 'Stop charging a fee on your own property?' });
     await user.click(within(dialog).getByRole('button', { name: 'Switch to no fee' }));
@@ -43,6 +45,7 @@ describe('Management fee card', () => {
       body: { planId: OWN_PROPERTY_PLAN_ID },
     });
     expect(await screen.findByText('No management fee')).toBeInTheDocument();
+    expect(document.querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'rooms/entry');
   });
 
   it('shows the plan without the switch to owners', async () => {
