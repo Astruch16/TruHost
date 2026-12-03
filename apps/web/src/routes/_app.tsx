@@ -141,7 +141,12 @@ function SignedInShell() {
       tabs={ownerPortal}
       // Admins and owners are told when supplies run low; cleaners get no notifications.
       notifications={
-        isAdmin || user.memberships.some((m) => m.role === 'OWNER') ? <LiveNotificationsBell me={user} /> : null
+        isAdmin || user.memberships.some((m) => m.role === 'OWNER') ? (
+          <LiveNotificationsBell
+            me={user}
+            ownerScope={ownerPortal ? { selected: selectedId, select: setScope } : undefined}
+          />
+        ) : null
       }
       onSignOut={handleSignOut}
       onHelp={() => setHelpOpen(true)}

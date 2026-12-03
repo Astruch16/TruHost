@@ -4,13 +4,14 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import type { Me, Notification } from '@truhost/shared';
-import { Bell, BellOff } from 'lucide-react';
+import { Bell, BellOff, MapPin } from 'lucide-react';
 import { propertyPath } from '../../lib/access';
 import { usesOwnerPortal } from '../../lib/nav';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { queries } from '../../lib/queries';
 import { menuSurfaceStyles } from '../../lib/styles';
+import { requestSpotlight } from '../../lib/spotlight';
 import { since } from '../../lib/supplies';
 import { DamageAlertIcon } from '../illustrations/damage';
 import { CleanDoneIcon, TimeOffIcon } from '../illustrations/list-icons';
@@ -20,9 +21,17 @@ import { Skeleton } from '../ui/skeleton';
 
 /**
  * The bell, wired to the API: the caller's notifications (checked every minute). Opening one marks it read and goes
- * to its property. Only for people who can be notified (admins and owners); cleaners get none.
+ * to its property; a supply alert goes to that property's supplies, where the item glides into view and lights up
+ * (lib/spotlight.ts). Only for people who can be notified (admins and owners); cleaners get none.
  */
-export function LiveNotificationsBell({ me }: { me: Pick<Me, 'staffRole' | 'memberships'> }) {
+export function LiveNotificationsBell({
+  me,
+  ownerScope,
+}: {
+  me: Pick<Me, 'staffRole' | 'memberships'>;
+  /** Owner portal: the property the pages are narrowed to (null: all), and how to switch it. */
+  ownerScope?: { selected: string | null; select: (id: string) => void };
+}) {
   const api = useApi();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -44,14 +53,21 @@ export function LiveNotificationsBell({ me }: { me: Pick<Me, 'staffRole' | 'memb
           void navigate({ to: '/admin/time-off' });
           return;
         }
-        // Owners open their portal: damage on its Damage page, supplies and finished cleans on Home.
+        const supply = n.kind === 'SUPPLY_LOW' || n.kind === 'SUPPLY_OUT';
+        // The item itself is shown once the page has it.
+        if (supply) requestSpotlight(n.entityId);
+        // Owners open their portal: damage on its Damage page, supplies and finished cleans on Home, switched to the
+        // notification's property if the portal is narrowed to another.
         if (usesOwnerPortal(me)) {
-          void navigate({ to: n.kind === 'DAMAGE_REPORTED' ? '/owner/damage' : '/owner' });
+          if (n.property && ownerScope?.selected && ownerScope.selected !== n.property.id) {
+            ownerScope.select(n.property.id);
+          }
+          void navigate({ to: n.kind === 'DAMAGE_REPORTED' ? '/owner/damage' : '/owner', viewTransition: true });
           return;
         }
         if (!n.property) return;
         const to = propertyPath(me, n.property.id);
-        if (to) void navigate({ to, params: { propertyId: n.property.id } });
+        if (to) void navigate({ to, params: { propertyId: n.property.id }, viewTransition: true });
       }}
       onMarkAllRead={() => markRead.mutate({ all: true })}
       markingAll={markRead.isPending && 'all' in (markRead.variables ?? {})}
@@ -158,10 +174,17 @@ export function NotificationsBell({
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
+                      {/* The property first, so it's the first thing read. */}
+                      {n.property && (
+                        <span className="mb-1 inline-flex max-w-full items-center gap-1 rounded-full bg-sky-tint px-2 py-0.5 text-xs font-semibold text-sky-deep">
+                          <MapPin aria-hidden className="size-3 shrink-0" />
+                          <span className="truncate">{n.property.name}</span>
+                        </span>
+                      )}
                       <span className={cx('block text-sm text-ink', n.readAt ? 'font-medium' : 'font-semibold')}>
                         {n.title}
                       </span>
-                      {n.body && <span className="block text-sm text-muted">{n.body}</span>}
+                      {n.body && <span className="block text-sm text-muted">{withoutProperty(n)}</span>}
                       <span className="mt-0.5 block text-xs text-muted">{since(new Date(n.createdAt))}</span>
                     </span>
                     {!n.readAt && (
@@ -176,4 +199,11 @@ export function NotificationsBell({
       </Popover.Portal>
     </Popover.Root>
   );
+}
+
+/** A notification's body without the property name it starts with ("Cedar Cabin · 25% left"), now shown above it. */
+function withoutProperty(n: Notification): string {
+  const body = n.body ?? '';
+  const prefix = n.property ? `${n.property.name} · ` : null;
+  return prefix && body.startsWith(prefix) ? body.slice(prefix.length) : body;
 }
