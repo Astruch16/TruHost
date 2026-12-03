@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { SUPPLY_CATEGORY_LABELS, type SupplyCategory, type SupplyItem } from '@truhost/shared';
 import { Check, History, Pencil, Plus, Settings2, X } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
+import { useSlidingHighlight } from '../../lib/motion';
 import { queries } from '../../lib/queries';
 import {
   CATEGORY_ORDER,
@@ -20,6 +21,7 @@ import {
 } from '../../lib/supplies';
 import { SuppliesIllustration } from '../illustrations/supplies';
 import { ErrorAlert, LoadError } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { ConfirmDialog, Dialog } from '../ui/dialog';
@@ -31,6 +33,7 @@ import { Select } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
 import { CategoryHeading } from './category-heading';
 import { SupplyBar, SupplyMeta } from './supply-bar';
+import { SupplyTile } from './supply-tile';
 
 /**
  * - view: owners. Health bars and what needs restocking; tap a name for its history.
@@ -177,7 +180,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
             {/* Tiles fill the card's width: one column on a phone, three or four across a wide card. */}
             <ul
               className={cx(
-                'grid gap-3',
+                'grid items-start gap-3',
                 mode === 'view'
                   ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]'
                   : 'grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]',
@@ -226,13 +229,10 @@ function SupplyRow({
   onHistory?: () => void;
 }) {
   const due = item.state === 'LOW' || item.state === 'OUT';
+  // A tapped level shows on the bar straight away (the API still decides the item's state and colour).
+  const level = pendingPct ?? item.levelPct;
   return (
-    <li
-      className={cx(
-        'flex flex-col gap-2 rounded-inner p-3.5',
-        item.state === 'OUT' ? 'bg-rose-tint/60' : item.state === 'LOW' ? 'bg-amber-tint/50' : 'bg-ground/80',
-      )}
-    >
+    <SupplyTile tone={item.state === 'OUT' ? 'OUT' : item.state === 'LOW' ? 'LOW' : null}>
       <div className="flex min-h-7 items-start justify-between gap-2">
         {onHistory ? (
           <button
@@ -260,18 +260,17 @@ function SupplyRow({
           )}
         </span>
       </div>
-      {/* The level sits beside the bar, in a fixed width so bars line up across tiles; mt-auto keeps bars level in a
-          row where one name wraps onto two lines. */}
-      <div className="mt-auto flex items-center gap-3">
+      {/* The level sits beside the bar, in a fixed width so bars line up across tiles. */}
+      <div className="flex items-center gap-3">
         <SupplyBar
           name={item.name}
-          levelPct={item.levelPct}
+          levelPct={level}
           state={item.state}
           thresholdPct={item.thresholdPct}
           className="min-w-0 flex-1"
         />
-        <span className="w-[5.25rem] shrink-0 text-right text-sm font-medium text-ink tabular-nums">
-          {item.levelPct === null ? <span className="text-muted">Not checked</span> : levelText(item.levelPct)}
+        <span className="-mt-2 w-[5.25rem] shrink-0 text-right text-sm font-medium text-ink tabular-nums">
+          {level === null ? <span className="text-muted">Not checked</span> : levelText(level)}
         </span>
       </div>
       {mode === 'manage' && (
@@ -290,17 +289,31 @@ function SupplyRow({
           onPick={(pct) => pct !== item.levelPct && onReport(pct)}
         />
       )}
-      {mode === 'manage' && due && onReport && (
-        <Button size="sm" variant="secondary" onClick={() => onReport(100)} loading={pendingPct === 100}>
-          <Check aria-hidden className="size-4" /> Restocked
-        </Button>
+      {/* Restocked, and a cleaner's "TruHost has been told", close smoothly once the item is full again. Each carries
+          its own space above (the tile's gap is cancelled), so nothing is left behind when closed. */}
+      {mode === 'manage' && onReport && (
+        <AnimatedHeight className="-mt-2.5">
+          {due && (
+            <div className="pt-2.5">
+              <Button size="sm" block onClick={() => onReport(100)} loading={pendingPct === 100}>
+                <Check aria-hidden className="size-4" /> Restocked
+              </Button>
+            </div>
+          )}
+        </AnimatedHeight>
       )}
-      {mode === 'report' && due && (
-        <p className="text-xs font-medium text-amber-deep">
-          {item.state === 'OUT' ? 'Out. ' : 'Running low. '}TruHost and the owner have been told.
-        </p>
+      {mode === 'report' && (
+        <AnimatedHeight className="-mt-2.5">
+          {due && (
+            <p
+              className={cx('pt-2.5 text-xs font-medium', item.state === 'OUT' ? 'text-rose-deep' : 'text-amber-deep')}
+            >
+              {item.state === 'OUT' ? 'Out. ' : 'Running low. '}TruHost and the owner have been told.
+            </p>
+          )}
+        </AnimatedHeight>
       )}
-    </li>
+    </SupplyTile>
   );
 }
 
@@ -317,7 +330,11 @@ function StatePill({ state }: { state: SupplyItem['state'] }) {
   return null;
 }
 
-/** Five big buttons (thumb-sized on a phone). The current level is pressed; tapping another saves it. */
+/**
+ * Five big options (thumb-sized on a phone) on one track, like the app's other switches: the current level is marked
+ * by a white pill with a blue border (rose for Empty) that slides to a newly tapped level, which saves straight away.
+ * Nothing is marked before the first check.
+ */
 function LevelPicker({
   name,
   current,
@@ -329,26 +346,41 @@ function LevelPicker({
   pendingPct: number | null;
   onPick: (pct: number) => void;
 }) {
+  const group = useRef<HTMLDivElement>(null);
+  const chosen = pendingPct ?? current;
+  const { style, ready } = useSlidingHighlight(group, chosen === null ? '' : String(chosen));
   return (
-    <div role="group" aria-label={`How much ${name} is left`} className="grid grid-cols-5 gap-1.5">
+    <div
+      ref={group}
+      role="group"
+      aria-label={`How much ${name} is left`}
+      aria-busy={pendingPct !== null || undefined}
+      className="relative isolate grid grid-cols-5 rounded-control bg-ground p-1 ring-1 ring-line-soft"
+    >
+      <span
+        aria-hidden
+        className={cx(
+          'pointer-events-none absolute top-0 left-0 -z-10 rounded-control-sm border bg-surface shadow-sm',
+          chosen === 0 ? 'border-rose-deep' : 'border-primary',
+          ready && 'transition-[transform,width,height,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        )}
+        style={style}
+      />
       {LEVEL_OPTIONS.map((o) => {
-        const on = pendingPct === null ? current === o.pct : pendingPct === o.pct;
+        const on = chosen === o.pct;
         return (
           <button
             key={o.pct}
             type="button"
+            data-option={String(o.pct)}
             aria-pressed={on}
             aria-label={`${name}: ${o.name}`}
             disabled={pendingPct !== null}
             onClick={() => onPick(o.pct)}
             className={cx(
-              'min-h-11 rounded-control-sm border text-sm font-semibold transition-colors disabled:cursor-progress',
-              on
-                ? o.pct === 0
-                  ? 'border-rose-deep bg-rose-tint text-rose-deep'
-                  : 'border-primary bg-primary text-primary-ink'
-                : 'border-line bg-surface text-ink hover:bg-ground',
-              pendingPct === o.pct && 'animate-pulse',
+              'min-h-10 rounded-control-sm text-sm font-semibold transition-colors duration-300 disabled:cursor-progress',
+              'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep',
+              on ? (o.pct === 0 ? 'text-rose-deep' : 'text-primary') : 'text-muted enabled:hover:text-ink',
             )}
           >
             {o.label}
