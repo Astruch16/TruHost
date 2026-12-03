@@ -46,7 +46,12 @@ describe('SuppliesCard areas', () => {
     expect(within(bathroom).getByRole('heading', { level: 3 })).toHaveTextContent('Bathroom 2 items');
     expect(within(kitchen).getByRole('heading', { level: 3 })).toHaveTextContent('Kitchen 1 item');
     expect(
-      within(bathroom).getByRole('heading', { level: 3 }).querySelector('svg[data-icon][aria-hidden]'),
+      within(bathroom)
+        .getByRole('heading', { level: 3 })
+        .querySelector('[data-toy-icon="rooms/bathroom"] img[aria-hidden]'),
+    ).not.toBeNull();
+    expect(
+      within(kitchen).getByRole('heading', { level: 3 }).querySelector('[data-toy-icon="rooms/kitchen"]'),
     ).not.toBeNull();
     // The line sits above every area but the first.
     expect(bathroom).toHaveClass('first-of-type:border-t-0');
