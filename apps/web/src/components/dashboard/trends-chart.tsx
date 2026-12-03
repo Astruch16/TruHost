@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { addMonths, monthLabel } from '../../lib/months';
+import { monotoneSegments } from '../../lib/curves';
 import { useTweened } from '../../lib/motion';
 import {
   bestMonth,
@@ -377,7 +378,13 @@ function LineChart({
   onPick: (month: string) => void;
 }) {
   const m = trendMetric(metric);
-  const [hover, setHover] = useState<string | null>(null);
+  const [hover, setHoverMonth] = useState<string | null>(null);
+  // The last month hovered: the marker and tooltip stay there while they fade out, and glide on from there.
+  const [lastHover, setLastHover] = useState<string | null>(null);
+  const setHover = (month: string | null) => {
+    setHoverMonth(month);
+    if (month) setLastHover(month);
+  };
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   // The year's months from the first with figures (the properties' start, if it's this year), not empty ones before it.
   const start = year.since?.startsWith(`${year.year}-`) ? year.since.slice(0, 7) : null;
@@ -400,23 +407,32 @@ function LineChart({
   );
   const gridKey = `${metric}-${year.year}-${scale.max}-${scale.step}`;
 
-  // Line segments between neighbouring months that both have a figure; the wash under each finished stretch.
-  const segments = slots.slice(1).flatMap((s, j) => {
-    const a = ys[j];
-    const b = ys[j + 1];
-    if (a == null || b == null) return [];
-    return [{ key: s.month, d: `M${x(j)} ${a} L${x(j + 1)} ${b}`, faint: s.row?.period === 'UPCOMING' }];
+  // The line: one smooth curve through each unbroken stretch of months with a figure (a monotone curve, so it never
+  // swings past a month's value or below $0), drawn a gap at a time so months still to come can be paler. Under each
+  // finished stretch, a wash down to $0.
+  const points = slots.map((s, i) =>
+    ys[i] == null ? null : { x: x(i), y: ys[i]!, upcoming: s.row?.period === 'UPCOMING' },
+  );
+  const stretches: { i: number; x: number; y: number; upcoming: boolean }[][] = [];
+  points.forEach((p, i) => {
+    if (!p) return stretches.push([]);
+    if (stretches.length === 0) stretches.push([]);
+    stretches.at(-1)!.push({ i, ...p });
   });
-  const runs: { i: number; at: number }[][] = [];
-  slots.forEach((s, i) => {
-    const at = ys[i];
-    if (at == null || s.row?.period === 'UPCOMING') return runs.push([]);
-    if (runs.length === 0) runs.push([]);
-    runs.at(-1)!.push({ i, at });
+  const segments = stretches.flatMap((run) => {
+    const curve = monotoneSegments(run);
+    return curve.map((c, j) => ({
+      key: slots[run[j + 1]!.i]!.month,
+      d: `M${run[j]!.x} ${run[j]!.y} ${c}`,
+      faint: run[j + 1]!.upcoming,
+    }));
   });
-  const washes = runs
-    .filter((r) => r.length > 1)
-    .map((r) => `M${x(r[0]!.i)} ${zero} ${r.map((p) => `L${x(p.i)} ${p.at}`).join(' ')} L${x(r.at(-1)!.i)} ${zero} Z`);
+  const washes = stretches.flatMap((run) => {
+    const done = run.filter((p) => !p.upcoming);
+    if (done.length < 2) return [];
+    const curve = monotoneSegments(run).slice(0, done.length - 1);
+    return [`M${done[0]!.x} ${zero} L${done[0]!.x} ${done[0]!.y} ${curve.join(' ')} L${done.at(-1)!.x} ${zero} Z`];
+  });
 
   const withFigures = slots.filter((s) => s.row);
   const onKey = (e: KeyboardEvent, month: string) => {
@@ -437,7 +453,12 @@ function LineChart({
     buttons.current.get(to.month)?.focus();
   };
   const focusable = selected ?? withFigures.at(-1)?.month;
-  const hovered = slots.find((s) => s.month === hover);
+  // The marker, hairline and tooltip sit on the hovered month, or the last one while they fade out.
+  const markerAt = slots.findIndex((s) => s.month === (hover ?? lastHover));
+  const marker = markerAt >= 0 && slots[markerAt]!.row && ys[markerAt] != null ? slots[markerAt]! : null;
+  const showMarker = hover !== null && marker !== null;
+  // Glides between months rather than jumping (instant under reduced motion, by the global rule).
+  const glide = 'transition-[left,top,opacity,transform] duration-200 ease-out';
   const hasUpcoming = year.months.some((x) => x.period === 'UPCOMING');
 
   return (
@@ -475,11 +496,11 @@ function LineChart({
               style={{ left: `${x(slots.findIndex((s) => s.month === selected))}%` }}
             />
           )}
-          {hovered && hovered.month !== selected && (
+          {marker && (
             <span
               aria-hidden
-              className="absolute inset-y-0 w-px -translate-x-1/2 bg-ink/15 transition-[left] duration-150 ease-out"
-              style={{ left: `${x(slots.indexOf(hovered))}%` }}
+              className={cx('absolute inset-y-0 w-px -translate-x-1/2 bg-ink/15', glide)}
+              style={{ left: `${x(markerAt)}%`, opacity: showMarker && marker.month !== selected ? 1 : 0 }}
             />
           )}
           <svg
@@ -505,50 +526,45 @@ function LineChart({
               />
             ))}
           </svg>
-          {/* Dots, ringed in the surface colour so they read where they sit on the line */}
-          {slots.map((s, i) =>
-            ys[i] == null ? null : (
+          {/* No dots on the line: one marker on the hovered (or focused) month, ringed in the surface colour, and its
+              figure above it. Both glide from month to month and fade in and out. */}
+          {marker && (
+            <>
               <span
-                key={s.month}
                 aria-hidden
-                className={cx(
-                  'absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface transition-[width,height,background-color] duration-300',
-                  s.month === selected ? 'size-3.5' : s.month === hover ? 'size-3' : 'size-2',
-                )}
+                className={cx('absolute size-3 rounded-full ring-2 ring-surface', glide)}
                 style={{
-                  left: `${x(i)}%`,
-                  top: `${ys[i]}%`,
+                  left: `${x(markerAt)}%`,
+                  top: `${ys[markerAt]}%`,
                   background: m.color,
-                  opacity: s.row?.period === 'UPCOMING' ? 0.5 : 1,
+                  opacity: showMarker ? 1 : 0,
+                  transform: `translate(-50%, -50%) scale(${showMarker ? 1 : 0.5})`,
                 }}
               />
-            ),
-          )}
-          {/* Hover tooltip, above the hovered month's dot */}
-          {hovered && hovered.row && (
-            <span
-              aria-hidden
-              className={cx(
-                'pointer-events-none absolute z-10 -translate-y-full rounded-control bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg',
-                x(slots.indexOf(hovered)) > 75
-                  ? '-translate-x-full'
-                  : x(slots.indexOf(hovered)) < 25
-                    ? ''
-                    : '-translate-x-1/2',
-              )}
-              style={{
-                left: `${x(slots.indexOf(hovered))}%`,
-                top: `calc(${ys[slots.indexOf(hovered)] ?? zero}% - 10px)`,
-              }}
-            >
-              <span className="font-semibold">{monthLabel(hovered.month)}</span>
-              <span className="figure block">
-                {hovered.value === null ? '—' : m.format(hovered.value)}
-                {periodNote(hovered.row.period) && (
-                  <span className="text-white/70"> {periodNote(hovered.row.period)}</span>
+              <span
+                aria-hidden
+                className={cx(
+                  'pointer-events-none absolute z-10 rounded-control bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg',
+                  glide,
                 )}
+                style={{
+                  left: `${x(markerAt)}%`,
+                  top: `calc(${ys[markerAt]}% - 12px)`,
+                  opacity: showMarker ? 1 : 0,
+                  // Anchored from its left edge at the first month to its right edge at the last, so it slides
+                  // smoothly and never runs off the chart.
+                  transform: `translate(-${x(markerAt)}%, -100%) translateY(${showMarker ? 0 : 4}px)`,
+                }}
+              >
+                <span className="font-semibold">{monthLabel(marker.month)}</span>
+                <span className="figure block">
+                  {marker.value === null ? '—' : m.format(marker.value)}
+                  {marker.row && periodNote(marker.row.period) && (
+                    <span className="text-white/70"> {periodNote(marker.row.period)}</span>
+                  )}
+                </span>
               </span>
-            </span>
+            </>
           )}
           {!hasFigures(year.months) && (
             <p className="absolute inset-x-0 top-1/3 text-center text-sm font-semibold text-muted">
@@ -557,7 +573,7 @@ function LineChart({
                 : `No stays in ${year.year}`}
             </p>
           )}
-          {/* One column per month: the hit target, much bigger than the dot */}
+          {/* One column per month: the hit target, the whole height of the chart */}
           <div role="group" aria-label={`${m.label} by month`} className="absolute inset-0 flex">
             {slots.map((s) =>
               s.row ? (
