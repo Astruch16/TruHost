@@ -23,6 +23,8 @@ describe('toy icons', () => {
       'details/business-licence',
       'details/cleaning-fee',
       'details/cleaner-pay',
+      'checklist/supply-alert-low',
+      'checklist/supply-alert-out',
     ];
     const named = [...Object.values(ROOM_TOY_ICON), ...Object.values(CATEGORY_TOY_ICON), ...details];
     for (const name of named) {
@@ -30,7 +32,7 @@ describe('toy icons', () => {
       expect(src).toBeTruthy();
       expect(srcSet).not.toContain('undefined');
     }
-    // 39 icons (9 empty states, 13 rooms, 9 categories, 8 property details), three sizes each.
-    expect(TOY_ICON_FILES).toHaveLength(39 * 3);
+    // 41 icons (9 empty states, 13 rooms, 9 categories, 8 property details, 2 supply alerts), three sizes each.
+    expect(TOY_ICON_FILES).toHaveLength(41 * 3);
   });
 });
