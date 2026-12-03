@@ -8,6 +8,14 @@ import type { ExpenseCategory, RoomType } from '@truhost/shared';
  * Everything else small, inline, tinted or on navy keeps the v3 line icons (lib/icon-files.ts).
  */
 export type ToyIconName =
+  | 'details/address'
+  | 'details/business-licence'
+  | 'details/check-in-out'
+  | 'details/cleaner-pay'
+  | 'details/cleaning-fee'
+  | 'details/layout'
+  | 'details/listings'
+  | 'details/str-registration'
   | 'empty-states/all-clear'
   | 'empty-states/damage'
   | 'empty-states/no-bookings'
