@@ -94,6 +94,15 @@ describe('Your month', () => {
     expect(within(statement).getByText('−$528.00')).toBeInTheDocument();
     expect(within(statement).getByText('−$64.20')).toBeInTheDocument();
     expect(within(statement).getByText('You keep 75%')).toBeInTheDocument();
+    // Each deduction's share of gross sits under its amount.
+    expect(within(statement).getByText('22% of gross')).toBeInTheDocument();
+    expect(within(statement).getByText('3% of gross')).toBeInTheDocument();
+    // The 3D icons: piggy bank, coins and wallet, receipt.
+    expect([...statement.querySelectorAll('[data-toy-icon]')].map((e) => e.getAttribute('data-toy-icon'))).toEqual([
+      'empty-states/revenue',
+      'details/cleaner-pay',
+      'empty-states/no-receipts',
+    ]);
   });
 
   it('says there’s no fee on an own property, and no expenses, in words', async () => {
@@ -109,6 +118,7 @@ describe('Your month', () => {
     const statement = await screen.findByRole('region', { name: 'Where it went' });
     expect(within(statement).getByText('Own property · no fee')).toBeInTheDocument();
     expect(within(statement).getByText('No fee')).toBeInTheDocument();
+    expect(statement.querySelector('[data-toy-icon="rooms/entry"]')).toBeInTheDocument();
     expect(within(statement).getByText('None this month')).toBeInTheDocument();
     expect(within(statement).getByText('You keep 100%')).toBeInTheDocument();
     // Nothing reads "−$0.00".
