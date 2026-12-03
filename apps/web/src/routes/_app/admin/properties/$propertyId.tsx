@@ -98,7 +98,8 @@ function AdminProperty() {
         onDeleted={() => void navigate({ to: '/admin/properties', replace: true })}
       />
       <div className="flex flex-col gap-6">
-        <div className="grid items-start gap-6 @[68.75rem]/content:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Side by side, both cards end level: the cover photo grows to Details' height, however much it holds. */}
+        <div className="grid gap-6 @[68.75rem]/content:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <CoverPhotoCard property={p} sceneIndex={sceneIndex} />
           <PropertyDetailsCard property={p} onEdit={() => setEditing(true)} />
         </div>
