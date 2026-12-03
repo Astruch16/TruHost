@@ -552,7 +552,6 @@ function ViewSwitch({ value, onChange }: { value: KpiView; onChange: (view: KpiV
   return (
     <PillTabs
       label="Show"
-      variant="switch"
       value={value}
       onChange={onChange}
       options={[

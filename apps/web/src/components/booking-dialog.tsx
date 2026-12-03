@@ -136,16 +136,7 @@ export function BookingDialog({
       description={withDetails ? undefined : PAYOUT_HINT}
       size="lg"
     >
-      {withDetails && (
-        <PillTabs
-          label="View"
-          variant="switch"
-          options={VIEWS}
-          value={view}
-          onChange={setView}
-          className="mb-5 w-fit"
-        />
-      )}
+      {withDetails && <PillTabs label="View" options={VIEWS} value={view} onChange={setView} className="mb-5 w-fit" />}
       {/* The new view fades in while the dialog's height glides to fit it (both instant under reduced motion). */}
       <AnimatedHeight>
         <div key={view} className={cx(withDetails && 'animate-view-in')}>

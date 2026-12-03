@@ -67,9 +67,7 @@ export function ComingUp({
   };
   const actions = (
     <div className="flex flex-wrap items-center gap-3">
-      {showProperty && items.length > 0 && (
-        <PillTabs label="Sort" variant="switch" options={SORTS} value={sort} onChange={choose} />
-      )}
+      {showProperty && items.length > 0 && <PillTabs label="Sort" options={SORTS} value={sort} onChange={choose} />}
       <CalendarLink className="text-sm font-semibold text-primary link-underline">Full calendar</CalendarLink>
     </div>
   );
