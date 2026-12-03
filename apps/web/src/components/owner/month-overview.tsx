@@ -228,7 +228,7 @@ function Breakdown({ f }: { f: MonthFigures }) {
 }
 
 /** The bar's colours, shared with each line's dot so the two read together. */
-const SEGMENT = { net: 'bg-primary', fee: 'bg-lavender-deep', expenses: 'bg-amber-deep' } as const;
+const SEGMENT = { net: 'bg-primary', fee: 'bg-lavender-deep', expenses: 'bg-rose-mid' } as const;
 
 /**
  * One line of the breakdown: its 3D icon on a small tile, what it is (with its bar colour and a short note), and the
