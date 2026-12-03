@@ -1,89 +1,157 @@
 import type { ReactNode } from 'react';
-import { ExternalLink, Pencil } from 'lucide-react';
+import {
+  BadgeCheck,
+  BedDouble,
+  Clock,
+  ExternalLink,
+  Globe,
+  HandCoins,
+  MapPin,
+  Pencil,
+  ScrollText,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Property } from '@truhost/shared';
+import { cx } from '../lib/cx';
 import { formatCents } from '../lib/money';
 import { layoutSummary } from '../lib/property-values';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+const notSet = <span className="font-normal text-muted">Not set</span>;
+
+/** One detail as a small tile: an icon, a small caps label, and the value under it. `wide` spans both columns. */
+function Detail({
+  icon: Icon,
+  label,
+  wide = false,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="min-w-0 text-sm text-ink">{children}</dd>
+    <div
+      className={cx(
+        'flex min-w-0 items-start gap-3 rounded-inner bg-ground/70 p-3.5 ring-1 ring-line-soft',
+        wide && '@md:col-span-2',
+      )}
+    >
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-sky-deep ring-1 ring-line-soft"
+      >
+        <Icon className="size-4" />
+      </span>
+      <div className="min-w-0">
+        <dt className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">{label}</dt>
+        <dd className="mt-1 text-sm font-medium text-pretty break-words text-ink">{children}</dd>
+      </div>
     </div>
   );
 }
 
-const notSet = <span className="text-muted">Not set</span>;
+/** A titled group of details, two tiles across when the card is wide enough (the address and listings span both). */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h3 className="mb-2.5 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{title}</h3>
+      <dl className="grid gap-2.5 @md:grid-cols-2">{children}</dl>
+    </section>
+  );
+}
 
-/** A property's details at a glance, with Edit opening the full form. */
+/**
+ * A property's details at a glance, with Edit opening the full form: the description as a lead line, then three
+ * titled groups of tiles (the property; listings and licences; cleaning, for admins). Anything missing says "Not set".
+ */
 export function PropertyDetailsCard({ property: p, onEdit }: { property: Property; onEdit: () => void }) {
   const listings = [
     { name: 'Airbnb', url: p.airbnbUrl },
     { name: 'VRBO', url: p.vrboUrl },
     { name: 'Booking.com', url: p.bookingComUrl },
   ].flatMap((l) => (l.url ? [{ name: l.name, url: l.url }] : []));
+  const cleaning = p.standardCleaningFeeCents !== undefined || p.defaultCleanerPayCents !== undefined;
 
   return (
     <Card
       title="Details"
       actions={
-        <Button variant="secondary" size="sm" onClick={onEdit}>
+        <Button size="sm" onClick={onEdit}>
           <Pencil aria-hidden className="size-4" /> Edit details
         </Button>
       }
     >
-      <dl className="divide-y divide-line-soft">
-        {p.description && <Row label="Description">{p.description}</Row>}
-        <Row label="Address">
-          {p.addressLine1}
-          {p.addressLine2 && `, ${p.addressLine2}`}
-          <br />
-          {p.city}, {p.province} {p.postalCode}
-        </Row>
-        <Row label="Layout">{layoutSummary(p) ?? notSet}</Row>
-        <Row label="Check-in / out">
-          <span className="figure">
-            {p.checkInTime} / {p.checkOutTime}
-          </span>
-        </Row>
-        <Row label="Listings">
-          {listings.length === 0 ? (
-            notSet
-          ) : (
-            <span className="flex flex-wrap gap-x-4 gap-y-1">
-              {listings.map(({ name, url }) => (
-                <a
-                  key={name}
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1 font-semibold text-sky-deep link-underline"
-                >
-                  {name}
-                  <ExternalLink aria-hidden className="size-3.5" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              ))}
+      <div className="@container flex flex-col gap-6">
+        {p.description && <p className="text-sm text-pretty text-ink/80">{p.description}</p>}
+        <Group title="The property">
+          <Detail icon={MapPin} label="Address" wide>
+            {p.addressLine1}
+            {p.addressLine2 && `, ${p.addressLine2}`}
+            <br />
+            <span className="font-normal text-muted">
+              {p.city}, {p.province} {p.postalCode}
             </span>
-          )}
-        </Row>
-        <Row label="BC STR registration">{p.provincialRegistrationNumber ?? notSet}</Row>
-        <Row label="Business licence">{p.businessLicenceNumber ?? notSet}</Row>
-        {p.standardCleaningFeeCents !== undefined && (
-          <Row label="Cleaning fee">
-            <span className="figure">{formatCents(p.standardCleaningFeeCents)}</span>
-            <span className="text-muted"> charged to guests</span>
-          </Row>
+          </Detail>
+          <Detail icon={BedDouble} label="Layout">
+            {layoutSummary(p) ?? notSet}
+          </Detail>
+          <Detail icon={Clock} label="Check-in / out">
+            <span className="figure">
+              <span className="font-normal text-muted">In</span> {p.checkInTime}
+              <span className="font-normal text-muted"> · Out</span> {p.checkOutTime}
+            </span>
+          </Detail>
+        </Group>
+        <Group title="Listings & licences">
+          <Detail icon={Globe} label="Listings" wide>
+            {listings.length === 0 ? (
+              notSet
+            ) : (
+              <span className="flex flex-wrap gap-x-4 gap-y-1">
+                {listings.map(({ name, url }) => (
+                  <a
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1 font-semibold text-sky-deep link-underline"
+                  >
+                    {name}
+                    <ExternalLink aria-hidden className="size-3.5" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ))}
+              </span>
+            )}
+          </Detail>
+          <Detail icon={BadgeCheck} label="BC STR registration">
+            {p.provincialRegistrationNumber ?? notSet}
+          </Detail>
+          <Detail icon={ScrollText} label="Business licence">
+            {p.businessLicenceNumber ?? notSet}
+          </Detail>
+        </Group>
+        {cleaning && (
+          <Group title="Cleaning">
+            {p.standardCleaningFeeCents !== undefined && (
+              <Detail icon={Sparkles} label="Cleaning fee">
+                <span className="figure">{formatCents(p.standardCleaningFeeCents)}</span>
+                <span className="font-normal text-muted"> charged to guests</span>
+              </Detail>
+            )}
+            {p.defaultCleanerPayCents !== undefined && (
+              <Detail icon={HandCoins} label="Cleaner pay">
+                <span className="figure">{formatCents(p.defaultCleanerPayCents)}</span>
+                <span className="font-normal text-muted"> per clean</span>
+              </Detail>
+            )}
+          </Group>
         )}
-        {p.defaultCleanerPayCents !== undefined && (
-          <Row label="Cleaner pay">
-            <span className="figure">{formatCents(p.defaultCleanerPayCents)}</span>
-            <span className="text-muted"> per clean</span>
-          </Row>
-        )}
-      </dl>
+      </div>
     </Card>
   );
 }
