@@ -10124,6 +10124,8 @@ export interface operations {
             through: string;
             /** Format: date */
             today: string;
+            /** Format: date */
+            since: string | null;
             months: {
               grossCents: number;
               managementFeeCents: number;

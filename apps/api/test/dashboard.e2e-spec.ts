@@ -276,6 +276,11 @@ describe('admin dashboard', () => {
 
   describe('year to date', () => {
     const year = (query: string) => t.as('admin').get(`/v1/dashboard/year?${query}`).expect(200);
+    /** When the fixture's properties were added (they're created at the real time the test runs). */
+    const added = (iso: string, ids = [w.propertyA.id, w.propertyB.id]) =>
+      t.prisma.property.updateMany({ where: { id: { in: ids } }, data: { createdAt: new Date(iso) } });
+    // Unless a test says otherwise, both were added well before 2026, so the year runs from January.
+    beforeEach(() => added('2025-06-01T19:00:00Z'));
 
     it('adds up January through the chosen month, recombining rates from their parts', async () => {
       // On top of the fixture's two November stays: an October stay at A (TruPlan 22%), $600 payout, $90 cleaning.
@@ -344,6 +349,39 @@ describe('admin dashboard', () => {
         .as('admin')
         .get('/v1/dashboard/year?through=2026-11&propertyId=0192f5e0-0000-7000-8000-00000000dead')
         .expect(404);
+    });
+
+    it('starts when the properties were added, or at their first booking or expense if that came first', async () => {
+      // Added in mid-September (Vancouver time); the fixture's stays and expenses are all in November.
+      await added('2026-09-15T19:00:00Z');
+      const sept = await year('through=2026-11');
+      expect(sept.body.since).toBe('2026-09-15');
+      expect(sept.body.months.map((m: { month: string }) => m.month)).toEqual(['2026-09', '2026-10', '2026-11']);
+      // Only the months shown count: nights available from September 1 (91 days), at two properties.
+      expect(sept.body.totals).toMatchObject({ grossCents: 102_000, availableNights: 182 });
+
+      // A July stay entered afterwards (history from before the property was added) moves the start back to it.
+      await book({
+        checkInDate: '2026-07-03',
+        checkOutDate: '2026-07-05',
+        payoutCents: 40_000,
+        guestCleaningFeeCents: 5_000,
+      });
+      const july = await year('through=2026-11');
+      expect(july.body.since).toBe('2026-07-03');
+      expect(july.body.months[0]).toMatchObject({ month: '2026-07', grossCents: 35_000 });
+      expect(july.body.months).toHaveLength(5);
+
+      // Each property starts on its own: B has nothing before its September start.
+      const b = await year(`through=2026-11&propertyId=${w.propertyB.id}`);
+      expect(b.body.since).toBe('2026-09-15');
+      expect(b.body.months[0].month).toBe('2026-09');
+
+      // A year (or a span) wholly before the start has no months, and nothing to add up.
+      const before = await year('through=2025-12');
+      expect(before.body.months).toEqual([]);
+      expect(before.body.totals).toMatchObject({ grossCents: 0, nightsBooked: 0, availableNights: 0 });
+      expect((await year('through=2026-06')).body.months).toEqual([]);
     });
   });
 

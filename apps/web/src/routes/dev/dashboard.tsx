@@ -475,25 +475,31 @@ const span = (rows: RawMonth[]) => {
   };
 };
 
-/** January through `through` of a fixture year, judged against the preview's today (6 October 2026). */
+/** When the preview's properties' figures start (the API's `since`): June 2024, so 2024 charts from June. */
+const PREVIEW_SINCE = '2024-06-03';
+
+/**
+ * January (or June, in 2024) through `through` of a fixture year, judged against the preview's today (6 October
+ * 2026), as the API leaves out the months before the properties' start.
+ */
 function fixtureYear(year: number, through: string): DashboardYear {
   const today = '2026-10-06';
-  const raw = (RAW_BY_YEAR[year] ?? Array.from({ length: 12 }, () => EMPTY_MONTH)).slice(
-    0,
-    Number(through.slice(5, 7)),
-  );
+  const raw = (RAW_BY_YEAR[year] ?? Array.from({ length: 12 }, () => EMPTY_MONTH))
+    .slice(0, Number(through.slice(5, 7)))
+    .map((r, i) => ({ r, month: `${year}-${String(i + 1).padStart(2, '0')}` }))
+    .filter(({ month }) => month >= PREVIEW_SINCE.slice(0, 7));
   return {
     year,
     through,
     today,
-    months: raw.map((r, i) => {
-      const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+    since: PREVIEW_SINCE,
+    months: raw.map(({ r, month }) => {
       const now = today.slice(0, 7);
       const period: DashboardYear['months'][number]['period'] =
         month < now ? 'COMPLETE' : month === now ? 'MONTH_TO_DATE' : 'UPCOMING';
       return { month, period, ...span([r]) };
     }),
-    totals: span(raw),
+    totals: span(raw.map(({ r }) => r)),
   };
 }
 
