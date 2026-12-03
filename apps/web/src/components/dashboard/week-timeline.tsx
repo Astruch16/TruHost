@@ -12,7 +12,7 @@ import { CleanMark } from './clean-mark';
 /** A bar's height, the gap between lanes, and the room under them for clean markers. */
 const BAR_H = 26;
 const LANE_GAP = 4;
-const MARKS_H = 18;
+const MARKS_H = 26;
 
 const weekday = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-CA', { weekday: 'short', timeZone: 'UTC' });
@@ -159,7 +159,7 @@ export function WeekTimeline({
                       className="absolute -translate-x-1/2"
                       style={{ left: pos(d + 0.5), bottom: 2 }}
                     >
-                      <CleanMark />
+                      <CleanMark size="sm" />
                       <span className="sr-only">Clean, {dayLabel(days[d]!)}</span>
                     </li>
                   ))}
