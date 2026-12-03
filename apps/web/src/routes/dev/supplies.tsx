@@ -252,6 +252,40 @@ const NOTIFICATIONS: Notification[] = [
     readAt: '2026-10-12T10:00:00.000Z',
     createdAt: new Date(Date.now() - 26 * 3_600_000).toISOString(),
   },
+  // Other kinds keep their line icons, for comparison.
+  {
+    id: 'n4',
+    kind: 'DAMAGE_REPORTED',
+    title: 'Damage reported',
+    body: 'Cedar Cabin · Cracked mirror in the bathroom',
+    property: { id: 'cedar', name: 'Cedar Cabin' },
+    entityType: 'DamageReport',
+    entityId: 'd1',
+    readAt: '2026-10-12T10:00:00.000Z',
+    createdAt: new Date(Date.now() - 30 * 3_600_000).toISOString(),
+  },
+  {
+    id: 'n5',
+    kind: 'CLEAN_COMPLETED',
+    title: 'Clean complete',
+    body: 'Seaside Loft · Alex finished the turnover',
+    property: { id: 'loft', name: 'Seaside Loft' },
+    entityType: 'Clean',
+    entityId: 'c1',
+    readAt: '2026-10-12T10:00:00.000Z',
+    createdAt: new Date(Date.now() - 50 * 3_600_000).toISOString(),
+  },
+  {
+    id: 'n6',
+    kind: 'TIME_OFF_REQUESTED',
+    title: 'Time off requested',
+    body: 'Alex · Nov 10 to Nov 14',
+    property: null,
+    entityType: 'TimeOff',
+    entityId: 't1',
+    readAt: '2026-10-12T10:00:00.000Z',
+    createdAt: new Date(Date.now() - 72 * 3_600_000).toISOString(),
+  },
 ];
 
 function Restock() {

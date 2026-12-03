@@ -144,15 +144,19 @@ export function NotificationsBell({
                       !n.readAt && 'bg-blue-tint/25',
                     )}
                   >
-                    {n.kind === 'DAMAGE_REPORTED' ? (
-                      <DamageAlertIcon size={20} className="mt-0.5 shrink-0" />
-                    ) : n.kind === 'CLEAN_COMPLETED' || n.kind === 'CLEAN_BOOKED' ? (
-                      <CleanDoneIcon size={20} className="mt-0.5 shrink-0" />
-                    ) : n.kind === 'TIME_OFF_REQUESTED' ? (
-                      <TimeOffIcon size={20} className="mt-0.5 shrink-0" />
-                    ) : (
-                      <SupplyAlertIcon out={n.kind === 'SUPPLY_OUT'} size={20} className="mt-0.5 shrink-0" />
-                    )}
+                    {/* Supply alerts: a 3D icon on its tile. The rest: line icons, centred in the same width so
+                        every title starts at the same place. */}
+                    <span className="flex w-[2.875rem] shrink-0 justify-center" data-kind-icon={n.kind}>
+                      {n.kind === 'SUPPLY_LOW' || n.kind === 'SUPPLY_OUT' ? (
+                        <SupplyAlertIcon out={n.kind === 'SUPPLY_OUT'} size={32} />
+                      ) : n.kind === 'DAMAGE_REPORTED' ? (
+                        <DamageAlertIcon size={20} className="mt-0.5 shrink-0" />
+                      ) : n.kind === 'TIME_OFF_REQUESTED' ? (
+                        <TimeOffIcon size={20} className="mt-0.5 shrink-0" />
+                      ) : (
+                        <CleanDoneIcon size={20} className="mt-0.5 shrink-0" />
+                      )}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className={cx('block text-sm text-ink', n.readAt ? 'font-medium' : 'font-semibold')}>
                         {n.title}
