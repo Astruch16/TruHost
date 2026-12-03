@@ -113,15 +113,17 @@ export function MonthCalendar({
                     : {})}
                   title={description}
                   className={cx(
-                    'absolute flex items-center overflow-hidden px-2 text-left text-xs font-semibold whitespace-nowrap',
+                    'absolute flex items-center overflow-hidden text-left text-xs font-semibold whitespace-nowrap',
                     style.bar,
-                    // Outlined in a darker shade; a bar carrying on into another week is left open at that end.
-                    'border-y',
+                    // A soft pill raised off the grid: outlined in a darker shade, with a shadow in its own colour. A bar
+                    // carrying on into another week is left open (square, no outline) at that end.
+                    'border-y shadow-md',
                     style.edge,
-                    seg.continuesBefore ? 'rounded-l-none border-l-0' : 'rounded-l-md border-l',
-                    seg.continuesAfter ? 'rounded-r-none border-r-0' : 'rounded-r-md border-r',
+                    style.glow,
+                    seg.continuesBefore ? 'rounded-l-none border-l-0 pl-2' : 'rounded-l-full border-l pl-2.5',
+                    seg.continuesAfter ? 'rounded-r-none border-r-0 pr-2' : 'rounded-r-full border-r pr-2.5',
                     onSelect &&
-                      'cursor-pointer transition-[filter,box-shadow] hover:shadow-[0_2px_6px_rgb(0_0_0/0.12)] hover:brightness-[0.97] focus-visible:z-10',
+                      'cursor-pointer transition-[translate,box-shadow,filter] duration-200 ease-out hover:-translate-y-px hover:shadow-lg hover:brightness-[0.98] focus-visible:z-10 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
                   )}
                   style={{
                     left: `calc(${(from / 7) * 100}% + ${insetStart}px)`,
@@ -130,7 +132,12 @@ export function MonthCalendar({
                     height: BAR_H,
                   }}
                 >
-                  <span className="min-w-0 truncate">{showLabel ? label : ''}</span>
+                  {/* The sheen: lighter at the top, a touch deeper along the bottom edge. */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]"
+                  />
+                  <span className="relative min-w-0 truncate">{showLabel ? label : ''}</span>
                 </Bar>
               );
             })}
@@ -165,7 +172,7 @@ export function CalendarLegend({
     <ul aria-label="Calendar key" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-bold text-ink">
       {styles.map((s) => (
         <li key={s.key} className="flex items-center gap-1.5">
-          <span aria-hidden className={cx('h-2.5 w-5 rounded-sm', s.swatch)} /> {s.label}
+          <span aria-hidden className={cx('h-2.5 w-5 rounded-full', s.swatch)} /> {s.label}
         </li>
       ))}
       {cleans && (
