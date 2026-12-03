@@ -3,8 +3,8 @@ import { Pill } from './ui/pill';
 
 /**
  * One line of a money breakdown, read like a statement: its illustration, what it is (with a short note), and the
- * amount, or a word when there's nothing ("None", "No fee") instead of "−$0.00". Used on the owner property page and
- * the dashboard. Render inside a <dl>.
+ * amount, or a word when there's nothing ("None", "No fee") instead of "−$0.00". Used on statements and the
+ * dashboard. Render inside a <dl>.
  */
 export function StatementLine({
   icon,
