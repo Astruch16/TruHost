@@ -126,7 +126,7 @@ export function DashboardView({
   onAddProperty: () => void;
   kpiView?: KpiView;
   onKpiViewChange?: (view: KpiView) => void;
-  /** January through `month` (GET /v1/dashboard/year); undefined while loading or not asked for. */
+  /** January (or the properties' start) through `month` (GET /v1/dashboard/year); undefined while loading or not asked for. */
   year?: DashboardYear;
   /** Loads another year, for stepping back through the trend. */
   yearQuery: YearQuery;
@@ -188,7 +188,8 @@ export function DashboardView({
                       : d?.period === 'UPCOMING'
                         ? 'Booked so far'
                         : monthLabel(month)
-                    : `Jan – ${shortMonthName(month)} ${month.slice(0, 4)}`}
+                    : // From January, or from the month the figures start (the API's year leaves out earlier months).
+                      `${year?.months[0] ? shortMonthName(year.months[0].month) : 'Jan'} – ${shortMonthName(month)} ${month.slice(0, 4)}`}
                 </p>
               </div>
               {/* The height glides between views (four cards, a chart, a table) instead of the page jumping. */}

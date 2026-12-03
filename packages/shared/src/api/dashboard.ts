@@ -160,7 +160,16 @@ export const dashboardYear = z.object({
   year: z.number().int(),
   through: month,
   today: isoDate,
-  /** January through `through`, each with whether it has ended, is under way, or is still to come. */
+  /**
+   * The first day there's anything to show: the earliest, across the properties in scope, of the day each was added
+   * and its first booking or expense (so history entered afterwards still shows). Months before it are left out.
+   * Null with no properties.
+   */
+  since: isoDate.nullable(),
+  /**
+   * January (or the month of `since`, if later) through `through`, each with whether it has ended, is under way, or
+   * is still to come. Empty when the whole span is before `since`.
+   */
   months: z.array(spanFigures.extend({ month, period: DashboardPeriod })),
   /** The months above, together: year to date. */
   totals: spanFigures,

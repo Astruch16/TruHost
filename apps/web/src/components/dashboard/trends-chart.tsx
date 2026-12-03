@@ -61,7 +61,8 @@ export function TrendsChart({
   const months = view?.months ?? [];
   const selected = months.find((x) => x.month === picked) ?? months.at(-1);
   const lastYear = Math.max(current.year, Number(current.today.slice(0, 4)));
-  const canPrevYear = data !== undefined && hasFigures(data.months);
+  // Years before the properties' figures start (the API's `since`) aren't offered: they'd only be empty.
+  const canPrevYear = data?.since != null && Number(data.since.slice(0, 4)) < shownYear;
   const canNextYear = shownYear < lastYear;
   // Fetch the year before ahead of time, so stepping back is usually instant.
   const qc = useQueryClient();
@@ -80,7 +81,7 @@ export function TrendsChart({
       setPicked(to);
     } else if (months.some((x) => x.month === to)) setPicked(to);
   };
-  const atStart = selected?.month.endsWith('-01') ? !canPrevYear : !selected;
+  const atStart = !selected || (selected.month === months[0]?.month && !canPrevYear);
   const atEnd =
     !selected || (selected.month === months.at(-1)?.month && (!selected.month.endsWith('-12') || !canNextYear));
 
@@ -171,7 +172,9 @@ function Readout({
   metric: TrendMetric;
 }) {
   const m = trendMetric(metric);
-  if (!data || !selected) return <Skeleton className="h-16 w-56 rounded-inner" />;
+  if (!data) return <Skeleton className="h-16 w-56 rounded-inner" />;
+  // A span wholly before the properties' start has no months to show.
+  if (!selected) return <p className="text-sm text-muted">No figures for {data.year}</p>;
   const value = m.value(selected);
   const before = data.months.find((x) => x.month === addMonths(selected.month, -1));
   const beforeValue = before ? m.value(before) : null;
@@ -376,14 +379,18 @@ function LineChart({
   const m = trendMetric(metric);
   const [hover, setHover] = useState<string | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const slots = yearMonths(year.year).map((month) => {
-    const row = year.months.find((x) => x.month === month);
-    return { month, row, value: row ? m.value(row) : null };
-  });
+  // The year's months from the first with figures (the properties' start, if it's this year), not empty ones before it.
+  const start = year.since?.startsWith(`${year.year}-`) ? year.since.slice(0, 7) : null;
+  const slots = yearMonths(year.year)
+    .filter((month) => !start || month >= start)
+    .map((month) => {
+      const row = year.months.find((x) => x.month === month);
+      return { month, row, value: row ? m.value(row) : null };
+    });
   const scale = niceScale(slots.map((s) => s.value ?? 0));
   const range = scale.max - scale.min;
   const y = (v: number) => ((scale.max - v) / range) * 100; // % from the top
-  const x = (i: number) => ((i + 0.5) / 12) * 100; // % from the left, the column's middle
+  const x = (i: number) => ((i + 0.5) / slots.length) * 100; // % from the left, the column's middle
   const ticks = Array.from({ length: Math.round(range / scale.step) + 1 }, (_, i) => scale.max - i * scale.step);
   const zero = y(0);
   // Each month's height (% from the top), gliding from where it was whenever the figure, year or scale changes.
@@ -523,7 +530,11 @@ function LineChart({
               aria-hidden
               className={cx(
                 'pointer-events-none absolute z-10 -translate-y-full rounded-control bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg',
-                slots.indexOf(hovered) > 8 ? '-translate-x-full' : slots.indexOf(hovered) < 3 ? '' : '-translate-x-1/2',
+                x(slots.indexOf(hovered)) > 75
+                  ? '-translate-x-full'
+                  : x(slots.indexOf(hovered)) < 25
+                    ? ''
+                    : '-translate-x-1/2',
               )}
               style={{
                 left: `${x(slots.indexOf(hovered))}%`,
@@ -541,7 +552,9 @@ function LineChart({
           )}
           {!hasFigures(year.months) && (
             <p className="absolute inset-x-0 top-1/3 text-center text-sm font-semibold text-muted">
-              No stays in {year.year}
+              {year.months.length === 0 && year.since
+                ? `Figures start in ${monthLabel(year.since.slice(0, 7))}`
+                : `No stays in ${year.year}`}
             </p>
           )}
           {/* One column per month: the hit target, much bigger than the dot */}

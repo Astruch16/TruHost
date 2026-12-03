@@ -177,25 +177,29 @@ export class DashboardService {
   }
 
   /**
-   * Year to date: each month from January through `q.through`, for all active properties or one, and the months
-   * together. Every figure comes from the reporting module's month figures; a span's occupancy and avg. nightly
-   * earnings are recombined from their parts (nights, complete gross), never averaged.
+   * Year to date: each month from January (or the month the properties' figures start, if later; see `since`) through
+   * `q.through`, for all active properties or one, and the months together. Every figure comes from the reporting
+   * module's month figures; a span's occupancy and avg. nightly earnings are recombined from their parts (nights,
+   * complete gross), never averaged.
    */
   async year(actor: Actor, q: DashboardYearQuery): Promise<DashboardYear> {
     this.access.assert(actor, 'dashboard:read');
     const properties = await this.prisma.property.findMany({
       where: q.propertyId ? { id: q.propertyId } : { archivedAt: null },
-      select: { id: true, timeZone: true },
+      select: { id: true, timeZone: true, createdAt: true },
       orderBy: { name: 'asc' },
     });
     if (q.propertyId && properties.length === 0) throw notFound('Property');
     const ids = properties.map((p) => p.id);
     const today = localDate(properties[0]?.timeZone ?? DEFAULT_TZ, this.clock.now());
     const year = Number(q.through.slice(0, 4));
+    const since = await this.figuresSince(properties);
+    // Months before the first one with anything to show are left out, rather than charted as empty.
+    const first = since ? since.slice(0, 7) : `${year}-01`;
     const months = Array.from(
       { length: Number(q.through.slice(5, 7)) },
       (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`,
-    );
+    ).filter((month) => month >= first);
 
     const perMonth: { month: string; figures: Awaited<ReturnType<ReportsService['compute']>> }[] = [];
     for (const month of months)
@@ -205,9 +209,36 @@ export class DashboardService {
       year,
       through: q.through,
       today,
+      since,
       months: perMonth.map(({ month, figures }) => ({ month, period: periodOf(month, today), ...span(figures) })),
       totals: span(perMonth.flatMap((m) => m.figures)),
     };
+  }
+
+  /**
+   * The first day the properties have anything to show: the earliest of the day each was added (in its own time zone)
+   * and its first confirmed booking or unvoided expense, so history entered after a property was added still counts.
+   * Null with no properties.
+   */
+  private async figuresSince(properties: { id: string; timeZone: string; createdAt: Date }[]): Promise<string | null> {
+    if (properties.length === 0) return null;
+    const ids = properties.map((p) => p.id);
+    const [bookings, expenses] = await Promise.all([
+      this.prisma.booking.aggregate({
+        where: { propertyId: { in: ids }, status: 'CONFIRMED' },
+        _min: { checkInDate: true },
+      }),
+      this.prisma.expense.aggregate({
+        where: { propertyId: { in: ids }, voidedAt: null },
+        _min: { incurredOn: true },
+      }),
+    ]);
+    const dates = [
+      ...properties.map((p) => localDate(p.timeZone, p.createdAt)),
+      toIsoDate(bookings._min.checkInDate),
+      toIsoDate(expenses._min.incurredOn),
+    ].filter((d): d is string => d !== null);
+    return dates.reduce((a, b) => (b < a ? b : a));
   }
 
   /** Needs attention (approved list for Phase 2a). "Months ready to finalize" joins in Phase 2b. */

@@ -34,6 +34,8 @@ const YEAR: DashboardYear = {
   year: 2026,
   through: '2026-03',
   today: '2026-02-10',
+  // The properties' figures start early in 2025, so 2025 is the first year there is.
+  since: '2025-01-08',
   months: [
     month('2026-01', 'COMPLETE', 51_000, 1000),
     month('2026-02', 'MONTH_TO_DATE', 102_000, 2000),
@@ -155,7 +157,7 @@ describe('the trend', () => {
     expect(screen.getByRole('button', { name: 'Next year' })).toBeDisabled();
   });
 
-  it('steps back a year, loading it, and stops at a year with nothing in it', async () => {
+  it('steps back a year, loading it, and stops at the year the properties’ figures start', async () => {
     showTrend('nights');
     await userEvent.click(screen.getByRole('button', { name: 'Previous year' }));
     expect(await screen.findByRole('button', { name: 'March 2025: 3 nights' })).toHaveAttribute('aria-pressed', 'true');
@@ -172,11 +174,31 @@ describe('the trend', () => {
       'aria-pressed',
       'true',
     );
-    // 2024 has nothing, so there's no going further back from it.
-    await userEvent.click(screen.getByRole('button', { name: 'Previous year' }));
-    expect(await screen.findByText('No stays in 2024')).toBeTruthy();
-    expect(screen.getByText(/^Nights booked ·/)).toHaveTextContent('Nights booked · December 2024');
+    // The figures start in 2025, so there's no going back to 2024 (it would only be empty), by year or by month.
     expect(screen.getByRole('button', { name: 'Previous year' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'January 2025: 3 nights' }));
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+  });
+
+  it('starts at the month the properties were added, without empty months before it', async () => {
+    const lateStart: DashboardYear = { ...YEAR, since: '2026-02-14', months: YEAR.months.slice(1) };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TrendsChart year={lateStart} yearQuery={yearQuery} />
+      </QueryClientProvider>,
+    );
+    expect(months('Gross revenue by month')).toEqual([
+      'February 2026: $1,020.00 (so far)',
+      'March 2026: $0.00 (booked so far)',
+    ]);
+    // The axis is labelled from February too: no January column.
+    expect(screen.queryByText('Jan')).toBeNull();
+    expect(screen.getByText('Feb')).toBeInTheDocument();
+    // Nothing before it: no previous year, and February is as far back as the months go.
+    expect(screen.getByRole('button', { name: 'Previous year' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(screen.getByText(/^Gross revenue ·/)).toHaveTextContent('February 2026');
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled();
   });
 
   it('marks a month with no figure with a hairline, named for screen readers', async () => {
