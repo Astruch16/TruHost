@@ -6,6 +6,7 @@ import { Check, History, Pencil, Plus, Settings2, X } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { useSlidingHighlight } from '../../lib/motion';
+import { useSpotlight } from '../../lib/spotlight';
 import { queries } from '../../lib/queries';
 import {
   CATEGORY_ORDER,
@@ -231,8 +232,10 @@ function SupplyRow({
   const due = item.state === 'LOW' || item.state === 'OUT';
   // A tapped level shows on the bar straight away (the API still decides the item's state and colour).
   const level = pendingPct ?? item.levelPct;
+  // Opened from a notification about this item: it glides into view and lights up.
+  const { ref, lit } = useSpotlight<HTMLLIElement>(item.id);
   return (
-    <SupplyTile tone={item.state === 'OUT' ? 'OUT' : item.state === 'LOW' ? 'LOW' : null}>
+    <SupplyTile ref={ref} lit={lit} tone={item.state === 'OUT' ? 'OUT' : item.state === 'LOW' ? 'LOW' : null}>
       <div className="flex min-h-7 items-start justify-between gap-2">
         {onHistory ? (
           <button

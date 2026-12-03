@@ -12,6 +12,7 @@ import { EmptyState } from '../../components/ui/empty-state';
 import { PageHeader } from '../../components/ui/page-header';
 import { ApiContext, useApi } from '../../lib/api-context';
 import { queries } from '../../lib/queries';
+import { requestSpotlight } from '../../lib/spotlight';
 
 /**
  * Dev only: supplies as each role sees them, on an in-memory fake API (no sign-in), for review screenshots. One
@@ -340,7 +341,15 @@ function SuppliesPreview() {
             </Pane>
             <Pane label="Bell">
               <div className="flex justify-end">
-                <NotificationsBell unread={2} items={NOTIFICATIONS} onMarkAllRead={() => undefined} />
+                <NotificationsBell
+                  unread={2}
+                  items={NOTIFICATIONS}
+                  onMarkAllRead={() => undefined}
+                  // As in the app: a supply alert brings its item into view and lights it (here, on this page).
+                  onOpenItem={(n) => {
+                    if (n.kind === 'SUPPLY_LOW' || n.kind === 'SUPPLY_OUT') requestSpotlight(n.entityId);
+                  }}
+                />
               </div>
             </Pane>
           </div>

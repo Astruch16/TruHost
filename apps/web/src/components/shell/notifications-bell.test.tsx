@@ -48,3 +48,24 @@ describe('NotificationsBell icons', () => {
     }
   });
 });
+
+describe('NotificationsBell property line', () => {
+  it('shows the property first, and the rest of the line without it', async () => {
+    render(
+      <NotificationsBell
+        unread={1}
+        items={[
+          {
+            ...note('1', 'SUPPLY_LOW', 'Condiments is running low'),
+            property: { id: 'p1', name: 'Cedar Cabin' },
+            body: 'Cedar Cabin · 25% left (restocked at 25%)',
+          },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Notifications, 1 unread' }));
+    const item = screen.getByText('Condiments is running low').closest('button')!;
+    const lines = [...item.querySelectorAll('span.min-w-0.flex-1 > span')].map((s) => s.textContent);
+    expect(lines.slice(0, 3)).toEqual(['Cedar Cabin', 'Condiments is running low', '25% left (restocked at 25%)']);
+  });
+});

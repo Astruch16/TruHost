@@ -331,6 +331,23 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
 @utility animate-view-in {
   animation: th-view-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* An item brought into view from a notification (lib/spotlight.ts): a blue outline that ripples out from its edge a
+   few times while the item stays tinted and ringed. The outline draws outside the item, so its own clipping doesn't cut
+   it off. Under reduced motion only the tint and ring show. */
+@keyframes th-spotlight {
+  0% {
+    outline-color: rgb(31 120 189 / 0.55);
+    outline-offset: 0;
+  }
+  100% {
+    outline-color: rgb(31 120 189 / 0);
+    outline-offset: 10px;
+  }
+}
+@utility animate-spotlight {
+  outline: 2px solid transparent;
+  animation: th-spotlight 1100ms cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
 /* The main action button (Button's primary variant, and the cleaner's "Start clean"): white with a blue border and
    blue text, like the danger button in blue. On hover it fills with a faded blue and lifts 1px, easing in gently;
    pressed, the fill deepens a little and it settles back. On touch screens (no hover) the fill shows only while
