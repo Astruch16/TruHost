@@ -619,6 +619,14 @@ function StyleGuide() {
             <CoverPhotoCard property={{ ...sampleProperty, coverPhoto: null }} sceneIndex={0} />
           </div>
 
+          {/* The admin property page's top row: the cover photo grows to Details' height. */}
+          <div data-preview="property-top" className="@container/content">
+            <div className="grid gap-6 @[68.75rem]/content:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <CoverPhotoCard property={{ ...sampleProperty, coverPhoto: null }} sceneIndex={0} />
+              <PropertyDetailsCard property={sampleProperty} onEdit={() => setPropertyDialog('edit')} />
+            </div>
+          </div>
+
           <Card
             title="Guides"
             description="The three guides in 3D. The picker sets the guide used by the page empty state and the milestone above."
