@@ -1,0 +1,69 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Property } from '@truhost/shared';
+import { PropertyDetailsCard } from './property-details-card';
+
+const property = {
+  description: 'Ground-floor suite.',
+  addressLine1: '1 Sample St',
+  addressLine2: null,
+  city: 'Chilliwack',
+  province: 'BC',
+  postalCode: 'V2P 1A1',
+  bedrooms: 2,
+  bathrooms: 1,
+  halfBathrooms: 1,
+  maxGuests: 4,
+  checkInTime: '16:00',
+  checkOutTime: '11:00',
+  airbnbUrl: 'https://www.airbnb.ca/rooms/1',
+  vrboUrl: null,
+  bookingComUrl: null,
+  provincialRegistrationNumber: 'H123456789',
+  businessLicenceNumber: null,
+  standardCleaningFeeCents: 9500,
+  defaultCleanerPayCents: 7000,
+} as unknown as Property;
+
+describe('PropertyDetailsCard', () => {
+  it('groups the details under titled sections, each a labelled value', () => {
+    render(<PropertyDetailsCard property={property} onEdit={() => undefined} />);
+    const group = (name: string) => screen.getByRole('region', { name });
+    const value = (region: HTMLElement, label: string) =>
+      within(region).getByText(label, { selector: 'dt' }).nextElementSibling;
+
+    expect(screen.getByText('Ground-floor suite.')).toBeInTheDocument();
+    const home = group('The property');
+    expect(value(home, 'Address')).toHaveTextContent('1 Sample StChilliwack, BC V2P 1A1');
+    expect(value(home, 'Layout')).toHaveTextContent('2 bedrooms · 1.5 baths · sleeps 4');
+    expect(value(home, 'Check-in / out')).toHaveTextContent('In 16:00 · Out 11:00');
+
+    const licences = group('Listings & licences');
+    expect(within(licences).getByRole('link', { name: /Airbnb/ })).toHaveAttribute(
+      'href',
+      'https://www.airbnb.ca/rooms/1',
+    );
+    expect(value(licences, 'BC STR registration')).toHaveTextContent('H123456789');
+    expect(value(licences, 'Business licence')).toHaveTextContent('Not set');
+
+    const cleaning = group('Cleaning');
+    expect(value(cleaning, 'Cleaning fee')).toHaveTextContent('$95.00 charged to guests');
+    expect(value(cleaning, 'Cleaner pay')).toHaveTextContent('$70.00 per clean');
+  });
+
+  it('leaves out Cleaning when the money fields are not sent', () => {
+    const rest = { ...property, standardCleaningFeeCents: undefined, defaultCleanerPayCents: undefined };
+    render(<PropertyDetailsCard property={rest} onEdit={() => undefined} />);
+    expect(screen.queryByRole('region', { name: 'Cleaning' })).not.toBeInTheDocument();
+  });
+
+  it('opens the editor from a primary Edit details button', async () => {
+    const onEdit = vi.fn();
+    render(<PropertyDetailsCard property={property} onEdit={onEdit} />);
+    const edit = screen.getByRole('button', { name: 'Edit details' });
+    expect(edit).toHaveClass('btn-primary');
+    await userEvent.click(edit);
+    expect(onEdit).toHaveBeenCalledOnce();
+  });
+});
