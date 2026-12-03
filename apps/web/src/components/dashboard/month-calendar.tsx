@@ -7,6 +7,8 @@ import { CleanMark } from './clean-mark';
 
 const BAR_H = 22;
 const BAR_GAP = 4;
+/** A bar's sheen (and its legend swatch's): lighter at the top, a touch deeper along the bottom edge. */
+const SHEEN = 'pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]';
 
 /**
  * Month grid with stays as continuous bars, from the middle of the check-in day to the middle of the check-out day (as
@@ -132,11 +134,7 @@ export function MonthCalendar({
                     height: BAR_H,
                   }}
                 >
-                  {/* The sheen: lighter at the top, a touch deeper along the bottom edge. */}
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]"
-                  />
+                  <span aria-hidden className={SHEEN} />
                   <span className="relative min-w-0 truncate">{showLabel ? label : ''}</span>
                 </Bar>
               );
@@ -172,7 +170,14 @@ export function CalendarLegend({
     <ul aria-label="Calendar key" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-bold text-ink">
       {styles.map((s) => (
         <li key={s.key} className="flex items-center gap-1.5">
-          <span aria-hidden className={cx('h-2.5 w-5 rounded-full', s.swatch)} /> {s.label}
+          {/* A little stay bar: the same fill, outline, sheen and shadow as on the calendar. */}
+          <span
+            aria-hidden
+            className={cx('relative h-3.5 w-7 overflow-hidden rounded-full border shadow-sm', s.bar, s.edge, s.glow)}
+          >
+            <span className={SHEEN} />
+          </span>{' '}
+          {s.label}
         </li>
       ))}
       {cleans && (
