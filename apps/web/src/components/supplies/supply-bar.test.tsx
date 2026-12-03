@@ -28,4 +28,22 @@ describe('supply bar', () => {
     expect(bar).toHaveAttribute('aria-valuetext', '¼ left');
     expect(bar).toHaveAttribute('title', 'Restock at 25%');
   });
+
+  it('marks the restock point with a tick under a card’s bar, not a small one', () => {
+    const { container, rerender } = render(<SupplyBar name="Shampoo" levelPct={50} state="OK" thresholdPct={25} />);
+    expect(container.querySelector('[data-restock-tick]')).toBeInTheDocument();
+    rerender(<SupplyBar name="Shampoo" levelPct={50} state="OK" thresholdPct={25} size="sm" />);
+    expect(container.querySelector('[data-restock-tick]')).not.toBeInTheDocument();
+  });
+
+  it('flows a new level across the segments in turn', () => {
+    const { rerender } = render(<SupplyBar name="Soap" levelPct={25} state="LOW" thresholdPct={25} />);
+    rerender(<SupplyBar name="Soap" levelPct={75} state="OK" thresholdPct={25} />);
+    const fills = [...screen.getByRole('meter', { name: 'Soap level' }).children].map(
+      (s) => (s.firstElementChild as HTMLElement).style,
+    );
+    expect(fills.map((f) => f.width)).toEqual(['100%', '100%', '100%', '0%']);
+    expect(fills[1]!.transitionDelay).toBe('0ms, 0ms');
+    expect(fills[2]!.transitionDelay).toBe('124ms, 0ms');
+  });
 });
