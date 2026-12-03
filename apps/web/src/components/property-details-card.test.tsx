@@ -52,6 +52,20 @@ describe('PropertyDetailsCard', () => {
     expect(value(cleaning, 'Cleaner pay')).toHaveTextContent('$70.00 per clean');
   });
 
+  it('marks each detail with its 3D icon', () => {
+    render(<PropertyDetailsCard property={property} onEdit={() => undefined} />);
+    const icon = (label: string) =>
+      screen.getByText(label, { selector: 'dt' }).closest('div.toy-hover-target')?.querySelector('[data-toy-icon]');
+    expect(icon('Address')).toHaveAttribute('data-toy-icon', 'rooms/entry');
+    expect(icon('Layout')).toHaveAttribute('data-toy-icon', 'rooms/bedroom');
+    expect(icon('Check-in / out')).toHaveAttribute('data-toy-icon', 'empty-states/nothing-coming-up');
+    expect(icon('Listings')).toHaveAttribute('data-toy-icon', 'expense-categories/internet');
+    expect(icon('BC STR registration')).toHaveAttribute('data-toy-icon', 'empty-states/all-clear');
+    expect(icon('Business licence')).toHaveAttribute('data-toy-icon', 'expense-categories/licensing-permits');
+    expect(icon('Cleaning fee')).toHaveAttribute('data-toy-icon', 'expense-categories/supplies');
+    expect(icon('Cleaner pay')).toHaveAttribute('data-toy-icon', 'empty-states/no-expenses');
+  });
+
   it('leaves out Cleaning when the money fields are not sent', () => {
     const rest = { ...property, standardCleaningFeeCents: undefined, defaultCleanerPayCents: undefined };
     render(<PropertyDetailsCard property={rest} onEdit={() => undefined} />);

@@ -1,34 +1,27 @@
 import type { ReactNode } from 'react';
-import {
-  BadgeCheck,
-  BedDouble,
-  Clock,
-  ExternalLink,
-  Globe,
-  HandCoins,
-  MapPin,
-  Pencil,
-  ScrollText,
-  Sparkles,
-  type LucideIcon,
-} from 'lucide-react';
+import { ExternalLink, Pencil } from 'lucide-react';
 import type { Property } from '@truhost/shared';
 import { cx } from '../lib/cx';
 import { formatCents } from '../lib/money';
 import { layoutSummary } from '../lib/property-values';
+import type { ToyIconName } from '../lib/toy-icons';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import { ToyIcon } from './ui/toy-icon';
 
 const notSet = <span className="font-normal text-muted">Not set</span>;
 
-/** One detail as a small tile: an icon, a small caps label, and the value under it. `wide` spans both columns. */
+/**
+ * One detail as a small tile: its 3D icon on a little white tile (it lifts when the detail is hovered), a small caps
+ * label, and the value under it. `wide` spans both columns.
+ */
 function Detail({
-  icon: Icon,
+  icon,
   label,
   wide = false,
   children,
 }: {
-  icon: LucideIcon;
+  icon: ToyIconName;
   label: string;
   wide?: boolean;
   children: ReactNode;
@@ -36,16 +29,11 @@ function Detail({
   return (
     <div
       className={cx(
-        'flex min-w-0 items-start gap-3 rounded-inner bg-ground/70 p-3.5 ring-1 ring-line-soft',
+        'toy-hover-target flex min-w-0 items-start gap-3 rounded-inner bg-ground/70 p-3.5 ring-1 ring-line-soft',
         wide && '@md:col-span-2',
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-sky-deep ring-1 ring-line-soft"
-      >
-        <Icon className="size-4" />
-      </span>
+      <ToyIcon name={icon} size={26} className="shrink-0" />
       <div className="min-w-0">
         <dt className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">{label}</dt>
         <dd className="mt-1 text-sm font-medium text-pretty break-words text-ink">{children}</dd>
@@ -88,7 +76,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
       <div className="@container flex flex-col gap-6">
         {p.description && <p className="text-sm text-pretty text-ink/80">{p.description}</p>}
         <Group title="The property">
-          <Detail icon={MapPin} label="Address" wide>
+          <Detail icon="rooms/entry" label="Address" wide>
             {p.addressLine1}
             {p.addressLine2 && `, ${p.addressLine2}`}
             <br />
@@ -96,10 +84,10 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
               {p.city}, {p.province} {p.postalCode}
             </span>
           </Detail>
-          <Detail icon={BedDouble} label="Layout">
+          <Detail icon="rooms/bedroom" label="Layout">
             {layoutSummary(p) ?? notSet}
           </Detail>
-          <Detail icon={Clock} label="Check-in / out">
+          <Detail icon="empty-states/nothing-coming-up" label="Check-in / out">
             <span className="figure">
               <span className="font-normal text-muted">In</span> {p.checkInTime}
               <span className="font-normal text-muted"> · Out</span> {p.checkOutTime}
@@ -107,7 +95,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
           </Detail>
         </Group>
         <Group title="Listings & licences">
-          <Detail icon={Globe} label="Listings" wide>
+          <Detail icon="expense-categories/internet" label="Listings" wide>
             {listings.length === 0 ? (
               notSet
             ) : (
@@ -128,23 +116,23 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
               </span>
             )}
           </Detail>
-          <Detail icon={BadgeCheck} label="BC STR registration">
+          <Detail icon="empty-states/all-clear" label="BC STR registration">
             {p.provincialRegistrationNumber ?? notSet}
           </Detail>
-          <Detail icon={ScrollText} label="Business licence">
+          <Detail icon="expense-categories/licensing-permits" label="Business licence">
             {p.businessLicenceNumber ?? notSet}
           </Detail>
         </Group>
         {cleaning && (
           <Group title="Cleaning">
             {p.standardCleaningFeeCents !== undefined && (
-              <Detail icon={Sparkles} label="Cleaning fee">
+              <Detail icon="expense-categories/supplies" label="Cleaning fee">
                 <span className="figure">{formatCents(p.standardCleaningFeeCents)}</span>
                 <span className="font-normal text-muted"> charged to guests</span>
               </Detail>
             )}
             {p.defaultCleanerPayCents !== undefined && (
-              <Detail icon={HandCoins} label="Cleaner pay">
+              <Detail icon="empty-states/no-expenses" label="Cleaner pay">
                 <span className="figure">{formatCents(p.defaultCleanerPayCents)}</span>
                 <span className="font-normal text-muted"> per clean</span>
               </Detail>
