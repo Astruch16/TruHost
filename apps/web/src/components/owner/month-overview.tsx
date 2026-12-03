@@ -75,8 +75,8 @@ export function MonthOverview({
 function Figures({ f }: { f: MonthFigures }) {
   return (
     <div className="grid gap-3 @xl/content:grid-cols-[1.3fr_1fr_1fr]">
-      {/* The headline tile: soft blue (the sky pair), set apart from the white tiles beside it. */}
-      <div className="flex flex-col justify-between gap-3 rounded-inner bg-sky-tint p-5 text-sky-deep @xl/content:row-span-2">
+      {/* The headline tile: white with a blue border, set apart from the grey-bordered tiles beside it. */}
+      <div className="flex flex-col justify-between gap-3 rounded-inner border border-primary bg-surface p-5 text-sky-deep @xl/content:row-span-2">
         <p className="text-sm font-semibold">Net to you</p>
         <p className="figure text-4xl font-bold tracking-tight">{formatCents(f.netCents)}</p>
         <p className="text-sm text-sky-deep/80">
