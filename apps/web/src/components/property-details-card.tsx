@@ -12,10 +12,10 @@ import { ToyIcon } from './ui/toy-icon';
 const notSet = <span className="font-normal text-muted">Not set</span>;
 
 /**
- * One detail as a small tile: its 3D icon on a little white tile (it lifts when the detail is hovered), a small caps
+ * One detail as a small tile (here and on the owner's Details card): its 3D icon on a little white tile (it lifts when the detail is hovered), a small caps
  * label, and the value under it. `wide` spans both columns.
  */
-function Detail({
+export function Detail({
   icon,
   label,
   wide = false,
@@ -43,7 +43,7 @@ function Detail({
 }
 
 /** A titled group of details, two tiles across when the card is wide enough (the address and listings span both). */
-function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
       <h3 className="mb-2.5 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{title}</h3>
