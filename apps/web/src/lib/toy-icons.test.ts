@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ExpenseCategory, RoomType } from '@truhost/shared';
-import { CATEGORY_TOY_ICON, ROOM_TOY_ICON, TOY_ICON_FILES, toyIconSources } from './toy-icons';
+import { CATEGORY_TOY_ICON, ROOM_TOY_ICON, TOY_ICON_FILES, toyIconSources, type ToyIconName } from './toy-icons';
 
 describe('toy icons', () => {
   it('has a picture for every room type, each its own', () => {
@@ -14,13 +14,23 @@ describe('toy icons', () => {
   });
 
   it('finds the 1x, 2x and 3x file of every icon it names', () => {
-    const named = [...Object.values(ROOM_TOY_ICON), ...Object.values(CATEGORY_TOY_ICON)];
+    const details: ToyIconName[] = [
+      'details/address',
+      'details/layout',
+      'details/check-in-out',
+      'details/listings',
+      'details/str-registration',
+      'details/business-licence',
+      'details/cleaning-fee',
+      'details/cleaner-pay',
+    ];
+    const named = [...Object.values(ROOM_TOY_ICON), ...Object.values(CATEGORY_TOY_ICON), ...details];
     for (const name of named) {
       const { src, srcSet } = toyIconSources(name);
       expect(src).toBeTruthy();
       expect(srcSet).not.toContain('undefined');
     }
-    // 31 icons (9 empty states, 13 rooms, 9 categories), three sizes each.
-    expect(TOY_ICON_FILES).toHaveLength(31 * 3);
+    // 39 icons (9 empty states, 13 rooms, 9 categories, 8 property details), three sizes each.
+    expect(TOY_ICON_FILES).toHaveLength(39 * 3);
   });
 });

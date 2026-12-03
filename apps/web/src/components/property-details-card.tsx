@@ -76,7 +76,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
       <div className="@container flex flex-col gap-6">
         {p.description && <p className="text-sm text-pretty text-ink/80">{p.description}</p>}
         <Group title="The property">
-          <Detail icon="rooms/entry" label="Address" wide>
+          <Detail icon="details/address" label="Address" wide>
             {p.addressLine1}
             {p.addressLine2 && `, ${p.addressLine2}`}
             <br />
@@ -84,10 +84,10 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
               {p.city}, {p.province} {p.postalCode}
             </span>
           </Detail>
-          <Detail icon="rooms/bedroom" label="Layout">
+          <Detail icon="details/layout" label="Layout">
             {layoutSummary(p) ?? notSet}
           </Detail>
-          <Detail icon="empty-states/nothing-coming-up" label="Check-in / out">
+          <Detail icon="details/check-in-out" label="Check-in / out">
             <span className="figure">
               <span className="font-normal text-muted">In</span> {p.checkInTime}
               <span className="font-normal text-muted"> · Out</span> {p.checkOutTime}
@@ -95,7 +95,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
           </Detail>
         </Group>
         <Group title="Listings & licences">
-          <Detail icon="expense-categories/internet" label="Listings" wide>
+          <Detail icon="details/listings" label="Listings" wide>
             {listings.length === 0 ? (
               notSet
             ) : (
@@ -116,23 +116,23 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
               </span>
             )}
           </Detail>
-          <Detail icon="empty-states/all-clear" label="BC STR registration">
+          <Detail icon="details/str-registration" label="BC STR registration">
             {p.provincialRegistrationNumber ?? notSet}
           </Detail>
-          <Detail icon="expense-categories/licensing-permits" label="Business licence">
+          <Detail icon="details/business-licence" label="Business licence">
             {p.businessLicenceNumber ?? notSet}
           </Detail>
         </Group>
         {cleaning && (
           <Group title="Cleaning">
             {p.standardCleaningFeeCents !== undefined && (
-              <Detail icon="expense-categories/supplies" label="Cleaning fee">
+              <Detail icon="details/cleaning-fee" label="Cleaning fee">
                 <span className="figure">{formatCents(p.standardCleaningFeeCents)}</span>
                 <span className="font-normal text-muted"> charged to guests</span>
               </Detail>
             )}
             {p.defaultCleanerPayCents !== undefined && (
-              <Detail icon="empty-states/no-expenses" label="Cleaner pay">
+              <Detail icon="details/cleaner-pay" label="Cleaner pay">
                 <span className="figure">{formatCents(p.defaultCleanerPayCents)}</span>
                 <span className="font-normal text-muted"> per clean</span>
               </Detail>

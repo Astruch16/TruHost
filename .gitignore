@@ -11,3 +11,6 @@ coverage/
 
 # TanStack Router plugin scratch files (written while the dev server runs)
 apps/web/.tanstack/
+
+# 3D icon downloads (design/icons-3d/fetch_*.sh); the processed icons live in apps/web/src/assets/icons.
+design/icons-3d/raw/

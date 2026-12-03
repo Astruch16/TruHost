@@ -56,14 +56,14 @@ describe('PropertyDetailsCard', () => {
     render(<PropertyDetailsCard property={property} onEdit={() => undefined} />);
     const icon = (label: string) =>
       screen.getByText(label, { selector: 'dt' }).closest('div.toy-hover-target')?.querySelector('[data-toy-icon]');
-    expect(icon('Address')).toHaveAttribute('data-toy-icon', 'rooms/entry');
-    expect(icon('Layout')).toHaveAttribute('data-toy-icon', 'rooms/bedroom');
-    expect(icon('Check-in / out')).toHaveAttribute('data-toy-icon', 'empty-states/nothing-coming-up');
-    expect(icon('Listings')).toHaveAttribute('data-toy-icon', 'expense-categories/internet');
-    expect(icon('BC STR registration')).toHaveAttribute('data-toy-icon', 'empty-states/all-clear');
-    expect(icon('Business licence')).toHaveAttribute('data-toy-icon', 'expense-categories/licensing-permits');
-    expect(icon('Cleaning fee')).toHaveAttribute('data-toy-icon', 'expense-categories/supplies');
-    expect(icon('Cleaner pay')).toHaveAttribute('data-toy-icon', 'empty-states/no-expenses');
+    expect(icon('Address')).toHaveAttribute('data-toy-icon', 'details/address');
+    expect(icon('Layout')).toHaveAttribute('data-toy-icon', 'details/layout');
+    expect(icon('Check-in / out')).toHaveAttribute('data-toy-icon', 'details/check-in-out');
+    expect(icon('Listings')).toHaveAttribute('data-toy-icon', 'details/listings');
+    expect(icon('BC STR registration')).toHaveAttribute('data-toy-icon', 'details/str-registration');
+    expect(icon('Business licence')).toHaveAttribute('data-toy-icon', 'details/business-licence');
+    expect(icon('Cleaning fee')).toHaveAttribute('data-toy-icon', 'details/cleaning-fee');
+    expect(icon('Cleaner pay')).toHaveAttribute('data-toy-icon', 'details/cleaner-pay');
   });
 
   it('leaves out Cleaning when the money fields are not sent', () => {
