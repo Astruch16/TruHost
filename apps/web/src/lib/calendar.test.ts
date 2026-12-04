@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { afterStay, checkoutsByDay, monthAgenda, nextEvent, stayLabel, monthGrid, type CalendarStay } from './calendar';
+import {
+  afterStay,
+  checkoutsByDay,
+  freeOnNight,
+  monthAgenda,
+  nextEvent,
+  stayLabel,
+  monthGrid,
+  type CalendarStay,
+} from './calendar';
 
 const stay = (id: string, checkInDate: string, checkOutDate: string, propertyId = 'a'): CalendarStay => ({
   id,
@@ -120,5 +129,21 @@ describe('what a check-out ends', () => {
     [{ kind: 'OWNER_STAY', nights: 7 }, 'after a 7\u2011night owner stay'],
   ] as const)('%j reads “%s”', (stay, text) => {
     expect(afterStay(stay)).toBe(text);
+  });
+});
+
+describe('freeOnNight', () => {
+  const stays = [
+    stay('x', '2026-10-10', '2026-10-12', 'a'),
+    { ...stay('y', '2026-10-11', '2026-10-13', 'b'), kind: 'BLOCK' as const },
+  ];
+  it.each([
+    ['2026-10-09', ['a', 'b']], // nothing on yet
+    ['2026-10-10', ['b']], // a's check-in night
+    ['2026-10-11', []], // a mid-stay, b blocked
+    ['2026-10-12', ['a']], // a checks out that morning: its night is free; b still blocked
+    ['2026-10-13', ['a', 'b']], // b's block ended that morning
+  ])('on %s, %j are free', (date, free) => {
+    expect(freeOnNight(stays, ['a', 'b'], date)).toEqual(free);
   });
 });

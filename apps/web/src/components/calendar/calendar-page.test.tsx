@@ -48,6 +48,57 @@ describe('calendar bars', () => {
   });
 });
 
+describe('adding a booking from a day', () => {
+  it('makes each day with a night free a button that adds a booking from it, and leaves booked days alone', async () => {
+    const onAddBooking = vi.fn();
+    render(
+      <MonthCalendar
+        month="2026-10"
+        stays={STAYS}
+        propertyNames={NAMES}
+        today="2026-10-14"
+        showProperty={false}
+        propertyIds={['p1']}
+        onAddBooking={onAddBooking}
+        roomy
+      />,
+    );
+    // Oct 10 and 11 are Andrew's nights: no button. Oct 12 he leaves that morning: free from the afternoon.
+    expect(screen.queryByRole('button', { name: /^Add a booking from Saturday, October 10/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Add a booking from Sunday, October 11/ })).not.toBeInTheDocument();
+    const turnover = screen.getByRole('button', {
+      name: 'Add a booking from Monday, October 12, after a check-out that morning',
+    });
+    expect(turnover).toHaveTextContent('Check-in');
+    await userEvent.click(screen.getByRole('button', { name: 'Add a booking from Thursday, October 1' }));
+    expect(onAddBooking).toHaveBeenCalledWith('2026-10-01', ['p1']);
+    await userEvent.click(turnover);
+    expect(onAddBooking).toHaveBeenLastCalledWith('2026-10-12', ['p1']);
+  });
+
+  it('keeps a day open while any property is free that night', async () => {
+    const onAddBooking = vi.fn();
+    render(
+      <MonthCalendar
+        month="2026-10"
+        stays={STAYS}
+        propertyNames={new Map([...NAMES, ['p2', 'Cedar Cabin']])}
+        today="2026-10-14"
+        showProperty
+        propertyIds={['p1', 'p2']}
+        onAddBooking={onAddBooking}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Add a booking from Saturday, October 10' }));
+    expect(onAddBooking).toHaveBeenCalledWith('2026-10-10', ['p2']);
+  });
+
+  it('has no day buttons without onAddBooking (owners)', () => {
+    render(<MonthCalendar month="2026-10" stays={STAYS} propertyNames={NAMES} today={null} showProperty={false} />);
+    expect(screen.queryByRole('button', { name: /^Add a booking/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('arrivals and departures', () => {
   it('lists each day’s check-outs and check-ins, marks today, and opens the booking', async () => {
     const onSelect = vi.fn();
