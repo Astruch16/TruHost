@@ -66,7 +66,7 @@ export function ExpensesList({
       {!loading && !error && (
         <PillTabs label="Show" options={options} value={filter} onChange={setFilter} className="self-start" />
       )}
-      {/* Like the dashboard's switches: the pill slides, the rows fade in and the list's height glides. */}
+      {/* Like the dashboard's switches: the pill slides, new rows fade in and the list's height glides. */}
       <AnimatedHeight>
         {/*
           Fixed layout, so the columns never depend on which rows are showing: switching filters can't move them. The
@@ -92,7 +92,7 @@ export function ExpensesList({
               </Th>
             </tr>
           </THead>
-          <TBody key={filter} className="animate-view-in">
+          <TBody>
             <TableState
               columns={columns}
               loading={loading}
@@ -103,7 +103,12 @@ export function ExpensesList({
             {shown.map((e) => {
               const voided = e.voidedAt !== null;
               return (
-                <Tr key={e.id} interactive className={voided ? 'text-muted' : undefined}>
+                <Tr
+                  key={e.id}
+                  interactive
+                  // Rows already showing stay put through a switch; only rows that newly appear fade in (no movement).
+                  className={cx('animate-fade-in', voided && 'text-muted')}
+                >
                   <Td className="whitespace-nowrap">
                     <DateBadge date={e.incurredOn} />
                     <span className="sr-only">{shortDate(e.incurredOn)}</span>
