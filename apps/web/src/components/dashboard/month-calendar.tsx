@@ -1,4 +1,12 @@
-import { checkoutsByDay, monthGrid, monthLegend, stayLabel, stayStyle, type CalendarStay } from '../../lib/calendar';
+import {
+  checkoutsByDay,
+  monthGrid,
+  monthLegend,
+  stayLabel,
+  stayStyle,
+  type CalendarStay,
+  type StayStyle,
+} from '../../lib/calendar';
 import { shortDate } from '../../lib/months';
 import { cx } from '../../lib/cx';
 import { monogram } from '../../lib/dashboard-format';
@@ -170,14 +178,7 @@ export function CalendarLegend({
     <ul aria-label="Calendar key" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-bold text-ink">
       {styles.map((s) => (
         <li key={s.key} className="flex items-center gap-1.5">
-          {/* A little stay bar: the same fill, outline, sheen and shadow as on the calendar. */}
-          <span
-            aria-hidden
-            className={cx('relative h-3.5 w-7 overflow-hidden rounded-full border shadow-sm', s.bar, s.edge, s.glow)}
-          >
-            <span className={SHEEN} />
-          </span>{' '}
-          {s.label}
+          <StaySwatch style={s} /> {s.label}
         </li>
       ))}
       {cleans && (
@@ -186,5 +187,26 @@ export function CalendarLegend({
         </li>
       )}
     </ul>
+  );
+}
+
+/**
+ * A little stay bar: the same fill, outline, sheen and shadow as the bars on the calendar. The calendar key's swatches
+ * and the Arrivals and Departures list's check-ins.
+ */
+export function StaySwatch({ style, className }: { style: StayStyle; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        'relative h-3.5 w-7 shrink-0 overflow-hidden rounded-full border shadow-sm',
+        style.bar,
+        style.edge,
+        style.glow,
+        className,
+      )}
+    >
+      <span className={SHEEN} />
+    </span>
   );
 }
