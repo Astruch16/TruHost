@@ -51,9 +51,10 @@ export function MonthCalendar({
   return (
     <div className="scroll-area overflow-x-auto">
       <div className="min-w-[640px] overflow-hidden rounded-inner border border-line">
-        <div className="grid grid-cols-7 border-b border-line bg-ground text-xs font-semibold text-muted">
+        {/* Weekdays in the app's small-label style: bold tracked caps. */}
+        <div className="grid grid-cols-7 border-b border-line-soft bg-surface text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
           {weekdayNames(weekStartsOn).map((d) => (
-            <div key={d} className="px-2.5 py-2">
+            <div key={d} className="px-3 py-2.5">
               {d.slice(0, 3)}
             </div>
           ))}
@@ -65,8 +66,9 @@ export function MonthCalendar({
                 key={di}
                 className={cx(
                   'flex flex-col gap-1 border-r border-line-soft px-2.5 pt-2 last:border-r-0',
+                  // Days outside the month: softly hatched.
                   !day
-                    ? 'bg-ground/60'
+                    ? 'bg-ground/50 bg-[repeating-linear-gradient(135deg,transparent_0_7px,var(--color-line-soft)_7px_8px)]'
                     : roomy && day === today
                       ? 'bg-sky-tint/30'
                       : roomy && isWeekend(di, weekStartsOn) && 'bg-ground/45',
@@ -77,19 +79,21 @@ export function MonthCalendar({
                   <span
                     className={cx(
                       'figure grid size-7 place-items-center rounded-full text-sm',
+                      // In a light circle; today solid blue; days gone by (full page) quieter, without one.
                       day === today
-                        ? 'bg-primary font-bold text-white'
+                        ? 'bg-primary font-bold text-white shadow-sm shadow-primary/30'
                         : roomy && today && day < today
                           ? 'text-muted'
-                          : 'text-ink',
+                          : 'bg-ground font-medium text-ink',
                     )}
                   >
                     {Number(day.slice(8))}
                   </span>
                 )}
                 {showCleans && day && checkouts.has(day) && (
-                  <span className="mt-auto mb-1.5 flex items-center gap-1.5 text-xs font-medium text-amber-deep">
-                    <CleanMark />
+                  // A compact chip, in the blue the Arrivals and Departures list uses for check-out and clean.
+                  <span className="mt-auto mb-1.5 inline-flex items-center gap-1 self-start rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-xs font-semibold text-primary shadow-xs ring-1 ring-line">
+                    <CleanMark size="chip" />
                     Clean{checkouts.get(day)! > 1 ? ` ×${checkouts.get(day)}` : ''}
                   </span>
                 )}
