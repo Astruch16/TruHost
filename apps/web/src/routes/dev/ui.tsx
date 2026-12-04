@@ -110,6 +110,14 @@ const sampleProperty = {
 
 /** The board's sample month: 17 of 31 nights booked. */
 const SAMPLE_BOOKED = new Set([1, 2, 3, 8, 9, 10, 11, 15, 16, 17, 22, 23, 24, 25, 26, 30, 31]);
+/** Five paid stays in October, for the gross revenue chart. */
+const SAMPLE_STAYS = [50_400, 67_200, 50_400, 84_000, 33_600].map((grossCents, i) => ({
+  propertyId: 'p1',
+  checkInDate: `2026-10-${String(2 + i * 6).padStart(2, '0')}`,
+  checkOutDate: `2026-10-${String(5 + i * 6).padStart(2, '0')}`,
+  grossCents,
+}));
+
 const SAMPLE_NIGHTS = Array.from({ length: 31 }, (_, i) => ({
   booked: SAMPLE_BOOKED.has(i + 1) ? 1 : 0,
   available: 1,
@@ -412,7 +420,7 @@ function StyleGuide() {
                 value={<KpiMoney cents={285_600} />}
                 support="From 5 stays"
                 change={{ label: '+12%', direction: 'up', vs: 'Sep' }}
-                chart={<StaysBar grossByStayCents={[50_400, 67_200, 50_400, 84_000, 33_600]} />}
+                chart={<StaysBar stays={SAMPLE_STAYS} />}
               />
               <KpiCard
                 label="TruPlan fees earned"
@@ -424,7 +432,7 @@ function StyleGuide() {
                 label="Nights booked"
                 value={<KpiOf value={17} of={31} />}
                 support="55% occupancy"
-                chart={<NightsStrip nightsByDay={SAMPLE_NIGHTS} />}
+                chart={<NightsStrip month="2026-10" nightsByDay={SAMPLE_NIGHTS} />}
               />
               <KpiCard
                 label="Avg. nightly earnings"

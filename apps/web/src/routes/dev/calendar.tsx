@@ -98,7 +98,12 @@ const kpis = (stays: CalendarStay[], properties: number): Dashboard['kpis'] => {
     occupancyBps: 5200,
     avgNightlyEarningsCents: 24_255,
     completeNights: 17,
-    grossByStayCents: guest.map((_, i) => 40_000 + i * 9_000),
+    grossByStay: guest.map((s, i) => ({
+      propertyId: s.propertyId,
+      checkInDate: s.checkInDate,
+      checkOutDate: s.checkOutDate,
+      grossCents: 40_000 + i * 9_000,
+    })),
     feeShareBps: 2200,
     nightsByDay,
     nightlyLowCents: 17_000,
@@ -125,7 +130,13 @@ function CalendarPreview() {
               actions={<Button>Add booking</Button>}
             />
             <div className="flex flex-col gap-6">
-              <MonthSummary month={MONTH} kpis={kpis(stays, all ? 2 : 1)} agenda={agenda} today={TODAY} />
+              <MonthSummary
+                month={MONTH}
+                kpis={kpis(stays, all ? 2 : 1)}
+                agenda={agenda}
+                today={TODAY}
+                propertyNames={all ? NAMES : undefined}
+              />
               <div className="grid grid-cols-1 items-start gap-6 @[68.75rem]/content:grid-cols-[minmax(0,1fr)_340px]">
                 <Card title="October 2026" actions={<CalendarLegend month={MONTH} stays={stays} />}>
                   <MonthCalendar

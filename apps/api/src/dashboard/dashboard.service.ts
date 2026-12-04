@@ -117,10 +117,15 @@ export class DashboardService {
         occupancyBps: occupancy(),
         avgNightlyEarningsCents: avgNightly(),
         completeNights: sum('completeNights'),
-        grossByStayCents: figures
-          .flatMap((f) => f.grossByStay)
+        grossByStay: figures
+          .flatMap((f) => f.grossByStay.map((s) => ({ ...s, propertyId: f.propertyId })))
           .sort((a, b) => (a.checkIn < b.checkIn ? -1 : a.checkIn > b.checkIn ? 1 : 0))
-          .map((s) => s.grossCents),
+          .map((s) => ({
+            propertyId: s.propertyId,
+            checkInDate: s.checkIn,
+            checkOutDate: s.checkOut,
+            grossCents: s.grossCents,
+          })),
         feeShareBps: sum('grossCents') > 0 ? divideHalfUp(sum('managementFeeCents') * 10_000, sum('grossCents')) : null,
         nightsByDay: nightsByDay(figures),
         nightlyLowCents: extreme(

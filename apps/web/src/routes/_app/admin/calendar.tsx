@@ -81,7 +81,13 @@ function Calendar() {
       <div className="flex flex-col gap-6">
         {summary.data ? (
           <div {...dim(summary.isPlaceholderData || bookings.isPlaceholderData)}>
-            <MonthSummary month={calendarMonth} kpis={summary.data.kpis} agenda={agenda} today={today} />
+            <MonthSummary
+              month={calendarMonth}
+              kpis={summary.data.kpis}
+              agenda={agenda}
+              today={today}
+              propertyNames={multi ? names : undefined}
+            />
           </div>
         ) : summary.error ? null : (
           <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">

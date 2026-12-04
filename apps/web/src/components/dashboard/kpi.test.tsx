@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { formatCentsShort, splitCents } from '../../lib/money';
 import { KpiCard, KpiMoney, KpiOf } from './kpi-card';
-import { NightlyRange, NightsStrip, ShareBar, StaysBar } from './kpi-charts';
+import { DayMarks, NightlyRange, NightsStrip, ShareBar, StaysBar } from './kpi-charts';
+
+const stay = (propertyId: string, checkInDate: string, checkOutDate: string, grossCents: number) => ({
+  propertyId,
+  checkInDate,
+  checkOutDate,
+  grossCents,
+});
+/** Each segment's hover tip, its lines joined with " | ". */
+const tips = (container: HTMLElement) =>
+  [...container.querySelectorAll('[data-tip]')].map((t) => [...t.children].map((line) => line.textContent).join(' | '));
 
 describe('KPI figures', () => {
   it.each([
@@ -25,7 +35,11 @@ describe('KPI figures', () => {
         value={<KpiMoney cents={285_600} />}
         support="From 5 stays"
         change={{ label: '+12%', direction: 'up', vs: 'Sep' }}
-        chart={<StaysBar grossByStayCents={[100, 200]} />}
+        chart={
+          <StaysBar
+            stays={[stay('p1', '2026-10-01', '2026-10-03', 100), stay('p1', '2026-10-05', '2026-10-06', 200)]}
+          />
+        }
       />,
     );
     expect(screen.getByRole('heading', { name: 'Gross revenue' })).toBeInTheDocument();
@@ -42,15 +56,40 @@ describe('KPI figures', () => {
 });
 
 describe('KPI charts', () => {
-  it('sizes one segment per stay by its gross', () => {
-    const { container } = render(<StaysBar grossByStayCents={[50_400, 67_200, 33_600]} />);
-    const segments = [...container.querySelectorAll('span > span')] as HTMLElement[];
+  it('sizes one segment per stay by its gross, and tips each with its dates and gross', () => {
+    const { container } = render(
+      <StaysBar
+        stays={[
+          stay('p1', '2026-10-02', '2026-10-05', 50_400),
+          stay('p2', '2026-10-06', '2026-10-10', 67_200),
+          stay('p1', '2026-10-28', '2026-11-02', 33_600),
+        ]}
+        propertyNames={
+          new Map([
+            ['p1', 'Cedar Cabin'],
+            ['p2', 'Seaside Loft'],
+          ])
+        }
+      />,
+    );
+    const segments = [...container.querySelectorAll('[data-segment]')].map((s) => s.parentElement!);
     expect(segments.map((s) => s.style.flexGrow)).toEqual(['50400', '67200', '33600']);
+    expect(tips(container)).toEqual([
+      'Oct 2 – Oct 5 | Cedar Cabin | $504.00 gross this month',
+      'Oct 6 – Oct 10 | Seaside Loft | $672.00 gross this month',
+      'Oct 28 – Nov 2 | Cedar Cabin | $336.00 gross this month',
+    ]);
+  });
+
+  it('leaves out the property with one property', () => {
+    const { container } = render(<StaysBar stays={[stay('p1', '2026-10-02', '2026-10-05', 50_400)]} />);
+    expect(tips(container)).toEqual(['Oct 2 – Oct 5 | $504.00 gross this month']);
   });
 
   it('shows an empty track with no stays', () => {
-    const { container } = render(<StaysBar grossByStayCents={[]} />);
-    expect(container.querySelectorAll('span > span')).toHaveLength(0);
+    const { container } = render(<StaysBar stays={[]} />);
+    expect(container.querySelectorAll('[data-segment]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-tip]')).toHaveLength(0);
   });
 
   it.each([
@@ -65,6 +104,7 @@ describe('KPI charts', () => {
   it('marks each day booked, open, partly booked or unavailable', () => {
     const { container } = render(
       <NightsStrip
+        month="2026-10"
         nightsByDay={[
           { booked: 1, available: 1 },
           { booked: 0, available: 1 },
@@ -80,6 +120,33 @@ describe('KPI charts', () => {
       'rgb(227, 228, 225)',
       expect.stringContaining('color-mix'),
       'rgb(241, 242, 238)',
+    ]);
+    expect(tips(container)).toEqual([
+      'Thu, Oct 1 | Booked',
+      'Fri, Oct 2 | Open',
+      'Sat, Oct 3 | 1 of 2 properties booked',
+      'Sun, Oct 4 | Not available (owner stay or block)',
+    ]);
+  });
+
+  it('marks the days with something on, and tips each day with what is on it', () => {
+    const { container } = render(
+      <DayMarks
+        month="2026-10"
+        days={[['Cedar Cabin: Priya · 3 nights'], [], ['Cedar Cabin: Owner stay', 'Seaside Loft: Sam · 2 nights']]}
+        color="var(--color-sky-mid)"
+        none="No check-ins"
+      />,
+    );
+    expect([...container.querySelectorAll('[data-on]')].map((d) => d.getAttribute('data-on'))).toEqual([
+      'true',
+      'false',
+      'true',
+    ]);
+    expect(tips(container)).toEqual([
+      'Thu, Oct 1 | Cedar Cabin: Priya · 3 nights',
+      'Fri, Oct 2 | No check-ins',
+      'Sat, Oct 3 | Cedar Cabin: Owner stay | Seaside Loft: Sam · 2 nights',
     ]);
   });
 
