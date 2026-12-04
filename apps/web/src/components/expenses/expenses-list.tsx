@@ -9,6 +9,7 @@ import {
   matchesExpenseFilter,
   type ExpenseFilter,
 } from '../../lib/expenses';
+import { cx } from '../../lib/cx';
 import { categoryLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
@@ -16,7 +17,8 @@ import { updatingStyles } from '../../lib/styles';
 import { DateBadge } from '../bookings/booking-parts';
 import { ReceiptUploadButton } from '../receipt-upload-button';
 import { Button } from '../ui/button';
-import { FilterPills } from '../ui/filter-pills';
+import { AnimatedHeight } from '../ui/animated-height';
+import { PillTabs } from '../ui/pill-tabs';
 import { Pill } from '../ui/pill';
 import { Table, TableState, TBody, Td, Th, THead, Tr } from '../ui/table';
 import { ToyIcon } from '../ui/toy-icon';
@@ -61,120 +63,136 @@ export function ExpensesList({
   const columns = propertyName ? 7 : 6;
   return (
     <div className="flex flex-col gap-4">
-      {!loading && !error && <FilterPills label="Show" options={options} value={filter} onChange={setFilter} />}
-      <Table aria-busy={updating || undefined} className={updatingStyles(updating)}>
-        <THead>
-          <tr>
-            <Th>Date</Th>
-            <Th>Expense</Th>
-            {propertyName && <Th>Property</Th>}
-            <Th>Paid by</Th>
-            <Th align="right">Amount</Th>
-            <Th>Receipt</Th>
-            <Th align="right">
-              <span className="sr-only">Actions</span>
-            </Th>
-          </tr>
-        </THead>
-        <TBody>
-          <TableState
-            columns={columns}
-            loading={loading}
-            error={error}
-            empty={!loading && !error && shown.length === 0}
-            emptyMessage={`No expenses under “${EXPENSE_FILTER_LABELS[filter]}” in ${monthLabel(month)}.`}
-          />
-          {shown.map((e) => {
-            const voided = e.voidedAt !== null;
-            return (
-              <Tr key={e.id} interactive className={voided ? 'text-muted' : undefined}>
-                <Td className="whitespace-nowrap">
-                  <DateBadge date={e.incurredOn} />
-                  <span className="sr-only">{shortDate(e.incurredOn)}</span>
-                </Td>
-                <Td>
-                  <span className="toy-hover-target flex items-center gap-3">
-                    <ToyIcon
-                      name={expenseIcon(e.category)}
-                      size={26}
-                      className={voided ? 'shrink-0 opacity-50' : 'shrink-0'}
-                    />
-                    <span className="min-w-0">
-                      <span className={voided ? 'block font-medium line-through' : 'block font-medium text-ink'}>
-                        {e.description}
-                      </span>
-                      <span className="block text-xs text-muted">
-                        {[categoryLabel(e.category), e.vendor].filter(Boolean).join(' · ')}
-                      </span>
-                    </span>
-                  </span>
-                </Td>
-                {propertyName && <Td className="font-semibold text-ink">{propertyName(e.propertyId)}</Td>}
-                <Td>{e.bearer === 'TRUHOST' ? <Pill tone="lavender">TruHost</Pill> : <Pill tone="sky">Owner</Pill>}</Td>
-                <Td align="right" className={voided ? 'figure line-through' : 'figure font-semibold text-ink'}>
-                  {formatCents(e.amountCents)}
-                </Td>
-                <Td>
-                  {voided ? (
-                    <span className="flex flex-col items-start gap-0.5">
-                      <Pill tone="neutral">Voided</Pill>
-                      {e.voidReason && <span className="max-w-48 truncate text-xs">{e.voidReason}</span>}
-                    </span>
-                  ) : (
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      {e.receipts.map((r) => (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => onView(r.fileId)}
-                          className="inline-flex max-w-40 items-center gap-1.5 rounded-full bg-surface py-[3px] pr-2.5 pl-2 text-xs font-medium text-ink shadow-[0_1px_1px_rgb(16_20_18/0.04)] ring-1 ring-line transition-colors ring-inset hover:bg-ground"
-                        >
-                          <FileText aria-hidden className="size-3.5 shrink-0 text-primary" />
-                          <span className="sr-only">View receipt </span>
-                          <span className="truncate">{r.filename ?? 'Receipt'}</span>
-                        </button>
-                      ))}
-                      {e.missingReceipt && <Pill tone="rose">Missing receipt</Pill>}
-                      <ReceiptUploadButton
-                        propertyId={e.propertyId}
-                        expenseId={e.id}
-                        receiptDate={e.incurredOn}
-                        onError={onError}
-                        compact={e.receipts.length > 0}
-                        className={e.receipts.length > 0 ? undefined : 'text-primary'}
+      {!loading && !error && (
+        <PillTabs label="Show" options={options} value={filter} onChange={setFilter} className="self-start" />
+      )}
+      {/* Like the dashboard's switches: the pill slides, the rows fade in and the list's height glides. */}
+      <AnimatedHeight className="@container/expenses">
+        <Table
+          aria-busy={updating || undefined}
+          className={cx(
+            updatingStyles(updating),
+            propertyName ? '@[66rem]/expenses:table-fixed' : '@[56rem]/expenses:table-fixed',
+          )}
+        >
+          <THead>
+            {/* Set widths, only Expense stretching, so switching filters doesn't shift the columns (when there's room). */}
+            <tr>
+              <Th className="w-[4.5rem]">Date</Th>
+              <Th>Expense</Th>
+              {propertyName && <Th className="w-40">Property</Th>}
+              <Th className="w-28">Paid by</Th>
+              <Th align="right" className="w-24">
+                Amount
+              </Th>
+              <Th className="w-72">Receipt</Th>
+              <Th align="right" className="w-[6.5rem]">
+                <span className="sr-only">Actions</span>
+              </Th>
+            </tr>
+          </THead>
+          <TBody key={filter} className="animate-view-in">
+            <TableState
+              columns={columns}
+              loading={loading}
+              error={error}
+              empty={!loading && !error && shown.length === 0}
+              emptyMessage={`No expenses under “${EXPENSE_FILTER_LABELS[filter]}” in ${monthLabel(month)}.`}
+            />
+            {shown.map((e) => {
+              const voided = e.voidedAt !== null;
+              return (
+                <Tr key={e.id} interactive className={voided ? 'text-muted' : undefined}>
+                  <Td className="whitespace-nowrap">
+                    <DateBadge date={e.incurredOn} />
+                    <span className="sr-only">{shortDate(e.incurredOn)}</span>
+                  </Td>
+                  <Td>
+                    <span className="toy-hover-target flex items-center gap-3">
+                      <ToyIcon
+                        name={expenseIcon(e.category)}
+                        size={26}
+                        className={voided ? 'shrink-0 opacity-50' : 'shrink-0'}
                       />
+                      <span className="min-w-0">
+                        <span className={voided ? 'block font-medium line-through' : 'block font-medium text-ink'}>
+                          {e.description}
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {[categoryLabel(e.category), e.vendor].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
                     </span>
-                  )}
-                </Td>
-                <Td align="right">
-                  {!voided && (
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        onClick={() => onEdit(e)}
-                        aria-label={`Edit ${e.description}`}
-                        title="Edit"
-                      >
-                        <Pencil aria-hidden className="size-4" />
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        onClick={() => onVoid(e)}
-                        aria-label={`Void ${e.description}`}
-                        title="Void expense"
-                      >
-                        <XCircle aria-hidden className="size-4" />
-                      </Button>
-                    </div>
-                  )}
-                </Td>
-              </Tr>
-            );
-          })}
-        </TBody>
-      </Table>
+                  </Td>
+                  {propertyName && <Td className="font-semibold text-ink">{propertyName(e.propertyId)}</Td>}
+                  <Td>
+                    {e.bearer === 'TRUHOST' ? <Pill tone="lavender">TruHost</Pill> : <Pill tone="sky">Owner</Pill>}
+                  </Td>
+                  <Td align="right" className={voided ? 'figure line-through' : 'figure font-semibold text-ink'}>
+                    {formatCents(e.amountCents)}
+                  </Td>
+                  <Td>
+                    {voided ? (
+                      <span className="flex flex-col items-start gap-0.5">
+                        <Pill tone="neutral">Voided</Pill>
+                        {e.voidReason && <span className="max-w-48 truncate text-xs">{e.voidReason}</span>}
+                      </span>
+                    ) : (
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {e.receipts.map((r) => (
+                          <button
+                            key={r.id}
+                            type="button"
+                            onClick={() => onView(r.fileId)}
+                            className="inline-flex max-w-40 items-center gap-1.5 rounded-full bg-surface py-[3px] pr-2.5 pl-2 text-xs font-medium text-ink shadow-[0_1px_1px_rgb(16_20_18/0.04)] ring-1 ring-line transition-colors ring-inset hover:bg-ground"
+                          >
+                            <FileText aria-hidden className="size-3.5 shrink-0 text-primary" />
+                            <span className="sr-only">View receipt </span>
+                            <span className="truncate">{r.filename ?? 'Receipt'}</span>
+                          </button>
+                        ))}
+                        {e.missingReceipt && <Pill tone="rose">Missing receipt</Pill>}
+                        <ReceiptUploadButton
+                          propertyId={e.propertyId}
+                          expenseId={e.id}
+                          receiptDate={e.incurredOn}
+                          onError={onError}
+                          compact={e.receipts.length > 0}
+                          className={e.receipts.length > 0 ? undefined : 'text-primary'}
+                        />
+                      </span>
+                    )}
+                  </Td>
+                  <Td align="right">
+                    {!voided && (
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          onClick={() => onEdit(e)}
+                          aria-label={`Edit ${e.description}`}
+                          title="Edit"
+                        >
+                          <Pencil aria-hidden className="size-4" />
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          onClick={() => onVoid(e)}
+                          aria-label={`Void ${e.description}`}
+                          title="Void expense"
+                        >
+                          <XCircle aria-hidden className="size-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </Td>
+                </Tr>
+              );
+            })}
+          </TBody>
+        </Table>
+      </AnimatedHeight>
     </div>
   );
 }

@@ -24,9 +24,9 @@ export function THead({ children }: { children: ReactNode }) {
   return <thead className="text-xs font-semibold text-muted">{children}</thead>;
 }
 
-export function TBody({ children }: { children: ReactNode }) {
+export function TBody({ children, className }: { children: ReactNode; className?: string }) {
   // Hairlines between rows, drawn on the cells (rows can't have borders when borders are separate).
-  return <tbody className="[&>tr+tr>td]:border-t [&>tr+tr>td]:border-line-soft">{children}</tbody>;
+  return <tbody className={cx('[&>tr+tr>td]:border-t [&>tr+tr>td]:border-line-soft', className)}>{children}</tbody>;
 }
 
 export function Tr({

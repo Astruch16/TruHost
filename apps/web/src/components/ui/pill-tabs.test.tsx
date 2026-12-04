@@ -18,4 +18,20 @@ describe('PillTabs', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Second' }));
     expect(onChange).toHaveBeenCalledWith('b');
   });
+
+  it('shows a count after the label when one is given', () => {
+    render(
+      <PillTabs
+        label="Show"
+        options={[
+          { key: 'all', label: 'All', count: 7 },
+          { key: 'voided', label: 'Voided', count: 1 },
+        ]}
+        value="all"
+        onChange={() => undefined}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'All 7' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Voided 1' })).toBeTruthy();
+  });
 });

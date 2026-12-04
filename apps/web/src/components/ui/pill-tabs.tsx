@@ -16,7 +16,8 @@ export function PillTabs<K extends string>({
   className,
 }: {
   label: string;
-  options: readonly { key: K; label: string }[];
+  /** `count`, when given, shows in a small badge after the label (how many a filter would show). */
+  options: readonly { key: K; label: string; count?: number }[];
   value: K;
   onChange: (key: K) => void;
   className?: string;
@@ -64,12 +65,24 @@ export function PillTabs<K extends string>({
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
           className={cx(
-            'shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-300',
+            'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-300',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep',
             value === o.key ? 'text-primary' : 'text-muted hover:text-ink',
           )}
         >
           {o.label}
+          {/* A space, so the count is read as "All 7" (flex drops it from the layout). */}
+          {o.count !== undefined && ' '}
+          {o.count !== undefined && (
+            <span
+              className={cx(
+                'figure rounded-full px-1.5 py-px text-[11px] font-semibold transition-colors duration-300',
+                value === o.key ? 'bg-sky-tint text-primary' : 'bg-surface text-muted',
+              )}
+            >
+              {o.count}
+            </span>
+          )}
         </button>
       ))}
     </div>
