@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
-import { FileText, Pencil, ReceiptText, Trash2 } from 'lucide-react';
+import { ReceiptText } from 'lucide-react';
 import { ExpenseDialog } from '../../../components/expense-dialog';
-import { ReceiptUploadButton } from '../../../components/receipt-upload-button';
+import { ExpensesList } from '../../../components/expenses/expenses-list';
+import { ExpensesSummary } from '../../../components/expenses/expenses-summary';
 import { ErrorAlert } from '../../../components/ui/alert';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
@@ -14,19 +15,22 @@ import { Field } from '../../../components/ui/field';
 import { Input } from '../../../components/ui/input';
 import { MonthStepper } from '../../../components/ui/month-stepper';
 import { PageHeader } from '../../../components/ui/page-header';
-import { Pill } from '../../../components/ui/pill';
-import { Table, TableState, TBody, Td, Th, THead, Tr } from '../../../components/ui/table';
+import { Skeleton } from '../../../components/ui/skeleton';
 import { useApi } from '../../../lib/api-context';
 import type { Expense } from '../../../lib/api-types';
-import { categoryLabel } from '../../../lib/format';
 import { formatCents } from '../../../lib/money';
-import { monthKey, monthLabel, monthRange, shortDate } from '../../../lib/months';
+import { monthKey, monthLabel, monthRange } from '../../../lib/months';
 import { queries } from '../../../lib/queries';
 import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { updatingStyles } from '../../../lib/styles';
 import { monthSearch, useScope } from '../../../lib/scope';
 import { openFile } from '../../../lib/upload';
 
+/**
+ * Expenses for the month, for the property chosen in the switcher or all: the month at a glance (owner expenses from
+ * the API's reporting, receipts in, how many and of what), quick filters, and each expense with its category's 3D
+ * icon, who pays, the amount and its receipts. Laid out like Bookings.
+ */
 export const Route = createFileRoute('/_app/admin/expenses')({
   validateSearch: monthSearch,
   component: Expenses,
@@ -44,16 +48,21 @@ function Expenses() {
   const [actionError, setActionError] = useState<unknown>(null);
   const properties = useQuery(queries.properties(api));
   const expenses = useQuery(queries.expenses(api, monthRange(month), propertyId || undefined));
+  // Owner expenses come from the API's reporting (the dashboard read), never added up here.
+  const summary = useQuery(queries.dashboard(api, month, propertyId || null));
   usePrefetchAdjacentMonths(
     month,
     (m) => queries.expenses(api, monthRange(m), propertyId || undefined),
     expenses.isSuccess,
   );
+  usePrefetchAdjacentMonths(month, (m) => queries.dashboard(api, m, propertyId || null), summary.isSuccess);
   const propertyList = properties.data?.items ?? [];
   const nameOf = (id: string) => propertyList.find((p) => p.id === id)?.name ?? '';
   const items = expenses.data?.items ?? [];
   const noProperties = properties.isSuccess && propertyList.length === 0;
-  const view = (fileId: string) => openFile(api, fileId).catch(setActionError);
+  const showProperty = !propertyId && propertyList.length > 1;
+  const view = (fileId: string) => void openFile(api, fileId).catch(setActionError);
+  const updating = expenses.isPlaceholderData || summary.isPlaceholderData;
 
   return (
     <>
@@ -61,115 +70,56 @@ function Expenses() {
         title="Expenses"
         description="Purchases for each property, dated by receipt. Owner-borne ones are deducted on statements."
         actions={
-          <Button onClick={() => setEditing('new')} disabled={noProperties}>
-            <ReceiptText aria-hidden className="size-4" /> Add expense
-          </Button>
+          <>
+            <MonthStepper month={month} onChange={setMonth} />
+            <Button onClick={() => setEditing('new')} disabled={noProperties}>
+              <ReceiptText aria-hidden className="size-4" /> Add expense
+            </Button>
+          </>
         }
       />
-      <Card>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <MonthStepper month={month} onChange={setMonth} />
-        </div>
-        <div className="mb-3">
-          <ErrorAlert error={actionError} />
-        </div>
-        {noProperties ? (
-          <EmptyState title="Add a property first">
-            Expenses belong to a property. Create one under Properties, then come back here.
-          </EmptyState>
-        ) : expenses.isSuccess && !expenses.isPlaceholderData && items.length === 0 ? (
-          <EmptyState
-            title={`No expenses in ${monthLabel(month)}`}
-            action={<Button onClick={() => setEditing('new')}>Add expense</Button>}
-          >
-            Record each purchase with its receipt. Supply restocks are owner-borne.
-          </EmptyState>
-        ) : (
-          <Table
-            aria-busy={expenses.isPlaceholderData || undefined}
-            className={updatingStyles(expenses.isPlaceholderData)}
-          >
-            <THead>
-              <tr>
-                <Th>Date</Th>
-                {propertyList.length > 1 && <Th>Property</Th>}
-                <Th>Expense</Th>
-                <Th>Category</Th>
-                <Th align="right">Amount</Th>
-                <Th>Receipt</Th>
-                <Th align="right">
-                  <span className="sr-only">Actions</span>
-                </Th>
-              </tr>
-            </THead>
-            <TBody>
-              <TableState columns={7} loading={expenses.isPending} error={expenses.error} empty={false} />
-              {items.map((e) => (
-                <Tr key={e.id} interactive className={e.voidedAt ? 'text-muted' : undefined}>
-                  <Td className="whitespace-nowrap">{shortDate(e.incurredOn)}</Td>
-                  {propertyList.length > 1 && <Td>{nameOf(e.propertyId)}</Td>}
-                  <Td>
-                    <span className={e.voidedAt ? 'line-through' : 'font-medium'}>{e.description}</span>
-                    <span className="block text-xs text-muted">
-                      {[e.vendor, e.bearer === 'TRUHOST' ? 'TruHost cost' : null].filter(Boolean).join(' · ')}
-                    </span>
-                  </Td>
-                  <Td>
-                    <Pill tone="lavender">{categoryLabel(e.category)}</Pill>
-                  </Td>
-                  <Td align="right" className="font-semibold">
-                    {formatCents(e.amountCents)}
-                  </Td>
-                  <Td>
-                    {e.voidedAt ? (
-                      <Pill tone="neutral">Voided</Pill>
-                    ) : (
-                      <span className="flex flex-wrap items-center gap-1">
-                        {e.receipts.map((r) => (
-                          <Button key={r.id} variant="quiet" size="sm" onClick={() => void view(r.fileId)}>
-                            <FileText aria-hidden className="size-4" />
-                            <span className="sr-only">View receipt</span>
-                            {r.filename ? <span className="max-w-28 truncate">{r.filename}</span> : 'View'}
-                          </Button>
-                        ))}
-                        {e.missingReceipt && <Pill tone="lavender">Missing receipt</Pill>}
-                        <ReceiptUploadButton
-                          propertyId={e.propertyId}
-                          expenseId={e.id}
-                          receiptDate={e.incurredOn}
-                          onError={setActionError}
-                        />
-                      </span>
-                    )}
-                  </Td>
-                  <Td align="right">
-                    {!e.voidedAt && (
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="quiet"
-                          size="sm"
-                          onClick={() => setEditing(e)}
-                          aria-label={`Edit ${e.description}`}
-                        >
-                          <Pencil aria-hidden className="size-4" />
-                        </Button>
-                        <Button
-                          variant="quiet"
-                          size="sm"
-                          onClick={() => setVoiding(e)}
-                          aria-label={`Void ${e.description}`}
-                        >
-                          <Trash2 aria-hidden className="size-4" />
-                        </Button>
-                      </div>
-                    )}
-                  </Td>
-                </Tr>
+      <div className="flex flex-col gap-6">
+        {!noProperties &&
+          (summary.data && expenses.data ? (
+            <div aria-busy={updating || undefined} className={updatingStyles(updating)}>
+              <ExpensesSummary ownerExpensesCents={summary.data.breakdown.ownerExpensesCents} items={items} />
+            </div>
+          ) : summary.error || expenses.error ? null : (
+            <div className="grid gap-3 @2xl/content:grid-cols-3 @2xl/content:gap-4">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-32 rounded-2xl" />
               ))}
-            </TBody>
-          </Table>
-        )}
-      </Card>
+            </div>
+          ))}
+        <ErrorAlert error={actionError} />
+        <Card>
+          {noProperties ? (
+            <EmptyState title="Add a property first">
+              Expenses belong to a property. Create one under Properties, then come back here.
+            </EmptyState>
+          ) : expenses.isSuccess && !expenses.isPlaceholderData && items.length === 0 ? (
+            <EmptyState
+              title={`No expenses in ${monthLabel(month)}`}
+              action={<Button onClick={() => setEditing('new')}>Add expense</Button>}
+            >
+              Record each purchase with its receipt. Supply restocks are owner-borne.
+            </EmptyState>
+          ) : (
+            <ExpensesList
+              month={month}
+              items={items}
+              loading={expenses.isPending}
+              error={expenses.error}
+              updating={expenses.isPlaceholderData}
+              propertyName={showProperty ? nameOf : undefined}
+              onEdit={setEditing}
+              onVoid={setVoiding}
+              onView={view}
+              onError={setActionError}
+            />
+          )}
+        </Card>
+      </div>
       {editing && (
         <ExpenseDialog
           key={editing === 'new' ? 'new' : editing.id}
