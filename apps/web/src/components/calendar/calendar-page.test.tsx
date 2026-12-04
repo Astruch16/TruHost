@@ -76,7 +76,7 @@ describe('arrivals and departures', () => {
     expect(onSelect).toHaveBeenCalledWith('c');
   });
 
-  it('marks check-ins with a little stay bar in the channel colour and check-outs with the clean mark', () => {
+  it('marks each item with a dot in its channel colour, and says in (green) or out (blue)', () => {
     render(
       <MonthAgenda
         month="2026-10"
@@ -87,14 +87,16 @@ describe('arrivals and departures', () => {
       />,
     );
     const item = (day: string) => screen.getByText(day).closest('li')!;
-    // Andrew's Airbnb stay: rose, as on the calendar.
-    expect(item('Sat, Oct 10').querySelector('.bg-rose-tint.rounded-full')).not.toBeNull();
-    expect(item('Mon, Oct 12').querySelector('[data-toy-icon="status/clean"]')).not.toBeNull();
+    // Andrew's Airbnb stay: rose, as on the calendar, on the way in and on the way out.
+    expect(item('Sat, Oct 10').querySelector('.bg-rose-tint.rounded-full.size-3\\.5')).not.toBeNull();
+    expect(item('Mon, Oct 12').querySelector('.bg-rose-tint.rounded-full.size-3\\.5')).not.toBeNull();
     // An owner stay is lavender.
     expect(item('Tue, Oct 20').querySelector('.bg-lavender-tint.rounded-full')).not.toBeNull();
+    expect(within(item('Sat, Oct 10')).getByText('Check-in')).toHaveClass('text-green-deep');
+    expect(within(item('Mon, Oct 12')).getByText('Check-out and clean')).toHaveClass('text-primary');
   });
 
-  it('names each item’s property in a chip, and narrows the list to one property', async () => {
+  it('leads each item with its property’s name, and narrows the list to one property', async () => {
     const names = new Map([
       ['p1', 'Petersburg Retreat'],
       ['p2', 'Cedar Cabin'],
@@ -111,6 +113,10 @@ describe('arrivals and departures', () => {
     );
     expect(screen.getAllByText('Petersburg Retreat', { selector: 'span.truncate' })).toHaveLength(4);
     expect(screen.getAllByText('Cedar Cabin', { selector: 'span.truncate' })).toHaveLength(2);
+    // Bold, above what's happening.
+    const name = screen.getAllByText('Cedar Cabin', { selector: 'span.truncate' })[0]!;
+    expect(name).toHaveClass('font-bold');
+    expect(name.nextElementSibling).toHaveTextContent('Check-in');
 
     const filter = screen.getByRole('combobox', { name: 'Show arrivals and departures for' });
     expect(filter).toHaveTextContent('All properties');
@@ -123,7 +129,7 @@ describe('arrivals and departures', () => {
     expect(screen.queryByText('Petersburg Retreat', { selector: 'span.truncate' })).not.toBeInTheDocument();
   });
 
-  it('has no property filter or chips for a single property', () => {
+  it('has no property filter or names for a single property', () => {
     render(
       <MonthAgenda
         month="2026-10"

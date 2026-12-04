@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapPin } from 'lucide-react';
 import { afterStay, sentence, stayLabel, stayStyle, type AgendaEvent } from '../../lib/calendar';
 import { cx } from '../../lib/cx';
 import { channelLabel } from '../../lib/format';
-import { CleanMark } from '../dashboard/clean-mark';
 import { StaySwatch } from '../dashboard/month-calendar';
 import { BookingsIllustration } from '../illustrations/bookings';
 import { Card } from '../ui/card';
@@ -20,8 +18,9 @@ const DAY_HEADING = new Intl.DateTimeFormat('en-CA', {
 
 /**
  * The month's arrivals and departures, day by day, beside the calendar. Today is marked and days gone by are quieter.
- * With `onSelect`, each one opens its booking. Across several properties, each item names its property in a chip, and
- * a dropdown narrows the list (only the list) to one property.
+ * With `onSelect`, each one opens its booking. Each item has its stay's channel colour as a dot, and says check-in (green)
+ * or check-out and clean (blue). Across several properties, each item leads with its property's name in bold, and a
+ * dropdown narrows the list (only the list) to one property.
  */
 export function MonthAgenda({
   month,
@@ -137,19 +136,20 @@ function AgendaItem({
   );
   const body = (
     <>
-      {/* As on the calendar: a check-in is a little stay bar in its channel's colour, a check-out the clean mark. */}
-      <span className="flex h-6 w-8 shrink-0 items-center justify-center">
-        {checkIn ? <StaySwatch style={stayStyle(stay)} /> : <CleanMark size="sm" />}
+      {/* The stay's channel colour, as on the calendar, level with the first line. */}
+      <span className="flex h-5 w-3.5 shrink-0 items-center">
+        <StaySwatch style={stayStyle(stay)} shape="dot" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-ink">{checkIn ? 'Check-in' : 'Check-out and clean'}</span>{' '}
+        {property && <span className="block truncate text-sm font-bold text-ink">{property}</span>}
+        {/* In and out each have their own colour (green, blue), apart from every channel's. */}
+        <span
+          data-event={event.type}
+          className={cx('block text-sm font-semibold', checkIn ? 'text-green-deep' : 'text-primary')}
+        >
+          {checkIn ? 'Check-in' : 'Check-out and clean'}
+        </span>{' '}
         <span className="block text-sm text-pretty text-muted">{detail}</span>
-        {property && (
-          <span className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-sky-tint px-2 py-0.5 text-xs font-semibold text-sky-deep">
-            <MapPin aria-hidden className="size-3 shrink-0" />
-            <span className="truncate">{property}</span>
-          </span>
-        )}
       </span>
     </>
   );

@@ -191,15 +191,24 @@ export function CalendarLegend({
 }
 
 /**
- * A little stay bar: the same fill, outline, sheen and shadow as the bars on the calendar. The calendar key's swatches
- * and the Arrivals and Departures list's check-ins.
+ * A stay's colour with the same fill, outline, sheen and shadow as the bars on the calendar: a little bar (the
+ * calendar key's swatches) or a dot (the Arrivals and Departures list).
  */
-export function StaySwatch({ style, className }: { style: StayStyle; className?: string }) {
+export function StaySwatch({
+  style,
+  shape = 'bar',
+  className,
+}: {
+  style: StayStyle;
+  shape?: 'bar' | 'dot';
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
       className={cx(
-        'relative h-3.5 w-7 shrink-0 overflow-hidden rounded-full border shadow-sm',
+        'relative shrink-0 overflow-hidden rounded-full border shadow-sm',
+        shape === 'dot' ? 'size-3.5' : 'h-3.5 w-7',
         style.bar,
         style.edge,
         style.glow,
