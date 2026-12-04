@@ -78,7 +78,9 @@ export function MonthAgenda({
           </div>
         ) : null
       }
-      className={className}
+      // A column: the list takes what's left under the header, so a card given a height (beside the calendar) scrolls
+      // its list rather than growing.
+      className={cx('flex flex-col', className)}
     >
       {days.length === 0 ? (
         <EmptyState size="compact" illustration={<BookingsIllustration />} title="Nobody coming or going">
@@ -89,7 +91,9 @@ export function MonthAgenda({
       ) : (
         <ol
           ref={list}
-          className="scroll-area -mr-2 flex flex-col gap-4 pr-2 @[68.75rem]/content:max-h-[min(44rem,70dvh)] @[68.75rem]/content:overflow-y-auto"
+          // Fades out along the bottom, so a list that scrolls shows there's more; the padding lets the last item
+          // scroll clear of the fade.
+          className="scroll-area -mr-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-2 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]"
         >
           {days.map(({ date, events }) => (
             <li key={date} data-date={date} className={cx(date < today && 'opacity-60')}>
