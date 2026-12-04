@@ -24,8 +24,8 @@ import { updatingStyles } from '../../../lib/styles';
 /**
  * Full calendar for the property chosen in the switcher (or all): the month at a glance (nights booked, stays,
  * check-ins and cleans), every confirmed stay as a bar with the guest's name, and the month's arrivals and departures
- * beside it. Clicking a stay opens its details (dates, guests, what it earned) with a switch to edit it; "Add booking"
- * adds one.
+ * beside it. Clicking a stay opens its details (dates, guests, what it earned) with a switch to edit it; "Add booking",
+ * or clicking a day with a night still free, adds one (from that day, at a property free that night).
  */
 export const Route = createFileRoute('/_app/admin/calendar')({
   validateSearch: monthSearch,
@@ -53,7 +53,9 @@ function Calendar() {
   const [shownMonth, setShownMonth] = useState(month);
   if (bookings.data && !bookings.isPlaceholderData && shownMonth !== month) setShownMonth(month);
   const calendarMonth = bookings.isPlaceholderData ? shownMonth : month;
-  const [adding, setAdding] = useState(false);
+  // A new booking: from the button (no date), or from a day clicked on the calendar (its date, and a property with
+  // that night free).
+  const [adding, setAdding] = useState<{ checkInDate?: string; propertyId?: string } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const list = properties.data?.items ?? [];
@@ -72,7 +74,7 @@ function Calendar() {
         actions={
           <>
             <MonthStepper month={month} onChange={(m) => void navigate({ search: { month: m } })} />
-            <Button onClick={() => setAdding(true)} disabled={list.length === 0}>
+            <Button onClick={() => setAdding({})} disabled={list.length === 0}>
               <CalendarPlus aria-hidden className="size-4" /> Add booking
             </Button>
           </>
@@ -117,6 +119,8 @@ function Calendar() {
                   today={today}
                   showProperty={multi}
                   onSelect={setEditingId}
+                  propertyIds={propertyId ? [propertyId] : list.map((p) => p.id)}
+                  onAddBooking={(date, free) => setAdding({ checkInDate: date, propertyId: free[0] })}
                   roomy
                 />
               </div>
@@ -142,9 +146,10 @@ function Calendar() {
       {adding && (
         <BookingDialog
           open
-          onOpenChange={(open) => !open && setAdding(false)}
+          onOpenChange={(open) => !open && setAdding(null)}
           properties={list}
-          initialPropertyId={propertyId ?? undefined}
+          initialPropertyId={adding.propertyId ?? propertyId ?? undefined}
+          initialCheckInDate={adding.checkInDate}
         />
       )}
       {editing && (

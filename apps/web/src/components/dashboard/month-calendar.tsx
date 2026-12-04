@@ -1,5 +1,7 @@
+import { Plus } from 'lucide-react';
 import {
   checkoutsByDay,
+  freeOnNight,
   monthGrid,
   monthLegend,
   stayLabel,
@@ -21,7 +23,10 @@ const SHEEN = 'pointer-events-none absolute inset-0 bg-linear-to-b from-white/60
 /**
  * Month grid with stays as continuous bars, from the middle of the check-in day to the middle of the check-out day (as
  * on Airbnb and Vrbo), and check-outs marked as cleans to schedule. Bars say who's staying when the name is known.
- * With `onSelect`, each bar is a button (e.g. to open the booking). `roomy` is the full-page size: taller days,
+ * With `onSelect`, each bar is a button (e.g. to open the booking). With `onAddBooking`, each day with a night free at
+ * one of `propertyIds` is a button that adds a booking from it: it tints on hover with a "+ Add" hint, and a
+ * day guests leave that morning (free from the afternoon) shows a faint wash over its free afternoon half, which
+ * lights up instead ("+ Check-in"). Fully booked days don't respond. `roomy` is the full-page size: taller days,
  * weekends shaded, days gone by quieter.
  */
 export function MonthCalendar({
@@ -33,6 +38,8 @@ export function MonthCalendar({
   onSelect,
   roomy = false,
   showCleans = true,
+  propertyIds = [],
+  onAddBooking,
 }: {
   month: string;
   stays: CalendarStay[];
@@ -43,6 +50,10 @@ export function MonthCalendar({
   roomy?: boolean;
   /** Mark check-outs as cleans to schedule (staff); owners see the stays only. */
   showCleans?: boolean;
+  /** The properties on the calendar, for which nights are still free. */
+  propertyIds?: readonly string[];
+  /** Add a booking checking in on `date`; `free` are the properties with that night free. */
+  onAddBooking?: (date: string, free: string[]) => void;
 }) {
   const weekStartsOn = useWeekStart();
   const weeks = monthGrid(month, stays, weekStartsOn);
@@ -61,44 +72,78 @@ export function MonthCalendar({
         </div>
         {weeks.map((week, wi) => (
           <div key={wi} className="relative grid grid-cols-7 border-b border-line-soft last:border-b-0">
-            {week.days.map((day, di) => (
-              <div
-                key={di}
-                className={cx(
-                  'flex flex-col gap-1 border-r border-line-soft px-2.5 pt-2 last:border-r-0',
-                  // Days outside the month: softly hatched.
-                  !day
-                    ? 'bg-ground/50 bg-[repeating-linear-gradient(135deg,transparent_0_7px,var(--color-line-soft)_7px_8px)]'
-                    : roomy && day === today
-                      ? 'bg-sky-tint/30'
-                      : roomy && isWeekend(di, weekStartsOn) && 'bg-ground/45',
-                )}
-                style={{ minHeight: (roomy ? 92 : 64) + week.lanes * (BAR_H + BAR_GAP) }}
-              >
-                {day && (
-                  <span
-                    className={cx(
-                      'figure grid size-7 place-items-center rounded-full text-sm',
-                      // In a light circle; today solid blue; days gone by (full page) quieter, without one.
-                      day === today
-                        ? 'bg-primary font-bold text-white shadow-sm shadow-primary/30'
-                        : roomy && today && day < today
-                          ? 'text-muted'
-                          : 'bg-ground font-medium text-ink',
-                    )}
-                  >
-                    {Number(day.slice(8))}
-                  </span>
-                )}
-                {showCleans && day && checkouts.has(day) && (
-                  // A compact chip, in the blue the Arrivals and Departures list uses for check-out and clean.
-                  <span className="mt-auto mb-1.5 inline-flex items-center gap-1 self-start rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-xs font-semibold text-primary shadow-xs ring-1 ring-line">
-                    <CleanMark size="chip" />
-                    Clean{checkouts.get(day)! > 1 ? ` ×${checkouts.get(day)}` : ''}
-                  </span>
-                )}
-              </div>
-            ))}
+            {week.days.map((day, di) => {
+              const free = onAddBooking && day ? freeOnNight(stays, propertyIds, day) : [];
+              const addable = day !== null && free.length > 0;
+              // Guests leave that morning: the night is free, the morning isn't.
+              const turnover = addable && checkouts.has(day);
+              const Cell = addable ? 'button' : 'div';
+              return (
+                <Cell
+                  key={di}
+                  {...(addable
+                    ? {
+                        type: 'button' as const,
+                        onClick: () => onAddBooking!(day, free),
+                        'aria-label': `Add a booking from ${longDay(day)}${turnover ? ', after a check-out that morning' : ''}`,
+                      }
+                    : {})}
+                  className={cx(
+                    '@container/day relative flex flex-col gap-1 border-r border-line-soft px-2.5 pt-2 text-left last:border-r-0',
+                    // Days outside the month: softly hatched.
+                    !day
+                      ? 'bg-ground/50 bg-[repeating-linear-gradient(135deg,transparent_0_7px,var(--color-line-soft)_7px_8px)]'
+                      : roomy && day === today
+                        ? 'bg-sky-tint/30'
+                        : roomy && isWeekend(di, weekStartsOn) && 'bg-ground/45',
+                    addable &&
+                      'group/day cursor-pointer outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
+                    addable && !turnover && 'transition-colors duration-200 hover:bg-sky-tint/50',
+                  )}
+                  style={{ minHeight: (roomy ? 92 : 64) + week.lanes * (BAR_H + BAR_GAP) }}
+                >
+                  {turnover && (
+                    // The free afternoon: a faint wash from midday, lit on hover.
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-y-0 right-0 left-1/2 bg-linear-to-r from-sky-tint/0 to-sky-tint/45 transition-colors duration-200 group-hover/day:bg-sky-tint/60"
+                    />
+                  )}
+                  {day && (
+                    <span
+                      className={cx(
+                        'figure relative grid size-7 place-items-center rounded-full text-sm',
+                        // In a light circle; today solid blue; days gone by (full page) quieter, without one.
+                        day === today
+                          ? 'bg-primary font-bold text-white shadow-sm shadow-primary/30'
+                          : roomy && today && day < today
+                            ? 'text-muted'
+                            : 'bg-ground font-medium text-ink',
+                      )}
+                    >
+                      {Number(day.slice(8))}
+                    </span>
+                  )}
+                  {addable && (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute top-2.5 right-2 inline-flex items-center gap-0.5 rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary opacity-0 shadow-xs ring-1 ring-primary/30 transition-[opacity,translate] duration-200 group-hover/day:opacity-100 group-focus-visible/day:opacity-100 motion-safe:translate-y-0.5 motion-safe:group-hover/day:translate-y-0"
+                    >
+                      <Plus className="size-3" strokeWidth={2.5} />
+                      {/* Just the "+" in narrow days, clear of the date. */}
+                      <span className="hidden @[6.5rem]/day:inline">{turnover ? 'Check-in' : 'Add'}</span>
+                    </span>
+                  )}
+                  {showCleans && day && checkouts.has(day) && (
+                    // A compact chip, in the blue the Arrivals and Departures list uses for check-out and clean.
+                    <span className="relative mt-auto mb-1.5 inline-flex items-center gap-1 self-start rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-xs font-semibold text-primary shadow-xs ring-1 ring-line">
+                      <CleanMark size="chip" />
+                      Clean{checkouts.get(day)! > 1 ? ` ×${checkouts.get(day)}` : ''}
+                    </span>
+                  )}
+                </Cell>
+              );
+            })}
             {week.segments.map((seg) => {
               const style = stayStyle(seg.stay);
               const property = propertyNames.get(seg.stay.propertyId) ?? '';
@@ -157,6 +202,15 @@ export function MonthCalendar({
     </div>
   );
 }
+
+/** "Thursday, November 12", for a day's button label. */
+const longDay = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-CA', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /** Saturday or Sunday, for a column of a week that starts on `weekStartsOn`. */
 const isWeekend = (column: number, weekStartsOn: number) => [0, 6].includes((column + weekStartsOn) % 7);

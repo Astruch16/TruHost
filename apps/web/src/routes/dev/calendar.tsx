@@ -116,6 +116,7 @@ function CalendarPreview() {
   const stays = all ? STAYS : STAYS.filter((s) => s.propertyId === 'p1');
   const agenda = monthAgenda(MONTH, stays);
   const [selected, setSelected] = useState<string | null>(null);
+  const [adding, setAdding] = useState<{ checkInDate: string; propertyId?: string } | null>(null);
   const [api] = useState(() => ({}) as ApiClient);
   const [client] = useState(() => new QueryClient());
   const index = STAYS.findIndex((s) => s.id === selected);
@@ -146,6 +147,8 @@ function CalendarPreview() {
                     today={TODAY}
                     showProperty={all}
                     onSelect={setSelected}
+                    propertyIds={all ? [...NAMES.keys()] : ['p1']}
+                    onAddBooking={(date, free) => setAdding({ checkInDate: date, propertyId: free[0] })}
                     roomy
                   />
                 </Card>
@@ -168,6 +171,15 @@ function CalendarPreview() {
               properties={[...NAMES].map(([id, name]) => ({ id, name }))}
               booking={booking(STAYS[index]!, index)}
               details
+            />
+          )}
+          {adding && (
+            <BookingDialog
+              open
+              onOpenChange={(open) => !open && setAdding(null)}
+              properties={[...NAMES].map(([id, name]) => ({ id, name }))}
+              initialPropertyId={adding.propertyId}
+              initialCheckInDate={adding.checkInDate}
             />
           )}
         </div>

@@ -106,6 +106,15 @@ export function checkoutsByDay(month: string, stays: CalendarStay[]): Map<string
   return counts;
 }
 
+/**
+ * The properties (of `propertyIds`) with nothing on the night of `date`: no stay, owner stay or block covers it
+ * (check-in on or before it, check-out after it). A stay checking out that morning leaves the night free.
+ */
+export function freeOnNight(stays: CalendarStay[], propertyIds: readonly string[], date: string): string[] {
+  const taken = new Set(stays.filter((s) => s.checkInDate <= date && date < s.checkOutDate).map((s) => s.propertyId));
+  return propertyIds.filter((id) => !taken.has(id));
+}
+
 /** How a stay looks on the calendar: guest stays by booking channel, owner stays and blocks by kind. */
 export interface StayStyle {
   key: Channel | 'OWNER_STAY' | 'BLOCK';

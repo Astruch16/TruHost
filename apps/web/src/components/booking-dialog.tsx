@@ -38,6 +38,7 @@ export function BookingDialog({
   onOpenChange,
   properties,
   initialPropertyId,
+  initialCheckInDate,
   booking,
   details = false,
 }: {
@@ -45,6 +46,8 @@ export function BookingDialog({
   onOpenChange: (open: boolean) => void;
   properties: { id: string; name: string }[];
   initialPropertyId?: string;
+  /** A new booking's check-in, e.g. the day clicked on the calendar. */
+  initialCheckInDate?: string;
   /** Present when editing. */
   booking?: Booking;
   /** Open an existing booking on its details, with a Details | Edit switch. */
@@ -60,7 +63,7 @@ export function BookingDialog({
     propertyId: booking?.propertyId ?? initialPropertyId ?? properties[0]?.id ?? '',
     kind: booking?.kind ?? ('GUEST' as (typeof KINDS)[number]),
     channel: booking?.channel ?? ('AIRBNB' as (typeof CHANNELS)[number]),
-    checkInDate: booking?.checkInDate ?? '',
+    checkInDate: booking?.checkInDate ?? initialCheckInDate ?? '',
     checkOutDate: booking?.checkOutDate ?? '',
     externalId: booking?.externalId ?? '',
     guestName: booking?.guestName ?? '',
