@@ -13,6 +13,7 @@ import { MonthStepper } from '../../../components/ui/month-stepper';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Skeleton } from '../../../components/ui/skeleton';
 import { useApi } from '../../../lib/api-context';
+import { cx } from '../../../lib/cx';
 import { monthAgenda } from '../../../lib/calendar';
 import { todayIso } from '../../../lib/dates';
 import { monthKey, monthLabel, monthRange } from '../../../lib/months';
@@ -127,7 +128,15 @@ function Calendar() {
             )}
           </Card>
           {bookings.data ? (
-            <div {...dim(bookings.isPlaceholderData)}>
+            // Beside the calendar (wide screens), the list is exactly as tall as the calendar's card and scrolls inside
+            // when there's more: the card is lifted out of the flow, so the calendar alone sets the row's height.
+            <div
+              {...dim(bookings.isPlaceholderData)}
+              className={cx(
+                dim(bookings.isPlaceholderData).className,
+                '@[68.75rem]/content:relative @[68.75rem]/content:min-h-[28rem] @[68.75rem]/content:self-stretch',
+              )}
+            >
               <MonthAgenda
                 month={calendarMonth}
                 agenda={agenda}
@@ -135,6 +144,7 @@ function Calendar() {
                 propertyNames={names}
                 showProperty={multi}
                 onSelect={setEditingId}
+                className="@[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
               />
             </div>
           ) : bookings.error ? null : (

@@ -152,14 +152,17 @@ function CalendarPreview() {
                     roomy
                   />
                 </Card>
-                <MonthAgenda
-                  month={MONTH}
-                  agenda={agenda}
-                  today={TODAY}
-                  propertyNames={NAMES}
-                  showProperty={all}
-                  onSelect={setSelected}
-                />
+                <div className="@[68.75rem]/content:relative @[68.75rem]/content:min-h-[28rem] @[68.75rem]/content:self-stretch">
+                  <MonthAgenda
+                    month={MONTH}
+                    agenda={agenda}
+                    today={TODAY}
+                    propertyNames={NAMES}
+                    showProperty={all}
+                    onSelect={setSelected}
+                    className="@[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
+                  />
+                </div>
               </div>
             </div>
           </div>
