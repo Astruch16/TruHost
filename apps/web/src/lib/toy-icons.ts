@@ -48,7 +48,8 @@ export type ToyIconName =
   | 'rooms/living-room'
   | 'rooms/office'
   | 'rooms/other-room'
-  | 'rooms/patio-deck';
+  | 'rooms/patio-deck'
+  | 'status/clean';
 
 const FILES = import.meta.glob<string>('../assets/icons/**/*@{1,2,3}x.webp', {
   eager: true,

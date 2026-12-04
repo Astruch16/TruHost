@@ -81,7 +81,7 @@ export function MonthCalendar({
                 )}
                 {showCleans && day && checkouts.has(day) && (
                   <span className="mt-auto mb-1.5 flex items-center gap-1.5 text-xs font-medium text-amber-deep">
-                    <CleanMark size="sm" />
+                    <CleanMark />
                     Clean{checkouts.get(day)! > 1 ? ` ×${checkouts.get(day)}` : ''}
                   </span>
                 )}

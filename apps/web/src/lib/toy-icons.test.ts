@@ -32,7 +32,8 @@ describe('toy icons', () => {
       expect(src).toBeTruthy();
       expect(srcSet).not.toContain('undefined');
     }
-    // 41 icons (9 empty states, 13 rooms, 9 categories, 8 property details, 2 supply alerts), three sizes each.
-    expect(TOY_ICON_FILES).toHaveLength(41 * 3);
+    // 42 icons (9 empty states, 13 rooms, 9 categories, 8 property details, 2 supply alerts, 1 status), three sizes
+    // each.
+    expect(TOY_ICON_FILES).toHaveLength(42 * 3);
   });
 });
