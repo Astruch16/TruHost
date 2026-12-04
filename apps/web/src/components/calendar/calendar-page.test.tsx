@@ -76,6 +76,68 @@ describe('arrivals and departures', () => {
     expect(onSelect).toHaveBeenCalledWith('c');
   });
 
+  it('marks check-ins with a little stay bar in the channel colour and check-outs with the clean mark', () => {
+    render(
+      <MonthAgenda
+        month="2026-10"
+        agenda={monthAgenda('2026-10', STAYS)}
+        today="2026-10-14"
+        propertyNames={NAMES}
+        showProperty={false}
+      />,
+    );
+    const item = (day: string) => screen.getByText(day).closest('li')!;
+    // Andrew's Airbnb stay: rose, as on the calendar.
+    expect(item('Sat, Oct 10').querySelector('.bg-rose-tint.rounded-full')).not.toBeNull();
+    expect(item('Mon, Oct 12').querySelector('[data-toy-icon="status/clean"]')).not.toBeNull();
+    // An owner stay is lavender.
+    expect(item('Tue, Oct 20').querySelector('.bg-lavender-tint.rounded-full')).not.toBeNull();
+  });
+
+  it('names each item’s property in a chip, and narrows the list to one property', async () => {
+    const names = new Map([
+      ['p1', 'Petersburg Retreat'],
+      ['p2', 'Cedar Cabin'],
+    ]);
+    const stays = [...STAYS, { ...stay('c', '2026-10-14', '2026-10-16', 'Leila'), propertyId: 'p2' }];
+    render(
+      <MonthAgenda
+        month="2026-10"
+        agenda={monthAgenda('2026-10', stays)}
+        today="2026-10-14"
+        propertyNames={names}
+        showProperty
+      />,
+    );
+    expect(screen.getAllByText('Petersburg Retreat', { selector: 'span.truncate' })).toHaveLength(4);
+    expect(screen.getAllByText('Cedar Cabin', { selector: 'span.truncate' })).toHaveLength(2);
+
+    const filter = screen.getByRole('combobox', { name: 'Show arrivals and departures for' });
+    expect(filter).toHaveTextContent('All properties');
+    await userEvent.click(filter);
+    await userEvent.click(await screen.findByRole('option', { name: 'Cedar Cabin' }));
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Wed, Oct 14Today',
+      'Fri, Oct 16',
+    ]);
+    expect(screen.queryByText('Petersburg Retreat', { selector: 'span.truncate' })).not.toBeInTheDocument();
+  });
+
+  it('has no property filter or chips for a single property', () => {
+    render(
+      <MonthAgenda
+        month="2026-10"
+        agenda={monthAgenda('2026-10', STAYS)}
+        today="2026-10-14"
+        propertyNames={NAMES}
+        showProperty={false}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Arrivals and Departures' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByText('Petersburg Retreat')).not.toBeInTheDocument();
+  });
+
   it('says so when nobody is coming or going', () => {
     render(<MonthAgenda month="2026-10" agenda={[]} today="2026-10-14" propertyNames={NAMES} showProperty={false} />);
     expect(screen.getByText('Nobody coming or going')).toBeInTheDocument();
