@@ -21,6 +21,7 @@ import { Route as DevCalendarRouteImport } from './routes/dev/calendar'
 import { Route as DevCleanRouteImport } from './routes/dev/clean'
 import { Route as DevDamageRouteImport } from './routes/dev/damage'
 import { Route as DevDashboardRouteImport } from './routes/dev/dashboard'
+import { Route as DevExpensesRouteImport } from './routes/dev/expenses'
 import { Route as DevLoadingRouteImport } from './routes/dev/loading'
 import { Route as DevMonthSwitchRouteImport } from './routes/dev/month-switch'
 import { Route as DevNoAccessRouteImport } from './routes/dev/no-access'
@@ -122,6 +123,11 @@ const DevDamageRoute = DevDamageRouteImport.update({
 const DevDashboardRoute = DevDashboardRouteImport.update({
   id: '/dev/dashboard',
   path: '/dev/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevExpensesRoute = DevExpensesRouteImport.update({
+  id: '/dev/expenses',
+  path: '/dev/expenses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevLoadingRoute = DevLoadingRouteImport.update({
@@ -356,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/dev/clean': typeof DevCleanRoute
   '/dev/damage': typeof DevDamageRoute
   '/dev/dashboard': typeof DevDashboardRoute
+  '/dev/expenses': typeof DevExpensesRoute
   '/dev/loading': typeof DevLoadingRoute
   '/dev/month-switch': typeof DevMonthSwitchRoute
   '/dev/no-access': typeof DevNoAccessRoute
@@ -407,6 +414,7 @@ export interface FileRoutesByTo {
   '/dev/clean': typeof DevCleanRoute
   '/dev/damage': typeof DevDamageRoute
   '/dev/dashboard': typeof DevDashboardRoute
+  '/dev/expenses': typeof DevExpensesRoute
   '/dev/loading': typeof DevLoadingRoute
   '/dev/month-switch': typeof DevMonthSwitchRoute
   '/dev/no-access': typeof DevNoAccessRoute
@@ -465,6 +473,7 @@ export interface FileRoutesById {
   '/dev/clean': typeof DevCleanRoute
   '/dev/damage': typeof DevDamageRoute
   '/dev/dashboard': typeof DevDashboardRoute
+  '/dev/expenses': typeof DevExpensesRoute
   '/dev/loading': typeof DevLoadingRoute
   '/dev/month-switch': typeof DevMonthSwitchRoute
   '/dev/no-access': typeof DevNoAccessRoute
@@ -524,6 +533,7 @@ export interface FileRouteTypes {
     | '/dev/clean'
     | '/dev/damage'
     | '/dev/dashboard'
+    | '/dev/expenses'
     | '/dev/loading'
     | '/dev/month-switch'
     | '/dev/no-access'
@@ -575,6 +585,7 @@ export interface FileRouteTypes {
     | '/dev/clean'
     | '/dev/damage'
     | '/dev/dashboard'
+    | '/dev/expenses'
     | '/dev/loading'
     | '/dev/month-switch'
     | '/dev/no-access'
@@ -632,6 +643,7 @@ export interface FileRouteTypes {
     | '/dev/clean'
     | '/dev/damage'
     | '/dev/dashboard'
+    | '/dev/expenses'
     | '/dev/loading'
     | '/dev/month-switch'
     | '/dev/no-access'
@@ -686,6 +698,7 @@ export interface RootRouteChildren {
   DevCleanRoute: typeof DevCleanRoute
   DevDamageRoute: typeof DevDamageRoute
   DevDashboardRoute: typeof DevDashboardRoute
+  DevExpensesRoute: typeof DevExpensesRoute
   DevLoadingRoute: typeof DevLoadingRoute
   DevMonthSwitchRoute: typeof DevMonthSwitchRoute
   DevNoAccessRoute: typeof DevNoAccessRoute
@@ -786,6 +799,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/dashboard'
       fullPath: '/dev/dashboard'
       preLoaderRoute: typeof DevDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/expenses': {
+      id: '/dev/expenses'
+      path: '/dev/expenses'
+      fullPath: '/dev/expenses'
+      preLoaderRoute: typeof DevExpensesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/loading': {
@@ -1216,6 +1236,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevCleanRoute: DevCleanRoute,
   DevDamageRoute: DevDamageRoute,
   DevDashboardRoute: DevDashboardRoute,
+  DevExpensesRoute: DevExpensesRoute,
   DevLoadingRoute: DevLoadingRoute,
   DevMonthSwitchRoute: DevMonthSwitchRoute,
   DevNoAccessRoute: DevNoAccessRoute,

@@ -6,17 +6,24 @@ import { useApi } from '../lib/api-context';
 import { uploadReceipt } from '../lib/upload';
 import { Button } from './ui/button';
 
-/** Attach a receipt file to an existing expense. */
+/**
+ * Attach a receipt file to an existing expense. `compact` is the icon alone (with a spoken label), for an expense that
+ * already has a receipt.
+ */
 export function ReceiptUploadButton({
   propertyId,
   expenseId,
   receiptDate,
   onError,
+  compact = false,
+  className,
 }: {
   propertyId: string;
   expenseId: string;
   receiptDate: string;
   onError: (error: unknown) => void;
+  compact?: boolean;
+  className?: string;
 }) {
   const api = useApi();
   const qc = useQueryClient();
@@ -47,8 +54,17 @@ export function ReceiptUploadButton({
           e.target.value = '';
         }}
       />
-      <Button variant="quiet" size="sm" loading={upload.isPending} onClick={() => input.current?.click()}>
-        <Upload aria-hidden className="size-4" /> Receipt
+      <Button
+        variant="quiet"
+        size="sm"
+        loading={upload.isPending}
+        onClick={() => input.current?.click()}
+        aria-label={compact ? 'Add another receipt' : undefined}
+        title={compact ? 'Add another receipt' : undefined}
+        className={className}
+      >
+        <Upload aria-hidden className="size-4" />
+        {!compact && 'Add receipt'}
       </Button>
     </>
   );

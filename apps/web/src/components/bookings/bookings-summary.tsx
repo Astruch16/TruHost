@@ -1,6 +1,6 @@
 import type { Dashboard } from '../../lib/api-types';
 import { KpiCard, KpiMoney, KpiOf } from '../dashboard/kpi-card';
-import { NightlyRange, StaysBar } from '../dashboard/kpi-charts';
+import { NightlyRange, ProgressBar, StaysBar } from '../dashboard/kpi-charts';
 
 /**
  * The month's money at a glance, above the bookings list: owner gross, how many payouts are in, cleaning fees and
@@ -35,7 +35,7 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
             'No stays yet'
           )
         }
-        chart={<Progress done={entered} of={k.stays} />}
+        chart={<ProgressBar done={entered} of={k.stays} />}
       />
       <KpiCard
         label="Cleaning fees"
@@ -53,17 +53,5 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
         chart={<NightlyRange lowCents={k.nightlyLowCents} highCents={k.nightlyHighCents} />}
       />
     </div>
-  );
-}
-
-/** How many of the month's payouts are in, as a bar. */
-function Progress({ done, of }: { done: number; of: number }) {
-  return (
-    <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line-soft">
-      <span
-        className="block h-full rounded-full bg-sky-mid transition-[width] duration-500"
-        style={{ width: of > 0 ? `${(done / of) * 100}%` : '0%' }}
-      />
-    </span>
   );
 }
