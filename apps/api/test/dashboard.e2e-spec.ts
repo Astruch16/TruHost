@@ -88,12 +88,21 @@ describe('admin dashboard', () => {
     expect(kpis).toMatchObject({
       grossCents: 132_000,
       managementFeeCents: 17_820, // 22% of A's 81000
-      grossByStayCents: [51_000, 51_000, 30_000], // check-in order; the unpaid stay has no segment yet
       feeShareBps: 1350, // 17820 / 132000
       nightlyLowCents: 17_000,
       nightlyHighCents: 30_000,
     });
-    expect(kpis.grossByStayCents.reduce((a: number, b: number) => a + b, 0)).toBe(kpis.grossCents);
+    // Each stay's dates and gross in check-in order; the unpaid stay has no segment yet.
+    type Stay = { propertyId: string; checkInDate: string; checkOutDate: string; grossCents: number };
+    const stays: Stay[] = kpis.grossByStay;
+    expect(stays.map((s) => [s.checkInDate, s.checkOutDate, s.grossCents])).toEqual([
+      ['2026-11-10', '2026-11-13', 51_000],
+      ['2026-11-10', '2026-11-13', 51_000],
+      ['2026-11-15', '2026-11-16', 30_000],
+    ]);
+    expect(new Set(stays.slice(0, 2).map((s) => s.propertyId))).toEqual(new Set([w.propertyA.id, w.propertyB.id]));
+    expect(stays[2]!.propertyId).toBe(w.propertyA.id);
+    expect(stays.reduce((n, s) => n + s.grossCents, 0)).toBe(kpis.grossCents);
     expect(kpis.nightsByDay).toHaveLength(30);
     const day = (n: number) => kpis.nightsByDay[n - 1];
     expect([day(1), day(10), day(12), day(13), day(15), day(20), day(21), day(22), day(25)]).toEqual([
@@ -115,7 +124,7 @@ describe('admin dashboard', () => {
   it('has empty chart series when nothing is booked', async () => {
     const { kpis } = (await dash('month=2026-12')).body;
     expect(kpis).toMatchObject({
-      grossByStayCents: [],
+      grossByStay: [],
       feeShareBps: null,
       nightlyLowCents: null,
       nightlyHighCents: null,

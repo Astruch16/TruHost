@@ -388,6 +388,8 @@ function Kpis({ d }: { d: Dashboard }) {
       ? { label: formatChange(c.changeBps), direction: c.changeBps > 0 ? 'up' : c.changeBps < 0 ? 'down' : 'flat', vs }
       : null;
   const k = d.kpis;
+  // Across several properties, a stay's tip names its property.
+  const names = d.properties.length > 1 ? new Map(d.properties.map((p) => [p.id, p.name])) : undefined;
 
   return (
     <div className="flex flex-col gap-2">
@@ -395,7 +397,7 @@ function Kpis({ d }: { d: Dashboard }) {
         <KpiCard
           label="Gross revenue"
           value={<KpiMoney cents={k.grossCents} />}
-          chart={<StaysBar grossByStayCents={k.grossByStayCents} />}
+          chart={<StaysBar stays={k.grossByStay} propertyNames={names} />}
           support={
             <>
               From <strong className="text-ink">{plural(k.stays, 'stay', 'stays')}</strong>
@@ -420,7 +422,7 @@ function Kpis({ d }: { d: Dashboard }) {
         <KpiCard
           label="Nights booked"
           value={<KpiOf value={k.nightsBooked} of={k.availableNights} />}
-          chart={<NightsStrip nightsByDay={k.nightsByDay} />}
+          chart={<NightsStrip month={d.month} nightsByDay={k.nightsByDay} />}
           support={
             k.occupancyBps === null ? (
               'No nights available'

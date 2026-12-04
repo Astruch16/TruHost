@@ -9994,7 +9994,15 @@ export interface operations {
               occupancyBps: number | null;
               avgNightlyEarningsCents: number | null;
               completeNights: number;
-              grossByStayCents: number[];
+              grossByStay: {
+                /** Format: uuid */
+                propertyId: string;
+                /** Format: date */
+                checkInDate: string;
+                /** Format: date */
+                checkOutDate: string;
+                grossCents: number;
+              }[];
               feeShareBps: number | null;
               nightsByDay: {
                 booked: number;

@@ -219,7 +219,7 @@ describe('computeMonth: what the KPI charts show', () => {
   const days = (f: ReturnType<typeof october>, key: 'bookedByDay' | 'unavailableByDay') =>
     f[key].flatMap((v, i) => (v ? [i + 1] : []));
 
-  it('lists the gross of each contributing stay in check-in order, summing exactly to gross', () => {
+  it('lists each contributing stay’s dates and gross in check-in order, summing exactly to gross', () => {
     const f = october([
       guest('2026-10-20', '2026-10-23', 45_000, 6_000), // 39000
       guest('2026-09-29', '2026-10-03', 1_003, 0), // Oct share of [251,251,251,250] = 501
@@ -229,9 +229,9 @@ describe('computeMonth: what the KPI charts show', () => {
       guest('2026-10-14', '2026-10-15', 9_000, 0, { kind: 'OWNER_STAY' }),
     ]);
     expect(f.grossByStay).toEqual([
-      { checkIn: '2026-09-29', grossCents: 501 },
-      { checkIn: '2026-10-20', grossCents: 39_000 },
-      { checkIn: '2026-10-30', grossCents: 20_000 },
+      { checkIn: '2026-09-29', checkOut: '2026-10-03', grossCents: 501 },
+      { checkIn: '2026-10-20', checkOut: '2026-10-23', grossCents: 39_000 },
+      { checkIn: '2026-10-30', checkOut: '2026-11-02', grossCents: 20_000 },
     ]);
     expect(f.grossByStay.reduce((s, x) => s + x.grossCents, 0)).toBe(f.grossCents);
     expect(f.grossCents).toBe(59_501);

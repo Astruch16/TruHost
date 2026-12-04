@@ -65,7 +65,7 @@ export interface MonthFigures {
    * What makes up grossCents, one entry per booking that contributed, in check-in order: complete confirmed stays
    * (their share of the month) and cancelled stays that still paid out. The entries sum exactly to grossCents.
    */
-  grossByStay: { checkIn: string; grossCents: number }[];
+  grossByStay: { checkIn: string; checkOut: string; grossCents: number }[];
   /** One entry per day of the month: 1 if a confirmed guest stay covers that night, else 0. */
   bookedByDay: number[];
   /** One entry per day of the month: 1 if an owner stay or block covers that night (not sellable), else 0. */
@@ -167,7 +167,7 @@ export function computeMonth(input: {
   let completeNights = 0;
   let cleaningFeesCents = 0;
   let incompleteBookings = 0;
-  const grossByStay: { checkIn: string; grossCents: number }[] = [];
+  const grossByStay: { checkIn: string; checkOut: string; grossCents: number }[] = [];
   const bookedByDay = Array.from({ length: days }, () => 0);
   const unavailableByDay = Array.from({ length: days }, () => 0);
   const nightly: number[] = [];
@@ -194,7 +194,7 @@ export function computeMonth(input: {
       if (gross !== null && inMonth(b.checkIn)) {
         grossCents += gross;
         if (gross > 0) {
-          grossByStay.push({ checkIn: b.checkIn, grossCents: gross });
+          grossByStay.push({ checkIn: b.checkIn, checkOut: b.checkOut, grossCents: gross });
           stayShares.push({
             booking: index,
             nights: 0,
@@ -260,7 +260,7 @@ export function computeMonth(input: {
     grossCents += share;
     completeGross += share;
     completeNights += count;
-    if (share > 0) grossByStay.push({ checkIn: b.checkIn, grossCents: share });
+    if (share > 0) grossByStay.push({ checkIn: b.checkIn, checkOut: b.checkOut, grossCents: share });
     nightly.push(divideHalfUp(share, count));
   }
   grossByStay.sort((a, b) => (a.checkIn < b.checkIn ? -1 : a.checkIn > b.checkIn ? 1 : 0));

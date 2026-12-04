@@ -43,8 +43,13 @@ export const dashboard = z.object({
     occupancyBps: bps.nullable(),
     avgNightlyEarningsCents: nonNegativeCents.nullable(),
     completeNights: z.number().int(),
-    /** The gross of each stay that makes up grossCents, in check-in order (they sum to grossCents). */
-    grossByStayCents: z.array(nonNegativeCents),
+    /**
+     * Each stay that makes up grossCents, in check-in order: its property, dates and gross in the month (the
+     * grossCents sum to the month's grossCents). For the chart's segments and what hovering one shows.
+     */
+    grossByStay: z.array(
+      z.object({ propertyId: id, checkInDate: isoDate, checkOutDate: isoDate, grossCents: nonNegativeCents }),
+    ),
     /** The fee as a share of gross, in bps, half up. Null when there is no gross. */
     feeShareBps: bps.nullable(),
     /**

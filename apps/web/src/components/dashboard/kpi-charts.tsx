@@ -1,26 +1,98 @@
+import type { CSSProperties, ReactNode } from 'react';
+import type { Dashboard } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
-import { formatCentsShort } from '../../lib/money';
+import { formatCents, formatCentsShort } from '../../lib/money';
+import { shortDate } from '../../lib/months';
 import { monthInitial } from '../../lib/trends';
 
 /**
  * The small charts under each KPI (docs/design/KpiCards.dc.html, Option A). Decorative: the figures beside them
- * carry the meaning, so they are hidden from screen readers. Every value comes from GET /v1/dashboard.
+ * carry the meaning, so they are hidden from screen readers. Hovering a segment shows what it is (its day or stay,
+ * and its figure). Every value comes from GET /v1/dashboard.
  */
 
-/** Gross revenue: one segment per stay, each as wide as its share of the month's gross. Empty with no gross. */
-export function StaysBar({ grossByStayCents }: { grossByStayCents: number[] }) {
-  if (grossByStayCents.every((cents) => cents === 0))
-    return <span aria-hidden className="block h-1.5 rounded-[3px] bg-line" />;
-  const gap = grossByStayCents.length > 40 ? 'gap-px' : grossByStayCents.length > 16 ? 'gap-0.5' : 'gap-1';
+const DAY = new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+/** "Tue, Nov 3": day `index` (from 0) of `month`. */
+const dayLabel = (month: string, index: number) =>
+  DAY.format(new Date(`${month}-${String(index + 1).padStart(2, '0')}T00:00:00Z`));
+
+/**
+ * One segment of a small chart that shows what it is on hover: a taller hit area around the mark (so a 6px bar is easy
+ * to land on), the mark growing a little, and a dark tip above it. Near the ends the tip lines up with that end, so it
+ * stays over the card. `at` is where the segment sits along the chart, 0 to 1.
+ */
+function Point({
+  title,
+  lines,
+  at,
+  className,
+  style,
+  children,
+}: {
+  title: string;
+  lines: string[];
+  at: number;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  return (
+    <span className={cx('group/pt relative flex h-4 min-w-px items-center', className)} style={style}>
+      {children}
+      <span
+        data-tip
+        className={cx(
+          'pointer-events-none absolute bottom-full z-20 mb-1 hidden rounded-control bg-ink px-2.5 py-1.5 text-left text-[11px] leading-snug whitespace-nowrap text-white shadow-lg group-hover/pt:block',
+          at < 0.25 ? 'left-0' : at > 0.75 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+        )}
+      >
+        <span className="block font-semibold">{title}</span>
+        {lines.map((line, i) => (
+          <span key={i} className="block text-white/80">
+            {line}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** The mark inside a Point: grows a little and brightens while its point is hovered. */
+const MARK = 'h-1.5 w-full origin-center transition-transform duration-150 group-hover/pt:scale-y-[1.6]';
+
+type StayGross = Dashboard['kpis']['grossByStay'][number];
+
+/**
+ * Gross revenue: one segment per stay, each as wide as its share of the month's gross. Hovering one shows its dates,
+ * its gross in the month and, with `propertyNames` (several properties), its property. Empty with no gross.
+ */
+export function StaysBar({ stays, propertyNames }: { stays: StayGross[]; propertyNames?: Map<string, string> }) {
+  if (stays.every((s) => s.grossCents === 0)) return <span aria-hidden className="block h-1.5 rounded-[3px] bg-line" />;
+  const gap = stays.length > 40 ? 'gap-px' : stays.length > 16 ? 'gap-0.5' : 'gap-1';
+  // Where each segment's middle sits along the bar (0 to 1), for lining up its tip.
+  const total = stays.reduce((n, s) => n + s.grossCents, 0);
+  const middles = stays.map(
+    (s, i) => (stays.slice(0, i).reduce((n, x) => n + x.grossCents, 0) + s.grossCents / 2) / total,
+  );
   return (
     <span aria-hidden className={cx('flex', gap)}>
-      {grossByStayCents.map((cents, i) => (
-        <span
-          key={i}
-          className="h-1.5 min-w-px rounded-[3px] bg-sky-mid transition-[flex-grow] duration-500 ease-out"
-          style={{ flexGrow: cents, flexBasis: 0 }}
-        />
-      ))}
+      {stays.map((s, i) => {
+        const at = middles[i]!;
+        const property = propertyNames?.get(s.propertyId);
+        return (
+          <Point
+            key={i}
+            title={`${shortDate(s.checkInDate)} – ${shortDate(s.checkOutDate)}`}
+            lines={[...(property ? [property] : []), `${formatCents(s.grossCents)} gross this month`]}
+            at={at}
+            className="transition-[flex-grow] duration-500 ease-out"
+            style={{ flexGrow: s.grossCents, flexBasis: 0 }}
+          >
+            <span data-segment className={cx(MARK, 'rounded-[3px] bg-sky-mid group-hover/pt:brightness-110')} />
+          </Point>
+        );
+      })}
     </span>
   );
 }
@@ -42,9 +114,16 @@ const OPEN = '#E3E4E1';
 
 /**
  * Nights booked: one segment per day. Booked nights are blue; across several properties a day is as blue as the
- * share of properties booked that night. Nights that couldn't be sold (owner stays, blocks) are paler.
+ * share of properties booked that night. Nights that couldn't be sold (owner stays, blocks) are paler. Hovering a day
+ * shows its date and whether it was booked (or how many of the properties were).
  */
-export function NightsStrip({ nightsByDay }: { nightsByDay: { booked: number; available: number }[] }) {
+export function NightsStrip({
+  month,
+  nightsByDay,
+}: {
+  month: string;
+  nightsByDay: { booked: number; available: number }[];
+}) {
   return (
     // 1px gaps in narrow cards, so 31 days still read as a strip rather than hairlines.
     <span aria-hidden className="flex gap-px @[13rem]/kpi:gap-0.5">
@@ -58,15 +137,66 @@ export function NightsStrip({ nightsByDay }: { nightsByDay: { booked: number; av
               : share === 0
                 ? OPEN
                 : `color-mix(in srgb, ${BOOKED} ${Math.round(share * 100)}%, ${OPEN})`;
+        const status =
+          d.available === 0
+            ? 'Not available (owner stay or block)'
+            : d.available === 1
+              ? d.booked > 0
+                ? 'Booked'
+                : 'Open'
+              : `${d.booked} of ${d.available} properties booked`;
         return (
-          <span
+          <Point
             key={i}
-            className="h-1.5 flex-1 rounded-[2px] transition-[background-color] duration-300"
-            style={{ background }}
-            data-share={share}
-          />
+            title={dayLabel(month, i)}
+            lines={[status]}
+            at={(i + 0.5) / nightsByDay.length}
+            className="flex-1"
+          >
+            <span
+              className={cx(MARK, 'rounded-[2px] transition-[background-color,transform] duration-300')}
+              style={{ background }}
+              data-share={share}
+            />
+          </Point>
         );
       })}
+    </span>
+  );
+}
+
+/**
+ * One mark per day of the month, filled on days with something on (as NightsStrip draws nights). Hovering a day
+ * shows its date and what's on it (`days[i]`, a line each), or `none` when nothing is.
+ */
+export function DayMarks({
+  month,
+  days,
+  color,
+  none,
+}: {
+  month: string;
+  days: string[][];
+  color: string;
+  none: string;
+}) {
+  return (
+    <span aria-hidden className="flex gap-px @[13rem]/kpi:gap-0.5">
+      {days.map((lines, i) => (
+        <Point
+          key={i}
+          title={dayLabel(month, i)}
+          lines={lines.length > 0 ? lines : [none]}
+          at={(i + 0.5) / days.length}
+          className="flex-1"
+        >
+          <span
+            data-on={lines.length > 0}
+            className={cx(MARK, 'rounded-[2px]')}
+            style={{ background: lines.length > 0 ? color : 'var(--color-line-soft)' }}
+          />
+        </Point>
+      ))}
     </span>
   );
 }

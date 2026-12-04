@@ -1,33 +1,46 @@
 import type { Dashboard } from '../../lib/api-types';
-import { type AgendaEvent, nextEvent } from '../../lib/calendar';
+import { afterStay, type AgendaEvent, nextEvent, stayLabel } from '../../lib/calendar';
 import { formatOccupancy } from '../../lib/format';
 import { shortDate } from '../../lib/months';
 import { KpiCard, KpiOf } from '../dashboard/kpi-card';
-import { NightsStrip, StaysBar } from '../dashboard/kpi-charts';
+import { DayMarks, NightsStrip, StaysBar } from '../dashboard/kpi-charts';
 
 type Agenda = { date: string; events: AgendaEvent[] }[];
 
 /**
  * The month at a glance, above the calendar: nights booked and guest stays (from the API's reporting), and how many
- * check-ins and cleans the month holds, with the next of each. Same tiles as the dashboard's.
+ * check-ins and cleans the month holds, with the next of each. Same tiles as the dashboard's. Hovering a chart's
+ * segment shows its day (or stay) and what's on it; with `propertyNames` (several properties), each names its property.
  */
 export function MonthSummary({
   month,
   kpis,
   agenda,
   today,
+  propertyNames,
 }: {
   month: string;
   kpis: Dashboard['kpis'];
   agenda: Agenda;
   today: string;
+  propertyNames?: Map<string, string>;
 }) {
   const days = daysInMonth(month);
   const count = (type: AgendaEvent['type']) =>
     agenda.reduce((n, d) => n + d.events.filter((e) => e.type === type).length, 0);
+  // Each day's events of one type, a line each: who (or what), and the property across several.
   const marks = (type: AgendaEvent['type']) => {
-    const on = new Set(agenda.filter((d) => d.events.some((e) => e.type === type)).map((d) => Number(d.date.slice(8))));
-    return Array.from({ length: days }, (_, i) => on.has(i + 1));
+    const byDay = new Map(agenda.map((d) => [Number(d.date.slice(8)), d.events.filter((e) => e.type === type)]));
+    return Array.from({ length: days }, (_, i) =>
+      (byDay.get(i + 1) ?? []).map(({ stay }) => {
+        const what =
+          type === 'CHECK_IN'
+            ? stayLabel(stay)
+            : [stay.kind === 'GUEST' ? stay.guestName?.trim() : null, afterStay(stay)].filter(Boolean).join(' · ');
+        const property = propertyNames?.get(stay.propertyId);
+        return property ? `${property}: ${what}` : what;
+      }),
+    );
   };
   const next = (type: AgendaEvent['type']) => {
     const date = nextEvent(agenda, type, today);
@@ -55,7 +68,7 @@ export function MonthSummary({
             </>
           )
         }
-        chart={<NightsStrip nightsByDay={kpis.nightsByDay} />}
+        chart={<NightsStrip month={month} nightsByDay={kpis.nightsByDay} />}
       />
       <KpiCard
         label="Guest stays"
@@ -71,36 +84,21 @@ export function MonthSummary({
             'None yet'
           )
         }
-        chart={<StaysBar grossByStayCents={kpis.grossByStayCents} />}
+        chart={<StaysBar stays={kpis.grossByStay} propertyNames={propertyNames} />}
       />
       <KpiCard
         label="Check-ins"
         value={count('CHECK_IN')}
         support={next('CHECK_IN')}
-        chart={<DayMarks marks={marks('CHECK_IN')} color="var(--color-sky-mid)" />}
+        chart={<DayMarks month={month} days={marks('CHECK_IN')} color="var(--color-sky-mid)" none="No check-ins" />}
       />
       <KpiCard
         label="Cleans to schedule"
         value={count('CHECK_OUT')}
         support={next('CHECK_OUT')}
-        chart={<DayMarks marks={marks('CHECK_OUT')} color="var(--color-amber-mid)" />}
+        chart={<DayMarks month={month} days={marks('CHECK_OUT')} color="var(--color-amber-mid)" none="No cleans" />}
       />
     </div>
-  );
-}
-
-/** One mark per day of the month, filled on days with the event (as NightsStrip draws nights). */
-function DayMarks({ marks, color }: { marks: boolean[]; color: string }) {
-  return (
-    <span aria-hidden className="flex gap-px @[13rem]/kpi:gap-0.5">
-      {marks.map((on, i) => (
-        <span
-          key={i}
-          className="h-1.5 flex-1 rounded-[2px]"
-          style={{ background: on ? color : 'var(--color-line-soft)' }}
-        />
-      ))}
-    </span>
   );
 }
 

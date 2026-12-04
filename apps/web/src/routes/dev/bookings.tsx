@@ -77,7 +77,12 @@ const SUMMARY = {
     occupancyBps: 3898,
     avgNightlyEarningsCents: 18_419,
     completeNights: 16,
-    grossByStayCents: [47_700, 56_500, 94_388, 19_439],
+    grossByStay: [
+      { propertyId: 'p1', checkInDate: '2026-10-03', checkOutDate: '2026-10-06', grossCents: 47_700 },
+      { propertyId: 'p1', checkInDate: '2026-10-09', checkOutDate: '2026-10-12', grossCents: 56_500 },
+      { propertyId: 'p1', checkInDate: '2026-10-16', checkOutDate: '2026-10-21', grossCents: 94_388 },
+      { propertyId: 'p1', checkInDate: '2026-10-25', checkOutDate: '2026-10-26', grossCents: 19_439 },
+    ],
     feeShareBps: 2200,
     nightsByDay: [],
     nightlyLowCents: 9_720,

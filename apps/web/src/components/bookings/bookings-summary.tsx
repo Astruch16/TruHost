@@ -19,7 +19,7 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
             From <strong className="text-ink">{k.stays}</strong> stay{k.stays === 1 ? '' : 's'}
           </>
         }
-        chart={<StaysBar grossByStayCents={k.grossByStayCents} />}
+        chart={<StaysBar stays={k.grossByStay} />}
       />
       <KpiCard
         label="Payouts entered"
