@@ -67,25 +67,26 @@ export function ExpensesList({
         <PillTabs label="Show" options={options} value={filter} onChange={setFilter} className="self-start" />
       )}
       {/* Like the dashboard's switches: the pill slides, the rows fade in and the list's height glides. */}
-      <AnimatedHeight className="@container/expenses">
+      <AnimatedHeight>
+        {/*
+          Fixed layout, so the columns never depend on which rows are showing: switching filters can't move them. The
+          short columns have set widths, Property and Receipt a share of the table, and Expense the rest. Below the
+          minimum width the table scrolls sideways rather than squeezing Expense.
+        */}
         <Table
           aria-busy={updating || undefined}
-          className={cx(
-            updatingStyles(updating),
-            propertyName ? '@[66rem]/expenses:table-fixed' : '@[56rem]/expenses:table-fixed',
-          )}
+          className={cx(updatingStyles(updating), 'table-fixed', propertyName ? 'min-w-[58rem]' : 'min-w-[48rem]')}
         >
           <THead>
-            {/* Set widths, only Expense stretching, so switching filters doesn't shift the columns (when there's room). */}
             <tr>
               <Th className="w-[4.5rem]">Date</Th>
               <Th>Expense</Th>
-              {propertyName && <Th className="w-40">Property</Th>}
-              <Th className="w-28">Paid by</Th>
-              <Th align="right" className="w-24">
+              {propertyName && <Th className="w-[15%]">Property</Th>}
+              <Th className="w-[6.5rem]">Paid by</Th>
+              <Th align="right" className="w-[6.5rem]">
                 Amount
               </Th>
-              <Th className="w-72">Receipt</Th>
+              <Th className={propertyName ? 'w-1/4' : 'w-[28%]'}>Receipt</Th>
               <Th align="right" className="w-[6.5rem]">
                 <span className="sr-only">Actions</span>
               </Th>
@@ -114,7 +115,7 @@ export function ExpensesList({
                         size={26}
                         className={voided ? 'shrink-0 opacity-50' : 'shrink-0'}
                       />
-                      <span className="min-w-0">
+                      <span className="min-w-0 break-words">
                         <span className={voided ? 'block font-medium line-through' : 'block font-medium text-ink'}>
                           {e.description}
                         </span>
@@ -124,7 +125,7 @@ export function ExpensesList({
                       </span>
                     </span>
                   </Td>
-                  {propertyName && <Td className="font-semibold text-ink">{propertyName(e.propertyId)}</Td>}
+                  {propertyName && <Td className="font-semibold break-words text-ink">{propertyName(e.propertyId)}</Td>}
                   <Td>
                     {e.bearer === 'TRUHOST' ? <Pill tone="lavender">TruHost</Pill> : <Pill tone="sky">Owner</Pill>}
                   </Td>
@@ -135,7 +136,7 @@ export function ExpensesList({
                     {voided ? (
                       <span className="flex flex-col items-start gap-0.5">
                         <Pill tone="neutral">Voided</Pill>
-                        {e.voidReason && <span className="max-w-48 truncate text-xs">{e.voidReason}</span>}
+                        {e.voidReason && <span className="block max-w-full truncate text-xs">{e.voidReason}</span>}
                       </span>
                     ) : (
                       <span className="flex flex-wrap items-center gap-1.5">
