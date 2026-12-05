@@ -44,3 +44,73 @@ export function damageTimeline(
 
 /** Open: not resolved yet. */
 export const isOpen = (r: Pick<DamageReport, 'status'>) => r.status !== 'RESOLVED';
+
+/** How the dashboard's Damage reports card orders its reports. */
+export type DamageSort = 'newest' | 'deadline' | 'severity' | 'property';
+
+export const DAMAGE_SORT_LABELS: Record<DamageSort, string> = {
+  newest: 'Newest',
+  deadline: 'Claim deadline',
+  severity: 'Severity',
+  property: 'Property',
+};
+
+const SORT_KEY = 'truhost:damageSort';
+const SORTS: readonly DamageSort[] = ['newest', 'deadline', 'severity', 'property'];
+
+/** The sort this browser last chose (a convenience: anything unreadable falls back to newest). */
+export function readDamageSort(): DamageSort {
+  try {
+    const saved = localStorage.getItem(SORT_KEY);
+    return SORTS.find((s) => s === saved) ?? 'newest';
+  } catch {
+    return 'newest';
+  }
+}
+
+export function saveDamageSort(sort: DamageSort): void {
+  try {
+    localStorage.setItem(SORT_KEY, sort);
+  } catch {
+    // Private mode or blocked storage: the choice just isn't remembered.
+  }
+}
+
+const SEVERITY_RANK: Record<DamageSeverity, number> = { SEVERE: 0, MODERATE: 1, MINOR: 2 };
+
+type Sortable = Pick<DamageReport, 'id' | 'discoveredOn' | 'severity' | 'claimDeadline' | 'status'> & {
+  property: { name: string };
+};
+
+/** Newest found first (ties by id, so the order is stable). */
+const newestFirst = (a: Sortable, b: Sortable) =>
+  b.discoveredOn.localeCompare(a.discoveredOn) || a.id.localeCompare(b.id);
+
+/**
+ * Reports in the chosen order. Claim deadline puts reports whose claim window is still open first, soonest deadline
+ * first, then the rest (claimed, closed or no deadline) newest first. Severity is most severe first; Property is by
+ * property name. Within each, newest first.
+ */
+export function sortDamage<T extends Sortable>(items: readonly T[], sort: DamageSort, today: string): T[] {
+  const openDeadline = (r: T) => {
+    const w = claimWindow(r, today);
+    return w && !w.closed ? r.claimDeadline : null;
+  };
+  return [...items].sort((a, b) => {
+    switch (sort) {
+      case 'newest':
+        return newestFirst(a, b);
+      case 'deadline': {
+        const da = openDeadline(a);
+        const db = openDeadline(b);
+        if (da && db) return da.localeCompare(db) || newestFirst(a, b);
+        if (da || db) return da ? -1 : 1;
+        return newestFirst(a, b);
+      }
+      case 'severity':
+        return SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || newestFirst(a, b);
+      case 'property':
+        return a.property.name.localeCompare(b.property.name) || newestFirst(a, b);
+    }
+  });
+}

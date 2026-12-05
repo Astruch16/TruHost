@@ -317,23 +317,13 @@ export function DashboardView({
             </Card>
           </>
         )}
-        {/* Open damage: in the main column, where there's room for each report. */}
-        {!noProperties &&
-          (damage ? (
-            <DamagePanel
-              items={damage}
-              today={d?.today ?? now.toISOString().slice(0, 10)}
-              showProperty={multi}
-              onReport={() => onReportDamage?.()}
-              onOpen={(id) => onOpenDamage?.(id)}
-            />
-          ) : (
-            <Skeleton className="h-48 rounded-card" />
-          ))}
       </div>
 
-      {/* Rail: stacks under the main content (narrow), two columns below it (medium), right rail (wide). */}
-      <aside className="grid min-w-0 content-start items-start gap-6 @2xl/content:grid-cols-2 @[68.75rem]/content:grid-cols-1">
+      {/*
+        Rail: stacks under the main content (narrow), two columns below it (medium), right rail (wide). On a wide screen
+        it's a column as tall as the main one, and Damage reports, last, fills what's left of it.
+      */}
+      <aside className="grid min-w-0 content-start items-start gap-6 @2xl/content:grid-cols-2 @[68.75rem]/content:flex @[68.75rem]/content:flex-col @[68.75rem]/content:items-stretch">
         <Card title="Quick actions" tour="quick-actions">
           <div className="flex flex-col gap-2">
             <Button block disabled={noProperties} onClick={() => onAction('booking')}>
@@ -375,6 +365,27 @@ export function DashboardView({
           ) : (
             railSkeleton
           ))}
+        {/*
+          Open damage, last in the rail. On a wide screen it's taken out of the rail's height (absolute) and stretched
+          to the bottom of the main column, so its bottom lines up with Next 7 days; its list scrolls inside. It keeps a
+          minimum height, so when the rail above is already as tall as the main column it sits below at that height.
+        */}
+        {!noProperties && (
+          <div className="min-w-0 @2xl/content:col-span-2 @[68.75rem]/content:relative @[68.75rem]/content:min-h-[26rem] @[68.75rem]/content:flex-1">
+            {damage ? (
+              <DamagePanel
+                items={damage}
+                today={d?.today ?? now.toISOString().slice(0, 10)}
+                showProperty={multi}
+                onReport={() => onReportDamage?.()}
+                onOpen={(id) => onOpenDamage?.(id)}
+                className="@[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
+              />
+            ) : (
+              <Skeleton className="h-48 rounded-card @[68.75rem]/content:absolute @[68.75rem]/content:inset-0 @[68.75rem]/content:h-auto" />
+            )}
+          </div>
+        )}
       </aside>
     </div>
   );
