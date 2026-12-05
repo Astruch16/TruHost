@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Dashboard } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
+import { sheenStyles } from '../../lib/styles';
 import { formatCents, formatCentsShort } from '../../lib/money';
 import { shortDate } from '../../lib/months';
 import { monthInitial } from '../../lib/trends';
@@ -233,19 +234,29 @@ export function MonthBars({
   const latest = upcoming.lastIndexOf(false);
   return (
     <span aria-hidden className="flex flex-col gap-1">
-      <span className="flex h-7 items-end gap-[2px]">
+      <span className="flex h-7 items-end gap-[3px]">
         {values.map((v, i) => {
           const share = max > 0 && v ? Math.max(0, v) / max : 0;
           return (
             <span key={i} className="group/bar relative flex h-full min-w-px flex-1 items-end">
-              <span
-                className="w-full rounded-t-[2px] transition-[height,filter] duration-500 ease-out group-hover/bar:brightness-110"
-                style={{
-                  height: share > 0 ? `max(${share * 100}%, 3px)` : '2px',
-                  background: share > 0 ? color : 'var(--color-line)',
-                  opacity: upcoming[i] ? 0.45 : 1,
-                }}
-              />
+              {share > 0 ? (
+                // Drawn like the calendar's stay pills: a light tint of the colour, outlined a shade darker, a soft
+                // shadow in the colour and a sheen. Months still to come are fainter.
+                <span
+                  className="relative w-full overflow-hidden rounded-[6px] border transition-[height,translate,box-shadow] duration-500 ease-out group-hover/bar:-translate-y-px"
+                  style={{
+                    height: `max(${share * 100}%, 6px)`,
+                    background: `color-mix(in srgb, ${color} 30%, var(--color-surface))`,
+                    borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
+                    boxShadow: `0 2px 6px -1px color-mix(in srgb, ${color} 40%, transparent)`,
+                    opacity: upcoming[i] ? 0.45 : 1,
+                  }}
+                >
+                  <span className={sheenStyles} />
+                </span>
+              ) : (
+                <span className="h-[3px] w-full rounded-full bg-line" style={{ opacity: upcoming[i] ? 0.45 : 1 }} />
+              )}
               <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white shadow-lg group-hover/bar:block">
                 {describe(i)}
               </span>
