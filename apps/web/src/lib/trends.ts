@@ -28,7 +28,7 @@ export const TREND_METRICS: readonly {
     value: (m) => m.grossCents,
     format: formatCents,
     tick: formatCentsShort,
-    color: '#2B8BD0',
+    color: '#2E9E6A',
   },
   {
     key: 'fees',
@@ -52,7 +52,7 @@ export const TREND_METRICS: readonly {
     value: (m) => m.nightsBooked,
     format: (v) => `${v} night${v === 1 ? '' : 's'}`,
     tick: String,
-    color: '#5F8FCB',
+    color: '#2B8BD0',
   },
   {
     key: 'occupancy',
@@ -68,7 +68,7 @@ export const TREND_METRICS: readonly {
     value: (m) => m.avgNightlyEarningsCents,
     format: formatCents,
     tick: formatCentsShort,
-    color: '#6E7674',
+    color: '#1D7A4F',
   },
 ];
 
