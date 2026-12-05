@@ -1,21 +1,31 @@
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { DAMAGE_STATUS_LABELS, type DamageReport } from '@truhost/shared';
+import { DAMAGE_SEVERITY_LABELS, DAMAGE_STATUS_LABELS, type DamageReport } from '@truhost/shared';
 import { TriangleAlert } from 'lucide-react';
 import { cx } from '../../lib/cx';
-import { claimWindow, STATUS_TONE } from '../../lib/damage';
+import {
+  claimWindow,
+  DAMAGE_SORT_LABELS,
+  readDamageSort,
+  saveDamageSort,
+  SEVERITY_TONE,
+  sortDamage,
+  STATUS_TONE,
+  type DamageSort,
+} from '../../lib/damage';
 import { shortDate } from '../../lib/months';
 import { DamageAlertIcon, DamageIllustration } from '../illustrations/damage';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { Pill } from '../ui/pill';
-
-/** The most this card lists; Damage has the rest. */
-const SHOWN = 4;
+import { PillTabs } from '../ui/pill-tabs';
 
 /**
- * Dashboard (main column): open damage reports (newest first) as tiles, two across when there's room, each with where it
- * stands and how long is left to claim. "Report damage" and "See all" sit in the header.
+ * Dashboard (right rail, under Supplies): every open damage report, each with where it stands and how long is left to
+ * claim, in a list that scrolls when there are more than fit. They can be sorted by newest, claim deadline, severity or
+ * (across several properties) property, remembered in this browser. "Report damage" and "See all" sit in the header.
+ * On a wide screen the card fills the rail down to the bottom of the main column (`className` places it).
  */
 export function DamagePanel({
   items,
@@ -23,6 +33,7 @@ export function DamagePanel({
   showProperty,
   onReport,
   onOpen,
+  className,
 }: {
   /** Open (unresolved) reports. */
   items: DamageReport[];
@@ -30,12 +41,28 @@ export function DamagePanel({
   showProperty: boolean;
   onReport: () => void;
   onOpen: (id: string) => void;
+  className?: string;
 }) {
-  const shown = items.slice(0, SHOWN);
+  const [saved, setSaved] = useState<DamageSort>(readDamageSort);
+  // Counts the switches, so the list fades in when re-sorted (but not when the dashboard first loads).
+  const [switches, setSwitches] = useState(0);
+  // Property only means something across several properties; with one, a saved "Property" reads as newest.
+  const sort = saved === 'property' && !showProperty ? 'newest' : saved;
+  const choose = (next: DamageSort) => {
+    if (next === sort) return;
+    setSaved(next);
+    setSwitches((n) => n + 1);
+    saveDamageSort(next);
+  };
+  const options = (['newest', 'deadline', 'severity', 'property'] as const)
+    .filter((k) => k !== 'property' || showProperty)
+    .map((key) => ({ key, label: DAMAGE_SORT_LABELS[key] }));
+  const sorted = sortDamage(items, sort, today);
   return (
     <Card
       title="Damage reports"
       description={items.length ? `${items.length} open` : undefined}
+      className={cx('flex flex-col', className)}
       actions={
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm" onClick={onReport}>
@@ -47,63 +74,72 @@ export function DamagePanel({
         </div>
       }
     >
-      <div className="@container/damage flex flex-col gap-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
         {items.length === 0 ? (
-          <EmptyState size="compact" illustration={<DamageIllustration />} title="No open damage">
-            Damage a cleaner or TruHost reports shows up here, with how long is left to claim.
-          </EmptyState>
+          <div className="flex flex-1 flex-col justify-center">
+            <EmptyState size="compact" illustration={<DamageIllustration />} title="No open damage">
+              Damage a cleaner or TruHost reports shows up here, with how long is left to claim.
+            </EmptyState>
+          </div>
         ) : (
-          <ul className="grid gap-3 @2xl/damage:grid-cols-2">
-            {shown.map((r) => {
-              const window = claimWindow(r, today);
-              return (
-                <li key={r.id} className="flex">
-                  <button
-                    type="button"
-                    onClick={() => onOpen(r.id)}
-                    className="flex w-full items-center gap-3.5 rounded-inner border border-line-soft p-3 text-left transition-colors hover:border-line hover:bg-ground focus-visible:bg-ground"
-                  >
-                    <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-inner bg-ground">
-                      {r.coverThumbUrl ? (
-                        <img src={r.coverThumbUrl} alt="" className="size-full object-cover" />
-                      ) : (
-                        <DamageAlertIcon />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-ink">{r.title}</span>
-                      <span className="block truncate text-sm text-muted">
-                        {[showProperty ? r.property.name : null, `Found ${shortDate(r.discoveredOn)}`]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-2">
-                        <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
-                        {window && (
-                          <span
-                            className={cx(
-                              'text-xs font-semibold',
-                              window.closed ? 'text-muted' : window.urgent ? 'text-danger-deep' : 'text-amber-deep',
-                            )}
-                          >
-                            {window.label}
-                          </span>
+          <>
+            {items.length > 1 && (
+              <PillTabs label="Sort" options={options} value={sort} onChange={choose} className="self-start" />
+            )}
+            {/* Scrolls when there are more than fit; the last report fades out at the bottom edge to show there's more. */}
+            <ul
+              key={switches}
+              aria-label="Open damage reports"
+              className={cx(
+                'scroll-area -mr-2 flex max-h-[30rem] min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-2 pb-8',
+                '[mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)] @[68.75rem]/content:max-h-none',
+                switches > 0 && 'animate-fade-in',
+              )}
+            >
+              {sorted.map((r) => {
+                const window = claimWindow(r, today);
+                return (
+                  <li key={r.id} className="flex shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpen(r.id)}
+                      className="flex w-full items-center gap-3.5 rounded-inner border border-line-soft p-3 text-left transition-colors hover:border-line hover:bg-ground focus-visible:bg-ground"
+                    >
+                      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-inner bg-ground">
+                        {r.coverThumbUrl ? (
+                          <img src={r.coverThumbUrl} alt="" className="size-full object-cover" />
+                        ) : (
+                          <DamageAlertIcon />
                         )}
                       </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {items.length > shown.length && (
-          <p className="text-sm text-muted">
-            +{items.length - shown.length} more on{' '}
-            <Link to="/admin/damage" className="font-semibold text-primary link-underline">
-              Damage
-            </Link>
-          </p>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-ink">{r.title}</span>
+                        <span className="block truncate text-sm text-muted">
+                          {[showProperty ? r.property.name : null, `Found ${shortDate(r.discoveredOn)}`]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center gap-2">
+                          <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
+                          <Pill tone={SEVERITY_TONE[r.severity]}>{DAMAGE_SEVERITY_LABELS[r.severity]}</Pill>
+                          {window && (
+                            <span
+                              className={cx(
+                                'text-xs font-semibold',
+                                window.closed ? 'text-muted' : window.urgent ? 'text-danger-deep' : 'text-amber-deep',
+                              )}
+                            >
+                              {window.label}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </div>
     </Card>

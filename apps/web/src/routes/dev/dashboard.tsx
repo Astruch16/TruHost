@@ -14,6 +14,7 @@ import { queries } from '../../lib/queries';
  * dashboard at /admin only ever shows figures from the API. `?state=empty` previews the no-properties state;
  * `?state=new` a single property with nothing entered yet; `?state=pending` a month whose stays are all still waiting
  * on their payout (no gross yet, only expenses); `?state=single` one property chosen in the switcher, with its details.
+ * `?damage=many` adds more open damage reports (the card's list scrolls).
  */
 export const Route = createFileRoute('/dev/dashboard')({
   beforeLoad: () => {
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/dev/dashboard')({
   },
   validateSearch: (s: Record<string, unknown>) => ({
     state: (['empty', 'new', 'error', 'pending', 'single'] as const).find((v) => v === s.state) ?? 'data',
+    damage: s.damage === 'many' ? ('many' as const) : undefined,
   }),
   component: Preview,
 });
@@ -522,9 +524,31 @@ const previewYearQuery = (through: string) =>
     null,
   );
 
+/** `?damage=many`: more open reports, with a spread of severities, deadlines and properties to sort. */
+const MORE_DAMAGE = (
+  [
+    ['Scuffed hallway wall', 'MINOR', 'Fixture Cabin', '2026-10-02', '2026-10-16'],
+    ['Broken lamp shade', 'MINOR', 'Fixture Retreat', '2026-10-05', '2026-10-08'],
+    ['Water ring on the table', 'MODERATE', 'Fixture Retreat', '2026-10-01', '2026-10-15'],
+    ['Torn bedroom curtain', 'MODERATE', 'Fixture Suite', '2026-09-28', '2026-10-03'],
+    ['Chipped bathtub enamel', 'SEVERE', 'Fixture Retreat', '2026-10-03', '2026-10-17'],
+  ] as const
+).map(([title, severity, name, discoveredOn, claimDeadline], i) => {
+  const r = DEV_DAMAGE[0]!;
+  return {
+    ...r,
+    id: `dm-${i}`,
+    title,
+    severity,
+    discoveredOn,
+    claimDeadline,
+    property: { ...r.property, id: `pm-${i}`, name },
+  };
+});
+
 function Preview() {
   const [kpiView, setKpiView] = useState<KpiView>('month');
-  const { state } = Route.useSearch();
+  const { state, damage: damageCount } = Route.useSearch();
   const [month, setMonth] = useState('2026-10');
   const props =
     state === 'empty'
@@ -590,7 +614,9 @@ function Preview() {
         onAction={() => undefined}
         damage={
           state === 'data' || state === 'pending' || state === 'single'
-            ? DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED')
+            ? damageCount === 'many'
+              ? [...DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED'), ...MORE_DAMAGE]
+              : DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED')
             : []
         }
         onReportDamage={() => undefined}
