@@ -136,3 +136,10 @@ export const menuItemStyles = cx(
   'data-[highlighted]:bg-sky-tint/60 data-[highlighted]:text-sky-deep',
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
 );
+
+/**
+ * The glossy sheen over a stay bar or its swatch (the month calendar, Next 7 days and their keys): lighter at the top,
+ * a touch darker at the bottom, so it reads as a soft raised pill. Goes on an absolutely placed span inside it.
+ */
+export const sheenStyles =
+  'pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]';

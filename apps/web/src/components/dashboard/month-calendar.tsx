@@ -11,6 +11,7 @@ import {
 } from '../../lib/calendar';
 import { shortDate } from '../../lib/months';
 import { cx } from '../../lib/cx';
+import { sheenStyles } from '../../lib/styles';
 import { monogram } from '../../lib/dashboard-format';
 import { useWeekStart, weekdayNames } from '../../lib/preferences';
 import { CleanMark } from './clean-mark';
@@ -18,7 +19,7 @@ import { CleanMark } from './clean-mark';
 const BAR_H = 22;
 const BAR_GAP = 4;
 /** A bar's sheen (and its legend swatch's): lighter at the top, a touch deeper along the bottom edge. */
-const SHEEN = 'pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]';
+const SHEEN = sheenStyles;
 
 /**
  * Month grid with stays as continuous bars, from the middle of the check-in day to the middle of the check-out day (as
