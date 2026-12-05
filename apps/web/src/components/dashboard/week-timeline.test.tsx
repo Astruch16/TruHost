@@ -16,7 +16,8 @@ describe('the next-7-days timeline', () => {
   it('draws a stay that began before today whole, with an arrow and when it began, never cut flat', () => {
     const row = renderWeek([stay('s', '2026-11-13', '2026-11-19', 6)]);
     const bar = row.getByText('6 nights · since Nov 13').closest('li')!;
-    expect(bar).toHaveClass('rounded-md');
+    // Softly rounded (not a full pill) at the end the week can't show, a pill at the other.
+    expect(bar).toHaveClass('rounded-l-md', 'rounded-r-full');
     expect(bar.className).not.toMatch(/rounded-l-none|border-l-0/);
     // Inset from the edge like any other bar.
     expect(bar.style.left).toBe('calc(0% + 2px)');
@@ -36,6 +37,9 @@ describe('the next-7-days timeline', () => {
 
   it('leaves a stay inside the week as it is', () => {
     const row = renderWeek([stay('s', '2026-11-17', '2026-11-19', 2)]);
-    expect(row.getByText('2 nights')).toBeInTheDocument();
+    const bar = row.getByText('2 nights').closest('li')!;
+    // A soft pill, rounded at both ends, with no arrows.
+    expect(bar).toHaveClass('rounded-l-full', 'rounded-r-full');
+    expect(bar.querySelectorAll('svg')).toHaveLength(0);
   });
 });
