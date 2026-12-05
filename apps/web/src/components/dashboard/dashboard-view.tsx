@@ -367,11 +367,11 @@ export function DashboardView({
           ))}
         {/*
           Open damage, last in the rail. On a wide screen it's taken out of the rail's height (absolute) and stretched
-          to the bottom of the main column, so its bottom lines up with Next 7 days; its list scrolls inside. It keeps a
-          minimum height, so when the rail above is already as tall as the main column it sits below at that height.
+          to the bottom of the main column, so its bottom lines up with Next 7 days; its list scrolls inside. Only a small
+          floor (15rem), for when the rail above is already as tall as the main column: then it sits below at that height.
         */}
         {!noProperties && (
-          <div className="min-w-0 @2xl/content:col-span-2 @[68.75rem]/content:relative @[68.75rem]/content:min-h-[26rem] @[68.75rem]/content:flex-1">
+          <div className="min-w-0 @2xl/content:col-span-2 @[68.75rem]/content:relative @[68.75rem]/content:min-h-[15rem] @[68.75rem]/content:flex-1">
             {damage ? (
               <DamagePanel
                 items={damage}

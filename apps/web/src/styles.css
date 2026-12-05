@@ -566,6 +566,29 @@ html:has([data-auth-frame]) {
   }
 }
 
+/* Dashboard Damage reports with nothing open (DamagePanel). On a wide screen the card is stretched to end level with
+   Next 7 days, so it's only as tall as the room there: the illustration shows only when there's room for it, and the
+   explanation only with room for that. Elsewhere the card is its natural height and shows everything. */
+@container content (min-width: 68.75rem) {
+  .damage-empty {
+    container: damage-empty / size;
+  }
+  .damage-empty-art,
+  .damage-empty-note {
+    display: none;
+  }
+}
+@container damage-empty (min-height: 14rem) {
+  .damage-empty-art {
+    display: block;
+  }
+}
+@container damage-empty (min-height: 6rem) {
+  .damage-empty-note {
+    display: block;
+  }
+}
+
 /* A pill's live dot (Pill pulse): a ring that grows from the dot and fades, like a slow heartbeat. Stopped under
    reduced motion by the global rule. */
 @keyframes pill-pulse {

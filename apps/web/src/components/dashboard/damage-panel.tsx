@@ -17,7 +17,6 @@ import { shortDate } from '../../lib/months';
 import { DamageAlertIcon, DamageIllustration } from '../illustrations/damage';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
-import { EmptyState } from '../ui/empty-state';
 import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
 
@@ -25,7 +24,8 @@ import { PillTabs } from '../ui/pill-tabs';
  * Dashboard (right rail, under Supplies): every open damage report, each with where it stands and how long is left to
  * claim, in a list that scrolls when there are more than fit. They can be sorted by newest, claim deadline, severity or
  * (across several properties) property, remembered in this browser. "Report damage" and "See all" sit in the header.
- * On a wide screen the card fills the rail down to the bottom of the main column (`className` places it).
+ * On a wide screen the card fills the rail down to the bottom of the main column (`className` places it), however
+ * short that leaves it: the list scrolls, and with nothing open the illustration and explanation give way.
  */
 export function DamagePanel({
   items,
@@ -76,10 +76,16 @@ export function DamagePanel({
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4">
         {items.length === 0 ? (
-          <div className="flex flex-1 flex-col justify-center">
-            <EmptyState size="compact" illustration={<DamageIllustration />} title="No open damage">
+          // Fits whatever room the rail leaves: the illustration, then the explanation, drop out when the card is short
+          // (styles.css: .damage-empty).
+          <div className="damage-empty flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden text-center">
+            <span className="damage-empty-art">
+              <DamageIllustration />
+            </span>
+            <p className="font-bold text-ink">No open damage</p>
+            <p className="damage-empty-note max-w-[260px] text-sm text-muted">
               Damage a cleaner or TruHost reports shows up here, with how long is left to claim.
-            </EmptyState>
+            </p>
           </div>
         ) : (
           <>
