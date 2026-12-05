@@ -59,12 +59,10 @@ function renderDialog() {
           earliest="2026-11-02"
           today="2026-11-10"
           propertyId={null}
-          propertyNames={
-            new Map([
-              ['p1', 'Cedar Cabin'],
-              ['p2', 'Seaside Loft'],
-            ])
-          }
+          properties={[
+            { id: 'p1', name: 'Cedar Cabin' },
+            { id: 'p2', name: 'Seaside Loft' },
+          ]}
         />
       </QueryClientProvider>
     </ApiContext.Provider>,

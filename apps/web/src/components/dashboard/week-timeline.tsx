@@ -8,6 +8,7 @@ import { dayLabel } from '../../lib/dashboard-format';
 import { shortDate } from '../../lib/months';
 import { sheenStyles } from '../../lib/styles';
 import { timelineDays, timelineRow, TIMELINE_DAYS } from '../../lib/timeline';
+import { PropertyDot } from '../ui/property-dot';
 import { CleanMark } from './clean-mark';
 
 /** A bar's height, the gap between lanes, and the room under them for clean markers. */
@@ -45,23 +46,6 @@ function barStyle(stay: CalendarStay, color: string): { className: string; style
       boxShadow: glow(color),
     },
   };
-}
-
-/** A property's dot: a small glossy bead in its colour, like the stay dots on the calendar's agenda. */
-function PropertyDot({ color }: { color: string }) {
-  return (
-    <span
-      aria-hidden
-      className="relative size-3.5 shrink-0 overflow-hidden rounded-full border"
-      style={{
-        background: color,
-        borderColor: `color-mix(in srgb, ${color} 70%, black)`,
-        boxShadow: `0 2px 5px -1px color-mix(in srgb, ${color} 55%, transparent)`,
-      }}
-    >
-      <span className={sheenStyles} />
-    </span>
-  );
 }
 
 /** A key swatch: a mini pill drawn like the bars. */

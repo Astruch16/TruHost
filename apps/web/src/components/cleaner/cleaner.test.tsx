@@ -242,8 +242,8 @@ describe('cleaner schedule', () => {
       within(board)
         .getAllByRole('link')
         .find((l) => l.getAttribute('href') === `/cleaner/cleans/${id}`)!;
-    // Cedar Cabin is the first property by name, so it gets the first colour.
-    expect(tile('a').style.getPropertyValue('--tile')).toBe('var(--color-sky-mid)');
+    // p1 (Cedar Cabin) was created first (ids are time-ordered), so it gets the first colour.
+    expect(tile('a').style.getPropertyValue('--tile')).toBe('#2B8BD0');
     expect(tile('a').className).toContain('border-[color-mix(in_srgb,var(--tile)_70%,transparent)]');
     expect(tile('x').className).toContain('border-dashed');
   });

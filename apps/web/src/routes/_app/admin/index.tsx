@@ -122,7 +122,7 @@ function Dashboard() {
           earliest={dash.data.attention.items.find((i) => i.kind === 'PAYOUT_MISSING')?.date ?? dash.data.today}
           today={dash.data.today}
           propertyId={propertyId}
-          propertyNames={new Map(propertyList.map((p) => [p.id, p.name]))}
+          properties={propertyList}
         />
       )}
     </>

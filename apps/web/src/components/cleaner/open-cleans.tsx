@@ -6,7 +6,6 @@ import type { CleanSummary } from '@truhost/shared';
 import { Clock, DoorOpen } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cleanOccasion, freeFrom, readyBy } from '../../lib/cleans';
-import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { formatCents } from '../../lib/money';
 import { ErrorAlert } from '../ui/alert';
@@ -83,7 +82,7 @@ function OpenClean({
       aria-label={`${c.property.name}, ${dayLabel(c.scheduledDate)}`}
       className="flex flex-col overflow-hidden rounded-inner border border-line-soft bg-surface"
     >
-      <span aria-hidden className={cx('block h-1', color ?? 'bg-blue-deep')} />
+      <span aria-hidden className="block h-1" style={{ background: color ?? 'var(--color-blue-deep)' }} />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

@@ -36,7 +36,7 @@ export function CleanRow({ clean: c, color }: { clean: CleanSummary; color?: str
               cancelled && 'line-through decoration-muted',
             )}
           >
-            {color && <span aria-hidden className={cx('size-2 shrink-0 rounded-full', color)} />}
+            {color && <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: color }} />}
             <span className="truncate">{c.property.name}</span>
           </span>
           <span className="line-clamp-2 block text-xs text-muted">

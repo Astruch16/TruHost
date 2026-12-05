@@ -69,18 +69,47 @@ export function scheduleGroups<T extends Pick<CleanSummary, 'id' | 'status' | 's
   };
 }
 
-/** Dot colours for properties on the schedule's calendar, in a fixed order. */
-export const PROPERTY_DOTS = [
-  'bg-sky-mid',
-  'bg-blue-deep',
-  'bg-amber-mid',
-  'bg-lavender-deep',
-  'bg-rose-deep',
+/**
+ * Property colours, handed out in order: clear mid-tone hues that are easy to tell apart, never brown or near-black
+ * (they're dots, borders and tints on white). Past these, more are generated (see `propertyColor`).
+ */
+export const PROPERTY_COLORS = [
+  '#2B8BD0', // blue
+  '#2E9E6A', // green
+  '#D9AE3C', // gold
+  '#7B61C9', // purple
+  '#D9507A', // rose
+  '#16A3A3', // teal
+  '#C04FB0', // magenta
+  '#4F63D9', // indigo
+  '#7DB343', // lime
 ] as const;
 
-/** A property's colour (its dot class, from PROPERTY_DOTS) as a CSS value, for the borders and tints a class can't give. */
-export function propertyColorValue(dot: string | undefined): string {
-  return dot ? `var(--color-${dot.replace(/^bg-/, '')})` : 'var(--color-line)';
+/** Hues that read as orange or brown, which generated colours step past. */
+const BROWN_HUES = [15, 55] as const;
+
+/**
+ * The `n`th property colour (from 0): the palette, then generated hues spread by the golden angle (each far from the
+ * last), skipping orange and brown, mid lightness (never near-black), alternating a little lighter and darker.
+ * Every `n` gives a different colour.
+ */
+export function propertyColor(n: number): string {
+  if (n < PROPERTY_COLORS.length) return PROPERTY_COLORS[n]!;
+  const k = n - PROPERTY_COLORS.length;
+  // Spread over the hues outside the brown band, so a skipped hue never lands on another one.
+  const span = 360 - (BROWN_HUES[1] - BROWN_HUES[0]);
+  // Starts at red (a hue the palette doesn't have), then steps on round.
+  const along = (310 + k * 137.508) % span;
+  const hue = (BROWN_HUES[1] + along) % 360;
+  // Each lap round the hues (about every 2.6 colours) shifts lightness and saturation, so no two repeat.
+  const lightness = [52, 42, 62][k % 3]!;
+  const saturation = 68 - (Math.floor(k / 3) % 4) * 6;
+  return `hsl(${hue.toFixed(2)} ${saturation}% ${lightness}%)`;
+}
+
+/** A property's colour as a CSS value, or a neutral grey for one without (not in the list it was given). */
+export function propertyColorValue(color: string | undefined): string {
+  return color ?? 'var(--color-line)';
 }
 
 /**
@@ -114,10 +143,13 @@ export function dayMarkStyle(
   };
 }
 
-/** Each property's dot colour, assigned in name order so a property keeps its colour from visit to visit. */
-export function propertyColors(properties: readonly { id: string; name: string }[]): Map<string, string> {
-  const unique = [...new Map(properties.map((p) => [p.id, p])).values()].sort((a, b) => a.name.localeCompare(b.name));
-  return new Map(unique.map((p, i) => [p.id, PROPERTY_DOTS[i % PROPERTY_DOTS.length]!]));
+/**
+ * Each property's colour, in the order they were created (ids are time-ordered UUIDv7s), so a new property takes the
+ * next colour and the rest keep theirs. No two properties in the list share one.
+ */
+export function propertyColors(properties: readonly { id: string }[]): Map<string, string> {
+  const unique = [...new Set(properties.map((p) => p.id))].sort();
+  return new Map(unique.map((id, i) => [id, propertyColor(i)]));
 }
 
 /** A list of cleans split by day, keeping their order: the agenda's date column beside each day's cleans. */

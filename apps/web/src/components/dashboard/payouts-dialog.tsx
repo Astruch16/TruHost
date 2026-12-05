@@ -7,7 +7,8 @@ import { useApi } from '../../lib/api-context';
 import { fieldErrors } from '../../lib/errors';
 import { channelLabel } from '../../lib/format';
 import { centsToInput, parseDollarsToCents } from '../../lib/money';
-import { payoutRange } from '../../lib/payouts';
+import { PAYOUT_SORTS, payoutRange, sortPayouts, type PayoutSort } from '../../lib/payouts';
+import { propertyColors, propertyColorValue } from '../../lib/cleans';
 import { queries } from '../../lib/queries';
 import { stayDates } from '../../lib/statements';
 import { AllClearIllustration } from '../illustrations/all-clear';
@@ -17,11 +18,14 @@ import { Dialog } from '../ui/dialog';
 import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Input } from '../ui/input';
+import { PillTabs } from '../ui/pill-tabs';
+import { PropertyDot } from '../ui/property-dot';
 import { Skeleton } from '../ui/skeleton';
 
 /**
- * Every stay waiting on its payout, in one place: each with its payout and cleaning fee to enter and save. A saved
- * stay leaves the list (it now counts), and the dashboard refreshes. The API recomputes everything from what's
+ * Every stay waiting on its payout, in one place: each with its payout and cleaning fee to enter and save, edged in its
+ * property's colour, sortable by check-in, property or channel. A saved stay leaves the list (it now counts), and the
+ * dashboard refreshes. The API recomputes everything from what's
  * entered; this only sends the two amounts.
  */
 export function PayoutsDialog({
@@ -30,7 +34,7 @@ export function PayoutsDialog({
   earliest,
   today,
   propertyId,
-  propertyNames,
+  properties,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,13 +44,21 @@ export function PayoutsDialog({
   today: string;
   /** The property in scope, or null for all. */
   propertyId: string | null;
-  propertyNames: Map<string, string>;
+  /** Every property: names, and each one's colour (the same as on the dashboard's Next 7 days). */
+  properties: readonly { id: string; name: string }[];
 }) {
   const api = useApi();
   const range = payoutRange(earliest, today);
   const list = useQuery(queries.bookings(api, range, propertyId ?? undefined));
-  const waiting = (list.data?.items ?? []).filter(
-    (b) => b.kind === 'GUEST' && b.status === 'CONFIRMED' && !b.complete && b.checkInDate <= today,
+  const [sort, setSort] = useState<PayoutSort>('checkin');
+  const names = new Map(properties.map((p) => [p.id, p.name]));
+  const colors = propertyColors(properties);
+  const waiting = sortPayouts(
+    (list.data?.items ?? []).filter(
+      (b) => b.kind === 'GUEST' && b.status === 'CONFIRMED' && !b.complete && b.checkInDate <= today,
+    ),
+    sort,
+    names,
   );
 
   return (
@@ -75,17 +87,27 @@ export function PayoutsDialog({
           All stays that have checked in have their payout and cleaning fee.
         </EmptyState>
       ) : (
-        <ul aria-label="Stays waiting on payout" className="flex flex-col gap-3">
-          {waiting.map((b) => (
-            <PayoutRow key={b.id} booking={b} property={propertyNames.get(b.propertyId) ?? ''} />
-          ))}
-        </ul>
+        <div className="flex flex-col gap-4">
+          {waiting.length > 1 && (
+            <PillTabs label="Sort" options={PAYOUT_SORTS} value={sort} onChange={setSort} className="self-start" />
+          )}
+          <ul aria-label="Stays waiting on payout" className="flex flex-col gap-3">
+            {waiting.map((b) => (
+              <PayoutRow
+                key={b.id}
+                booking={b}
+                property={names.get(b.propertyId) ?? ''}
+                color={propertyColorValue(colors.get(b.propertyId))}
+              />
+            ))}
+          </ul>
+        </div>
       )}
     </Dialog>
   );
 }
 
-function PayoutRow({ booking: b, property }: { booking: Booking; property: string }) {
+function PayoutRow({ booking: b, property, color }: { booking: Booking; property: string; color: string }) {
   const api = useApi();
   const qc = useQueryClient();
   const [payout, setPayout] = useState(b.payoutCents == null ? '' : centsToInput(b.payoutCents));
@@ -132,14 +154,24 @@ function PayoutRow({ booking: b, property }: { booking: Booking; property: strin
   );
 
   return (
-    <li className="rounded-inner border border-line bg-surface p-4">
+    // Edged in the property's colour, with a faint wash of it at the top, so each stay's property shows at a glance.
+    <li
+      className="rounded-inner border-[1.5px] p-4"
+      style={{
+        borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
+        background: `linear-gradient(180deg, color-mix(in srgb, ${color} 8%, var(--color-surface)), var(--color-surface) 70%)`,
+      }}
+    >
       {/* Phone: the stay, then both amounts side by side, then Save. Wider: all on one line. */}
       <form
         onSubmit={submit}
         className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_8rem_auto] sm:items-start"
       >
         <div className="col-span-2 min-w-0 sm:col-span-1">
-          <p className="font-semibold text-ink">{property}</p>
+          <p className="flex items-center gap-2 font-semibold text-ink">
+            <PropertyDot color={color} />
+            <span className="min-w-0 truncate">{property}</span>
+          </p>
           <p className="text-sm text-muted">
             {stayDates(b.checkInDate, b.checkOutDate)} · {b.nights} night{b.nights === 1 ? '' : 's'} ·{' '}
             {channelLabel(b.channel)}
