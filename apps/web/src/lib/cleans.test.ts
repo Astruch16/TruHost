@@ -56,17 +56,46 @@ describe('cleans', () => {
 });
 
 describe('schedule organising', () => {
-  it('gives each property a lasting colour, in name order', async () => {
-    const { propertyColors } = await import('./cleans');
-    const colors = propertyColors([
-      { id: 'b', name: 'Seaside Loft' },
-      { id: 'a', name: 'Cedar Cabin' },
-      { id: 'b', name: 'Seaside Loft' },
-    ]);
+  it('gives each property a lasting colour, in the order they were created', async () => {
+    const { propertyColors, PROPERTY_COLORS } = await import('./cleans');
+    // UUIDv7 ids sort in creation order: "0190…" was created before "0191…".
+    const colors = propertyColors([{ id: '0191-b' }, { id: '0190-a' }, { id: '0191-b' }]);
     expect([...colors]).toEqual([
-      ['a', 'bg-sky-mid'],
-      ['b', 'bg-blue-deep'],
+      ['0190-a', PROPERTY_COLORS[0]],
+      ['0191-b', PROPERTY_COLORS[1]],
     ]);
+  });
+
+  it('gives a new property the next colour and leaves the others as they were', async () => {
+    const { propertyColors } = await import('./cleans');
+    const before = propertyColors([{ id: '0190-a' }, { id: '0191-b' }]);
+    const after = propertyColors([{ id: '0190-a' }, { id: '0191-b' }, { id: '0192-c' }]);
+    expect(after.get('0190-a')).toBe(before.get('0190-a'));
+    expect(after.get('0191-b')).toBe(before.get('0191-b'));
+    expect(new Set(after.values()).size).toBe(3);
+  });
+
+  it('never gives two properties the same colour, however many there are', async () => {
+    const { propertyColor } = await import('./cleans');
+    const colors = Array.from({ length: 500 }, (_, i) => propertyColor(i));
+    expect(new Set(colors).size).toBe(500);
+  });
+
+  it('never hands out brown, orange or near-black', async () => {
+    const { propertyColor, PROPERTY_COLORS } = await import('./cleans');
+    // The palette: no dark colours (relative luminance well above black's).
+    for (const hex of PROPERTY_COLORS) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      expect(0.2126 * r! + 0.7152 * g! + 0.0722 * b!).toBeGreaterThan(0.18);
+    }
+    // Generated ones: outside the orange-brown hues, and mid lightness.
+    for (let i = PROPERTY_COLORS.length; i < PROPERTY_COLORS.length + 300; i++) {
+      const [, hue, , lightness] = propertyColor(i)
+        .match(/^hsl\(([\d.]+) (\d+)% (\d+)%\)$/)!
+        .map(Number);
+      expect(hue! < 15 || hue! >= 55).toBe(true);
+      expect(lightness).toBeGreaterThanOrEqual(40);
+    }
   });
 });
 
@@ -111,12 +140,10 @@ describe('agenda and hero helpers', () => {
 });
 
 describe('calendar day marks', () => {
-  it('turns a property’s dot class into its colour', async () => {
-    const { propertyColorValue, PROPERTY_DOTS } = await import('./cleans');
-    expect(propertyColorValue('bg-sky-mid')).toBe('var(--color-sky-mid)');
+  it('falls back to a neutral grey for a property without a colour', async () => {
+    const { propertyColorValue } = await import('./cleans');
+    expect(propertyColorValue('#2B8BD0')).toBe('#2B8BD0');
     expect(propertyColorValue(undefined)).toBe('var(--color-line)');
-    // Every colour a property can get is a theme token.
-    for (const dot of PROPERTY_DOTS) expect(propertyColorValue(dot)).toMatch(/^var\(--color-[a-z]+-[a-z]+\)$/);
   });
 
   it('rings a day in its colour with a faint fill of it, a slice each for several, and keeps today blue', async () => {

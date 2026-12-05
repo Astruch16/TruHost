@@ -9,6 +9,7 @@ import {
   cleanOccasion,
   freeFrom,
   propertyColors,
+  propertyColorValue,
   propertySummaries,
   readyBy,
   scheduleCounts,
@@ -171,7 +172,13 @@ export function CleanerSchedulePage() {
                           : 'border-line bg-surface text-ink hover:bg-ground',
                       )}
                     >
-                      {p.id && <span aria-hidden className={cx('size-2 rounded-full', colors.get(p.id))} />}
+                      {p.id && (
+                        <span
+                          aria-hidden
+                          className="size-2 rounded-full"
+                          style={{ background: propertyColorValue(colors.get(p.id)) }}
+                        />
+                      )}
                       {p.name}
                     </button>
                   ))}
@@ -481,7 +488,8 @@ function UpNextCard({
           <h3 className="mt-1 flex items-center gap-2 text-lg leading-snug font-bold text-ink">
             <span
               aria-hidden
-              className={cx('size-2.5 shrink-0 rounded-full', colors.get(c.property.id) ?? 'bg-line')}
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ background: propertyColorValue(colors.get(c.property.id)) }}
             />
             <Link
               to="/cleaner/cleans/$cleanId"

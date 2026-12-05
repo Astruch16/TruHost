@@ -6,6 +6,7 @@ import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { queries } from '../../lib/queries';
+import { propertyColorValue } from '../../lib/cleans';
 import { checkedAgo, levelText } from '../../lib/supplies';
 import { SuppliesIcon } from '../illustrations/category-icons';
 import type { IconProps } from '../illustrations/defs';
@@ -81,7 +82,11 @@ export function RailProperties({
               params={{ propertyId: p.id }}
               className="flex items-center gap-3 rounded-inner px-2 py-2.5 transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:outline-sky-deep"
             >
-              <span aria-hidden className={cx('h-9 w-1.5 shrink-0 rounded-full', colors.get(p.id) ?? 'bg-line')} />
+              <span
+                aria-hidden
+                className="h-9 w-1.5 shrink-0 rounded-full"
+                style={{ background: propertyColorValue(colors.get(p.id)) }}
+              />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-ink">{p.name}</span>
                 <span className="block truncate text-xs text-muted">
@@ -171,7 +176,11 @@ export function RailSupplies({
                 params={{ propertyId: p.id }}
                 className="inline-flex min-w-0 items-center gap-2 text-sm font-bold text-ink"
               >
-                <span aria-hidden className={cx('size-2.5 shrink-0 rounded-full', colors.get(p.id) ?? 'bg-line')} />
+                <span
+                  aria-hidden
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ background: propertyColorValue(colors.get(p.id)) }}
+                />
                 <span className="link-underline-inner truncate">{p.name}</span>
               </Link>
               <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted">
