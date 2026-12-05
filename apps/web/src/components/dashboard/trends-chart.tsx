@@ -363,8 +363,8 @@ function MonthTable({
 
 /**
  * The line itself: twelve month columns, January to December. A 2px line through dot markers with a pale wash under
- * it; months to come are paler. The chosen month carries a hairline and a larger dot; hovering any month shows a
- * hairline and its value. Each month with a figure is a button (arrow keys move between them).
+ * it; months to come are paler. The chosen month carries a dot on the line, which glides to each month as it's chosen;
+ * hovering any other month shows a smaller dot and its value. Each month with a figure is a button (arrow keys move between them).
  */
 function LineChart({
   year,
@@ -453,10 +453,13 @@ function LineChart({
     buttons.current.get(to.month)?.focus();
   };
   const focusable = selected ?? withFigures.at(-1)?.month;
-  // The marker, hairline and tooltip sit on the hovered month, or the last one while they fade out.
+  // The hover marker and tooltip sit on the hovered month, or the last one while they fade out.
   const markerAt = slots.findIndex((s) => s.month === (hover ?? lastHover));
   const marker = markerAt >= 0 && slots[markerAt]!.row && ys[markerAt] != null ? slots[markerAt]! : null;
   const showMarker = hover !== null && marker !== null;
+  // The chosen month's dot: only where the month has a figure on the line.
+  const chosenAt = slots.findIndex((s) => s.month === selected);
+  const chosen = chosenAt >= 0 && ys[chosenAt] != null ? slots[chosenAt]! : null;
   // Glides between months rather than jumping (instant under reduced motion, by the global rule).
   const glide = 'transition-[left,top,opacity,transform] duration-200 ease-out';
   const hasUpcoming = year.months.some((x) => x.period === 'UPCOMING');
@@ -488,21 +491,6 @@ function LineChart({
               style={{ top: `${y(v)}%` }}
             />
           ))}
-          {/* Hairlines: the chosen month's, and the hovered one's */}
-          {selected && (
-            <span
-              aria-hidden
-              className="absolute inset-y-0 w-px -translate-x-1/2 bg-ink/30 transition-[left] duration-300 ease-out"
-              style={{ left: `${x(slots.findIndex((s) => s.month === selected))}%` }}
-            />
-          )}
-          {marker && (
-            <span
-              aria-hidden
-              className={cx('absolute inset-y-0 w-px -translate-x-1/2 bg-ink/15', glide)}
-              style={{ left: `${x(markerAt)}%`, opacity: showMarker && marker.month !== selected ? 1 : 0 }}
-            />
-          )}
           <svg
             aria-hidden
             viewBox="0 0 100 100"
@@ -526,8 +514,24 @@ function LineChart({
               />
             ))}
           </svg>
-          {/* No dots on the line: one marker on the hovered (or focused) month, ringed in the surface colour, and its
-              figure above it. Both glide from month to month and fade in and out. */}
+          {/* The chosen month's dot, on the line: it glides along to the month the stepper (or a click, or the arrow keys)
+              moves to, and rides the line when the figure or year changes. Ringed in the surface colour, with a soft
+              shadow in the line's colour. */}
+          {chosen && (
+            <span
+              aria-hidden
+              className="absolute size-3.5 rounded-full ring-[2.5px] ring-surface transition-[left,top] duration-300 ease-out"
+              style={{
+                left: `${x(chosenAt)}%`,
+                top: `${ys[chosenAt]}%`,
+                background: m.color,
+                transform: 'translate(-50%, -50%)',
+                boxShadow: `0 2px 6px color-mix(in srgb, ${m.color} 45%, transparent)`,
+              }}
+            />
+          )}
+          {/* Hovering another month: a smaller dot there and its figure above it, gliding from month to month and fading
+              in and out. On the chosen month, its own dot is enough. */}
           {marker && (
             <>
               <span
@@ -537,7 +541,7 @@ function LineChart({
                   left: `${x(markerAt)}%`,
                   top: `${ys[markerAt]}%`,
                   background: m.color,
-                  opacity: showMarker ? 1 : 0,
+                  opacity: showMarker && marker.month !== selected ? 1 : 0,
                   transform: `translate(-50%, -50%) scale(${showMarker ? 1 : 0.5})`,
                 }}
               />
