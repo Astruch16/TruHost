@@ -14,7 +14,7 @@ import { queries } from '../../lib/queries';
  * dashboard at /admin only ever shows figures from the API. `?state=empty` previews the no-properties state;
  * `?state=new` a single property with nothing entered yet; `?state=pending` a month whose stays are all still waiting
  * on their payout (no gross yet, only expenses); `?state=single` one property chosen in the switcher, with its details.
- * `?damage=many` adds more open damage reports (the card's list scrolls).
+ * `?damage=many` adds more open damage reports (the card's list scrolls); `?damage=none` shows none open.
  */
 export const Route = createFileRoute('/dev/dashboard')({
   beforeLoad: () => {
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/dev/dashboard')({
   },
   validateSearch: (s: Record<string, unknown>) => ({
     state: (['empty', 'new', 'error', 'pending', 'single'] as const).find((v) => v === s.state) ?? 'data',
-    damage: s.damage === 'many' ? ('many' as const) : undefined,
+    damage: s.damage === 'many' || s.damage === 'none' ? s.damage : undefined,
   }),
   component: Preview,
 });
@@ -614,9 +614,11 @@ function Preview() {
         onAction={() => undefined}
         damage={
           state === 'data' || state === 'pending' || state === 'single'
-            ? damageCount === 'many'
-              ? [...DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED'), ...MORE_DAMAGE]
-              : DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED')
+            ? damageCount === 'none'
+              ? []
+              : damageCount === 'many'
+                ? [...DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED'), ...MORE_DAMAGE]
+                : DEV_DAMAGE.filter((r) => r.status !== 'RESOLVED')
             : []
         }
         onReportDamage={() => undefined}
