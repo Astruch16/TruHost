@@ -35,7 +35,7 @@ describe('sidebar', () => {
         .getAllByRole('link')
         .map((a) => a.textContent);
     expect(group('Money')).toEqual(['Bookings', 'Expenses', 'Statements', 'Plans']);
-    expect(group('Operations')).toEqual(['Properties', 'Supplies', 'Damage', 'Time off']);
+    expect(group('Operations')).toEqual(['Properties', 'Supplies', 'Damage', 'Time Off']);
     expect(group('People')).toEqual(['Team']);
   });
 });

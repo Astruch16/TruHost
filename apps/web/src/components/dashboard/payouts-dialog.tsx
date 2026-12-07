@@ -66,7 +66,7 @@ export function PayoutsDialog({
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      title="Stays waiting on payout"
+      title="Stays Waiting on Payout"
       description="Enter each stay’s payout and cleaning fee from the channel. A stay counts towards revenue once both are in."
       footer={
         <Button variant="secondary" onClick={() => onOpenChange(false)}>

@@ -75,7 +75,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
     >
       <div className="@container flex flex-col gap-6">
         {p.description && <p className="text-sm text-pretty text-ink/80">{p.description}</p>}
-        <Group title="The property">
+        <Group title="The Property">
           <Detail icon="details/address" label="Address" wide>
             {p.addressLine1}
             {p.addressLine2 && `, ${p.addressLine2}`}
@@ -94,7 +94,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
             </span>
           </Detail>
         </Group>
-        <Group title="Listings & licences">
+        <Group title="Listings & Licences">
           <Detail icon="details/listings" label="Listings" wide>
             {listings.length === 0 ? (
               notSet

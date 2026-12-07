@@ -51,7 +51,7 @@ export function DevicesCard() {
 
   return (
     <Card
-      title="Signed-in devices"
+      title="Signed-in Devices"
       description="Don’t recognise one? Sign it out, then change your password."
       actions={
         others.length > 1 && (

@@ -117,7 +117,7 @@ export function OwnerHomePage({
                 />
               )}
               <Card
-                title="Questions about your property?"
+                title="Questions About Your Property?"
                 description="TruHost reads every message."
                 tour="owner-contact"
               >

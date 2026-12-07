@@ -47,7 +47,7 @@ async function renderCard(onEnterPayouts = vi.fn()) {
     history: createMemoryHistory({ initialEntries: ['/admin'] }),
   });
   render(<RouterProvider router={router} />);
-  await screen.findByRole('heading', { name: 'Needs attention' });
+  await screen.findByRole('heading', { name: 'Needs Attention' });
   return onEnterPayouts;
 }
 

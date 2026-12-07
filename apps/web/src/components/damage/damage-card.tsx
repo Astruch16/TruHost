@@ -36,7 +36,7 @@ export function DamageCard({
 
   return (
     <Card
-      title="Damage reports"
+      title="Damage Reports"
       description={
         items.length === 0
           ? 'Guest damage, with photos, for a claim with the booking site.'

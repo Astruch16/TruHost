@@ -258,7 +258,7 @@ export function DashboardView({
           </Card>
         ) : failed ? null : (
           <>
-            <Card title="Property performance" description={monthLabel(dataMonth)}>
+            <Card title="Property Performance" description={monthLabel(dataMonth)}>
               {!d ? (
                 <Skeleton className="h-56 rounded-inner" />
               ) : (
@@ -272,7 +272,7 @@ export function DashboardView({
               )}
             </Card>
 
-            <Card title="Where the revenue went" description={monthLabel(dataMonth)}>
+            <Card title="Where the Revenue Went" description={monthLabel(dataMonth)}>
               {!d ? (
                 <Skeleton className="h-40" />
               ) : d.breakdown.grossCents === 0 &&
@@ -296,7 +296,7 @@ export function DashboardView({
 
             {/* Not tied to the month: the week ahead, from today. */}
             <Card
-              title="Next 7 days"
+              title="Next 7 Days"
               description={`${dayLabel(weekStart)} – ${dayLabel(addDays(weekStart, 6))}`}
               actions={
                 <CalendarLink className="text-sm font-semibold text-primary link-underline">Full calendar</CalendarLink>
@@ -324,7 +324,7 @@ export function DashboardView({
         it's a column as tall as the main one, and Damage reports, last, fills what's left of it.
       */}
       <aside className="grid min-w-0 content-start items-start gap-6 @2xl/content:grid-cols-2 @[68.75rem]/content:flex @[68.75rem]/content:flex-col @[68.75rem]/content:items-stretch">
-        <Card title="Quick actions" tour="quick-actions">
+        <Card title="Quick Actions" tour="quick-actions">
           <div className="flex flex-col gap-2">
             <Button block disabled={noProperties} onClick={() => onAction('booking')}>
               <CalendarPlus aria-hidden className="size-4" /> Add booking
@@ -406,7 +406,7 @@ function Kpis({ d }: { d: Dashboard }) {
     <div className="flex flex-col gap-2">
       <div className={KPI_GRID}>
         <KpiCard
-          label="Gross revenue"
+          label="Gross Revenue"
           value={<KpiMoney cents={k.grossCents} />}
           chart={<StaysBar stays={k.grossByStay} propertyNames={names} />}
           support={
@@ -418,7 +418,7 @@ function Kpis({ d }: { d: Dashboard }) {
           change={rel(d.comparison?.grossCents)}
         />
         <KpiCard
-          label="TruPlan fees earned"
+          label="TruPlan Fees Earned"
           value={<KpiMoney cents={k.managementFeeCents} />}
           chart={<ShareBar shareBps={k.feeShareBps} />}
           support={
@@ -431,7 +431,7 @@ function Kpis({ d }: { d: Dashboard }) {
           change={rel(d.comparison?.managementFeeCents)}
         />
         <KpiCard
-          label="Nights booked"
+          label="Nights Booked"
           value={<KpiOf value={k.nightsBooked} of={k.availableNights} />}
           chart={<NightsStrip month={d.month} nightsByDay={k.nightsByDay} />}
           support={
@@ -459,7 +459,7 @@ function Kpis({ d }: { d: Dashboard }) {
           }
         />
         <KpiCard
-          label="Avg. nightly earnings"
+          label="Avg. Nightly Earnings"
           value={k.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={k.avgNightlyEarningsCents} />}
           chart={<NightlyRange lowCents={k.nightlyLowCents} highCents={k.nightlyHighCents} />}
           support={

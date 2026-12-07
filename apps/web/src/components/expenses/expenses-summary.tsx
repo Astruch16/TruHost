@@ -25,12 +25,12 @@ export function ExpensesSummary({
   return (
     <div className="grid gap-3 @2xl/content:grid-cols-3 @2xl/content:gap-4">
       <KpiCard
-        label="Owner expenses"
+        label="Owner Expenses"
         value={<KpiMoney cents={ownerExpensesCents} />}
         support="Deducted on owners’ statements"
       />
       <KpiCard
-        label="Receipts in"
+        label="Receipts In"
         value={<KpiOf value={withReceipt} of={active.length} />}
         support={
           missing > 0 ? (

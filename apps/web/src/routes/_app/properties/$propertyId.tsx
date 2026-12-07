@@ -112,7 +112,7 @@ function OwnerPropertyView({ propertyId, admin }: { propertyId: string; admin: b
           open={editingRooms}
           onOpenChange={setEditingRooms}
           size="xl"
-          title="Edit rooms"
+          title="Edit Rooms"
           description="The walkthrough cleaners follow and owners see photos in. Changes save as you go."
         >
           {/* Lays out against the dialog's width, as it does against the page's on the admin page. */}
@@ -126,7 +126,7 @@ function OwnerPropertyView({ propertyId, admin }: { propertyId: string; admin: b
           open={editingSupplies}
           onOpenChange={setEditingSupplies}
           size="xl"
-          title="Manage supplies"
+          title="Manage Supplies"
           description="Mark levels, add or edit items and set restock points. Changes save as you go."
         >
           <div className="@container/content">

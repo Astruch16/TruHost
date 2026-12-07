@@ -162,7 +162,7 @@ function CancelDialog({ booking, onClose }: { booking: Booking; onClose: () => v
     <Dialog
       open
       onOpenChange={(open) => !open && !cancel.isPending && onClose()}
-      title="Cancel this booking?"
+      title="Cancel This Booking?"
       description={`${shortDate(booking.checkInDate)} → ${shortDate(booking.checkOutDate)}. The dates become available again. If a payout still arrives, edit the booking to record it.`}
       size="sm"
       footer={

@@ -236,7 +236,7 @@ function MembersCard({ propertyId, defaultCleanerId }: { propertyId: string; def
   });
 
   return (
-    <Card title="Owners and cleaners">
+    <Card title="Owners and Cleaners">
       <div className="flex flex-col gap-6">
         <Field
           label="Default cleaner"
@@ -341,7 +341,7 @@ function MembersCard({ propertyId, defaultCleanerId }: { propertyId: string; def
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title="Remove access?"
+        title="Remove Access?"
         description={`This removes ${removing?.label ?? 'their access'} immediately. Their history is kept. If they are the default cleaner, the default is cleared.`}
         confirmLabel="Remove access"
         destructive

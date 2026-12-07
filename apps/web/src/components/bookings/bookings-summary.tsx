@@ -12,7 +12,7 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
   return (
     <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
       <KpiCard
-        label="Owner gross"
+        label="Owner Gross"
         value={<KpiMoney cents={k.grossCents} />}
         support={
           <>
@@ -22,7 +22,7 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
         chart={<StaysBar stays={k.grossByStay} />}
       />
       <KpiCard
-        label="Payouts entered"
+        label="Payouts Entered"
         value={<KpiOf value={entered} of={k.stays} />}
         support={
           k.incompleteBookings > 0 ? (
@@ -38,12 +38,12 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
         chart={<ProgressBar done={entered} of={k.stays} />}
       />
       <KpiCard
-        label="Cleaning fees"
+        label="Cleaning Fees"
         value={<KpiMoney cents={data.breakdown.cleaningFeesCents} />}
         support="Kept by TruHost, not owner gross"
       />
       <KpiCard
-        label="Avg. nightly earnings"
+        label="Avg. Nightly Earnings"
         value={k.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={k.avgNightlyEarningsCents} />}
         support={
           <>

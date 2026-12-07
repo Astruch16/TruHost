@@ -134,7 +134,7 @@ export function ReportDamageDialog({
       open={open}
       onOpenChange={(next) => !busy && onOpenChange(next)}
       size="lg"
-      title="Report damage"
+      title="Report Damage"
       description="For a claim with the booking site: what happened, when, after which stay, with photos."
     >
       <form onSubmit={send} noValidate className="@container/content flex flex-col gap-5">

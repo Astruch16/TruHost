@@ -150,7 +150,7 @@ function VoidDialog({ expense, onClose }: { expense: Expense; onClose: () => voi
     <Dialog
       open
       onOpenChange={(open) => !open && !voidIt.isPending && onClose()}
-      title="Void this expense?"
+      title="Void This Expense?"
       description={`${expense.description}, ${formatCents(expense.amountCents)}. It stays on record, marked void, and is no longer deducted.`}
       size="sm"
       footer={

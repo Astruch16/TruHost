@@ -59,13 +59,13 @@ export function TwoStepCard() {
 
   return (
     <Card
-      title="Two-step verification"
+      title="Two-Step Verification"
       description="After your password, TruHost also asks for a code from your phone, so a stolen password isn’t enough."
     >
       <div>
         <SettingRow
           icon={<Smartphone />}
-          title="Authenticator app"
+          title="Authenticator App"
           status={on ? <Pill tone="sky">On</Pill> : <Pill>Off</Pill>}
           description={
             on
@@ -86,7 +86,7 @@ export function TwoStepCard() {
         {on && (
           <SettingRow
             icon={<KeySquare />}
-            title="Backup codes"
+            title="Backup Codes"
             status={user.backupCodeEnabled ? <Pill tone="sky">Ready</Pill> : undefined}
             description="One-time codes for when you don’t have your phone. Making new ones stops the old ones working."
           >
@@ -119,7 +119,7 @@ export function TwoStepCard() {
           if (!o) setDialog(null);
           setError(null);
         }}
-        title="Turn off two-step verification?"
+        title="Turn Off Two-Step Verification?"
         description="You’ll sign in with your password alone. Your backup codes stop working too."
         confirmLabel="Turn off"
         destructive
@@ -212,7 +212,7 @@ function SetupDialog({
       open
       onOpenChange={(o) => !o && !pending && onClose()}
       size="md"
-      title="Set up your authenticator app"
+      title="Set Up Your Authenticator App"
       description="Two quick steps. Keep this window open until you’re done."
     >
       <form onSubmit={verify} noValidate className="flex flex-col gap-5">
@@ -313,7 +313,7 @@ function BackupCodesDialog({ codes, email, onClose }: { codes: string[]; email: 
       open
       onOpenChange={(o) => !o && onClose()}
       size="md"
-      title="Save your backup codes"
+      title="Save Your Backup Codes"
       description="If you lose your phone, each code gets you in once. This is the only time we’ll show them."
       footer={<Button onClick={onClose}>I’ve saved them</Button>}
     >

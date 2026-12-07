@@ -50,7 +50,7 @@ export function PropertyDialog({
         onOpenChange(next);
       }}
       size="xl"
-      title={property ? `Edit ${property.name}` : 'New property'}
+      title={property ? `Edit ${property.name}` : 'New Property'}
       description={
         property
           ? 'Changes apply straight away. Past bookings and statements keep their figures.'

@@ -65,7 +65,7 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
   return (
     <>
       <PageHeader
-        title="Damage reports"
+        title="Damage Reports"
         description="Guest damage reported by cleaners and TruHost, with photos, for claims with the booking sites."
         actions={
           <Button onClick={() => setReporting(true)} disabled={list.length === 0}>
@@ -97,7 +97,7 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
               }
             />
             <KpiCard
-              label="Claims to file"
+              label="Claims to File"
               value={count('TO_CLAIM')}
               support={
                 nextDeadline ? (
@@ -109,7 +109,7 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
                 )
               }
             />
-            <KpiCard label="Claim filed" value={count('CLAIM_FILED')} support="Waiting on the outcome" />
+            <KpiCard label="Claim Filed" value={count('CLAIM_FILED')} support="Waiting on the outcome" />
             <KpiCard label="Resolved" value={count('RESOLVED')} support="Closed reports" />
           </div>
           <Card>

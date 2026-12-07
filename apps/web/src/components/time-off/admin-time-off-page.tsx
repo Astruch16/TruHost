@@ -38,7 +38,7 @@ export function AdminTimeOffPage() {
   return (
     <>
       <PageHeader
-        title="Time off"
+        title="Time Off"
         description="Days cleaners have asked to keep free. Approve or decline them, and reassign any cleans they’d miss."
       />
       <Card>

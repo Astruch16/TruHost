@@ -34,12 +34,12 @@ describe('PropertyDetailsCard', () => {
       within(region).getByText(label, { selector: 'dt' }).nextElementSibling;
 
     expect(screen.getByText('Ground-floor suite.')).toBeInTheDocument();
-    const home = group('The property');
+    const home = group('The Property');
     expect(value(home, 'Address')).toHaveTextContent('1 Sample StChilliwack, BC V2P 1A1');
     expect(value(home, 'Layout')).toHaveTextContent('2 bedrooms · 1.5 baths · sleeps 4');
     expect(value(home, 'Check-in / out')).toHaveTextContent('In 16:00 · Out 11:00');
 
-    const licences = group('Listings & licences');
+    const licences = group('Listings & Licences');
     expect(within(licences).getByRole('link', { name: /Airbnb/ })).toHaveAttribute(
       'href',
       'https://www.airbnb.ca/rooms/1',

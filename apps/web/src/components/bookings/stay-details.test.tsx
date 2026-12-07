@@ -93,14 +93,14 @@ describe('the calendar’s stay dialog', () => {
 
   it('shows no revenue for an owner stay', () => {
     const dialog = open(stay({ kind: 'OWNER_STAY', guestName: null, payoutCents: null, ownerGrossCents: null }));
-    expect(within(dialog).getByRole('heading', { name: 'Owner stay' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Owner Stay' })).toBeInTheDocument();
     expect(within(dialog).queryByRole('region', { name: 'Revenue' })).toBeNull();
     expect(dialog).toHaveTextContent('An owner stay earns nothing');
   });
 
   it('opens straight on the form without `details` (the Bookings page)', () => {
     const dialog = open(stay(), false);
-    expect(within(dialog).getByRole('heading', { name: 'Edit booking' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Edit Booking' })).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Details' })).toBeNull();
   });
 });

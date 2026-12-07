@@ -38,7 +38,7 @@ describe('Management fee card', () => {
     // The 3D icons: coins and wallet for a fee, the front door once it's the owner's own property.
     expect(document.querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'details/cleaner-pay');
     await user.click(screen.getByRole('button', { name: 'No fee: it’s my own property' }));
-    const dialog = screen.getByRole('dialog', { name: 'Stop charging a fee on your own property?' });
+    const dialog = screen.getByRole('dialog', { name: 'Stop Charging a Fee on Your Own Property?' });
     await user.click(within(dialog).getByRole('button', { name: 'Switch to no fee' }));
     expect(POST).toHaveBeenCalledWith('/v1/properties/{id}/plan/correct', {
       params: { path: { id: 'p1' } },
@@ -87,7 +87,7 @@ describe('Your month', () => {
     expect(screen.getByText('12 of 31')).toBeInTheDocument();
     expect(screen.getByText(/1 stay is waiting on a payout/)).toBeInTheDocument();
     // Gross, each deduction with what it is and its share, then what's kept.
-    const statement = screen.getByRole('region', { name: 'Where it went' });
+    const statement = screen.getByRole('region', { name: 'Where It Went' });
     expect(
       within(statement)
         .getAllByRole('term')
@@ -118,7 +118,7 @@ describe('Your month', () => {
         netCents: 240_000,
       }),
     );
-    const statement = await screen.findByRole('region', { name: 'Where it went' });
+    const statement = await screen.findByRole('region', { name: 'Where It Went' });
     expect(within(statement).getByText('Own property · no fee')).toBeInTheDocument();
     expect(within(statement).getByText('No fee')).toBeInTheDocument();
     expect(statement.querySelector('[data-toy-icon="rooms/entry"]')).toBeInTheDocument();
@@ -141,7 +141,7 @@ describe('Your month', () => {
         incompleteBookings: 0,
       }),
     );
-    const statement = await screen.findByRole('region', { name: 'Where it went' });
+    const statement = await screen.findByRole('region', { name: 'Where It Went' });
     expect(within(statement).getAllByRole('term')).toHaveLength(3);
     expect(within(statement).getByText('No stays this month')).toBeInTheDocument();
     expect(within(statement).getByText('None this month')).toBeInTheDocument();

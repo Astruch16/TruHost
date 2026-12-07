@@ -61,7 +61,7 @@ export function DamageReportDialog({
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
-      title={r ? r.property.name : 'Damage report'}
+      title={r ? r.property.name : 'Damage Report'}
       titleAside={
         r && (
           <span className="flex flex-wrap gap-1.5">

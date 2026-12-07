@@ -16,7 +16,7 @@ function SsoCallback() {
   const enterPortal = useEnterPortal();
   return (
     <AuthFrame>
-      <AuthCard title="Signing you in" subtitle="One moment…">
+      <AuthCard title="Signing You In" subtitle="One moment…">
         <div className="flex justify-center py-2">
           <Spinner className="size-6 text-primary" label="Signing you in" />
         </div>

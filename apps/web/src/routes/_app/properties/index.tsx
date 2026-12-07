@@ -52,7 +52,7 @@ function MyProperties() {
   return (
     <>
       <PageHeader
-        title="My properties"
+        title="My Properties"
         description={loading || total === 0 ? undefined : describe(owned.length, cleaned.length)}
         actions={total > 0 ? addButton : null}
       />
@@ -81,13 +81,13 @@ function MyProperties() {
           {owned.length > 0 && cleaned.length > 0 ? (
             <div className="flex flex-col gap-10">
               <Group
-                title="Properties you own"
+                title="Properties You Own"
                 items={owned}
                 feature={feature}
                 onEdit={canAdd ? setEditing : undefined}
               />
               <Group
-                title="Properties you clean"
+                title="Properties You Clean"
                 items={cleaned}
                 feature={feature}
                 onEdit={canAdd ? setEditing : undefined}

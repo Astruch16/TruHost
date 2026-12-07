@@ -70,7 +70,7 @@ export function RailProperties({
       <RailHeading
         id="rail-properties"
         icon={OwnPropertyIcon}
-        title="Your properties"
+        title="Your Properties"
         detail="Where you’re cleaning next."
       />
       {rows.length === 0 && <RailEmpty>No cleans booked ahead yet.</RailEmpty>}
@@ -143,7 +143,7 @@ export function RailSupplies({
       <RailHeading
         id="rail-supplies"
         icon={SuppliesIcon}
-        title="Check on your next visit"
+        title="Check on Your Next Visit"
         detail="Top these up, or check them, when you’re there."
       />
       {loading ? (
@@ -241,7 +241,7 @@ export function RailRecent({
 }) {
   return (
     <section aria-labelledby="rail-recent" className={cx(railCard, className)}>
-      <RailHeading id="rail-recent" icon={CleanDoneIcon} title="Recently done" detail="Your last cleans." />
+      <RailHeading id="rail-recent" icon={CleanDoneIcon} title="Recently Done" detail="Your last cleans." />
       {cleans.length === 0 && <RailEmpty>Cleans you complete will show here.</RailEmpty>}
       <ul className="-mx-2 mt-2 divide-y divide-line-soft empty:hidden">
         {cleans.slice(0, 3).map((c) => (

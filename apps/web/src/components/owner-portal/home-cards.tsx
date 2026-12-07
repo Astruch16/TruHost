@@ -89,13 +89,13 @@ export function MonthEarningsHero({
         </p>
         {m && (
           <dl data-tour="owner-figures" className="@container/stats mt-6 flex flex-wrap gap-2.5">
-            <StatTile label="Gross revenue" value={<Money cents={m.grossCents} />} />
-            <StatTile label="TruPlan fee" value={<Money cents={-m.managementFeeCents} />} />
+            <StatTile label="Gross Revenue" value={<Money cents={m.grossCents} />} />
+            <StatTile label="TruPlan Fee" value={<Money cents={-m.managementFeeCents} />} />
             <StatTile label="Expenses" value={<Money cents={-m.expensesCents} />} />
             {m.adjustmentsCents !== 0 && (
               <StatTile label="Adjustments" value={<Money cents={m.adjustmentsCents} signed />} />
             )}
-            <StatTile label="Nights booked" value={m.nightsBooked} />
+            <StatTile label="Nights Booked" value={m.nightsBooked} />
             <StatTile label={`vs ${monthOnly(m.change.month)}`} value={<Change cents={m.change.changeCents} />} />
           </dl>
         )}
@@ -193,7 +193,7 @@ export function ThisMonthCard({ m }: { m: OwnerHome['thisMonth'] }) {
   return (
     <Card
       tour="owner-this-month"
-      title="This month so far"
+      title="This Month So Far"
       description={`${monthLabel(m.month)}, from the stays booked`}
       actions={<Pill tone="amber">Estimated</Pill>}
     >
@@ -251,7 +251,7 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
   const heights = barHeights(months.map((m) => m.netCents));
   if (!months.some((m) => m.state === 'RELEASED')) {
     return (
-      <Card title="Net to you by month" tour="owner-net-by-month">
+      <Card title="Net to You by Month" tour="owner-net-by-month">
         <EmptyState size="compact" illustration={<RevenueIllustration />} title="No released months yet">
           Each month appears here once its statement is released.
         </EmptyState>
@@ -260,7 +260,7 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
   }
   return (
     <Card
-      title="Net to you by month"
+      title="Net to You by Month"
       description="Released statements, and this month so far"
       tour="owner-net-by-month"
     >
@@ -318,7 +318,7 @@ export function ComingUpCard({ items, showProperty }: { items: OwnerHome['coming
   return (
     <Card
       tour="owner-coming-up"
-      title="Coming up"
+      title="Coming Up"
       actions={
         <Link
           to="/owner/calendar"

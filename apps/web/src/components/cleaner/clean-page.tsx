@@ -404,7 +404,7 @@ function StepsAhead() {
         id="steps-ahead"
         className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
       >
-        How the clean goes
+        How the Clean Goes
       </h2>
       <p className="mt-1 text-sm text-muted">Once it’s started, a checklist takes you through five steps, in order.</p>
       <ol className="mt-5 grid gap-2.5 @3xl/content:grid-cols-5">
@@ -431,7 +431,7 @@ function CleanNotes({ notes }: { notes: string }) {
   return (
     <section aria-labelledby="clean-notes" className="rounded-card border border-amber-mid/30 bg-amber-tint/60 p-4">
       <h2 id="clean-notes" className="flex items-center gap-2 text-sm font-bold text-amber-deep">
-        <StickyNote aria-hidden className="size-4" /> Notes for this clean
+        <StickyNote aria-hidden className="size-4" /> Notes for This Clean
       </h2>
       <p className="mt-2 text-sm whitespace-pre-line text-ink">{notes}</p>
     </section>

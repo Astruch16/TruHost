@@ -98,7 +98,7 @@ export function NeedsAttention({
 }) {
   const groups = attentionGroups(items, counts);
   return (
-    <Card title="Needs attention" tour="needs-attention">
+    <Card title="Needs Attention" tour="needs-attention">
       {groups.length === 0 ? (
         <EmptyState size="compact" illustration={<AllClearIllustration />} title="All clear">
           No missing payouts, receipts or plans. Anything that needs you will show up here.

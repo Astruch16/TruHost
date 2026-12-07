@@ -70,7 +70,7 @@ export function RequestTimeOff() {
   };
 
   return (
-    <Card title="Ask for time off" description="TruHost will see it and let you know here.">
+    <Card title="Ask for Time Off" description="TruHost will see it and let you know here.">
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         {sent && (
           <SuccessNotice title="Request sent.">

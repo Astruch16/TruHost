@@ -98,11 +98,11 @@ export const CleanStep = z.enum(['BEFORE_PHOTOS', 'DAMAGE', 'STOCK_COUNT', 'AFTE
 export type CleanStep = z.infer<typeof CleanStep>;
 
 export const CLEAN_STEP_LABELS: Record<CleanStep, string> = {
-  BEFORE_PHOTOS: 'Before photos',
-  DAMAGE: 'Any damage?',
-  STOCK_COUNT: 'Stock count',
-  AFTER_PHOTOS: 'After photos',
-  FINISH: 'Clean finished',
+  BEFORE_PHOTOS: 'Before Photos',
+  DAMAGE: 'Any Damage?',
+  STOCK_COUNT: 'Stock Count',
+  AFTER_PHOTOS: 'After Photos',
+  FINISH: 'Clean Finished',
 };
 
 export const cleanChecklist = z.object({

@@ -254,7 +254,7 @@ describe('owner home', () => {
     expect(screen.getByText(/Statement ready in early November/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /9 nights stayed and 5 still to come/ })).toBeInTheDocument();
     expect(screen.getByText('Owner stay')).toBeInTheDocument();
-    expect(screen.queryByText('Good to know')).not.toBeInTheDocument();
+    expect(screen.queryByText('Good to Know')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Message TruHost/ })).toHaveAttribute(
       'href',
       expect.stringContaining('mailto:hello@truhost.example'),
@@ -462,7 +462,7 @@ describe('owner calendar', () => {
       () => CAL,
       <OwnerCalendarPage month="2026-10" onMonthChange={() => {}} propertyId="p1" today="2026-10-19" />,
     );
-    const glance = (await screen.findByRole('heading', { name: 'October 2026 at a glance' })).closest('section')!;
+    const glance = (await screen.findByRole('heading', { name: 'October 2026 at a Glance' })).closest('section')!;
     expect(glance.textContent).toContain('4 stays');
     const tiles = within(glance).getAllByRole('button');
     expect(tiles).toHaveLength(4);
@@ -573,13 +573,13 @@ describe('good to know', () => {
 describe('year to date', () => {
   it('says how much of the year is covered, with each figure labelled', async () => {
     renderWith(() => ({}), <YearToDateCard ytd={HOME.yearToDate} month="2026-10" />);
-    expect(await screen.findByRole('heading', { name: '2026 so far' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '2026 So Far' })).toBeInTheDocument();
     expect(screen.getByText('2 of 10 months released')).toBeInTheDocument();
     expect(screen.getByText(/so every figure is final/)).toBeInTheDocument();
-    const net = screen.getByText('Net to you').parentElement!;
+    const net = screen.getByText('Net to You').parentElement!;
     expect(net.textContent).toContain('$5,262.15');
     expect(screen.getByText('42%')).toBeInTheDocument();
-    expect(screen.getByText('Avg. nightly earnings').parentElement!.textContent).toContain('$239.22');
+    expect(screen.getByText('Avg. Nightly Earnings').parentElement!.textContent).toContain('$239.22');
   });
 
   it('explains the figures fill in before the first release', async () => {

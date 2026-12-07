@@ -76,7 +76,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('RoomsCard', () => {
   it('offers quick setup for a property with no rooms, starting from its layout', async () => {
     const api = setup([]);
-    expect(await screen.findByRole('heading', { name: 'Quick setup' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Quick Setup' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Bedroom' })).toHaveTextContent('2');
     const user = u();
     await user.click(screen.getByRole('button', { name: 'One more hot tub' }));
