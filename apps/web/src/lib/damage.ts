@@ -30,14 +30,14 @@ export function claimWindow(
   return { label: `${left} day${left === 1 ? '' : 's'} to claim`, urgent: left <= 3, closed: false };
 }
 
-/** The steps a report goes through, with when each was reached (null: not yet). */
+/** The steps a report goes through, with when each was reached (null: not yet). The labels are titles (Title Case). */
 export function damageTimeline(
   r: Pick<DamageReport, 'submittedAt' | 'acknowledgedAt' | 'claimFiledAt' | 'resolvedAt'>,
 ) {
   return [
     { key: 'SUBMITTED', label: 'Reported', at: r.submittedAt },
     { key: 'ACKNOWLEDGED', label: 'Acknowledged', at: r.acknowledgedAt },
-    { key: 'CLAIM_FILED', label: 'Claim filed', at: r.claimFiledAt },
+    { key: 'CLAIM_FILED', label: 'Claim Filed', at: r.claimFiledAt },
     { key: 'RESOLVED', label: 'Resolved', at: r.resolvedAt },
   ] as const;
 }

@@ -191,8 +191,12 @@ describe('a damage report', () => {
     expect(screen.getByText(/Jordan Guest · Oct 1 → Oct 4 · Airbnb/)).toBeInTheDocument();
     expect(screen.getByText(/File the AirCover claim by Oct 18/)).toBeInTheDocument();
     expect(screen.getByText('$400.00')).toBeInTheDocument();
-    const next = screen.getByRole('region', { name: 'Next step' });
-    await userEvent.type(within(next).getByLabelText(/Claim reference/), 'HMX123');
+    // Under the property's name: what's damaged and the description, each with its heading.
+    expect(screen.getByRole('dialog', { name: 'Petersburg Retreat' })).toBeInTheDocument();
+    expect(screen.getByText('What’s Damaged').nextElementSibling).toHaveTextContent('Burn mark on the counter');
+    expect(screen.getByText('Description').nextElementSibling).toHaveTextContent('A pot burn mark.');
+    const next = screen.getByRole('region', { name: 'Next Step' });
+    await userEvent.type(within(next).getByLabelText(/Claim Reference/), 'HMX123');
     await userEvent.click(within(next).getByRole('button', { name: 'Mark claim filed' }));
     expect(POST).toHaveBeenCalledWith('/v1/damage-reports/{id}/status', {
       params: { path: { id: 'd1' } },
@@ -208,7 +212,7 @@ describe('a damage report', () => {
       <DamageReportDialog reportId="d1" open onOpenChange={() => undefined} />,
     );
     await screen.findByRole('link', { name: 'Open photo 1 full size' });
-    expect(screen.queryByRole('region', { name: 'Next step' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Next Step' })).not.toBeInTheDocument();
     expect(screen.queryByText('Add photos')).not.toBeInTheDocument();
   });
 });

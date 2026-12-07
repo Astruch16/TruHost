@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import {
@@ -25,12 +25,16 @@ import { Input, Textarea } from '../ui/input';
 import { Pill } from '../ui/pill';
 import { Skeleton } from '../ui/skeleton';
 
+/** A part's heading inside the report: bold ink, so it reads apart from what's under it. */
+const HEADING = 'text-sm font-bold text-ink';
+
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
 
 /**
- * One damage report: its photos (each opens full size), what was reported, the claim window, and where it stands.
- * What the caller can do comes from the API (`can`): add photos, send a draft, or (admins) move it on.
+ * One damage report, under its property's name: its photos (each opens full size), what's damaged and the description,
+ * the facts, the claim window, and where it stands. Every part has a bold Title Case heading; status and severity are
+ * outlined pills. What the caller can do comes from the API (`can`): add photos, send a draft, or (admins) move it on.
  */
 export function DamageReportDialog({
   reportId,
@@ -55,8 +59,8 @@ export function DamageReportDialog({
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
-      title={r ? r.title : 'Damage report'}
-      description={r ? `${r.property.name} · found ${shortDate(r.discoveredOn)}` : undefined}
+      title={r ? r.property.name : 'Damage report'}
+      description={r ? `Damage report · found ${shortDate(r.discoveredOn)}` : undefined}
     >
       {report.error ? (
         <ErrorAlert error={report.error} />
@@ -77,8 +81,12 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
   return (
     <div className="@container/content flex flex-col gap-5">
       <div className="flex flex-wrap gap-2">
-        <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
-        <Pill tone={SEVERITY_TONE[r.severity]}>{DAMAGE_SEVERITY_LABELS[r.severity]}</Pill>
+        <Pill tone={STATUS_TONE[r.status]} outline>
+          {DAMAGE_STATUS_LABELS[r.status]}
+        </Pill>
+        <Pill tone={SEVERITY_TONE[r.severity]} outline>
+          {DAMAGE_SEVERITY_LABELS[r.severity]}
+        </Pill>
       </div>
       {window && r.claimDeadline && (
         <p
@@ -136,22 +144,26 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
         {r.can.addPhotos && <AddPhotos report={r} />}
       </section>
 
-      <p className="text-sm whitespace-pre-line text-ink">{r.description}</p>
-
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm @md/content:grid-cols-2">
-        <Fact label="Found on">{shortDate(r.discoveredOn)}</Fact>
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm @md/content:grid-cols-2">
+        <Fact label="What’s Damaged" wide>
+          {r.title}
+        </Fact>
+        <Fact label="Description" wide>
+          <span className="whitespace-pre-line">{r.description}</span>
+        </Fact>
+        <Fact label="Found On">{shortDate(r.discoveredOn)}</Fact>
         <Fact label="Where">{r.room?.displayName ?? 'Not a particular room'}</Fact>
-        <Fact label="The stay">
+        <Fact label="The Stay">
           {r.booking
             ? `${r.booking.guestName ?? 'Guest'} · ${shortDate(r.booking.checkInDate)} → ${shortDate(r.booking.checkOutDate)} · ${channelLabel(r.booking.channel)}`
             : 'Not linked to a stay'}
         </Fact>
-        <Fact label="Reported by">
+        <Fact label="Reported By">
           {r.reportedBy.firstName} {r.reportedBy.lastName}
           {r.submittedAt ? `, ${when(r.submittedAt)}` : ' (draft)'}
         </Fact>
-        <Fact label="Estimated cost">{r.estimatedCostCents === null ? '—' : formatCents(r.estimatedCostCents)}</Fact>
-        {r.claimReference && <Fact label="Claim reference">{r.claimReference}</Fact>}
+        <Fact label="Estimated Cost">{r.estimatedCostCents === null ? '—' : formatCents(r.estimatedCostCents)}</Fact>
+        {r.claimReference && <Fact label="Claim Reference">{r.claimReference}</Fact>}
       </dl>
 
       {r.status !== 'DRAFT' && (
@@ -168,7 +180,7 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
                 {i + 1}
               </span>
               <span className="min-w-0">
-                <span className={cx('block text-sm font-semibold', s.at ? 'text-ink' : 'text-muted')}>{s.label}</span>
+                <span className={cx('block text-sm font-bold', s.at ? 'text-ink' : 'text-muted')}>{s.label}</span>
                 <span className="block text-xs text-muted">{s.at ? when(s.at) : 'Not yet'}</span>
               </span>
             </li>
@@ -185,11 +197,12 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+/** A heading (bold, Title Case) and what it says. `wide` takes the whole row. */
+function Fact({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs font-medium text-muted">{label}</dt>
-      <dd className="text-ink">{children}</dd>
+    <div className={cx(wide && '@md/content:col-span-2')}>
+      <dt className={HEADING}>{label}</dt>
+      <dd className="mt-0.5 text-ink">{children}</dd>
     </div>
   );
 }
@@ -288,9 +301,15 @@ function NextStep({ report }: { report: DamageReportDetail }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['damage'] }),
   });
   const claimed = report.status === 'CLAIM_FILED';
+  const headingId = useId();
   return (
-    <section aria-label="Next step" className="flex flex-col gap-4 rounded-inner bg-ground p-4">
-      <p className="text-sm font-semibold text-ink">Next step</p>
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-4 rounded-inner border-[1.5px] border-primary bg-surface p-4"
+    >
+      <h3 id={headingId} className="font-display text-lg leading-tight font-semibold tracking-[-0.01em] text-ink">
+        Next Step
+      </h3>
       {report.status === 'SUBMITTED' && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">Let the reporter know it’s been seen.</p>
@@ -301,7 +320,10 @@ function NextStep({ report }: { report: DamageReportDetail }) {
       )}
       {!claimed && (
         <div className="grid grid-cols-1 gap-3 @md/content:grid-cols-[minmax(0,1fr)_auto] @md/content:items-end">
-          <Field label="Claim reference" hint="The case number from Airbnb, Vrbo or the booking site">
+          <Field
+            label={<span className="font-bold">Claim Reference</span>}
+            hint="The case number from Airbnb, Vrbo or the booking site"
+          >
             <Input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} />
           </Field>
           <Button
@@ -315,7 +337,10 @@ function NextStep({ report }: { report: DamageReportDetail }) {
         </div>
       )}
       <div className="grid grid-cols-1 gap-3 @md/content:grid-cols-[minmax(0,1fr)_auto] @md/content:items-end">
-        <Field label="How it ended" hint="e.g. what the claim paid, or that it was repaired at cost">
+        <Field
+          label={<span className="font-bold">How It Ended</span>}
+          hint="e.g. what the claim paid, or that it was repaired at cost"
+        >
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} />
         </Field>
         <Button
