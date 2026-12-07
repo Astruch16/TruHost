@@ -193,6 +193,9 @@ describe('a damage report', () => {
     expect(screen.getByText('$400.00')).toBeInTheDocument();
     // Under the property's name: what's damaged and the description, each with its heading.
     expect(screen.getByRole('dialog', { name: 'Petersburg Retreat' })).toBeInTheDocument();
+    // Status and severity sit beside the property's name, without becoming part of it.
+    const heading = screen.getByRole('heading', { name: 'Petersburg Retreat' });
+    expect(heading.parentElement).toHaveTextContent('Petersburg RetreatReportedModerate');
     expect(screen.getByText('What’s Damaged').nextElementSibling).toHaveTextContent('Burn mark on the counter');
     expect(screen.getByText('Description').nextElementSibling).toHaveTextContent('A pot burn mark.');
     const next = screen.getByRole('region', { name: 'Next Step' });
