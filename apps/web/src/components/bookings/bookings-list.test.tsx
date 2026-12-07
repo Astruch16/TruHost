@@ -58,25 +58,44 @@ function renderList(props: Partial<Parameters<typeof BookingsList>[0]> = {}) {
 const rowOf = (name: string) => screen.getByText(name).closest('tr')!;
 
 describe('bookings list', () => {
-  it('says where each stay stands', () => {
+  // How many of the stage bar's three segments are filled in a row.
+  const filled = (name: string) => rowOf(name).querySelectorAll('[data-filled="true"]').length;
+
+  it('says where each stay stands, as a stage bar that fills as the stay moves on', () => {
     renderList();
-    expect(within(rowOf('Maya')).getByText('Checked out')).toBeInTheDocument();
-    expect(within(rowOf('Andrew')).getByText('In house')).toBeInTheDocument();
-    expect(within(rowOf('Andrew')).getByText('Vrbo')).toBeInTheDocument();
     expect(within(rowOf('Priya')).getByText('Upcoming')).toBeInTheDocument();
+    expect(within(rowOf('Priya')).getByText(': stage 1 of 3')).toBeInTheDocument();
+    expect(filled('Priya')).toBe(1);
+    expect(within(rowOf('Andrew')).getByText('In house')).toBeInTheDocument();
+    expect(filled('Andrew')).toBe(2);
+    expect(within(rowOf('Maya')).getByText('Checked out')).toBeInTheDocument();
+    expect(filled('Maya')).toBe(3);
+    // Cancelled: no stage reached, three empty segments.
     expect(within(rowOf('Chris')).getByText('Cancelled')).toBeInTheDocument();
+    expect(filled('Chris')).toBe(0);
+    expect(rowOf('Chris').querySelectorAll('[data-filled]')).toHaveLength(3);
     // A cancelled stay can still be edited (a late payout), not cancelled again.
     expect(within(rowOf('Chris')).getByRole('button', { name: /Edit booking/ })).toBeInTheDocument();
     expect(within(rowOf('Chris')).queryByRole('button', { name: /Cancel booking/ })).not.toBeInTheDocument();
   });
 
-  it('offers to add a missing payout in place of the empty money cells, which opens the booking', async () => {
+  it('puts the platform in its own column', () => {
+    renderList();
+    const platform = screen.getAllByRole('columnheader').findIndex((h) => h.textContent === 'Platform');
+    expect(platform).toBe(2);
+    expect(rowOf('Andrew').cells[platform]).toHaveTextContent('Vrbo');
+    expect(rowOf('Maya').cells[platform]).toHaveTextContent('Airbnb');
+  });
+
+  it('offers to add a missing payout under Payout, which opens the booking', async () => {
     const { onEdit } = renderList();
     const owed = rowOf('Priya');
-    expect(within(owed).getByText('Waiting on payout')).toBeInTheDocument();
-    // One cell across Payout, Cleaning fee and Owner gross: no dashes, and no second status pill saying the same.
-    expect(within(owed).getByText('Waiting on payout').closest('td')).toHaveAttribute('colspan', '3');
-    expect(within(owed).queryByText('—')).not.toBeInTheDocument();
+    const payout = screen.getAllByRole('columnheader').findIndex((h) => h.textContent === 'Payout');
+    // The button and why, centred under the Payout heading; nothing yet under the other two; no pill repeating it.
+    expect(owed.cells[payout]).toHaveTextContent('Add payoutWaiting on payout');
+    expect(owed.cells[payout]).toHaveClass('text-center');
+    expect(screen.getByRole('columnheader', { name: 'Payout' })).toHaveClass('text-center');
+    expect(within(owed).getAllByText('—')).toHaveLength(2);
     expect(within(owed).queryByText('Payout pending')).not.toBeInTheDocument();
     await userEvent.click(within(owed).getByRole('button', { name: 'Add payout' }));
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'owed' }));
@@ -107,7 +126,8 @@ describe('bookings list', () => {
     expect(within(part).getByText('Payout pending')).toBeInTheDocument();
     expect(within(part).queryByRole('button', { name: 'Add payout' })).not.toBeInTheDocument();
     const own = rowOf('Owner stay');
-    expect(within(own).getByText('No payout').closest('td')).toHaveAttribute('colspan', '3');
+    expect(within(own).getByText('No payout')).toBeInTheDocument();
+    expect(within(own).getAllByText('—')).toHaveLength(2);
     expect(within(own).queryByRole('button', { name: 'Add payout' })).not.toBeInTheDocument();
   });
 
@@ -127,7 +147,9 @@ describe('bookings list', () => {
     renderList({ propertyName: () => 'Petersburg Retreat', propertyColor: () => '#2B8BD0' });
     expect(screen.getByRole('columnheader', { name: 'Property' })).toBeInTheDocument();
     const name = within(rowOf('Maya')).getByText('Petersburg Retreat');
-    // The property's colour bead sits beside its name.
+    // The property's colour bead sits beside its name, and the row's hover box is in that colour.
     expect(name.previousElementSibling).toHaveStyle({ background: '#2B8BD0' });
+    expect(rowOf('Maya')).toHaveClass('row-outline');
+    expect(rowOf('Maya').style.getPropertyValue('--row-outline')).toBe('#2B8BD0');
   });
 });

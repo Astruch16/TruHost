@@ -17,6 +17,9 @@ export const PHASE_LABELS: Record<StayPhase, string> = {
   CHECKED_OUT: 'Checked out',
 };
 
+/** The stages in order, as the list's stage bar fills: one segment for upcoming, two in house, all three checked out. */
+export const STAY_PHASES: readonly StayPhase[] = ['UPCOMING', 'IN_HOUSE', 'CHECKED_OUT'];
+
 /** The quick filters above the bookings list, in order. */
 export const BOOKING_FILTERS = ['ALL', 'PENDING', 'UPCOMING', 'IN_HOUSE', 'OWNER', 'CANCELLED'] as const;
 export type BookingFilter = (typeof BOOKING_FILTERS)[number];

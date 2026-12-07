@@ -589,6 +589,41 @@ html:has([data-auth-frame]) {
   }
 }
 
+/* A table row that outlines on hover or keyboard focus (Tr outline: a booking, in its property's colour): a rounded box
+   around the whole row in --row-outline, with no fill. Rows can't have borders or radii, so the box is drawn on the
+   cells as inset shadows: top and bottom on every cell, plus the rounded end on the first and last (the diagonal
+   shadows keep the line's weight round the corners). The hairline above the row and the one below it step aside
+   while the box shows. The box fades in and goes at once: the cells' corners are square again the moment the row
+   is left, so a fading box would show square corners. */
+.row-outline:is(:hover, :focus-within) > td {
+  transition: box-shadow 180ms ease;
+  border-top-color: transparent;
+  box-shadow:
+    inset 0 1.5px 0 var(--row-outline),
+    inset 0 -1.5px 0 var(--row-outline);
+}
+.row-outline:is(:hover, :focus-within) + tr > td {
+  border-top-color: transparent;
+}
+.row-outline:is(:hover, :focus-within) > td:first-child {
+  border-radius: 12px 0 0 12px;
+  box-shadow:
+    inset 1.5px 0 0 var(--row-outline),
+    inset 0 1.5px 0 var(--row-outline),
+    inset 0 -1.5px 0 var(--row-outline),
+    inset 1.06px 1.06px 0 var(--row-outline),
+    inset 1.06px -1.06px 0 var(--row-outline);
+}
+.row-outline:is(:hover, :focus-within) > td:last-child {
+  border-radius: 0 12px 12px 0;
+  box-shadow:
+    inset -1.5px 0 0 var(--row-outline),
+    inset 0 1.5px 0 var(--row-outline),
+    inset 0 -1.5px 0 var(--row-outline),
+    inset -1.06px 1.06px 0 var(--row-outline),
+    inset -1.06px -1.06px 0 var(--row-outline);
+}
+
 /* A live pill (Pill pulse): a ring in the pill's colour that grows from its outline and fades, like a slow heartbeat.
    Stopped under reduced motion by the global rule. */
 @keyframes pill-pulse {
