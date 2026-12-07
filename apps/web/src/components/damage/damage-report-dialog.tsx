@@ -65,12 +65,8 @@ export function DamageReportDialog({
       titleAside={
         r && (
           <span className="flex flex-wrap gap-1.5">
-            <Pill tone={STATUS_TONE[r.status]} outline>
-              {DAMAGE_STATUS_LABELS[r.status]}
-            </Pill>
-            <Pill tone={SEVERITY_TONE[r.severity]} outline>
-              {DAMAGE_SEVERITY_LABELS[r.severity]}
-            </Pill>
+            <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
+            <Pill tone={SEVERITY_TONE[r.severity]}>{DAMAGE_SEVERITY_LABELS[r.severity]}</Pill>
           </span>
         )
       }

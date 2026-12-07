@@ -48,7 +48,7 @@
   --color-blue-deep: #2c3a4e;
   --color-lavender-tint: #e6e0f5;
   --color-lavender-deep: #3f3470;
-  /* Mid tones for small marks (a pill's dot and ring), as sky-mid and amber-mid are for theirs. */
+  /* Mid tones for small marks (a pill's outline), as sky-mid and amber-mid are for theirs. */
   --color-blue-mid: #5b6f8a;
   /* Light blue for a fill that should sit quietly beside the deep colours (owner-borne expenses in the revenue bar). */
   --color-blue-light: #9fb0c6;
@@ -589,17 +589,15 @@ html:has([data-auth-frame]) {
   }
 }
 
-/* A pill's live dot (Pill pulse): a ring that grows from the dot and fades, like a slow heartbeat. Stopped under
-   reduced motion by the global rule. */
+/* A live pill (Pill pulse): a ring in the pill's colour that grows from its outline and fades, like a slow heartbeat.
+   Stopped under reduced motion by the global rule. */
 @keyframes pill-pulse {
   0% {
-    transform: scale(1);
-    opacity: 0.75;
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent);
   }
   80%,
   100% {
-    transform: scale(3);
-    opacity: 0;
+    box-shadow: 0 0 0 6px transparent;
   }
 }
 

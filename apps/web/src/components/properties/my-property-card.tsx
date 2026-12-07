@@ -77,7 +77,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
             <ul aria-label="Layout" className="flex flex-wrap gap-1.5">
               {facts.map((f) => (
                 <li key={f}>
-                  <Pill dot={false}>{f}</Pill>
+                  <Pill plain>{f}</Pill>
                 </li>
               ))}
             </ul>

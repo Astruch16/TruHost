@@ -5,24 +5,38 @@ import { CleanStatusPill } from '../cleaner/clean-status-pill';
 import { Pill } from './pill';
 
 describe('Pill', () => {
-  it('is quiet white and hairline, the tone only in its decorative dot', () => {
+  it('is white, outlined in its tone with the label in the tone, and has no dot', () => {
     const { container } = render(<Pill tone="sky">Active</Pill>);
     const pill = screen.getByText('Active');
-    expect(pill).toHaveClass('bg-surface', 'text-ink', 'ring-line');
-    expect(pill.className).not.toMatch(/sky/);
-    expect(container.querySelector('[aria-hidden] > .bg-sky-mid')).not.toBeNull();
+    expect(pill).toHaveClass('bg-surface', 'text-sky-deep', 'ring-sky-mid', 'ring-[1.5px]');
+    expect(pill.childElementCount).toBe(0);
     expect(container.querySelector('[data-pulse]')).toBeNull();
   });
 
-  it('pulses only when asked, and swaps the dot for an icon or drops it', () => {
+  it.each([
+    ['blue', 'ring-blue-mid', 'text-blue-deep'],
+    ['lavender', 'ring-lavender-mid', 'text-lavender-deep'],
+    ['amber', 'ring-amber-mid', 'text-amber-deep'],
+    ['rose', 'ring-rose-mid', 'text-rose-deep'],
+    ['neutral', 'ring-muted/50', 'text-muted'],
+    ['danger', 'ring-danger-mid', 'text-danger-deep'],
+  ] as const)('outlines %s in its own colour', (tone, ring, text) => {
+    render(<Pill tone={tone}>Label</Pill>);
+    expect(screen.getByText('Label')).toHaveClass('bg-surface', ring, text);
+  });
+
+  it('pulses only when asked, takes an icon, and can be a plain label', () => {
     const { container, rerender } = render(
       <Pill tone="amber" pulse>
         In progress
       </Pill>,
     );
+    // The ring it sends out is in the tone's colour, and decorative.
     expect(container.querySelector('[data-pulse]')).toHaveClass(
       'motion-safe:animate-[pill-pulse_1.8s_cubic-bezier(0,0,0.2,1)_infinite]',
+      'text-amber-mid',
     );
+    expect(container.querySelector('[data-pulse]')).toHaveAttribute('aria-hidden', 'true');
     rerender(
       <Pill tone="sky" icon={<KeyRound data-testid="key" />}>
         You own this
@@ -30,27 +44,25 @@ describe('Pill', () => {
     );
     expect(screen.getByTestId('key').parentElement).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('key').parentElement).toHaveClass('text-sky-mid');
-    expect(container.querySelector('.bg-sky-mid')).toBeNull();
-    rerender(<Pill dot={false}>2 bedrooms</Pill>);
+    expect(screen.getByText('You own this')).toHaveClass('ring-sky-mid');
+    rerender(<Pill plain>2 bedrooms</Pill>);
+    expect(screen.getByText('2 bedrooms')).toHaveClass('bg-surface', 'text-muted', 'ring-line', 'ring-1');
     expect(container.querySelector('[aria-hidden]')).toBeNull();
   });
 
-  it('turns frosted on the deep blue, the tone kept in a light dot', () => {
-    const { container } = render(
+  it('turns frosted on the deep blue, the tone kept in a light outline', () => {
+    render(
       <Pill tone="amber" glass>
         Estimated
       </Pill>,
     );
-    expect(screen.getByText('Estimated')).toHaveClass('bg-white/10', 'text-white');
+    expect(screen.getByText('Estimated')).toHaveClass('bg-white/10', 'text-white', 'ring-amber-light');
     expect(screen.getByText('Estimated')).not.toHaveClass('bg-surface');
-    expect(container.querySelector('.bg-amber-light')).not.toBeNull();
   });
 
-  it('keeps danger red and dark solid', () => {
-    const { rerender } = render(<Pill tone="danger">Overdue</Pill>);
-    expect(screen.getByText('Overdue')).toHaveClass('bg-surface', 'text-danger-deep');
-    rerender(<Pill tone="dark">Out</Pill>);
-    expect(screen.getByText('Out')).toHaveClass('bg-ink', 'text-white');
+  it('keeps dark solid, outlined in gold', () => {
+    render(<Pill tone="dark">Out</Pill>);
+    expect(screen.getByText('Out')).toHaveClass('bg-ink', 'text-white', 'ring-amber-light');
   });
 });
 

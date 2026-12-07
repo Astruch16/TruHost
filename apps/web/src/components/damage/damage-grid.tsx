@@ -93,12 +93,8 @@ export function DamageGrid({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
                   <span className="flex flex-wrap items-center gap-1.5">
-                    <Pill tone={STATUS_TONE[r.status]} outline>
-                      {DAMAGE_STATUS_LABELS[r.status]}
-                    </Pill>
-                    <Pill tone={SEVERITY_TONE[r.severity]} outline>
-                      {DAMAGE_SEVERITY_LABELS[r.severity]}
-                    </Pill>
+                    <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
+                    <Pill tone={SEVERITY_TONE[r.severity]}>{DAMAGE_SEVERITY_LABELS[r.severity]}</Pill>
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{r.title}</span>
