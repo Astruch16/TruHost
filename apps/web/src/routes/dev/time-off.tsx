@@ -4,13 +4,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ApiClient } from '@truhost/api-client';
 import type { TimeOffRequest } from '@truhost/shared';
 import { AdminTimeOffPage } from '../../components/time-off/admin-time-off-page';
+import { CleanerTimeOffPage } from '../../components/time-off/cleaner-time-off-page';
 import { ApiContext } from '../../lib/api-context';
 
-/** Dev only: the admin time off page on a fake API (no sign-in), for review screenshots. */
+/**
+ * Dev only: the admin time off page on a fake API (no sign-in), for review screenshots. `?empty=1` shows it with no
+ * requests, and the cleaner's page beside it.
+ */
 export const Route = createFileRoute('/dev/time-off')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
   },
+  validateSearch: (search: Record<string, unknown>) => ({
+    empty: Boolean(search.empty) && !['false', '0'].includes(String(search.empty)),
+  }),
   component: TimeOffPreview,
 });
 
@@ -53,11 +60,11 @@ const REQUESTS: TimeOffRequest[] = [
   },
 ];
 
-function fakeApi(): ApiClient {
+function fakeApi(empty: boolean): ApiClient {
   const respond = (data: unknown, status = 200) =>
     Promise.resolve({ data, error: undefined, response: new Response(null, { status }) });
   return {
-    GET: (path: string) => respond({ items: path === '/v1/time-off' ? REQUESTS : [] }),
+    GET: (path: string) => respond({ items: path === '/v1/time-off' && !empty ? REQUESTS : [] }),
     POST: () => respond({ ...REQUESTS[0], status: 'APPROVED' }),
   } as unknown as ApiClient;
 }
@@ -74,7 +81,8 @@ function Pane({ label, width, children }: { label: string; width?: string; child
 }
 
 function TimeOffPreview() {
-  const [api] = useState(fakeApi);
+  const { empty } = Route.useSearch();
+  const [api] = useState(() => fakeApi(empty));
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
   return (
     <ApiContext.Provider value={api}>
@@ -87,6 +95,11 @@ function TimeOffPreview() {
             <Pane label="Time off (admin, phone)" width="390px">
               <AdminTimeOffPage />
             </Pane>
+            {empty && (
+              <Pane label="Time off (cleaner, nothing asked for)">
+                <CleanerTimeOffPage />
+              </Pane>
+            )}
           </div>
         </div>
       </QueryClientProvider>

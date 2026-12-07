@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../lib/api-context';
 import { todayIso } from '../../lib/dates';
 import { queries } from '../../lib/queries';
-import { IconEmptyState } from '../illustrations/icon-image';
+import { TimeOffIllustration } from '../illustrations/time-off';
 import { LoadError } from '../ui/alert';
+import { EmptyState } from '../ui/empty-state';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
 import { RequestTimeOff } from './request-time-off';
@@ -40,10 +41,11 @@ export function CleanerTimeOffPage() {
           ) : !list.data ? (
             <Skeleton className="h-32 rounded-card" />
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line-soft px-6 py-10 text-center">
-              <IconEmptyState path="notices/time-off" />
-              <p className="font-bold text-ink">No time off asked for yet</p>
-              <p className="max-w-xs text-sm text-muted">Your requests, and what TruHost decides, will show here.</p>
+            // On white: the picture is a white tile.
+            <div className="rounded-card border border-line-soft bg-surface px-6 py-4">
+              <EmptyState size="compact" illustration={<TimeOffIllustration />} title="No time off asked for yet">
+                Your requests, and what TruHost decides, will show here.
+              </EmptyState>
             </div>
           ) : (
             <>
