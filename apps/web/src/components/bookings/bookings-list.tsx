@@ -59,8 +59,11 @@ export function BookingsList({
   propertyName?: (propertyId: string) => string;
   /** The property's colour (lib/cleans.ts `propertyColors`): the ring round its photo, and the row's hover box. */
   propertyColor?: (propertyId: string) => string | undefined;
-  /** The property's card-sized cover photo (signed link), shown as a circle beside its name. */
-  propertyPhoto?: (propertyId: string) => string | null | undefined;
+  /**
+   * The property's picture, shown as a circle beside its name: its card-sized cover photo (signed link, null for
+   * none) and its place in the list of properties, which picks the scene that stands in for a missing photo.
+   */
+  propertyPhoto?: (propertyId: string) => { url: string | null; scene: number } | undefined;
   onEdit: (booking: Booking) => void;
   onCancel: (booking: Booking) => void;
 }) {
@@ -137,6 +140,7 @@ export function BookingsList({
                 // Nothing was or will be paid out: an owner stay, a block, or a stay cancelled before any payout.
                 const noPayout = !guest || (cancelled && b.payoutCents == null);
                 const color = propertyColor?.(b.propertyId);
+                const photo = propertyPhoto?.(b.propertyId);
                 return (
                   <Tr
                     key={b.id}
@@ -176,8 +180,8 @@ export function BookingsList({
                           <PropertyPhoto
                             // Its ring sits outside the photo: nudged in so the ring lines up with the heading.
                             className="ml-[3px]"
-                            url={propertyPhoto?.(b.propertyId)}
-                            name={propertyName(b.propertyId)}
+                            url={photo?.url}
+                            scene={photo?.scene ?? 0}
                             color={color}
                           />
                           <span

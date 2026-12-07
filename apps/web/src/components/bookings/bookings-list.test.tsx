@@ -159,7 +159,7 @@ describe('bookings list', () => {
     renderList({
       propertyName: () => 'Petersburg Retreat',
       propertyColor: () => '#2B8BD0',
-      propertyPhoto: () => 'https://r2.test/thumb?sig=1',
+      propertyPhoto: () => ({ url: 'https://r2.test/thumb?sig=1', scene: 0 }),
     });
     const photo = within(rowOf('Maya')).getByText('Petersburg Retreat').previousElementSibling as HTMLElement;
     expect(photo).toHaveAttribute('data-property-photo');
@@ -172,10 +172,15 @@ describe('bookings list', () => {
     expect(img).toHaveAttribute('alt', '');
   });
 
-  it("shows the property's initials when it has no cover photo", () => {
-    renderList({ propertyName: () => 'Petersburg Retreat', propertyColor: () => '#2B8BD0', propertyPhoto: () => null });
+  it("shows the property's stand-in scene when it has no cover photo, never its initials", () => {
+    renderList({
+      propertyName: () => 'Petersburg Retreat',
+      propertyColor: () => '#2B8BD0',
+      propertyPhoto: () => ({ url: null, scene: 1 }),
+    });
     const photo = within(rowOf('Maya')).getByText('Petersburg Retreat').previousElementSibling as HTMLElement;
     expect(photo.querySelector('img')).toBeNull();
-    expect(photo).toHaveTextContent('PR');
+    expect(photo.querySelector('svg')).not.toBeNull();
+    expect(photo).toHaveTextContent('');
   });
 });
