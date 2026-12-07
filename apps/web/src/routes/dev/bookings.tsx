@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { PageHeader } from '../../components/ui/page-header';
 import type { Booking, Dashboard } from '../../lib/api-types';
+import { propertyColors } from '../../lib/cleans';
 
 /**
  * Dev only: the Bookings page's layout on fixture bookings (no sign-in, no API), for review screenshots. `?all=1` shows
@@ -22,6 +23,7 @@ export const Route = createFileRoute('/dev/bookings')({
 
 const TODAY = '2026-10-14';
 const NAMES: Record<string, string> = { p1: 'Petersburg Retreat', p2: 'Cedar Cabin' };
+const COLORS = propertyColors(Object.keys(NAMES).map((id) => ({ id })));
 
 const booking = (
   id: string,
@@ -63,6 +65,8 @@ const BOOKINGS: Booking[] = [
     cancelledAt: '2026-10-12T18:00:00.000Z',
   }),
   booking('e', 'p1', '2026-10-26', '2026-10-29', 3, null, null, { kind: 'OWNER_STAY', complete: true }),
+  // From a calendar feed: no guest name, and a payout that's in while the cleaning fee isn't.
+  booking('h', 'p2', '2026-10-28', '2026-10-31', 3, null, { payout: 48_000, fee: null }, { source: 'ICAL' }),
 ];
 
 const SUMMARY = {
@@ -119,6 +123,7 @@ function BookingsPreview() {
               updating={false}
               today={TODAY}
               propertyName={all ? (id) => NAMES[id] ?? '' : undefined}
+              propertyColor={(id) => COLORS.get(id)}
               onEdit={() => undefined}
               onCancel={() => undefined}
             />
