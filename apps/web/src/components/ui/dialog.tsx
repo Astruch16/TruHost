@@ -12,6 +12,7 @@ export function Dialog({
   open,
   onOpenChange,
   title,
+  titleAside,
   description,
   children,
   footer,
@@ -20,6 +21,8 @@ export function Dialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
+  /** Beside the title, to its right (a report's status pills). Not part of the dialog's name. */
+  titleAside?: ReactNode;
   description?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
@@ -49,10 +52,13 @@ export function Dialog({
               scrolled ? 'border-line-soft' : 'border-transparent',
             )}
           >
-            <div>
-              <RadixDialog.Title className="font-display text-xl leading-tight font-semibold tracking-[-0.01em] text-ink">
-                {title}
-              </RadixDialog.Title>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <RadixDialog.Title className="font-display text-xl leading-tight font-semibold tracking-[-0.01em] text-ink">
+                  {title}
+                </RadixDialog.Title>
+                {titleAside}
+              </div>
               {description && (
                 <RadixDialog.Description className="mt-1 text-sm text-muted">{description}</RadixDialog.Description>
               )}

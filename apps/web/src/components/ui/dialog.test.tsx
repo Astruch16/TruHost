@@ -16,8 +16,9 @@ describe('Dialog', () => {
     const body = screen.getByText('Long form').parentElement!;
     expect(body).toHaveClass('scroll-area', 'overflow-y-auto');
     expect(body).toContainElement(screen.getByRole('button', { name: 'Save' }));
-    const header = screen.getByRole('heading', { name: 'Edit Cedar Suite' }).closest('div')!.parentElement!;
-    expect(body).not.toContainElement(header);
+    const header = card.firstElementChild!;
+    expect(header).toContainElement(screen.getByRole('heading', { name: 'Edit Cedar Suite' }));
+    expect(body).not.toContainElement(header as HTMLElement);
 
     // A hairline under the title appears once the body has scrolled, and goes when back at the top.
     expect(header).toHaveClass('border-transparent');

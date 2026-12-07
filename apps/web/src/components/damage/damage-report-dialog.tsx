@@ -32,9 +32,11 @@ const when = (iso: string) =>
   new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
 
 /**
- * One damage report, under its property's name: its photos (each opens full size), what's damaged and the description,
- * the facts, the claim window, and where it stands. Every part has a bold Title Case heading; status and severity are
- * outlined pills. What the caller can do comes from the API (`can`): add photos, send a draft, or (admins) move it on.
+ * One damage report, under its property's name with the status and severity beside it (outlined pills): its photos
+ * (each opens full size), what's damaged and the description, the facts, the claim window, and where it stands. Every
+ * part has a bold Title Case heading. It is laid out to fit a laptop screen without scrolling: small photo tiles with
+ * "Add photos" as the last tile, the facts three across, and the admin's next step without hint lines. What the
+ * caller can do comes from the API (`can`): add photos, send a draft, or (admins) move it on.
  */
 export function DamageReportDialog({
   reportId,
@@ -60,6 +62,18 @@ export function DamageReportDialog({
       onOpenChange={onOpenChange}
       size="lg"
       title={r ? r.property.name : 'Damage report'}
+      titleAside={
+        r && (
+          <span className="flex flex-wrap gap-1.5">
+            <Pill tone={STATUS_TONE[r.status]} outline>
+              {DAMAGE_STATUS_LABELS[r.status]}
+            </Pill>
+            <Pill tone={SEVERITY_TONE[r.severity]} outline>
+              {DAMAGE_SEVERITY_LABELS[r.severity]}
+            </Pill>
+          </span>
+        )
+      }
       description={r ? `Damage report · found ${shortDate(r.discoveredOn)}` : undefined}
     >
       {report.error ? (
@@ -79,19 +93,11 @@ export function DamageReportDialog({
 function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: boolean }) {
   const window = claimWindow(r, todayIso());
   return (
-    <div className="@container/content flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2">
-        <Pill tone={STATUS_TONE[r.status]} outline>
-          {DAMAGE_STATUS_LABELS[r.status]}
-        </Pill>
-        <Pill tone={SEVERITY_TONE[r.severity]} outline>
-          {DAMAGE_SEVERITY_LABELS[r.severity]}
-        </Pill>
-      </div>
+    <div className="@container/content flex flex-col gap-4">
       {window && r.claimDeadline && (
         <p
           className={cx(
-            'rounded-inner px-4 py-3 text-sm',
+            'rounded-inner px-4 py-2.5 text-sm',
             window.closed
               ? 'bg-ground text-muted'
               : window.urgent && !owner
@@ -113,38 +119,9 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
         </p>
       )}
 
-      <section aria-label="Photos">
-        {r.photos.length === 0 ? (
-          <p className="rounded-inner bg-ground px-4 py-3 text-sm text-muted">No photos yet.</p>
-        ) : (
-          <ul className="grid grid-cols-3 gap-2 @md/content:grid-cols-4">
-            {r.photos.map((p, i) => (
-              <li key={p.id}>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group relative block aspect-square overflow-hidden rounded-inner bg-ground"
-                  aria-label={`Open photo ${i + 1} full size`}
-                >
-                  <img
-                    src={p.thumbUrl}
-                    alt=""
-                    className="size-full object-cover transition-transform group-hover:scale-[1.03]"
-                  />
-                  <ExternalLink
-                    aria-hidden
-                    className="absolute right-1.5 bottom-1.5 size-6 rounded-full bg-white/85 p-1 text-ink opacity-0 transition-opacity group-hover:opacity-100"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {r.can.addPhotos && <AddPhotos report={r} />}
-      </section>
+      <Photos report={r} />
 
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm @md/content:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm @md/content:grid-cols-3">
         <Fact label="What’s Damaged" wide>
           {r.title}
         </Fact>
@@ -153,7 +130,8 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
         </Fact>
         <Fact label="Found On">{shortDate(r.discoveredOn)}</Fact>
         <Fact label="Where">{r.room?.displayName ?? 'Not a particular room'}</Fact>
-        <Fact label="The Stay">
+        <Fact label="Estimated Cost">{r.estimatedCostCents === null ? '—' : formatCents(r.estimatedCostCents)}</Fact>
+        <Fact label="The Stay" span={2}>
           {r.booking
             ? `${r.booking.guestName ?? 'Guest'} · ${shortDate(r.booking.checkInDate)} → ${shortDate(r.booking.checkOutDate)} · ${channelLabel(r.booking.channel)}`
             : 'Not linked to a stay'}
@@ -162,14 +140,13 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
           {r.reportedBy.firstName} {r.reportedBy.lastName}
           {r.submittedAt ? `, ${when(r.submittedAt)}` : ' (draft)'}
         </Fact>
-        <Fact label="Estimated Cost">{r.estimatedCostCents === null ? '—' : formatCents(r.estimatedCostCents)}</Fact>
         {r.claimReference && <Fact label="Claim Reference">{r.claimReference}</Fact>}
       </dl>
 
       {r.status !== 'DRAFT' && (
         <ol aria-label="Progress" className="flex flex-col gap-0 @md/content:flex-row @md/content:gap-2">
           {damageTimeline(r).map((s, i) => (
-            <li key={s.key} className="flex flex-1 items-center gap-2.5 py-1">
+            <li key={s.key} className="flex flex-1 items-center gap-2.5">
               <span
                 aria-hidden
                 className={cx(
@@ -188,7 +165,7 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
         </ol>
       )}
       {r.resolutionNote && (
-        <p className="rounded-inner bg-sky-tint/50 px-4 py-3 text-sm text-sky-deep">{r.resolutionNote}</p>
+        <p className="rounded-inner bg-sky-tint/50 px-4 py-2.5 text-sm text-sky-deep">{r.resolutionNote}</p>
       )}
 
       {r.can.submit && <SendDraft report={r} />}
@@ -197,18 +174,31 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
   );
 }
 
-/** A heading (bold, Title Case) and what it says. `wide` takes the whole row. */
-function Fact({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
+/** A heading (bold, Title Case) and what it says. `wide` takes the whole row; `span={2}` two of its three columns. */
+function Fact({
+  label,
+  wide = false,
+  span,
+  children,
+}: {
+  label: string;
+  wide?: boolean;
+  span?: 2;
+  children: ReactNode;
+}) {
   return (
-    <div className={cx(wide && '@md/content:col-span-2')}>
+    <div className={cx('min-w-0', wide && '@md/content:col-span-3', span === 2 && '@md/content:col-span-2')}>
       <dt className={HEADING}>{label}</dt>
       <dd className="mt-0.5 text-ink">{children}</dd>
     </div>
   );
 }
 
-/** Adds photos to a report straight away (each uploaded and attached in turn). */
-function AddPhotos({ report }: { report: DamageReportDetail }) {
+/**
+ * The report's photos as a row of small tiles (each opens full size), with "Add photos" as the last tile for whoever
+ * may add them: each chosen photo is uploaded and attached in turn, straight away.
+ */
+function Photos({ report }: { report: DamageReportDetail }) {
   const api = useApi();
   const qc = useQueryClient();
   const [progress, setProgress] = useState<string | null>(null);
@@ -228,36 +218,63 @@ function AddPhotos({ report }: { report: DamageReportDetail }) {
     }
   };
   return (
-    <div className="mt-3 flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <label
-          className={cx(
-            'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-ground',
-            progress && 'pointer-events-none opacity-60',
-          )}
-        >
-          <Camera aria-hidden className="size-4" /> Add photos
-          <input
-            type="file"
-            accept={DAMAGE_PHOTO_ACCEPT}
-            multiple
-            className="sr-only"
-            disabled={progress !== null}
-            onChange={(e) => {
-              const files = [...(e.target.files ?? [])];
-              e.target.value = '';
-              if (files.length) void add(files);
-            }}
-          />
-        </label>
-        {progress && (
-          <span role="status" className="text-sm text-muted">
-            {progress}
-          </span>
+    <section aria-label="Photos" className="flex flex-col gap-2">
+      <ul className="flex flex-wrap items-center gap-2">
+        {report.photos.map((p, i) => (
+          <li key={p.id}>
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group relative block size-24 overflow-hidden rounded-inner bg-ground"
+              aria-label={`Open photo ${i + 1} full size`}
+            >
+              <img
+                src={p.thumbUrl}
+                alt=""
+                className="size-full object-cover transition-transform group-hover:scale-[1.03]"
+              />
+              <ExternalLink
+                aria-hidden
+                className="absolute right-1.5 bottom-1.5 size-6 rounded-full bg-white/85 p-1 text-ink opacity-0 transition-opacity group-hover:opacity-100"
+              />
+            </a>
+          </li>
+        ))}
+        {report.can.addPhotos && (
+          <li>
+            <label
+              className={cx(
+                'flex size-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-inner border-[1.5px] border-dashed border-line text-xs font-semibold text-ink transition-colors',
+                'hover:border-primary hover:bg-primary-tint hover:text-primary focus-within:border-primary focus-within:text-primary',
+                progress && 'pointer-events-none opacity-60',
+              )}
+            >
+              <Camera aria-hidden className="size-5" /> Add photos
+              <input
+                type="file"
+                accept={DAMAGE_PHOTO_ACCEPT}
+                multiple
+                className="sr-only"
+                disabled={progress !== null}
+                onChange={(e) => {
+                  const files = [...(e.target.files ?? [])];
+                  e.target.value = '';
+                  if (files.length) void add(files);
+                }}
+              />
+            </label>
+          </li>
         )}
-      </div>
+        {report.photos.length === 0 && <li className="px-2 text-sm text-muted">No photos yet.</li>}
+      </ul>
+      {progress && (
+        <p role="status" className="text-sm text-muted">
+          {progress}
+        </p>
+      )}
       <ErrorAlert error={error} />
-    </div>
+    </section>
   );
 }
 
@@ -305,30 +322,35 @@ function NextStep({ report }: { report: DamageReportDetail }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-inner border-[1.5px] border-primary bg-surface p-4"
+      className="flex flex-col gap-3 rounded-inner border-[1.5px] border-primary bg-surface p-4"
     >
-      <h3 id={headingId} className="font-display text-lg leading-tight font-semibold tracking-[-0.01em] text-ink">
-        Next Step
-      </h3>
-      {report.status === 'SUBMITTED' && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">Let the reporter know it’s been seen.</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
+          <h3 id={headingId} className="font-display text-lg leading-tight font-semibold tracking-[-0.01em] text-ink">
+            Next Step
+          </h3>
+          {report.status === 'SUBMITTED' && (
+            <p className="mt-0.5 text-sm text-muted">Let the reporter know it’s been seen.</p>
+          )}
+        </div>
+        {report.status === 'SUBMITTED' && (
           <Button variant="secondary" onClick={() => move.mutate({ status: 'ACKNOWLEDGED' })} loading={move.isPending}>
             Acknowledge
           </Button>
-        </div>
-      )}
+        )}
+      </div>
       {!claimed && (
         <div className="grid grid-cols-1 gap-3 @md/content:grid-cols-[minmax(0,1fr)_auto] @md/content:items-end">
-          <Field
-            label={<span className="font-bold">Claim Reference</span>}
-            hint="The case number from Airbnb, Vrbo or the booking site"
-          >
-            <Input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} />
+          <Field label={<span className="font-bold">Claim Reference</span>}>
+            <Input
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+              maxLength={120}
+              placeholder="The case number from Airbnb, Vrbo or the booking site"
+            />
           </Field>
           <Button
             variant="secondary"
-            className="@md/content:mb-[1.625rem]"
             loading={move.isPending}
             onClick={() => move.mutate({ status: 'CLAIM_FILED', claimReference: reference.trim() || null })}
           >
@@ -337,14 +359,16 @@ function NextStep({ report }: { report: DamageReportDetail }) {
         </div>
       )}
       <div className="grid grid-cols-1 gap-3 @md/content:grid-cols-[minmax(0,1fr)_auto] @md/content:items-end">
-        <Field
-          label={<span className="font-bold">How It Ended</span>}
-          hint="e.g. what the claim paid, or that it was repaired at cost"
-        >
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} />
+        <Field label={<span className="font-bold">How It Ended</span>}>
+          <Textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            maxLength={2000}
+            placeholder="e.g. what the claim paid, or that it was repaired at cost"
+          />
         </Field>
         <Button
-          className="@md/content:mb-[1.625rem]"
           loading={move.isPending}
           onClick={() => move.mutate({ status: 'RESOLVED', resolutionNote: note.trim() || null })}
         >
