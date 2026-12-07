@@ -88,3 +88,58 @@ export const DEV_DAMAGE: DamageReportDetail[] = [
     can: { edit: true, addPhotos: true, submit: true, manage: true },
   }),
 ];
+
+const MANY_TITLES = [
+  'Wine stain on the sofa',
+  'Cracked bathroom mirror',
+  'Burn mark on the counter',
+  'Broken blind in the bedroom',
+  'Chipped coffee table',
+  'Torn duvet cover',
+  'Scratched hardwood by the door',
+  'Missing TV remote',
+  'Dented fridge door',
+  'Stained bath mat',
+] as const;
+const MANY_PROPERTIES = [
+  { id: 'p1', name: 'Fixture Suite' },
+  { id: 'p2', name: 'Fixture Cabin' },
+  { id: 'p3', name: 'Fixture Loft' },
+] as const;
+const MANY_ROOMS = [
+  { id: 'r1', displayName: 'Living room' },
+  { id: 'r2', displayName: 'Bathroom' },
+  { id: 'r3', displayName: 'Kitchen' },
+  null,
+] as const;
+const MANY_STATUSES = ['SUBMITTED', 'ACKNOWLEDGED', 'SUBMITTED', 'CLAIM_FILED', 'DRAFT', 'RESOLVED'] as const;
+const MANY_SEVERITIES = ['MINOR', 'MODERATE', 'SEVERE'] as const;
+
+/**
+ * `count` sample reports found over the days up to `today`, newest first, with a spread of properties, rooms,
+ * severities, statuses and claim windows (some with no photo or no stay), to fill the Damage page's grid and pages.
+ */
+export function devDamageMany(count: number, today: string): DamageReportDetail[] {
+  const day = (back: number) =>
+    new Date(Date.parse(`${today}T00:00:00Z`) - back * 86_400_000).toISOString().slice(0, 10);
+  return Array.from({ length: count }, (_, i) => {
+    const status = MANY_STATUSES[i % MANY_STATUSES.length]!;
+    const found = day(i);
+    const airbnb = i % 4 !== 3;
+    const stay = i % 7 === 6 ? null : { checkInDate: day(i + 3), checkOutDate: found };
+    return base({
+      id: `m${String(i + 1).padStart(2, '0')}`,
+      title: MANY_TITLES[i % MANY_TITLES.length]!,
+      property: MANY_PROPERTIES[i % MANY_PROPERTIES.length]!,
+      room: MANY_ROOMS[i % MANY_ROOMS.length]!,
+      severity: MANY_SEVERITIES[i % MANY_SEVERITIES.length]!,
+      status,
+      discoveredOn: found,
+      submittedAt: status === 'DRAFT' ? null : `${found}T18:20:00.000Z`,
+      booking: stay && { id: `mb${i}`, guestName: 'Jordan Guest', channel: airbnb ? 'AIRBNB' : 'VRBO', ...stay },
+      claimDeadline: stay && airbnb ? day(i - 14) : null,
+      coverThumbUrl: i % 5 === 4 ? null : DEV_PHOTOS[i % DEV_PHOTOS.length]!,
+      photoCount: i % 5 === 4 ? 0 : (i % 3) + 1,
+    });
+  });
+}

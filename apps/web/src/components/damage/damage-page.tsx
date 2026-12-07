@@ -16,7 +16,7 @@ import { EmptyState } from '../ui/empty-state';
 import { FilterPills } from '../ui/filter-pills';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
-import { DamageList } from './damage-list';
+import { DamageGrid } from './damage-grid';
 import { DamageReportDialog } from './damage-report-dialog';
 import { ReportDamageDialog } from './report-damage-dialog';
 
@@ -31,13 +31,14 @@ type Filter = (typeof FILTERS)[number]['key'];
 
 /**
  * Damage reports across the properties (or `propertyId`, the one chosen in the switcher): summary tiles, filters,
- * the list, and reporting. The admin Damage page.
+ * the reports as a grid of cards (twelve to a page), and reporting. The admin Damage page.
  */
 export function DamagePage({ propertyId }: { propertyId: string | null }) {
   const api = useApi();
   const reports = useQuery(queries.damageReports(api, 'ALL', propertyId ?? undefined));
   const properties = useQuery(queries.properties(api));
   const [filter, setFilter] = useState<Filter>('OPEN');
+  const [page, setPage] = useState(1);
   const [reporting, setReporting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const today = todayIso();
@@ -117,21 +118,32 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
                 label="Show"
                 options={FILTERS.map((f) => ({ ...f, count: count(f.key) }))}
                 value={filter}
-                onChange={setFilter}
+                onChange={(next) => {
+                  setFilter(next);
+                  setPage(1);
+                }}
               />
-              {/* Switching filter: the list fades in with a slight rise while the card's height glides to fit it. */}
+              {/* Switching filter or page: cards that stay keep their place, new ones fade in, and the card's height
+                  glides to fit. */}
               <AnimatedHeight>
-                <div key={filter} className="animate-view-in">
-                  {shown.length === 0 ? (
+                {shown.length === 0 ? (
+                  <div className="animate-fade-in">
                     <EmptyState size="compact" illustration={<DamageIllustration />} title="Nothing here">
                       {items.length === 0
                         ? 'No damage has been reported. Cleaners can report it from their property page.'
                         : 'No reports match this filter.'}
                     </EmptyState>
-                  ) : (
-                    <DamageList items={shown} today={today} showProperty={!propertyId} onOpen={setOpen} />
-                  )}
-                </div>
+                  </div>
+                ) : (
+                  <DamageGrid
+                    items={shown}
+                    today={today}
+                    showProperty={!propertyId}
+                    page={page}
+                    onPage={setPage}
+                    onOpen={setOpen}
+                  />
+                )}
               </AnimatedHeight>
             </div>
           </Card>

@@ -5,28 +5,36 @@ import type { ApiClient } from '@truhost/api-client';
 import { DamageCard } from '../../components/damage/damage-card';
 import { DamagePage } from '../../components/damage/damage-page';
 import { ApiContext } from '../../lib/api-context';
-import { DEV_DAMAGE } from '../../lib/dev-damage-fixtures';
+import { cx } from '../../lib/cx';
+import { todayIso } from '../../lib/dates';
+import { DEV_DAMAGE, devDamageMany } from '../../lib/dev-damage-fixtures';
 
-/** Dev only: damage reports on a fake API (no sign-in), for review screenshots. */
+/**
+ * Dev only: damage reports on a fake API (no sign-in), for review screenshots. `?many=1` fills the Damage page with
+ * thirty reports (three pages of cards) on a wide pane.
+ */
 export const Route = createFileRoute('/dev/damage')({
+  validateSearch: (s: Record<string, unknown>) => ({
+    many: Boolean(s.many) && !['0', 'false'].includes(String(s.many)),
+  }),
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
   },
   component: DamagePreview,
 });
 
-function fakeApi(): ApiClient {
+function fakeApi(reports: typeof DEV_DAMAGE): ApiClient {
   const respond = (data: unknown, status = 200) =>
     Promise.resolve({ data, error: undefined, response: new Response(null, { status }) });
   // Lists don't carry the photos (the API leaves them for the single report).
-  const strip = (r: (typeof DEV_DAMAGE)[number]) => ({ ...r, photos: undefined });
+  const strip = (r: (typeof reports)[number]) => ({ ...r, photos: undefined });
   return {
     GET: (path: string, init?: { params?: { path?: { id?: string } } }) => {
       const id = init?.params?.path?.id ?? '';
-      if (path === '/v1/damage-reports') return respond({ items: DEV_DAMAGE.map(strip) });
+      if (path === '/v1/damage-reports') return respond({ items: reports.map(strip) });
       if (path === '/v1/properties/{id}/damage-reports')
-        return respond({ items: DEV_DAMAGE.filter((r) => r.property.id === id).map(strip) });
-      if (path === '/v1/damage-reports/{id}') return respond(DEV_DAMAGE.find((r) => r.id === id));
+        return respond({ items: reports.filter((r) => r.property.id === id).map(strip) });
+      if (path === '/v1/damage-reports/{id}') return respond(reports.find((r) => r.id === id));
       if (path === '/v1/properties')
         return respond({
           items: [
@@ -57,7 +65,7 @@ function fakeApi(): ApiClient {
         });
       return respond({ items: [] });
     },
-    POST: () => respond(DEV_DAMAGE[0]),
+    POST: () => respond(reports[0]),
   } as unknown as ApiClient;
 }
 
@@ -73,13 +81,14 @@ function Pane({ label, width, children }: { label: string; width?: string; child
 }
 
 function DamagePreview() {
-  const [api] = useState(fakeApi);
+  const { many } = Route.useSearch();
+  const [api] = useState(() => fakeApi(many ? devDamageMany(30, todayIso()) : DEV_DAMAGE));
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
   return (
     <ApiContext.Provider value={api}>
       <QueryClientProvider client={client}>
         <div className="min-h-dvh bg-ground px-4 py-8 @2xl/content:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col gap-10">
+          <div className={cx('mx-auto flex flex-col gap-10', many ? 'max-w-[112rem]' : 'max-w-6xl')}>
             <Pane label="Damage page (admin)">
               <DamagePage propertyId={null} />
             </Pane>
