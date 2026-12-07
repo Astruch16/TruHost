@@ -70,8 +70,8 @@ export function HelpDialog({
         {roles.map((role) => (
           <section key={role} aria-label={`How do I… (${tourName(role).replace('the ', '').replace(' tour', '')})`}>
             <h3 className="text-sm font-semibold text-ink">
-              How do I…
-              {roles.length > 1 ? ` (${role === 'ADMIN' ? 'admin' : role === 'OWNER' ? 'owner' : 'cleaner'})` : ''}
+              How Do I…
+              {roles.length > 1 ? ` (${role === 'ADMIN' ? 'Admin' : role === 'OWNER' ? 'Owner' : 'Cleaner'})` : ''}
             </h3>
             <div className="mt-2 divide-y divide-line-soft rounded-inner border border-line">
               {HELP_ANSWERS[role].map(({ q, a }) => (

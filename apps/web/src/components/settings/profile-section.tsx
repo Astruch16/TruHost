@@ -50,7 +50,7 @@ function ProfileForm({ initial }: { initial: Me }) {
   };
 
   return (
-    <Card title="Personal details" description="How the TruHost team and your properties’ contacts see you.">
+    <Card title="Personal Details" description="How the TruHost team and your properties’ contacts see you.">
       <form onSubmit={submit} noValidate className="grid gap-4 @xl/content:grid-cols-2">
         <Field label="First name" error={errors.firstName} required>
           <Input
@@ -115,12 +115,12 @@ const ROLE_LABEL = { OWNER: 'Owner', CLEANER: 'Cleaner' } as const;
 function AccessCard({ me }: { me: Me }) {
   const isAdmin = me.staffRole === 'ADMIN';
   return (
-    <Card title="Your access" description="Set by TruHost. Ask your TruHost contact if something’s missing.">
+    <Card title="Your Access" description="Set by TruHost. Ask your TruHost contact if something’s missing.">
       <div>
         {isAdmin && (
           <SettingRow
             icon={<Sparkles />}
-            title="TruHost staff"
+            title="TruHost Staff"
             status={<Pill tone="dark">Admin</Pill>}
             description="Every property, booking, expense and team member."
           />

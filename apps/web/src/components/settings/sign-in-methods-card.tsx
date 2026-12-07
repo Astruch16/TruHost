@@ -40,7 +40,7 @@ export function SignInMethodsCard() {
   const hasPassword = user.passwordEnabled;
 
   return (
-    <Card title="Sign-in methods" description="The ways you can get into TruHost.">
+    <Card title="Sign-in Methods" description="The ways you can get into TruHost.">
       <div>
         <SettingRow
           icon={<KeyRound />}
@@ -140,7 +140,7 @@ function PasswordDialog({
       open
       onOpenChange={(o) => !o && !pending && onClose()}
       size="sm"
-      title={hasPassword ? 'Change password' : 'Add a password'}
+      title={hasPassword ? 'Change Password' : 'Add a Password'}
       description="At least 8 characters. A short phrase is easier to remember and harder to guess."
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">

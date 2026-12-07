@@ -31,7 +31,7 @@ describe('KPI figures', () => {
   it('shows the label, the figure with smaller cents, the supporting line and the chart', () => {
     render(
       <KpiCard
-        label="Gross revenue"
+        label="Gross Revenue"
         value={<KpiMoney cents={285_600} />}
         support="From 5 stays"
         change={{ label: '+12%', direction: 'up', vs: 'Sep' }}
@@ -42,7 +42,7 @@ describe('KPI figures', () => {
         }
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Gross revenue' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gross Revenue' })).toBeInTheDocument();
     expect(screen.getByText('.00')).toHaveClass('text-muted');
     expect(screen.getByText('$2,856', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('From 5 stays')).toBeInTheDocument();

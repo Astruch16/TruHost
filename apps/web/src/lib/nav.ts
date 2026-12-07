@@ -55,7 +55,7 @@ export function navItems(me: { staffRole: string | null; memberships: { role: st
     if (me.memberships.some((m) => m.role === 'CLEANER')) {
       items.push(
         { to: '/cleaner', label: 'Cleaning', icon: CalendarCheck, exact: true },
-        { to: '/cleaner/time-off', label: 'Time off', icon: CalendarOff },
+        { to: '/cleaner/time-off', label: 'Time Off', icon: CalendarOff },
       );
     }
     items.push({ to: '/account', label: 'Settings', icon: Settings });
@@ -66,10 +66,10 @@ export function navItems(me: { staffRole: string | null; memberships: { role: st
   if (me.memberships.some((m) => m.role === 'CLEANER')) {
     items.push(
       { to: '/cleaner', label: 'Schedule', icon: CalendarCheck, exact: true },
-      { to: '/cleaner/time-off', label: 'Time off', icon: CalendarOff },
+      { to: '/cleaner/time-off', label: 'Time Off', icon: CalendarOff },
     );
   }
-  if (me.memberships.length > 0) items.push({ to: '/properties', label: 'My properties', icon: Home });
+  if (me.memberships.length > 0) items.push({ to: '/properties', label: 'My Properties', icon: Home });
   if (me.staffRole === 'ADMIN') {
     items.push(
       { to: '/admin/calendar', label: 'Calendar', icon: CalendarRange },
@@ -80,7 +80,7 @@ export function navItems(me: { staffRole: string | null; memberships: { role: st
       { to: '/admin/properties', label: 'Properties', icon: Building2, section: 'Operations' },
       { to: '/admin/supplies', label: 'Supplies', icon: Package, section: 'Operations' },
       { to: '/admin/damage', label: 'Damage', icon: TriangleAlert, section: 'Operations' },
-      { to: '/admin/time-off', label: 'Time off', icon: CalendarOff, section: 'Operations' },
+      { to: '/admin/time-off', label: 'Time Off', icon: CalendarOff, section: 'Operations' },
       { to: '/admin/team', label: 'Team', icon: Users, section: 'People' },
     );
   }

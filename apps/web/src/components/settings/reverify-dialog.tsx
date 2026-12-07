@@ -112,7 +112,7 @@ export function ReverifyDialog({ request, onClose }: { request: ReverifyRequest;
           <span className="grid size-8 place-items-center rounded-full bg-sky-tint text-sky-deep">
             <ShieldCheck aria-hidden className="size-4" />
           </span>
-          Confirm it’s you
+          Confirm It’s You
         </span>
       }
       description="For your security, confirm your identity before making this change."

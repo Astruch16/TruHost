@@ -57,7 +57,7 @@ export function MonthSummary({
   return (
     <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
       <KpiCard
-        label="Nights booked"
+        label="Nights Booked"
         value={<KpiOf value={kpis.nightsBooked} of={kpis.availableNights} />}
         support={
           kpis.occupancyBps === null ? (
@@ -71,7 +71,7 @@ export function MonthSummary({
         chart={<NightsStrip month={month} nightsByDay={kpis.nightsByDay} />}
       />
       <KpiCard
-        label="Guest stays"
+        label="Guest Stays"
         value={kpis.stays}
         support={
           kpis.incompleteBookings > 0 ? (
@@ -87,13 +87,13 @@ export function MonthSummary({
         chart={<StaysBar stays={kpis.grossByStay} propertyNames={propertyNames} />}
       />
       <KpiCard
-        label="Check-ins"
+        label="Check-Ins"
         value={count('CHECK_IN')}
         support={next('CHECK_IN')}
         chart={<DayMarks month={month} days={marks('CHECK_IN')} color="var(--color-sky-mid)" none="No check-ins" />}
       />
       <KpiCard
-        label="Cleans to schedule"
+        label="Cleans to Schedule"
         value={count('CHECK_OUT')}
         support={next('CHECK_OUT')}
         chart={<DayMarks month={month} days={marks('CHECK_OUT')} color="var(--color-amber-mid)" none="No cleans" />}

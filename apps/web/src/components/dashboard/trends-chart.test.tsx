@@ -101,16 +101,16 @@ const months = (label: string) =>
 describe('the year so far', () => {
   it('shows the year’s four cards from the API’s totals, each with its best month', () => {
     render(<YearKpis year={YEAR} grid="" onOpenTrend={() => undefined} />);
-    expect(screen.getByRole('heading', { name: 'Gross revenue' }).closest('section')).toHaveTextContent(
+    expect(screen.getByRole('heading', { name: 'Gross Revenue' }).closest('section')).toHaveTextContent(
       '$1,530.00From 3 stays · 2 waiting on payout',
     );
-    expect(screen.getByRole('heading', { name: 'Gross revenue' }).closest('section')).toHaveTextContent(
+    expect(screen.getByRole('heading', { name: 'Gross Revenue' }).closest('section')).toHaveTextContent(
       'Best Feb $1,020.00',
     );
-    expect(screen.getByRole('heading', { name: 'TruPlan fees earned' }).closest('section')).toHaveTextContent(
+    expect(screen.getByRole('heading', { name: 'TruPlan Fees Earned' }).closest('section')).toHaveTextContent(
       '22% of gross',
     );
-    expect(screen.getByRole('heading', { name: 'Nights booked' }).closest('section')).toHaveTextContent(
+    expect(screen.getByRole('heading', { name: 'Nights Booked' }).closest('section')).toHaveTextContent(
       '9 of 9010% occupancy',
     );
   });

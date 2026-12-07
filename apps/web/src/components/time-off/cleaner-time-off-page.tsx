@@ -24,7 +24,7 @@ export function CleanerTimeOffPage() {
   return (
     <>
       <PageHeader
-        title="Time off"
+        title="Time Off"
         description="Ask TruHost to keep days free: a holiday, time off, or other work. You’ll see here when it’s approved."
       />
       <div className="grid grid-cols-1 items-start gap-6 @4xl/content:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -34,7 +34,7 @@ export function CleanerTimeOffPage() {
             id="your-requests"
             className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
           >
-            Your requests
+            Your Requests
           </h2>
           {list.error ? (
             <LoadError what="your time off" onRetry={() => void list.refetch()} retrying={list.isFetching} />

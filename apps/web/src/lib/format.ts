@@ -17,6 +17,8 @@ export const CHANNELS = ['AIRBNB', 'VRBO', 'BOOKING_COM', 'DIRECT', 'OTHER'] as 
 export const channelLabel = (c: string) =>
   ({ AIRBNB: 'Airbnb', VRBO: 'Vrbo', BOOKING_COM: 'Booking.com', DIRECT: 'Direct', OTHER: 'Other' })[c] ?? c;
 export const kindLabel = (k: string) => ({ GUEST: 'Guest stay', OWNER_STAY: 'Owner stay', BLOCK: 'Block' })[k] ?? k;
+/** The same, as a title (a dialog's heading). */
+export const kindTitle = (k: string) => ({ GUEST: 'Guest Stay', OWNER_STAY: 'Owner Stay', BLOCK: 'Block' })[k] ?? k;
 
 export const EXPENSE_CATEGORIES = [
   'SUPPLIES',

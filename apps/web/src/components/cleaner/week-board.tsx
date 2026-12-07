@@ -56,11 +56,11 @@ export function WeekBoard({
             className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
           >
             {first === currentStart
-              ? 'This week'
+              ? 'This Week'
               : first === addDays(currentStart, 7)
-                ? 'Next week'
+                ? 'Next Week'
                 : first === addDays(currentStart, -7)
-                  ? 'Last week'
+                  ? 'Last Week'
                   : `Week of ${shortDate(first)}`}
           </h2>
           <p className="text-sm text-muted">

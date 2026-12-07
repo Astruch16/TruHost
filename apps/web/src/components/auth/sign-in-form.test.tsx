@@ -131,7 +131,7 @@ describe('SignInForm', () => {
     });
     render(<SignInForm />);
     await signInWith('owner@example.com', 'correct horse');
-    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Check Your Email' })).toBeInTheDocument();
     expect(signIn.mfa.sendEmailCode).toHaveBeenCalled();
     await user.type(screen.getByLabelText('Code'), '123456');
     await user.click(screen.getByRole('button', { name: 'Verify and sign in' }));
@@ -152,18 +152,18 @@ describe('SignInForm', () => {
     await user.type(screen.getByLabelText('Email'), 'owner@example.com');
     await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
 
-    expect(screen.getByRole('heading', { name: 'Reset your password' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Reset Your Password' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('owner@example.com');
     await user.click(screen.getByRole('button', { name: 'Send code' }));
     expect(signIn.create).toHaveBeenCalledWith({ identifier: 'owner@example.com' });
     expect(signIn.resetPasswordEmailCode.sendCode).toHaveBeenCalled();
 
-    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Check Your Email' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('Code'), '654321');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(signIn.resetPasswordEmailCode.verifyCode).toHaveBeenCalledWith({ code: '654321' });
 
-    expect(await screen.findByRole('heading', { name: 'Choose a new password' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Choose a New Password' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('New password'), 'a-new-password');
     await user.type(screen.getByLabelText('Confirm new password'), 'a-different-one');
     await user.click(screen.getByRole('button', { name: 'Save and sign in' }));

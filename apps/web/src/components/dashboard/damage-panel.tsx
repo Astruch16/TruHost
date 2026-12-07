@@ -60,7 +60,7 @@ export function DamagePanel({
   const sorted = sortDamage(items, sort, today);
   return (
     <Card
-      title="Damage reports"
+      title="Damage Reports"
       description={items.length ? `${items.length} open` : undefined}
       className={cx('flex flex-col', className)}
       actions={

@@ -39,7 +39,7 @@ export function MonthOverview({
 
   return (
     <Card
-      title="Your month"
+      title="Your Month"
       description={monthLabel(month)}
       actions={<MonthStepper month={month} onChange={onMonthChange} />}
     >
@@ -84,12 +84,12 @@ function Figures({ f }: { f: MonthFigures }) {
         </p>
       </div>
       <Tile
-        label="Gross revenue"
+        label="Gross Revenue"
         value={formatCents(f.grossCents)}
         note={`${f.stays} stay${f.stays === 1 ? '' : 's'}`}
       />
       <Tile
-        label="Nights booked"
+        label="Nights Booked"
         value={`${f.nightsBooked} of ${f.availableNights}`}
         note={
           <span className="flex items-center gap-2">
@@ -105,7 +105,7 @@ function Figures({ f }: { f: MonthFigures }) {
       />
       <Tile
         className="@xl/content:col-start-2 @xl/content:col-end-4"
-        label="Avg. nightly earnings"
+        label="Avg. Nightly Earnings"
         value={f.avgNightlyEarningsCents === null ? '—' : formatCents(f.avgNightlyEarningsCents)}
         note="Your gross per booked night"
       />
@@ -162,7 +162,7 @@ function Breakdown({ f }: { f: MonthFigures }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="where-it-went" className="font-semibold text-ink">
-          Where it went
+          Where It Went
         </h3>
         {keep !== null && (
           <Pill tone="sky" className="figure">

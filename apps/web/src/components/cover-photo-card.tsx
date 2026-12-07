@@ -50,7 +50,7 @@ export function CoverPhotoCard({ property, sceneIndex }: { property: Property; s
   return (
     <Card
       className="flex flex-col"
-      title="Cover photo"
+      title="Cover Photo"
       description="Shown on property cards. Landscape photos work best."
       actions={
         <div className="flex gap-2">
@@ -116,7 +116,7 @@ export function CoverPhotoCard({ property, sceneIndex }: { property: Property; s
       <ConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title="Remove the cover photo?"
+        title="Remove the Cover Photo?"
         description="Cards will show an illustrated scene instead. You can upload a new photo at any time."
         confirmLabel="Remove photo"
         destructive

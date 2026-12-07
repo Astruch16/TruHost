@@ -557,7 +557,7 @@ function EditSupply({ item, existing, onDone }: { item: SupplyItem; existing: Su
       <ConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title={`Stop tracking ${item.name}?`}
+        title={`Stop Tracking ${item.name}?`}
         description="It leaves the list for everyone. Its past readings are kept."
         confirmLabel="Stop tracking"
         destructive

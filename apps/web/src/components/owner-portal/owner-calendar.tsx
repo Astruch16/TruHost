@@ -29,6 +29,13 @@ const kindLabel = (i: Item) =>
     : i.kind === 'BLOCK'
       ? 'Blocked'
       : `${channelLabel(i.channel ?? 'OTHER')} guest`;
+/** The same, as the stay dialog's title. */
+const kindTitle = (i: Item) =>
+  i.kind === 'OWNER_STAY'
+    ? 'Owner Stay'
+    : i.kind === 'BLOCK'
+      ? 'Blocked'
+      : `${channelLabel(i.channel ?? 'OTHER')} Guest`;
 
 /**
  * The owner's month: guest stays (by channel), their own stays and blocked dates, read-only. Tapping a stay shows
@@ -95,7 +102,7 @@ export function OwnerCalendarPage({
         <Card
           tour="owner-glance"
           className={cx('mt-6', updatingStyles(cal.isPlaceholderData))}
-          title={`${monthLabel(month)} at a glance`}
+          title={`${monthLabel(month)} at a Glance`}
           description={
             items.length > 0
               ? `${items.length} ${items.length === 1 ? 'stay' : 'stays'} · tap one for its details`
@@ -121,7 +128,7 @@ export function OwnerCalendarPage({
         <Dialog
           open
           onOpenChange={(o) => !o && setOpen(null)}
-          title={kindLabel(open)}
+          title={kindTitle(open)}
           description={many ? open.property.name : undefined}
           size="sm"
         >

@@ -63,7 +63,7 @@ function renderHost(onboarding: Onboarding) {
     createRoute({ getParentRoute: () => root, path, component: () => <>{body}</> });
   const router = createRouter({
     routeTree: root.addChildren([
-      // Home, without the cards that only show with data (the figures, Coming up, Good to know).
+      // Home, without the cards that only show with data (the figures, Coming up, Good to Know).
       page(
         '/owner',
         <>
@@ -129,17 +129,17 @@ describe('onboarding', () => {
     expect(within(welcome).getByText('Statements')).toBeInTheDocument();
 
     await userEvent.click(within(welcome).getByRole('button', { name: 'Start the tour' }));
-    const step = await screen.findByRole('dialog', { name: 'Your month at a glance' });
+    const step = await screen.findByRole('dialog', { name: 'Your Month at a Glance' });
     expect(within(step).getByText('Sage · Step 1 of 15')).toBeInTheDocument();
     expect(posts).toEqual([{ role: 'OWNER', body: { action: 'START', step: 0 } }]);
 
     // The figures card isn't on this page, so it is passed over: next is the section below.
     await userEvent.click(within(step).getByRole('button', { name: /Next/ }));
-    expect(await screen.findByRole('dialog', { name: 'This month so far' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'This Month So Far' })).toBeInTheDocument();
     expect(posts.at(-1)).toEqual({ role: 'OWNER', body: { action: 'STEP', step: 2 } });
 
     await userEvent.click(screen.getByRole('button', { name: /Back/ }));
-    expect(await screen.findByRole('dialog', { name: 'Your month at a glance' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Your Month at a Glance' })).toBeInTheDocument();
   }, 20_000);
 
   it('records a skip from the welcome, and from the tour with Escape', async () => {
@@ -151,9 +151,9 @@ describe('onboarding', () => {
     // Help replays it; Escape skips it where it stopped.
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     const help = await screen.findByRole('dialog', { name: 'Help' });
-    expect(within(help).getByText('How do I…')).toBeInTheDocument();
+    expect(within(help).getByText('How Do I…')).toBeInTheDocument();
     await userEvent.click(within(help).getByRole('button', { name: /Replay/ }));
-    expect(await screen.findByRole('dialog', { name: 'Your month at a glance' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Your Month at a Glance' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(posts.at(-1)).toEqual({ role: 'OWNER', body: { action: 'SKIP', step: 0 } }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -164,7 +164,7 @@ describe('onboarding', () => {
     const welcome = await screen.findByRole('dialog', { name: 'Welcome to TruHost' });
     expect(within(welcome).getByText(/pick up the tour where we left off/)).toBeInTheDocument();
     await userEvent.click(within(welcome).getByRole('button', { name: 'Continue the tour' }));
-    const last = await screen.findByRole('dialog', { name: 'Help is always here' });
+    const last = await screen.findByRole('dialog', { name: 'Help Is Always Here' });
     expect(within(last).getByText('Sage · Step 15 of 15')).toBeInTheDocument();
     // Finishing fades the tour out, then records it and closes.
     await userEvent.click(within(last).getByRole('button', { name: 'Finish' }));
@@ -177,10 +177,10 @@ describe('onboarding', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Continue the tour' }));
     expect(await screen.findByRole('dialog', { name: 'Questions?' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
-    expect(await screen.findByRole('dialog', { name: 'Your calendar' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Your Calendar' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/owner/calendar');
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
-    expect(await screen.findByRole('dialog', { name: 'The month at a glance' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'The Month at a Glance' })).toBeInTheDocument();
   });
 
   it('says there’s more to see when a finished tour has changed since', async () => {

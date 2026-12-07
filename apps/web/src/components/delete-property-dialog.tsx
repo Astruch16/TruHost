@@ -70,7 +70,7 @@ export function DeletePropertyDialog({
       open={open}
       onOpenChange={close}
       size="md"
-      title={d && !d.allowed ? `${property.name} can’t be deleted` : `Delete ${property.name}?`}
+      title={d && !d.allowed ? `${property.name} Can’t Be Deleted` : `Delete ${property.name}?`}
       footer={
         d && !d.allowed ? (
           <>

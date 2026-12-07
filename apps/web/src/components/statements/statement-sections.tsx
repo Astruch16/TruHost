@@ -83,7 +83,7 @@ export function OwnerStaysSection({ statement: s }: { statement: Pick<Statement,
   const cleanings = lines(s, 'OWNER_STAY_CLEANING');
   if (cleanings.length === 0) return null;
   return (
-    <Card title="Owner stays" description="The standard cleaning fee for the turnover after each owner stay.">
+    <Card title="Owner Stays" description="The standard cleaning fee for the turnover after each owner stay.">
       <ul className="flex flex-col">
         {cleanings.map((l) => (
           <li

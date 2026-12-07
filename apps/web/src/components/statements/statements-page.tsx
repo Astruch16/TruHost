@@ -96,12 +96,12 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
             <KpiCard
-              label="Net to owners"
+              label="Net to Owners"
               value={<KpiMoney cents={m.totals.netCents} />}
               support={`${total} propert${total === 1 ? 'y' : 'ies'}, ${monthLabel(m.month)}`}
             />
             <KpiCard
-              label="To release"
+              label="To Release"
               value={<KpiMoney cents={m.totals.toReleaseCents} />}
               support={
                 counts!.FINALIZED === 1 ? '1 finalized, not paid yet' : `${counts!.FINALIZED} finalized, not paid yet`
@@ -113,7 +113,7 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
               support={`${counts!.RELEASED} of ${total} paid out`}
             />
             <KpiCard
-              label="Still to finalize"
+              label="Still to Finalize"
               value={counts!.DRAFT + counts!.NOT_STARTED}
               support={
                 counts!.NOT_STARTED > 0 ? `${counts!.NOT_STARTED} not started yet` : 'Every property has a draft'
@@ -123,7 +123,7 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
           {/* The list takes most of the width; the month's progress sits beside it on a wide screen. */}
           <div className="grid grid-cols-1 items-start gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_22rem]">
             <Card
-              title="By property"
+              title="By Property"
               description={`${monthLabel(m.month)} · ${total} propert${total === 1 ? 'y' : 'ies'}`}
               actions={<MonthStepper month={month} onChange={changeMonth} />}
             >
@@ -286,7 +286,7 @@ function MonthProgress({ month: m }: { month: StatementMonth }) {
   }
 
   return (
-    <Card title="Month progress" description={`Where ${monthLabel(m.month)}’s statements are.`}>
+    <Card title="Month Progress" description={`Where ${monthLabel(m.month)}’s statements are.`}>
       {total === 0 ? (
         <p className="text-sm text-muted">Nothing to track until there’s a property.</p>
       ) : (
@@ -312,7 +312,7 @@ function MonthProgress({ month: m }: { month: StatementMonth }) {
               </div>
             ))}
           </dl>
-          <h3 className="mt-5 mb-2 text-sm font-semibold text-ink">Up next</h3>
+          <h3 className="mt-5 mb-2 text-sm font-semibold text-ink">Up Next</h3>
           {next.length === 0 ? (
             <p className="flex items-center gap-2 text-sm text-sky-deep">
               <CircleCheck aria-hidden className="size-4" /> Every statement is paid out.

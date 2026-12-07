@@ -38,7 +38,7 @@ describe('DeletePropertyDialog', () => {
       damageReports: 0,
       statements: 0,
     });
-    expect(screen.getByRole('heading', { name: 'Spare Cabin can’t be deleted' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Spare Cabin Can’t Be Deleted' })).toBeInTheDocument();
     expect(screen.getByText(/It has 14 bookings and 1 expense\./)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete property' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Archive instead' }));

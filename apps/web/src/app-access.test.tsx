@@ -255,7 +255,7 @@ describe('cleaners', () => {
 
   it('can report damage at a property they clean', async () => {
     renderAt(`/cleaner/properties/${CEDAR}`, cleaner);
-    expect(await screen.findByRole('heading', { name: 'Damage reports' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Damage Reports' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Report damage' })).toBeInTheDocument();
   });
 
@@ -293,8 +293,8 @@ describe('cleaners', () => {
 describe('owners', () => {
   it('get the owner page with its financial sections', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
-    expect(await screen.findByRole('heading', { name: 'Your month' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Management fee' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Your Month' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Management Fee' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Stays' })).toBeInTheDocument();
     expect((await screen.findAllByText('Net to you')).length).toBeGreaterThan(0);
   });
@@ -309,7 +309,7 @@ describe('owners', () => {
 
   it('see damage reports, but don’t report damage themselves', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
-    expect(await screen.findByRole('heading', { name: 'Damage reports' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Damage Reports' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Report damage' })).not.toBeInTheDocument();
   });
 
@@ -324,7 +324,7 @@ describe('owners', () => {
     const adminOwner = person([{ id: 'm1', role: 'OWNER', property: { id: CEDAR, name: 'Cedar Cabin' } }], 'ADMIN');
     const { paths } = renderAt(`/properties/${CEDAR}`, adminOwner);
     await user.click(await screen.findByRole('button', { name: 'Edit rooms' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Edit rooms' });
+    const dialog = await screen.findByRole('dialog', { name: 'Edit Rooms' });
     expect(await within(dialog).findByRole('list', { name: 'Rooms in walkthrough order' })).toHaveTextContent(
       'Kitchen',
     );
@@ -337,7 +337,7 @@ describe('owners', () => {
     const { router } = renderAt(`/properties/${SEASIDE}`, owner);
     expect(await screen.findByText('You clean here')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/cleaner/properties/${SEASIDE}`);
-    expect(screen.queryByRole('heading', { name: 'Your month' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Your Month' })).not.toBeInTheDocument();
   });
 });
 
@@ -389,7 +389,7 @@ describe('adding your own property (My properties)', () => {
     const user = userEvent.setup();
     const { router, posts } = renderAt('/properties', admin);
     await user.click(await screen.findByRole('button', { name: 'Add property' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New property' });
+    const dialog = await screen.findByRole('dialog', { name: 'New Property' });
     expect(dialog).toHaveTextContent('you’ll be its owner');
     await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Lake House');
     await user.type(within(dialog).getByRole('textbox', { name: /Street address/ }), '9 Shore Rd');
@@ -422,7 +422,7 @@ describe('adding your own property (My properties)', () => {
   it('isn’t offered to owners or cleaners (only TruHost adds properties)', async () => {
     for (const me of [owner, cleaner, person([])]) {
       renderAt('/properties', me);
-      await screen.findByRole('heading', { name: 'My properties' });
+      await screen.findByRole('heading', { name: 'My Properties' });
       await waitFor(() => expect(screen.queryByRole('status', { name: /Loading/ })).not.toBeInTheDocument());
       expect(screen.queryByRole('button', { name: 'Add property' })).not.toBeInTheDocument();
       cleanup();
@@ -486,7 +486,7 @@ describe('when the account can’t load', () => {
     expect(screen.getByText(/Your account is fine/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { name: 'My properties' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'My Properties' })).toBeInTheDocument();
   });
 
   it('an ended session asks to sign in again, with no retry', async () => {

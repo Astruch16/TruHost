@@ -31,7 +31,7 @@ export function GoodToKnowCard({
 }) {
   return (
     <Card
-      title="Good to know"
+      title="Good to Know"
       description="Paid from your earnings lately, and corrections on your statements"
       tour="owner-good-to-know"
     >

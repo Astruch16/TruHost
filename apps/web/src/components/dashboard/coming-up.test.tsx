@@ -27,7 +27,7 @@ async function renderCard(showProperty = true) {
     history: createMemoryHistory({ initialEntries: ['/admin'] }),
   });
   render(<RouterProvider router={router} />);
-  await screen.findByRole('heading', { name: 'Coming up' });
+  await screen.findByRole('heading', { name: 'Coming Up' });
 }
 
 const titles = (list: HTMLElement) =>

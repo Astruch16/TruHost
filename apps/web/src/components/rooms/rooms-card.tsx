@@ -145,7 +145,7 @@ export function RoomsEditor({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`Delete ${deleting?.displayName ?? 'room'}?`}
+        title={`Delete ${deleting?.displayName ?? 'Room'}?`}
         description="It leaves the walkthrough, and the rooms after it move up. Photos already taken in it are kept."
         confirmLabel="Delete room"
         destructive
@@ -186,7 +186,7 @@ function QuickSetup({
       className="rounded-inner border border-line bg-ground/60 p-4 @2xl/content:p-5"
     >
       <h3 id="quick-setup" className="font-semibold text-ink">
-        Quick setup
+        Quick Setup
       </h3>
       <p className="mt-0.5 text-sm text-muted">
         How many of each? They’re created in this order, and you can rename, reorder or delete any of them after.
@@ -318,7 +318,7 @@ function AddRoom({
       className="flex flex-col gap-4 rounded-inner border border-line p-4 @2xl/content:p-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-semibold text-ink">Add a room</h3>
+        <h3 className="font-semibold text-ink">Add a Room</h3>
         <Button variant="quiet" size="sm" aria-label="Close" className="px-2" onClick={() => setOpen(false)}>
           <X aria-hidden className="size-4" />
         </Button>

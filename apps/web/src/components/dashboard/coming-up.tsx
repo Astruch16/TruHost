@@ -72,7 +72,7 @@ export function ComingUp({
     </div>
   );
   return (
-    <Card title="Coming up" description="Next 14 days" actions={actions}>
+    <Card title="Coming Up" description="Next 14 days" actions={actions}>
       {items.length === 0 ? (
         <EmptyState size="compact" illustration={<ComingUpIllustration />} title="Nothing in the next 14 days">
           Check-ins and check-outs will be listed here as they're booked.

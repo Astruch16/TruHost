@@ -63,12 +63,12 @@ export function PropertyDetailsPanel({ property: p }: { property: Property }) {
           {all && (
             <div id={moreId} className="flex animate-fade-in flex-col gap-6 pt-6">
               {p.description && <p className="text-sm text-pretty text-ink/80">{p.description}</p>}
-              <Group title="The property">
+              <Group title="The Property">
                 <Detail icon="details/layout" label="Layout" wide>
                   {layoutSummary(p) ?? notSet}
                 </Detail>
               </Group>
-              <Group title="Listings & licences">
+              <Group title="Listings & Licences">
                 <Detail icon="details/listings" label="Listings" wide>
                   {listings.length === 0 ? (
                     notSet

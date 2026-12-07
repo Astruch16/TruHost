@@ -18,7 +18,7 @@ export function PropertyCleansCard({ propertyId }: { propertyId: string }) {
   const items = list.data?.items ?? [];
   return (
     <Card
-      title="Your cleans here"
+      title="Your Cleans Here"
       tour="cleaner-cleans"
       actions={
         <Link to="/cleaner" className="text-sm font-semibold text-primary link-underline">

@@ -103,7 +103,7 @@ function GuideCard({ firstName, saved }: { firstName: string; saved: GuideCharac
   };
 
   return (
-    <Card title="Your guide" description="Keeps you company on empty pages and cheers when something goes well.">
+    <Card title="Your Guide" description="Keeps you company on empty pages and cheers when something goes well.">
       <div className="flex flex-col gap-4">
         <GuidePicker value={picked ?? saved} onChange={pick} firstName={firstName} disabled={save.isPending} />
         <ErrorAlert error={save.error} />

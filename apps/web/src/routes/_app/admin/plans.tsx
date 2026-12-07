@@ -92,7 +92,7 @@ function Plans() {
             </TBody>
           </Table>
         </Card>
-        <Card title="New plan">
+        <Card title="New Plan">
           <form
             onSubmit={submit}
             noValidate

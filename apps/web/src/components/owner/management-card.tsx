@@ -45,7 +45,7 @@ export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string;
   const own = current?.plan.id === OWN_PROPERTY_PLAN_ID;
 
   return (
-    <Card title="Management fee">
+    <Card title="Management Fee">
       {plan.error ? (
         <LoadError what="the plan" onRetry={() => void plan.refetch()} retrying={plan.isFetching} />
       ) : plan.isPending ? (
@@ -88,7 +88,7 @@ export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string;
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title="Stop charging a fee on your own property?"
+        title="Stop Charging a Fee on Your Own Property?"
         description="Every month so far switches to the Own property plan (0%), so the management fee comes off this property’s figures. The change is recorded in the audit log."
         confirmLabel="Switch to no fee"
         pending={correct.isPending}

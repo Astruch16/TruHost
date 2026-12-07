@@ -29,7 +29,7 @@ export function OpenCleans({ cleans, colors }: { cleans: readonly CleanSummary[]
             id="open-cleans"
             className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
           >
-            Open cleans
+            Open Cleans
           </h2>
           <p className="text-sm text-muted">
             No one has these yet. Book one and it’s yours: it goes on your schedule and TruHost is told.

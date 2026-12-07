@@ -201,7 +201,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
 
   if (step.kind === 'reset-request') {
     return (
-      <AuthCard title="Reset your password" subtitle="We’ll email you a code to choose a new one.">
+      <AuthCard title="Reset Your Password" subtitle="We’ll email you a code to choose a new one.">
         <form onSubmit={requestReset} noValidate className="flex flex-col gap-4">
           <AuthField
             label="Email"
@@ -229,7 +229,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
     const reset = step.kind === 'reset-code';
     return (
       <AuthCard
-        title="Check your email"
+        title="Check Your Email"
         subtitle={
           reset ? (
             <>
@@ -280,7 +280,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
     const canSwitch = signIn.supportedSecondFactors.some((f) => f.strategy === (app ? 'backup_code' : 'totp'));
     return (
       <AuthCard
-        title="Two-step verification"
+        title="Two-Step Verification"
         subtitle={
           app
             ? 'Open your authenticator app and enter the 6-digit code for TruHost.'
@@ -319,7 +319,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
 
   if (step.kind === 'reset-password') {
     return (
-      <AuthCard title="Choose a new password" subtitle="At least 8 characters. You’ll be signed in afterwards.">
+      <AuthCard title="Choose a New Password" subtitle="At least 8 characters. You’ll be signed in afterwards.">
         <form onSubmit={saveNewPassword} noValidate className="flex flex-col gap-4">
           <PasswordField
             label="New password"

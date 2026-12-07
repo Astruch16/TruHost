@@ -293,13 +293,13 @@ function ScheduleHero({
       </div>
       <CountCard
         icon={WeekIcon}
-        label="This week"
+        label="This Week"
         value={counts.thisWeek}
         detail={`To do, through ${dayLabel(weekEnd)}`}
       />
       <CountCard
         icon={CleanDoneIcon}
-        label="Next 30 days"
+        label="Next 30 Days"
         value={counts.next30}
         detail={`To do, through ${dayLabel(addDays(today, 30))}`}
       />

@@ -99,7 +99,7 @@ export function ExpenseDialog({
     <Dialog
       open
       onOpenChange={(open) => !open && !save.isPending && onClose()}
-      title={editing ? 'Edit expense' : 'Add expense'}
+      title={editing ? 'Edit Expense' : 'Add Expense'}
       description="Owner-borne expenses are deducted on the owner’s statement and need a receipt."
       size="lg"
     >

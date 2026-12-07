@@ -114,8 +114,8 @@ describe('admins and time off', () => {
 
   it('puts Time off in the cleaner’s and the admin’s navigation, not an owner’s', () => {
     const labels = (me: Parameters<typeof navItems>[0]) => navItems(me).map((i) => i.label);
-    expect(labels({ staffRole: null, memberships: [{ role: 'CLEANER' }] })).toContain('Time off');
-    expect(labels({ staffRole: 'ADMIN', memberships: [] })).toContain('Time off');
-    expect(labels({ staffRole: null, memberships: [{ role: 'OWNER' }] })).not.toContain('Time off');
+    expect(labels({ staffRole: null, memberships: [{ role: 'CLEANER' }] })).toContain('Time Off');
+    expect(labels({ staffRole: 'ADMIN', memberships: [] })).toContain('Time Off');
+    expect(labels({ staffRole: null, memberships: [{ role: 'OWNER' }] })).not.toContain('Time Off');
   });
 });

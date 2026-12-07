@@ -146,7 +146,7 @@ export function ReleaseDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => !release.isPending && onOpenChange(next)}
-      title="Release payout"
+      title="Release Payout"
       description={`Record the payment for ${s.property.name}’s ${monthLabel(s.month)} statement. The PDF is generated and stored now, and the statement can’t change after this.`}
       size="md"
     >
@@ -224,7 +224,7 @@ export function AdjustmentDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => !add.isPending && onOpenChange(next)}
-      title="Add adjustment"
+      title="Add Adjustment"
       description={`A line on ${s.property.name}’s ${monthLabel(s.month)} statement. It changes the net directly (no fee is taken on it), so enter exactly what the owner should gain or pay.`}
       size="md"
     >
@@ -312,7 +312,7 @@ export function VoidAdjustmentDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => !voidIt.isPending && onOpenChange(next)}
-      title="Void adjustment"
+      title="Void Adjustment"
       description={`“${adjustment.reason}” comes off the statement. It stays listed as voided, with your reason.`}
       size="sm"
       footer={
@@ -378,7 +378,7 @@ export function PdfPreviewDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="PDF preview"
+      title="PDF Preview"
       description={
         s.status === 'DRAFT'
           ? 'As it would print now. A draft’s figures change with the month’s records until it’s finalized.'

@@ -28,13 +28,13 @@ export function RestockSummary({ items }: { items: RestockItem[] }) {
         chart={<Marks n={out} color="var(--color-rose-mid)" />}
       />
       <KpiCard
-        label="Running low"
+        label="Running Low"
         value={low}
         support={where('LOW') ?? (low ? 'At or below their restock point' : 'Nothing at its restock point')}
         chart={<Marks n={low} color="var(--color-amber-mid)" />}
       />
       <KpiCard
-        label="Low soon"
+        label="Low Soon"
         value={soon}
         support={where('SOON') ?? (soon ? 'Within a quarter of their restock point' : 'Nothing close yet')}
         chart={<Marks n={soon} color="var(--color-blue-deep)" />}

@@ -24,7 +24,7 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
             id="ytd"
             className="mt-1 font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
           >
-            {ytd.year} so far
+            {ytd.year} So Far
           </h2>
           <p className="mt-0.5 text-sm text-muted">
             {ytd.months === 0
@@ -37,11 +37,11 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
         </Pill>
       </header>
       <dl className="grid grid-cols-2 gap-3 @3xl/content:grid-cols-4">
-        <YearStat label="Net to you" value={<KpiMoney cents={ytd.netCents} />} support="Paid out this year" />
-        <YearStat label="Nights booked" value={ytd.nightsBooked} support="By guests" />
+        <YearStat label="Net to You" value={<KpiMoney cents={ytd.netCents} />} support="Paid out this year" />
+        <YearStat label="Nights Booked" value={ytd.nightsBooked} support="By guests" />
         <YearStat label="Occupancy" value={formatOccupancy(ytd.occupancyBps)} support="Of the nights you didn’t use" />
         <YearStat
-          label="Avg. nightly earnings"
+          label="Avg. Nightly Earnings"
           value={ytd.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={ytd.avgNightlyEarningsCents} />}
           support="After the cleaning fee"
         />

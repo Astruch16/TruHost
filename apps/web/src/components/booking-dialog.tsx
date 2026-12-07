@@ -4,7 +4,7 @@ import { unwrap } from '@truhost/api-client';
 import type { Booking } from '../lib/api-types';
 import { useApi } from '../lib/api-context';
 import { fieldErrors } from '../lib/errors';
-import { CHANNELS, channelLabel, kindLabel } from '../lib/format';
+import { CHANNELS, channelLabel, kindLabel, kindTitle } from '../lib/format';
 import { centsToInput, parseDollarsToCents } from '../lib/money';
 import { cx } from '../lib/cx';
 import { StayDetails } from './bookings/stay-details';
@@ -130,11 +130,11 @@ export function BookingDialog({
       title={
         withDetails
           ? booking!.kind === 'GUEST'
-            ? booking!.guestName || 'Guest stay'
-            : kindLabel(booking!.kind)
+            ? booking!.guestName || 'Guest Stay'
+            : kindTitle(booking!.kind)
           : editing
-            ? 'Edit booking'
-            : 'Add booking'
+            ? 'Edit Booking'
+            : 'Add Booking'
       }
       description={withDetails ? undefined : PAYOUT_HINT}
       size="lg"

@@ -180,7 +180,7 @@ function Team() {
             action.reset();
           }
         }}
-        title={pending?.kind === 'deactivate' ? `Deactivate ${pending.label}?` : 'Revoke this invite?'}
+        title={pending?.kind === 'deactivate' ? `Deactivate ${pending.label}?` : 'Revoke This Invite?'}
         description={
           pending?.kind === 'deactivate'
             ? 'They are signed out everywhere and can no longer sign in. Their history is kept.'
@@ -226,7 +226,7 @@ function InviteForm({ onDone }: { onDone: () => Promise<unknown> }) {
   };
 
   return (
-    <Card title="Invite someone" description="They’ll get an email with a link to create their account.">
+    <Card title="Invite Someone" description="They’ll get an email with a link to create their account.">
       <form
         onSubmit={submit}
         noValidate

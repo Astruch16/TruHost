@@ -674,7 +674,7 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
         id="done-heading"
         className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
       >
-        What was done
+        What Was Done
       </h2>
       <ul className="grid grid-cols-1 gap-3 @xl/content:grid-cols-2">
         {c.rooms.map((room) => (
@@ -747,7 +747,7 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
           <div className="flex items-center gap-3">
             <SuppliesIcon className="shrink-0" />
             <div className="min-w-0">
-              <h3 className="font-semibold text-ink">Stock count</h3>
+              <h3 className="font-semibold text-ink">Stock Count</h3>
               <p className="text-sm text-muted">
                 {c.checklist.stockCount.items === 0
                   ? 'No supplies tracked'

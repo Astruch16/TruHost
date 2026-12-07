@@ -52,7 +52,7 @@ describe('PropertyDetailsPanel (owner)', () => {
     expect(screen.getByRole('button', { name: /Show fewer details/ })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Ground-floor suite.')).toBeInTheDocument();
     expect(value('Layout')).toHaveTextContent('2 bedrooms · 1.5 baths · sleeps 4');
-    const licences = screen.getByRole('region', { name: 'Listings & licences' });
+    const licences = screen.getByRole('region', { name: 'Listings & Licences' });
     expect(within(licences).getByRole('link', { name: /Airbnb/ })).toHaveAttribute(
       'href',
       'https://www.airbnb.ca/rooms/1',

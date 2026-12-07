@@ -186,14 +186,14 @@ describe('cleaner schedule', () => {
     expect(todayCard).toHaveTextContent('Free from 11 AM');
     expect(todayCard).toHaveTextContent('Ready by 4 PM');
     expect(todayCard).toHaveTextContent('Start the clean');
-    const board = screen.getByRole('region', { name: 'This week' });
+    const board = screen.getByRole('region', { name: 'This Week' });
     expect(
       within(board)
         .getAllByRole('link')
         .map((l) => l.getAttribute('href')),
     ).toContain('/cleaner/cleans/c1');
     expect(
-      within(screen.getByRole('region', { name: 'Recently done' })).getByText(/2 rooms photographed/),
+      within(screen.getByRole('region', { name: 'Recently Done' })).getByText(/2 rooms photographed/),
     ).toBeInTheDocument();
   });
 
@@ -237,7 +237,7 @@ describe('cleaner schedule', () => {
       summary({ id: 'x', status: 'CANCELLED', property: { id: 'p2', name: 'Seaside Loft', city: 'Tofino' } }),
     ];
     renderWith({ GET: cleansApi(items) } as unknown as ApiClient, <CleanerSchedulePage />);
-    const board = await screen.findByRole('region', { name: 'This week' });
+    const board = await screen.findByRole('region', { name: 'This Week' });
     const tile = (id: string) =>
       within(board)
         .getAllByRole('link')
@@ -253,7 +253,7 @@ describe('cleaner schedule', () => {
       { GET: cleansApi([summary({ id: 'a', status: 'IN_PROGRESS' })]) } as unknown as ApiClient,
       <CleanerSchedulePage />,
     );
-    const board = await screen.findByRole('region', { name: 'This week' });
+    const board = await screen.findByRole('region', { name: 'This Week' });
     const tile = within(board).getByRole('link', { name: /Cedar Cabin/ });
     expect(tile).not.toHaveTextContent('In progress');
     expect(tile.parentElement).toHaveTextContent(/In progress$/);
@@ -272,25 +272,25 @@ describe('cleaner schedule', () => {
       within(screen.getByRole('region', { name }))
         .getAllByRole('link')
         .map((l) => l.getAttribute('href'));
-    expect(await screen.findByRole('region', { name: 'This week' })).toBeInTheDocument();
-    expect(boardLinks('This week')).toEqual(['/cleaner/cleans/a', '/cleaner/cleans/b']);
+    expect(await screen.findByRole('region', { name: 'This Week' })).toBeInTheDocument();
+    expect(boardLinks('This Week')).toEqual(['/cleaner/cleans/a', '/cleaner/cleans/b']);
 
     const chips = screen.getByRole('group', { name: 'Property' });
     await userEvent.click(within(chips).getByRole('button', { name: 'Seaside Loft' }));
-    expect(boardLinks('This week')).toEqual(['/cleaner/cleans/b']);
+    expect(boardLinks('This Week')).toEqual(['/cleaner/cleans/b']);
     await userEvent.click(within(chips).getByRole('button', { name: 'All properties' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'Week after' }));
-    expect(await screen.findByRole('region', { name: 'Next week' })).toBeInTheDocument();
-    expect(boardLinks('Next week')).toEqual(['/cleaner/cleans/c']);
+    expect(await screen.findByRole('region', { name: 'Next Week' })).toBeInTheDocument();
+    expect(boardLinks('Next Week')).toEqual(['/cleaner/cleans/c']);
     await userEvent.click(screen.getByRole('button', { name: 'This week' }));
-    expect(await screen.findByRole('region', { name: 'This week' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'This Week' })).toBeInTheDocument();
 
     // Picking next week's day on the calendar (when it's in this month) jumps the board to that week.
     const day = addDays(today, 7);
     if (day.slice(0, 7) === today.slice(0, 7)) {
       await userEvent.click(screen.getByRole('button', { name: /1 clean \(Seaside Loft\)/ }));
-      expect(await screen.findByRole('region', { name: 'Next week' })).toBeInTheDocument();
+      expect(await screen.findByRole('region', { name: 'Next Week' })).toBeInTheDocument();
     }
   });
 
@@ -308,13 +308,13 @@ describe('cleaner schedule', () => {
       ],
     };
     renderWith({ GET: cleansApi(items, supplies) } as unknown as ApiClient, <CleanerSchedulePage />);
-    const properties = await screen.findByRole('region', { name: 'Your properties' });
+    const properties = await screen.findByRole('region', { name: 'Your Properties' });
     expect(within(properties).getByRole('link', { name: /Cedar Cabin/ })).toHaveAttribute(
       'href',
       '/cleaner/properties/p1',
     );
     expect(properties).toHaveTextContent('2 ahead');
-    const check = await screen.findByRole('region', { name: 'Check on your next visit' });
+    const check = await screen.findByRole('region', { name: 'Check on Your Next Visit' });
     // A count of each, then the property's items worst first, each with its level.
     const counts = within(check).getByRole('list', { name: 'Supplies to check' });
     expect(
@@ -398,7 +398,7 @@ describe('cleaner schedule', () => {
         fail(409, { code: 'CLEAN_TAKEN', title: 'Conflict', detail: 'Another cleaner has just booked this clean.' }),
       );
     renderWith({ GET, POST } as unknown as ApiClient, <CleanerSchedulePage />);
-    const open = await screen.findByRole('region', { name: 'Open cleans' });
+    const open = await screen.findByRole('region', { name: 'Open Cleans' });
     const first = within(open).getByRole('listitem', { name: /^Seaside Loft/ });
     expect(first).toHaveTextContent('$85.00');
     expect(first).toHaveTextContent('Free from 11 AM');
@@ -422,8 +422,8 @@ describe('cleaner schedule', () => {
     renderWith({ GET: cleansApi(items) } as unknown as ApiClient, <CleanerSchedulePage />);
     const hero = await screen.findByRole('region', { name: '1 clean today' });
     const card = (label: string) => within(hero).getByText(label).closest('dl')!;
-    expect(card('This week')).toHaveTextContent(/^This week1To do, through /);
-    expect(card('Next 30 days')).toHaveTextContent(/^Next 30 days1To do, through /);
+    expect(card('This Week')).toHaveTextContent(/^This Week1To do, through /);
+    expect(card('Next 30 Days')).toHaveTextContent(/^Next 30 Days1To do, through /);
     // The clean in 40 days is past the 30, but its property still has a clean to do.
     expect(card('Properties')).toHaveTextContent('Properties2With cleans still to do');
   });
@@ -440,14 +440,14 @@ describe('cleaner schedule', () => {
     );
     // Every card keeps its place in the grid, saying when it has nothing.
     expect(
-      await within(screen.getByRole('region', { name: 'Check on your next visit' })).findByText(
+      await within(screen.getByRole('region', { name: 'Check on Your Next Visit' })).findByText(
         'Everything’s stocked at the places you’re cleaning next.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Recently done' })).toHaveTextContent(
+    expect(screen.getByRole('region', { name: 'Recently Done' })).toHaveTextContent(
       'Cleans you complete will show here.',
     );
-    expect(screen.getByRole('region', { name: 'Your properties' })).toHaveTextContent('Cedar Cabin');
+    expect(screen.getByRole('region', { name: 'Your Properties' })).toHaveTextContent('Cedar Cabin');
   });
 });
 
@@ -459,17 +459,17 @@ describe('a clean’s walkthrough', () => {
     renderWith({ GET: getFor(detail()), POST } as unknown as ApiClient, <CleanPage cleanId="c1" />);
     expect(await screen.findByText('You earn')).toBeInTheDocument();
     // Before the start: the five steps ahead, and no progress yet.
-    const ahead = screen.getByRole('region', { name: 'How the clean goes' });
+    const ahead = screen.getByRole('region', { name: 'How the Clean Goes' });
     expect(
       within(ahead)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'Step 1Before photosEvery room as you find it',
-      'Step 2Any damage?Anything broken or missing',
-      'Step 3Stock countHow much of each supply is left',
-      'Step 4After photosEvery room, clean and ready',
-      'Step 5Clean finishedTruHost and the owner are told',
+      'Step 1Before PhotosEvery room as you find it',
+      'Step 2Any Damage?Anything broken or missing',
+      'Step 3Stock CountHow much of each supply is left',
+      'Step 4After PhotosEvery room, clean and ready',
+      'Step 5Clean FinishedTruHost and the owner are told',
     ]);
     expect(screen.queryByRole('img', { name: /steps done/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Start the clean/ }));
@@ -477,13 +477,13 @@ describe('a clean’s walkthrough', () => {
 
     expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '0 of 5 steps done' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'How the clean goes' })).not.toBeInTheDocument();
-    const before = step(1, 'Before photos');
+    expect(screen.queryByRole('region', { name: 'How the Clean Goes' })).not.toBeInTheDocument();
+    const before = step(1, 'Before Photos');
     expect(before).toHaveAttribute('aria-current', 'step');
     expect(within(before).getAllByText('Take photo')).toHaveLength(2);
     expect(within(before).getByLabelText('Take photo (before, Bedroom)')).toHaveAttribute('capture', 'environment');
     expect(within(before).getByText(/TruHost and the owner can see these/)).toBeInTheDocument();
-    expect(step(4, 'After photos')).toHaveTextContent('Opens after “Stock count”');
+    expect(step(4, 'After Photos')).toHaveTextContent('Opens after “Stock Count”');
     expect(screen.queryByLabelText(/Take photo \(after/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Clean finished/ })).not.toBeInTheDocument();
   });
@@ -495,7 +495,7 @@ describe('a clean’s walkthrough', () => {
       } as unknown as ApiClient,
       <CleanPage cleanId="c1" />,
     );
-    const notes = await screen.findByRole('region', { name: 'Notes for this clean' });
+    const notes = await screen.findByRole('region', { name: 'Notes for This Clean' });
     expect(notes).toHaveTextContent('Extra towels are in the hall closet.');
     expect(screen.getByRole('img', { name: '2 of 5 steps done' })).toBeInTheDocument();
     // The hero's facts, each on its own card: the window, the progress and the pay.
@@ -506,7 +506,7 @@ describe('a clean’s walkthrough', () => {
       ['Progress', '3 to go'],
       ['You earn', expect.stringMatching(/^\$/)],
     ]);
-    expect(screen.getByText(/^Now: Stock count\./)).toBeInTheDocument();
+    expect(screen.getByText(/^Now: Stock Count\./)).toBeInTheDocument();
     // Each room says whether it has its before and after photos.
     const rooms = screen.getByRole('region', { name: 'Rooms', hidden: true });
     expect(rooms).toHaveTextContent('0 of 2 done');
@@ -553,13 +553,13 @@ describe('a clean’s walkthrough', () => {
     });
     expect(await screen.findByText('Step 3 of 5')).toBeInTheDocument();
     // Reopen the done step and change the answer.
-    await userEvent.click(within(step(2, 'Any damage\\?')).getByRole('button'));
+    await userEvent.click(within(step(2, 'Any Damage\\?')).getByRole('button'));
     await userEvent.click(screen.getByRole('radio', { name: 'Yes, there’s damage' }));
     expect(POST).toHaveBeenLastCalledWith('/v1/cleans/{id}/damage-check', {
       params: { path: { id: 'c1' } },
       body: { found: true },
     });
-    expect(await screen.findByRole('dialog', { name: 'Report damage' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Report Damage' })).toBeInTheDocument();
   });
 
   it('takes a level for every supply, then lists what needs restocking', async () => {
@@ -604,8 +604,8 @@ describe('a clean’s walkthrough', () => {
       },
     });
     expect(await screen.findByText('Step 4 of 5')).toBeInTheDocument();
-    expect(step(3, 'Stock count')).toHaveTextContent('Counted · 1 to restock');
-    expect(within(step(4, 'After photos')).getByLabelText('Take photo (after, Bathroom)')).toBeInTheDocument();
+    expect(step(3, 'Stock Count')).toHaveTextContent('Counted · 1 to restock');
+    expect(within(step(4, 'After Photos')).getByLabelText('Take photo (after, Bathroom)')).toBeInTheDocument();
   });
 
   it('finishes once every step is done, then shows what was done', async () => {
@@ -616,7 +616,7 @@ describe('a clean’s walkthrough', () => {
         fail(422, {
           code: 'CLEAN_CHECKLIST_INCOMPLETE',
           title: 'Unprocessable',
-          detail: 'Finish “Stock count” first.',
+          detail: 'Finish “Stock Count” first.',
           step: 'FINISH',
           waitingOn: 'STOCK_COUNT',
         }),
@@ -626,11 +626,11 @@ describe('a clean’s walkthrough', () => {
       );
     renderWith({ GET: getFor(ready), POST } as unknown as ApiClient, <CleanPage cleanId="c1" />);
     await userEvent.click(await screen.findByRole('button', { name: /Clean finished/ }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Finish “Stock count” first.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Finish “Stock Count” first.');
     await userEvent.click(screen.getByRole('button', { name: /Clean finished/ }));
     expect(await screen.findByText('Clean finished. Nice work.')).toBeInTheDocument();
     expect(screen.getByText(/have been told Cedar Cabin is ready for guests/)).toBeInTheDocument();
-    const done = screen.getByRole('region', { name: 'What was done' });
+    const done = screen.getByRole('region', { name: 'What Was Done' });
     expect(within(done).getByRole('link', { name: 'Bedroom, before photo (opens full size)' })).toBeInTheDocument();
     expect(within(done).getByRole('link', { name: 'Bedroom, after photo (opens full size)' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Clean finished/ })).not.toBeInTheDocument();
