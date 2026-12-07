@@ -61,6 +61,7 @@ function Bookings() {
   const propertyList = properties.data?.items ?? [];
   const nameOf = (id: string) => propertyList.find((p) => p.id === id)?.name ?? '';
   const colors = propertyColors(propertyList);
+  const photos = new Map(propertyList.map((p) => [p.id, p.coverPhoto?.thumbUrl ?? null]));
   const items = bookings.data?.items ?? [];
   const noProperties = properties.isSuccess && propertyList.length === 0;
   const showProperty = !propertyId && propertyList.length > 1;
@@ -117,6 +118,7 @@ function Bookings() {
               today={todayIso()}
               propertyName={showProperty ? nameOf : undefined}
               propertyColor={(id) => colors.get(id)}
+              propertyPhoto={(id) => photos.get(id)}
               onEdit={setEditing}
               onCancel={setCancelling}
             />

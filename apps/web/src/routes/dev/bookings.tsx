@@ -9,7 +9,7 @@ import { propertyColors } from '../../lib/cleans';
 
 /**
  * Dev only: the Bookings page's layout on fixture bookings (no sign-in, no API), for review screenshots. `?all=1` shows
- * two properties. The real page is /admin/bookings.
+ * two properties, and `&bare=1` takes their cover photos away. The real page is /admin/bookings.
  */
 export const Route = createFileRoute('/dev/bookings')({
   beforeLoad: () => {
@@ -17,6 +17,7 @@ export const Route = createFileRoute('/dev/bookings')({
   },
   validateSearch: (search: Record<string, unknown>) => ({
     all: Boolean(search.all) && !['false', '0'].includes(String(search.all)),
+    bare: Boolean(search.bare) && !['false', '0'].includes(String(search.bare)),
   }),
   component: BookingsPreview,
 });
@@ -24,6 +25,16 @@ export const Route = createFileRoute('/dev/bookings')({
 const TODAY = '2026-10-14';
 const NAMES: Record<string, string> = { p1: 'Petersburg Retreat', p2: 'Cedar Cabin' };
 const COLORS = propertyColors(Object.keys(NAMES).map((id) => ({ id })));
+
+/** A simple drawn "photo": sky, hills and a cabin, in the given colours. */
+const scene = (sky: string, hill: string, house: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky}"/><stop offset="1" stop-color="#f6efe4"/></linearGradient></defs><rect width="640" height="400" fill="url(#s)"/><path d="M0 260 Q160 170 320 240 T640 210 V400 H0Z" fill="${hill}" opacity=".75"/><path d="M0 300 Q200 240 400 300 T640 290 V400 H0Z" fill="${hill}"/><rect x="250" y="230" width="140" height="90" fill="${house}"/><path d="M235 235 L320 170 L405 235Z" fill="#3a2a22"/><rect x="300" y="270" width="36" height="50" fill="#f3d9a4"/></svg>`,
+  )}`;
+const PHOTOS: Record<string, string> = {
+  p1: scene('#9ec5e8', '#6f9a6a', '#d8b48a'),
+  p2: scene('#f2b8a0', '#5d7f99', '#e9e2d0'),
+};
 
 const booking = (
   id: string,
@@ -102,7 +113,7 @@ const SUMMARY = {
 } as unknown as Dashboard;
 
 function BookingsPreview() {
-  const { all } = Route.useSearch();
+  const { all, bare } = Route.useSearch();
   const items = all ? BOOKINGS : BOOKINGS.filter((b) => b.propertyId === 'p1');
   return (
     <div className="@container/content min-h-dvh bg-ground px-4 py-6 @2xl/content:px-8 @2xl/content:py-8">
@@ -124,6 +135,7 @@ function BookingsPreview() {
               today={TODAY}
               propertyName={all ? (id) => NAMES[id] ?? '' : undefined}
               propertyColor={(id) => COLORS.get(id)}
+              propertyPhoto={(id) => (bare ? null : PHOTOS[id])}
               onEdit={() => undefined}
               onCancel={() => undefined}
             />

@@ -18,7 +18,7 @@ import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
-import { PropertyDot } from '../ui/property-dot';
+import { PropertyPhoto } from '../ui/property-photo';
 import { Table, TableState, TBody, Td, Th, THead, Tr } from '../ui/table';
 import { ChannelPill, DateBadge, GuestAvatar, StayStage } from './booking-parts';
 
@@ -44,6 +44,7 @@ export function BookingsList({
   today,
   propertyName,
   propertyColor,
+  propertyPhoto,
   onEdit,
   onCancel,
 }: {
@@ -56,8 +57,10 @@ export function BookingsList({
   today: string;
   /** Shows a Property column (several properties in view). */
   propertyName?: (propertyId: string) => string;
-  /** The property's colour (lib/cleans.ts `propertyColors`): the bead beside its name, and the row's hover box. */
+  /** The property's colour (lib/cleans.ts `propertyColors`): the ring round its photo, and the row's hover box. */
   propertyColor?: (propertyId: string) => string | undefined;
+  /** The property's card-sized cover photo (signed link), shown as a circle beside its name. */
+  propertyPhoto?: (propertyId: string) => string | null | undefined;
   onEdit: (booking: Booking) => void;
   onCancel: (booking: Booking) => void;
 }) {
@@ -91,9 +94,9 @@ export function BookingsList({
             className={cx(
               updatingStyles(updating),
               'table-fixed',
-              // The table reaches 1.5rem past this box (Table's -mx-3), so its minimum is the box's 74.5rem (64.5rem).
+              // The table reaches 1.5rem past this box (Table's -mx-3), so its minimum is the box's 76.25rem (64.5rem).
               propertyName
-                ? 'min-w-[76rem] [--spare:max(0px,100cqw-74.5rem)]'
+                ? 'min-w-[77.75rem] [--spare:max(0px,100cqw-76.25rem)]'
                 : 'min-w-[66rem] [--spare:max(0px,100cqw-64.5rem)]',
             )}
           >
@@ -169,8 +172,14 @@ export function BookingsList({
                     <Td>{guest && <ChannelPill booking={b} />}</Td>
                     {propertyName && (
                       <Td>
-                        <span className="flex min-w-0 items-center gap-2">
-                          {color && <PropertyDot color={color} />}
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <PropertyPhoto
+                            // Its ring sits outside the photo: nudged in so the ring lines up with the heading.
+                            className="ml-[3px]"
+                            url={propertyPhoto?.(b.propertyId)}
+                            name={propertyName(b.propertyId)}
+                            color={color}
+                          />
                           <span
                             title={propertyName(b.propertyId)}
                             className={cx('truncate font-semibold', !cancelled && 'text-ink')}

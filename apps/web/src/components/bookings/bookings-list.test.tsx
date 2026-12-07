@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Booking } from '../../lib/api-types';
 import { BookingsList } from './bookings-list';
 
@@ -39,18 +40,21 @@ const ITEMS = [
 function renderList(props: Partial<Parameters<typeof BookingsList>[0]> = {}) {
   const onEdit = vi.fn();
   const onCancel = vi.fn();
+  // The property's photo refetches property data when its signed link has expired, so it needs a query client.
   render(
-    <BookingsList
-      month="2026-10"
-      items={ITEMS}
-      loading={false}
-      error={null}
-      updating={false}
-      today="2026-10-14"
-      onEdit={onEdit}
-      onCancel={onCancel}
-      {...props}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <BookingsList
+        month="2026-10"
+        items={ITEMS}
+        loading={false}
+        error={null}
+        updating={false}
+        today="2026-10-14"
+        onEdit={onEdit}
+        onCancel={onCancel}
+        {...props}
+      />
+    </QueryClientProvider>,
   );
   return { onEdit, onCancel };
 }
@@ -146,10 +150,32 @@ describe('bookings list', () => {
   it('shows the property only when there are several', () => {
     renderList({ propertyName: () => 'Petersburg Retreat', propertyColor: () => '#2B8BD0' });
     expect(screen.getByRole('columnheader', { name: 'Property' })).toBeInTheDocument();
-    const name = within(rowOf('Maya')).getByText('Petersburg Retreat');
-    // The property's colour bead sits beside its name, and the row's hover box is in that colour.
-    expect(name.previousElementSibling).toHaveStyle({ background: '#2B8BD0' });
+    // The row's hover box is in the property's colour.
     expect(rowOf('Maya')).toHaveClass('row-outline');
     expect(rowOf('Maya').style.getPropertyValue('--row-outline')).toBe('#2B8BD0');
+  });
+
+  it("shows the property's cover photo in a circle beside its name, ringed in its colour", () => {
+    renderList({
+      propertyName: () => 'Petersburg Retreat',
+      propertyColor: () => '#2B8BD0',
+      propertyPhoto: () => 'https://r2.test/thumb?sig=1',
+    });
+    const photo = within(rowOf('Maya')).getByText('Petersburg Retreat').previousElementSibling as HTMLElement;
+    expect(photo).toHaveAttribute('data-property-photo');
+    expect(photo).toHaveClass('rounded-full');
+    expect(photo.style.boxShadow).toContain('#2B8BD0');
+    // Decorative: the name beside it says which property it is.
+    expect(photo).toHaveAttribute('aria-hidden', 'true');
+    const img = photo.querySelector('img')!;
+    expect(img).toHaveAttribute('src', 'https://r2.test/thumb?sig=1');
+    expect(img).toHaveAttribute('alt', '');
+  });
+
+  it("shows the property's initials when it has no cover photo", () => {
+    renderList({ propertyName: () => 'Petersburg Retreat', propertyColor: () => '#2B8BD0', propertyPhoto: () => null });
+    const photo = within(rowOf('Maya')).getByText('Petersburg Retreat').previousElementSibling as HTMLElement;
+    expect(photo.querySelector('img')).toBeNull();
+    expect(photo).toHaveTextContent('PR');
   });
 });
