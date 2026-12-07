@@ -13,8 +13,8 @@ import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
-import { FilterPills } from '../ui/filter-pills';
 import { PageHeader } from '../ui/page-header';
+import { PillTabs } from '../ui/pill-tabs';
 import { Skeleton } from '../ui/skeleton';
 import { DamageGrid } from './damage-grid';
 import { DamageReportDialog } from './damage-report-dialog';
@@ -114,7 +114,7 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
           </div>
           <Card>
             <div className="flex flex-col gap-4">
-              <FilterPills
+              <PillTabs
                 label="Show"
                 options={FILTERS.map((f) => ({ ...f, count: count(f.key) }))}
                 value={filter}
@@ -122,9 +122,10 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
                   setFilter(next);
                   setPage(1);
                 }}
+                className="self-start"
               />
-              {/* Switching filter or page: cards that stay keep their place, new ones fade in, and the card's height
-                  glides to fit. */}
+              {/* Like the dashboard's and Expenses' switches: the pill slides, cards that stay keep their place, new
+                  ones fade in, and the card's height glides to fit. */}
               <AnimatedHeight>
                 {shown.length === 0 ? (
                   <div className="animate-fade-in">
