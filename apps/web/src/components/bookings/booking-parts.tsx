@@ -1,5 +1,6 @@
 import type { Booking } from '../../lib/api-types';
-import { BOOKING_FILTERS, FILTER_LABELS, initial, type BookingFilter } from '../../lib/bookings';
+import { User } from 'lucide-react';
+import { initial } from '../../lib/bookings';
 import { stayStyle } from '../../lib/calendar';
 import { cx } from '../../lib/cx';
 import { Pill } from '../ui/pill';
@@ -21,15 +22,19 @@ export function DateBadge({ date }: { date: string }) {
   );
 }
 
-/** The guest's initial in their channel's colours (as on the calendar); owner stays and blocks get theirs. */
+/**
+ * The guest's initial in their channel's colours (as on the calendar), or a person when there's no name (a stay that
+ * came in from a calendar feed); owner stays and blocks get theirs.
+ */
 export function GuestAvatar({ booking }: { booking: Pick<Booking, 'kind' | 'channel' | 'guestName'> }) {
+  const unnamed = booking.kind === 'GUEST' && !booking.guestName?.trim();
   const letter = booking.kind === 'GUEST' ? initial(booking.guestName) : booking.kind === 'OWNER_STAY' ? 'O' : '–';
   return (
     <span
       aria-hidden
       className={cx('grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold', stayStyle(booking).bar)}
     >
-      {letter}
+      {unnamed ? <User className="size-4" /> : letter}
     </span>
   );
 }
@@ -38,44 +43,4 @@ export function GuestAvatar({ booking }: { booking: Pick<Booking, 'kind' | 'chan
 export function ChannelPill({ booking }: { booking: Pick<Booking, 'kind' | 'channel'> }) {
   const style = stayStyle(booking);
   return <Pill tone={style.tone}>{style.label}</Pill>;
-}
-
-/** The quick filters, with how many each would show. Empty ones (other than All and the current one) are left out. */
-export function FilterChips({
-  value,
-  counts,
-  onChange,
-}: {
-  value: BookingFilter;
-  counts: Record<BookingFilter, number>;
-  onChange: (filter: BookingFilter) => void;
-}) {
-  return (
-    <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-      {BOOKING_FILTERS.filter((f) => f === 'ALL' || f === value || counts[f] > 0).map((f) => (
-        <button
-          key={f}
-          type="button"
-          aria-pressed={value === f}
-          onClick={() => onChange(f)}
-          className={cx(
-            'inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors',
-            value === f
-              ? 'border-primary bg-primary text-primary-ink'
-              : 'border-line bg-surface text-ink hover:bg-ground',
-          )}
-        >
-          {FILTER_LABELS[f]}
-          <span
-            className={cx(
-              'figure rounded-full px-1.5 text-xs font-semibold',
-              value === f ? 'bg-white/20 text-primary-ink' : 'bg-ground text-muted',
-            )}
-          >
-            {counts[f]}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
 }

@@ -24,11 +24,12 @@ import { queries } from '../../../lib/queries';
 import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { updatingStyles } from '../../../lib/styles';
 import { monthSearch, useScope } from '../../../lib/scope';
+import { propertyColors } from '../../../lib/cleans';
 
 /**
  * Bookings for the month (stays overlapping it), for the property chosen in the switcher or all: the month's money at
- * a glance (from the API's reporting), quick filters, and each stay with its dates, guest, channel, money and where it
- * stands. A missing payout is one click away.
+ * a glance (from the API's reporting), a sliding filter, and each stay with its dates, guest, channel, property, money
+ * and where it stands. A missing payout is one click away.
  */
 export const Route = createFileRoute('/_app/admin/bookings')({
   validateSearch: monthSearch,
@@ -59,6 +60,7 @@ function Bookings() {
   usePrefetchAdjacentMonths(month, (m) => queries.dashboard(api, m, propertyId || null), summary.isSuccess);
   const propertyList = properties.data?.items ?? [];
   const nameOf = (id: string) => propertyList.find((p) => p.id === id)?.name ?? '';
+  const colors = propertyColors(propertyList);
   const items = bookings.data?.items ?? [];
   const noProperties = properties.isSuccess && propertyList.length === 0;
   const showProperty = !propertyId && propertyList.length > 1;
@@ -114,6 +116,7 @@ function Bookings() {
               updating={bookings.isPlaceholderData}
               today={todayIso()}
               propertyName={showProperty ? nameOf : undefined}
+              propertyColor={(id) => colors.get(id)}
               onEdit={setEditing}
               onCancel={setCancelling}
             />
