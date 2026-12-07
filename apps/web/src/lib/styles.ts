@@ -49,7 +49,21 @@ export interface PillLook {
   size?: 'md' | 'sm';
   /** On the deep blue (a hero): frosted white, the tone only in the dot. */
   glass?: boolean;
+  /** No dot: the tone is the pill's outline and the colour of its label (a damage report's status and severity). */
+  outline?: boolean;
 }
+
+/** An outlined pill's ring and label, per tone. */
+const PILL_OUTLINE: Record<PillTone, string> = {
+  dark: 'text-ink ring-ink',
+  blue: 'text-blue-deep ring-blue-mid',
+  lavender: 'text-lavender-deep ring-lavender-mid',
+  sky: 'text-sky-deep ring-sky-mid',
+  amber: 'text-amber-deep ring-amber-mid',
+  rose: 'text-rose-deep ring-rose-mid',
+  neutral: 'text-muted ring-muted/50',
+  danger: 'text-danger-deep ring-danger-mid',
+};
 
 /** Each tone's accent, on white and on the deep blue: the dot, and the icon in its place. */
 const PILL_ACCENT: Record<PillTone, { dot: string; icon: string; glassDot: string; glassIcon: string }> = {
@@ -78,22 +92,27 @@ const PILL_ACCENT: Record<PillTone, { dot: string; icon: string; glassDot: strin
  * the label, so a row of them reads calm and the colour still sorts them at a glance. Danger keeps its text red;
  * dark (the urgent "Out" and a few top-level labels) is the one solid pill; glass is frosted, on the deep blue.
  */
-export const pillStyles = (tone: PillTone, { size = 'md', glass = false }: PillLook = {}) =>
+export const pillStyles = (tone: PillTone, { size = 'md', glass = false, outline = false }: PillLook = {}) =>
   cx(
-    'inline-flex items-center rounded-full font-sans font-medium whitespace-nowrap ring-1 ring-inset',
-    size === 'md' ? 'gap-1.5 py-[3px] pr-2.5 pl-2 text-xs leading-4' : 'gap-1 py-px pr-2 pl-1.5 text-[11px] leading-4',
+    'inline-flex items-center rounded-full font-sans whitespace-nowrap ring-inset',
+    outline ? 'font-semibold ring-[1.5px]' : 'font-medium ring-1',
+    size === 'md' ? 'gap-1.5 py-[3px] text-xs leading-4' : 'gap-1 py-px text-[11px] leading-4',
+    // With no dot, the label sits evenly between the ends.
+    outline ? (size === 'md' ? 'px-2.5' : 'px-2') : size === 'md' ? 'pr-2.5 pl-2' : 'pr-2 pl-1.5',
     glass
       ? 'bg-white/10 text-white ring-white/20'
-      : tone === 'dark'
-        ? 'bg-ink text-white ring-ink'
-        : cx(
-            'bg-surface shadow-[0_1px_1px_rgb(16_20_18/0.04)]',
-            tone === 'danger'
-              ? 'text-danger-deep ring-danger-line'
-              : tone === 'neutral'
-                ? 'text-muted ring-line'
-                : 'text-ink ring-line',
-          ),
+      : outline
+        ? cx('bg-surface', PILL_OUTLINE[tone])
+        : tone === 'dark'
+          ? 'bg-ink text-white ring-ink'
+          : cx(
+              'bg-surface shadow-[0_1px_1px_rgb(16_20_18/0.04)]',
+              tone === 'danger'
+                ? 'text-danger-deep ring-danger-line'
+                : tone === 'neutral'
+                  ? 'text-muted ring-line'
+                  : 'text-ink ring-line',
+            ),
   );
 
 /** The dot before a pill's label: the tone's colour (a light one, on glass or dark). */

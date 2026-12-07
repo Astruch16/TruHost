@@ -227,6 +227,18 @@ function StyleGuide() {
               <Pill tone="neutral">Archived</Pill>
               <Pill tone="danger">Overdue</Pill>
               <Pill tone="rose">Airbnb</Pill>
+              <Pill tone="lavender" outline>
+                Reported
+              </Pill>
+              <Pill tone="blue" outline>
+                Minor
+              </Pill>
+              <Pill tone="amber" outline>
+                Moderate
+              </Pill>
+              <Pill tone="danger" outline>
+                Severe
+              </Pill>
               <Pill tone="sky" icon={<KeyRound />}>
                 You own this
               </Pill>

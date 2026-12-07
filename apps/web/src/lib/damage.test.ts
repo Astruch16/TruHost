@@ -33,7 +33,7 @@ describe('timeline', () => {
     expect(steps.map((s) => [s.label, s.at !== null])).toEqual([
       ['Reported', true],
       ['Acknowledged', true],
-      ['Claim filed', false],
+      ['Claim Filed', false],
       ['Resolved', false],
     ]);
   });
