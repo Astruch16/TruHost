@@ -6,7 +6,6 @@ import {
   FILTER_LABELS,
   filterCounts,
   matchesFilter,
-  PHASE_LABELS,
   stayPhase,
   type BookingFilter,
 } from '../../lib/bookings';
@@ -14,27 +13,27 @@ import { cx } from '../../lib/cx';
 import { kindLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
-import { updatingStyles, type PillTone } from '../../lib/styles';
+import { updatingStyles } from '../../lib/styles';
 import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
 import { PropertyDot } from '../ui/property-dot';
 import { Table, TableState, TBody, Td, Th, THead, Tr } from '../ui/table';
-import { ChannelPill, DateBadge, GuestAvatar } from './booking-parts';
+import { ChannelPill, DateBadge, GuestAvatar, StayStage } from './booking-parts';
 
-const money = (cents: number | null | undefined) => (cents == null ? '—' : formatCents(cents));
-const PHASE_TONE = { UPCOMING: 'blue', IN_HOUSE: 'sky', CHECKED_OUT: 'neutral' } as const satisfies Record<
-  string,
-  PillTone
->;
+/** A money cell with nothing in it yet. */
+const NONE = <span className="text-muted/60">—</span>;
+const money = (cents: number | null | undefined) => (cents == null ? NONE : formatCents(cents));
 
 /**
- * The month's bookings: a sliding filter with counts, then each stay on one tidy row: its dates, the guest and where
- * they booked, the property (with its colour, when several are in view), the money, and where the stay stands
- * (upcoming, in house, checked out, cancelled). A stay with no payout yet shows one "Add payout" button in place of
- * three empty money cells, and an owner stay or block says "No payout" there. The columns have set widths, so
- * switching filters never moves them; rows that stay keep their place and new ones fade in.
+ * The month's bookings: a sliding filter with counts, then each stay on one tidy row: its dates, the guest, the
+ * platform they booked on, the property (with its colour, when several are in view), the money (each figure centred
+ * under its heading), and where the stay stands as a stage bar (upcoming, in house, checked out; cancelled). A stay
+ * with no payout yet has "Add payout" and "Waiting on payout" under Payout, and an owner stay or block says "No
+ * payout" there. Straight hairlines part the rows; hovering one draws a box round it in its property's colour. The
+ * columns have set widths, so switching filters never moves them; rows that stay keep their place and new ones fade
+ * in.
  */
 export function BookingsList({
   month,
@@ -57,7 +56,7 @@ export function BookingsList({
   today: string;
   /** Shows a Property column (several properties in view). */
   propertyName?: (propertyId: string) => string;
-  /** The property's colour (lib/cleans.ts `propertyColors`), for the bead beside its name. */
+  /** The property's colour (lib/cleans.ts `propertyColors`): the bead beside its name, and the row's hover box. */
   propertyColor?: (propertyId: string) => string | undefined;
   onEdit: (booking: Booking) => void;
   onCancel: (booking: Booking) => void;
@@ -71,7 +70,7 @@ export function BookingsList({
     label: FILTER_LABELS[f],
     count: counts[f],
   }));
-  const columns = propertyName ? 8 : 7;
+  const columns = propertyName ? 9 : 8;
   return (
     <div className="flex flex-col gap-4">
       {!loading && !error && (
@@ -80,29 +79,31 @@ export function BookingsList({
       {/* Like the dashboard's and Expenses' switches: the pill slides, new rows fade in and the list's height glides. */}
       <AnimatedHeight>
         {/*
-          Fixed layout, so the columns never depend on which rows are showing. Dates, the money, Status and the actions
-          have set widths; Guest and Property split the rest evenly. Below the minimum width the table scrolls sideways.
+          Fixed layout, so the columns never depend on which rows are showing. Dates, Platform, the money, Status and
+          the actions have set widths; Guest and Property split the rest evenly. Below the minimum width the table
+          scrolls sideways.
         */}
         <Table
           aria-busy={updating || undefined}
-          className={cx(updatingStyles(updating), 'table-fixed', propertyName ? 'min-w-[76rem]' : 'min-w-[64rem]')}
+          className={cx(updatingStyles(updating), 'table-fixed', propertyName ? 'min-w-[76rem]' : 'min-w-[66rem]')}
         >
           <THead>
             <tr>
-              <Th className="w-[13.5rem]">Dates</Th>
+              <Th className="w-[12.25rem]">Dates</Th>
               <Th>Guest</Th>
+              <Th className="w-[7.5rem]">Platform</Th>
               {propertyName && <Th>Property</Th>}
-              <Th align="right" className="w-28">
+              <Th align="center" className="w-[9rem]">
                 Payout
               </Th>
-              <Th align="right" className="w-28">
+              <Th align="center" className="w-[6rem]">
                 Cleaning fee
               </Th>
-              <Th align="right" className="w-28">
+              <Th align="center" className="w-[6.25rem]">
                 Owner gross
               </Th>
-              <Th className="w-[11rem] pl-6">Status</Th>
-              <Th align="right" className="w-24">
+              <Th className="w-[8.5rem] pl-5">Status</Th>
+              <Th align="right" className="w-[6.75rem]">
                 <span className="sr-only">Actions</span>
               </Th>
             </tr>
@@ -126,7 +127,8 @@ export function BookingsList({
               return (
                 <Tr
                   key={b.id}
-                  interactive
+                  // Hovering draws a box round the row in its property's colour.
+                  outline={color ?? 'var(--color-primary)'}
                   // Rows already showing stay put through a switch; only rows that newly appear fade in (no movement).
                   className={cx('animate-fade-in', cancelled && 'text-muted')}
                 >
@@ -146,58 +148,55 @@ export function BookingsList({
                   <Td>
                     <span className="flex items-center gap-3">
                       <GuestAvatar booking={b} />
-                      <span className="flex min-w-0 flex-col items-start gap-1">
-                        <span className={cx('max-w-full truncate font-semibold', !cancelled && 'text-ink')}>
-                          {guest ? (b.guestName ?? 'Guest') : kindLabel(b.kind)}
-                        </span>
-                        {guest && <ChannelPill booking={b} />}
+                      <span
+                        title={guest ? (b.guestName ?? undefined) : undefined}
+                        className={cx('min-w-0 truncate font-semibold', !cancelled && 'text-ink')}
+                      >
+                        {guest ? (b.guestName ?? 'Guest') : kindLabel(b.kind)}
                       </span>
                     </span>
                   </Td>
+                  <Td>{guest && <ChannelPill booking={b} />}</Td>
                   {propertyName && (
                     <Td>
                       <span className="flex min-w-0 items-center gap-2">
                         {color && <PropertyDot color={color} />}
-                        <span className={cx('truncate font-semibold', !cancelled && 'text-ink')}>
+                        <span
+                          title={propertyName(b.propertyId)}
+                          className={cx('truncate font-semibold', !cancelled && 'text-ink')}
+                        >
                           {propertyName(b.propertyId)}
                         </span>
                       </span>
                     </Td>
                   )}
-                  {needsPayout ? (
-                    // Nothing to show in three money cells yet: one clear thing to do instead.
-                    <Td colSpan={3} align="right">
-                      <span className="flex items-center justify-end gap-3">
-                        <span className="text-xs font-semibold text-amber-deep">Waiting on payout</span>
+                  {/* Less padding round the button and its note, so the row stays as tall as the others. */}
+                  <Td align="center" className={cx('figure', needsPayout && 'py-2!')}>
+                    {needsPayout ? (
+                      // Under its heading: the thing to do, and why.
+                      <span className="flex flex-col items-center gap-1">
                         <Button size="sm" onClick={() => onEdit(b)}>
                           <Plus aria-hidden className="size-3.5" /> Add payout
                         </Button>
+                        <span className="text-[11px] leading-none font-semibold text-amber-deep">
+                          Waiting on payout
+                        </span>
                       </span>
-                    </Td>
-                  ) : noPayout ? (
-                    <Td colSpan={3} align="right" className="text-xs text-muted">
-                      No payout
-                    </Td>
-                  ) : (
-                    <>
-                      <Td align="right" className="figure">
-                        {money(b.payoutCents)}
-                      </Td>
-                      <Td align="right" className="figure">
-                        {money(b.guestCleaningFeeCents)}
-                      </Td>
-                      <Td align="right" className={cx('figure font-semibold', !cancelled && 'text-ink')}>
-                        {money(b.ownerGrossCents)}
-                      </Td>
-                    </>
-                  )}
-                  <Td className="pl-6">
-                    <span className="flex flex-wrap gap-1.5">
-                      {cancelled ? (
-                        <Pill tone="neutral">Cancelled</Pill>
-                      ) : (
-                        <Pill tone={PHASE_TONE[phase]}>{PHASE_LABELS[phase]}</Pill>
-                      )}
+                    ) : noPayout ? (
+                      <span className="text-xs text-muted">No payout</span>
+                    ) : (
+                      money(b.payoutCents)
+                    )}
+                  </Td>
+                  <Td align="center" className="figure">
+                    {needsPayout || noPayout ? NONE : money(b.guestCleaningFeeCents)}
+                  </Td>
+                  <Td align="center" className={cx('figure font-semibold', !cancelled && 'text-ink')}>
+                    {needsPayout || noPayout ? NONE : money(b.ownerGrossCents)}
+                  </Td>
+                  <Td className="pl-5">
+                    <span className="flex flex-col items-start gap-1.5">
+                      <StayStage phase={phase} cancelled={cancelled} />
                       {/* A payout that's in but not complete (no cleaning fee yet); with none, the button says it. */}
                       {!cancelled && guest && !b.complete && !needsPayout && <Pill tone="amber">Payout pending</Pill>}
                     </span>

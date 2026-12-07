@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cx } from '../../lib/cx';
 import { ErrorAlert } from './alert';
 import { Skeleton } from './skeleton';
@@ -32,22 +32,43 @@ export function TBody({ children, className }: { children: ReactNode; className?
 export function Tr({
   className,
   interactive,
+  outline,
+  style,
   ...props
-}: HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean }) {
+}: HTMLAttributes<HTMLTableRowElement> & {
+  /** Hovering or focusing inside the row fills it grey, with rounded ends. */
+  interactive?: boolean;
+  /**
+   * Hovering or focusing inside the row draws a rounded box around it in this colour (a booking in its property's
+   * colour), with no fill (styles.css: .row-outline).
+   */
+  outline?: string;
+}) {
   return (
     <tr
       {...props}
+      style={outline ? ({ ...style, '--row-outline': outline } as CSSProperties) : style}
       className={cx(
-        // The highlight is painted on the cells so the row's ends can be rounded.
+        // The highlight is painted on the cells so the row's ends can be rounded. They are rounded only while the row
+        // is highlighted: at rest the hairlines between rows (drawn on the cells) run straight to both ends.
         interactive &&
-          '*:transition-colors *:first:rounded-l-xl *:last:rounded-r-xl hover:*:bg-ground focus-within:*:bg-ground',
+          cx(
+            '*:transition-colors hover:*:bg-ground focus-within:*:bg-ground',
+            'hover:*:first:rounded-l-xl hover:*:last:rounded-r-xl',
+            'focus-within:*:first:rounded-l-xl focus-within:*:last:rounded-r-xl',
+          ),
+        outline && 'row-outline',
         className,
       )}
     />
   );
 }
 
-export function Th({ className, align, ...props }: ThHTMLAttributes<HTMLTableCellElement> & { align?: 'right' }) {
+export function Th({
+  className,
+  align,
+  ...props
+}: ThHTMLAttributes<HTMLTableCellElement> & { align?: 'right' | 'center' }) {
   return (
     <th
       scope="col"
@@ -55,15 +76,28 @@ export function Th({ className, align, ...props }: ThHTMLAttributes<HTMLTableCel
       className={cx(
         'border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap',
         align === 'right' && 'text-right',
+        align === 'center' && 'text-center',
         className,
       )}
     />
   );
 }
 
-export function Td({ className, align, ...props }: TdHTMLAttributes<HTMLTableCellElement> & { align?: 'right' }) {
+export function Td({
+  className,
+  align,
+  ...props
+}: TdHTMLAttributes<HTMLTableCellElement> & { align?: 'right' | 'center' }) {
   return (
-    <td {...props} className={cx('px-3 py-3 align-middle text-ink', align === 'right' && 'text-right', className)} />
+    <td
+      {...props}
+      className={cx(
+        'px-3 py-3 align-middle text-ink',
+        align === 'right' && 'text-right',
+        align === 'center' && 'text-center',
+        className,
+      )}
+    />
   );
 }
 
