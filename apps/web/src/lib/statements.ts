@@ -23,7 +23,7 @@ export const STATE_TONE: Record<StatementState, PillTone> = {
   RELEASED: 'sky',
 };
 
-/** The fill for each state in a progress bar: the colour of its pill's dot. */
+/** The fill for each state in a progress bar: the colour of its pill's outline. */
 export const STATE_BAR: Record<StatementState, string> = {
   NOT_STARTED: 'bg-muted/30',
   DRAFT: 'bg-lavender-mid',

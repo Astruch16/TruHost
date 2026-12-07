@@ -47,81 +47,98 @@ export type PillTone = 'dark' | 'blue' | 'lavender' | 'sky' | 'amber' | 'rose' |
 export interface PillLook {
   /** sm: the tight spots (a step's "Now", a room's "Before"). */
   size?: 'md' | 'sm';
-  /** On the deep blue (a hero): frosted white, the tone only in the dot. */
+  /** On the deep blue (a hero): frosted white, the tone in a light outline. */
   glass?: boolean;
-  /** No dot: the tone is the pill's outline and the colour of its label (a damage report's status and severity). */
-  outline?: boolean;
+  /** A plain label with no tone to show (a property's layout): a grey hairline and grey text. */
+  plain?: boolean;
 }
 
-/** An outlined pill's ring and label, per tone. */
-const PILL_OUTLINE: Record<PillTone, string> = {
-  dark: 'text-ink ring-ink',
-  blue: 'text-blue-deep ring-blue-mid',
-  lavender: 'text-lavender-deep ring-lavender-mid',
-  sky: 'text-sky-deep ring-sky-mid',
-  amber: 'text-amber-deep ring-amber-mid',
-  rose: 'text-rose-deep ring-rose-mid',
-  neutral: 'text-muted ring-muted/50',
-  danger: 'text-danger-deep ring-danger-mid',
-};
-
-/** Each tone's accent, on white and on the deep blue: the dot, and the icon in its place. */
-const PILL_ACCENT: Record<PillTone, { dot: string; icon: string; glassDot: string; glassIcon: string }> = {
-  dark: { dot: 'bg-amber-light', icon: 'text-amber-light', glassDot: 'bg-amber-light', glassIcon: 'text-amber-light' },
-  blue: { dot: 'bg-blue-mid', icon: 'text-blue-mid', glassDot: 'bg-blue-tint', glassIcon: 'text-blue-tint' },
-  lavender: {
-    dot: 'bg-lavender-mid',
-    icon: 'text-lavender-mid',
-    glassDot: 'bg-lavender-tint',
-    glassIcon: 'text-lavender-tint',
+/**
+ * Each tone on white and on the deep blue: the outline, the label, and the accent (an icon before the label, and the
+ * ring a live pill sends out).
+ */
+const PILL_TONE: Record<
+  PillTone,
+  { ring: string; text: string; accent: string; glassRing: string; glassAccent: string }
+> = {
+  dark: {
+    ring: 'ring-amber-light',
+    text: 'text-white',
+    accent: 'text-amber-light',
+    glassRing: 'ring-amber-light',
+    glassAccent: 'text-amber-light',
   },
-  sky: { dot: 'bg-sky-mid', icon: 'text-sky-mid', glassDot: 'bg-sky-light', glassIcon: 'text-sky-light' },
-  amber: { dot: 'bg-amber-mid', icon: 'text-amber-mid', glassDot: 'bg-amber-light', glassIcon: 'text-amber-light' },
-  rose: { dot: 'bg-rose-mid', icon: 'text-rose-mid', glassDot: 'bg-rose-tint', glassIcon: 'text-rose-tint' },
-  neutral: { dot: 'bg-muted/40', icon: 'text-muted', glassDot: 'bg-white/55', glassIcon: 'text-white/70' },
+  blue: {
+    ring: 'ring-blue-mid',
+    text: 'text-blue-deep',
+    accent: 'text-blue-mid',
+    glassRing: 'ring-blue-tint',
+    glassAccent: 'text-blue-tint',
+  },
+  lavender: {
+    ring: 'ring-lavender-mid',
+    text: 'text-lavender-deep',
+    accent: 'text-lavender-mid',
+    glassRing: 'ring-lavender-tint',
+    glassAccent: 'text-lavender-tint',
+  },
+  sky: {
+    ring: 'ring-sky-mid',
+    text: 'text-sky-deep',
+    accent: 'text-sky-mid',
+    glassRing: 'ring-sky-light',
+    glassAccent: 'text-sky-light',
+  },
+  amber: {
+    ring: 'ring-amber-mid',
+    text: 'text-amber-deep',
+    accent: 'text-amber-mid',
+    glassRing: 'ring-amber-light',
+    glassAccent: 'text-amber-light',
+  },
+  rose: {
+    ring: 'ring-rose-mid',
+    text: 'text-rose-deep',
+    accent: 'text-rose-mid',
+    glassRing: 'ring-rose-tint',
+    glassAccent: 'text-rose-tint',
+  },
+  neutral: {
+    ring: 'ring-muted/50',
+    text: 'text-muted',
+    accent: 'text-muted',
+    glassRing: 'ring-white/55',
+    glassAccent: 'text-white/70',
+  },
   danger: {
-    dot: 'bg-danger-mid',
-    icon: 'text-danger-mid',
-    glassDot: 'bg-danger-light',
-    glassIcon: 'text-danger-light',
+    ring: 'ring-danger-mid',
+    text: 'text-danger-deep',
+    accent: 'text-danger-mid',
+    glassRing: 'ring-danger-light',
+    glassAccent: 'text-danger-light',
   },
 };
 
 /**
- * A pill: quiet by design. White, a grey hairline and ink text, with the tone carried only by the dot (or icon) before
- * the label, so a row of them reads calm and the colour still sorts them at a glance. Danger keeps its text red;
- * dark (the urgent "Out" and a few top-level labels) is the one solid pill; glass is frosted, on the deep blue.
+ * A pill: white, with the tone as its outline and the colour of its label (no dot), so a row of them still sorts by
+ * colour at a glance. Dark (the urgent "Out" and a few top-level labels) is the one solid pill, outlined in gold;
+ * glass is frosted, on the deep blue, with a light outline; plain is a grey hairline label with no tone.
  */
-export const pillStyles = (tone: PillTone, { size = 'md', glass = false, outline = false }: PillLook = {}) =>
+export const pillStyles = (tone: PillTone, { size = 'md', glass = false, plain = false }: PillLook = {}) =>
   cx(
     'inline-flex items-center rounded-full font-sans whitespace-nowrap ring-inset',
-    outline ? 'font-semibold ring-[1.5px]' : 'font-medium ring-1',
-    size === 'md' ? 'gap-1.5 py-[3px] text-xs leading-4' : 'gap-1 py-px text-[11px] leading-4',
-    // With no dot, the label sits evenly between the ends.
-    outline ? (size === 'md' ? 'px-2.5' : 'px-2') : size === 'md' ? 'pr-2.5 pl-2' : 'pr-2 pl-1.5',
+    size === 'md' ? 'gap-1.5 px-2.5 py-[3px] text-xs leading-4' : 'gap-1 px-2 py-px text-[11px] leading-4',
+    plain ? 'font-medium ring-1' : 'font-semibold ring-[1.5px]',
     glass
-      ? 'bg-white/10 text-white ring-white/20'
-      : outline
-        ? cx('bg-surface', PILL_OUTLINE[tone])
-        : tone === 'dark'
-          ? 'bg-ink text-white ring-ink'
-          : cx(
-              'bg-surface shadow-[0_1px_1px_rgb(16_20_18/0.04)]',
-              tone === 'danger'
-                ? 'text-danger-deep ring-danger-line'
-                : tone === 'neutral'
-                  ? 'text-muted ring-line'
-                  : 'text-ink ring-line',
-            ),
+      ? cx('bg-white/10 text-white', plain ? 'ring-white/20' : PILL_TONE[tone].glassRing)
+      : plain
+        ? 'bg-surface text-muted ring-line'
+        : cx(tone === 'dark' ? 'bg-ink' : 'bg-surface', PILL_TONE[tone].text, PILL_TONE[tone].ring),
   );
 
-/** The dot before a pill's label: the tone's colour (a light one, on glass or dark). */
-export const pillDotStyles = (tone: PillTone, glass = false) =>
-  cx('size-1.5 shrink-0 rounded-full', glass ? PILL_ACCENT[tone].glassDot : PILL_ACCENT[tone].dot);
-
-/** An icon in place of the dot takes the same colour. */
-export const pillIconStyles = (tone: PillTone, glass = false) =>
-  glass ? PILL_ACCENT[tone].glassIcon : PILL_ACCENT[tone].icon;
+/** The tone's accent: an icon before a pill's label, and the ring a live pill sends out (a light one on glass). */
+export const pillAccentStyles = (tone: PillTone, glass = false) =>
+  glass ? PILL_TONE[tone].glassAccent : PILL_TONE[tone].accent;
 
 /**
  * Shared look for every dropdown surface (selects, profile menu, property switcher, notifications): rounded

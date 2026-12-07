@@ -227,22 +227,10 @@ function StyleGuide() {
               <Pill tone="neutral">Archived</Pill>
               <Pill tone="danger">Overdue</Pill>
               <Pill tone="rose">Airbnb</Pill>
-              <Pill tone="lavender" outline>
-                Reported
-              </Pill>
-              <Pill tone="blue" outline>
-                Minor
-              </Pill>
-              <Pill tone="amber" outline>
-                Moderate
-              </Pill>
-              <Pill tone="danger" outline>
-                Severe
-              </Pill>
               <Pill tone="sky" icon={<KeyRound />}>
                 You own this
               </Pill>
-              <Pill dot={false}>2 bedrooms</Pill>
+              <Pill plain>2 bedrooms</Pill>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <CleanStatusPill status="SCHEDULED" />

@@ -33,7 +33,7 @@ export function StatementLine({
         {/* The share gives way to the amount on narrow screens (the fee's note says it too). */}
         {share !== null && (
           <span className="hidden @md/content:inline-flex">
-            <Pill dot={false} className="figure">
+            <Pill plain className="figure">
               {share}%
             </Pill>
           </span>

@@ -102,7 +102,7 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
             <BedDouble aria-hidden className="mr-0.5 size-4 text-muted" />
             {layout.map((f) => (
               <li key={f}>
-                <Pill dot={false}>{f}</Pill>
+                <Pill plain>{f}</Pill>
               </li>
             ))}
           </ul>
