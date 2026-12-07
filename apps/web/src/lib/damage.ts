@@ -114,3 +114,21 @@ export function sortDamage<T extends Sortable>(items: readonly T[], sort: Damage
     }
   });
 }
+
+/** A full page of the Damage page's card grid: four across, three deep. */
+export const DAMAGE_PAGE_SIZE = 12;
+
+/**
+ * The line at the foot of a report's card: how long is left to claim, or, with no window to count down, where the
+ * report stands instead. `tone` picks the colour (urgent red, open amber, the rest grey).
+ */
+export function claimNote(
+  report: Pick<DamageReport, 'claimDeadline' | 'status' | 'booking'>,
+  today: string,
+): { label: string; tone: 'urgent' | 'open' | 'quiet' } {
+  const window = claimWindow(report, today);
+  if (window) return { label: window.label, tone: window.closed ? 'quiet' : window.urgent ? 'urgent' : 'open' };
+  if (report.status === 'RESOLVED') return { label: 'Closed', tone: 'quiet' };
+  if (report.status === 'CLAIM_FILED') return { label: 'Waiting on the outcome', tone: 'quiet' };
+  return { label: report.booking ? 'No claim deadline' : 'No stay linked', tone: 'quiet' };
+}

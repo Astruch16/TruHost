@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimWindow, damageTimeline } from './damage';
+import { claimNote, claimWindow, damageTimeline } from './damage';
 
 describe('claim window', () => {
   const r = (claimDeadline: string | null, status: 'SUBMITTED' | 'CLAIM_FILED' = 'SUBMITTED') => ({
@@ -36,5 +36,32 @@ describe('timeline', () => {
       ['Claim filed', false],
       ['Resolved', false],
     ]);
+  });
+});
+
+describe('claim note', () => {
+  const stay = { id: 'b1', guestName: null, checkInDate: '2026-10-01', checkOutDate: '2026-10-04', channel: 'AIRBNB' };
+  const r = (over: Partial<Parameters<typeof claimNote>[0]>): Parameters<typeof claimNote>[0] => ({
+    claimDeadline: '2026-10-18',
+    status: 'SUBMITTED',
+    booking: stay as Parameters<typeof claimNote>[0]['booking'],
+    ...over,
+  });
+
+  it.each([
+    ['an open window', r({}), '2026-10-10', { label: '8 days to claim', tone: 'open' }],
+    ['a window about to close', r({}), '2026-10-16', { label: '2 days to claim', tone: 'urgent' }],
+    ['a closed window', r({}), '2026-10-20', { label: 'Claim window closed', tone: 'quiet' }],
+    ['a filed claim', r({ status: 'CLAIM_FILED' }), '2026-10-10', { label: 'Waiting on the outcome', tone: 'quiet' }],
+    ['a resolved report', r({ status: 'RESOLVED' }), '2026-10-10', { label: 'Closed', tone: 'quiet' }],
+    [
+      'a stay with no deadline',
+      r({ claimDeadline: null }),
+      '2026-10-10',
+      { label: 'No claim deadline', tone: 'quiet' },
+    ],
+    ['no stay', r({ claimDeadline: null, booking: null }), '2026-10-10', { label: 'No stay linked', tone: 'quiet' }],
+  ] as const)('%s', (_name, report, today, note) => {
+    expect(claimNote(report, today)).toEqual(note);
   });
 });
