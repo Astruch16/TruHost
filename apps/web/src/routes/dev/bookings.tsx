@@ -9,7 +9,7 @@ import { propertyColors } from '../../lib/cleans';
 
 /**
  * Dev only: the Bookings page's layout on fixture bookings (no sign-in, no API), for review screenshots. `?all=1` shows
- * two properties, and `&bare=1` takes their cover photos away. The real page is /admin/bookings.
+ * two properties, and `&bare=1` takes their cover photos away (the stand-in scenes show). The real page is /admin/bookings.
  */
 export const Route = createFileRoute('/dev/bookings')({
   beforeLoad: () => {
@@ -135,7 +135,10 @@ function BookingsPreview() {
               today={TODAY}
               propertyName={all ? (id) => NAMES[id] ?? '' : undefined}
               propertyColor={(id) => COLORS.get(id)}
-              propertyPhoto={(id) => (bare ? null : PHOTOS[id])}
+              propertyPhoto={(id) => ({
+                url: bare ? null : (PHOTOS[id] ?? null),
+                scene: Object.keys(NAMES).indexOf(id),
+              })}
               onEdit={() => undefined}
               onCancel={() => undefined}
             />

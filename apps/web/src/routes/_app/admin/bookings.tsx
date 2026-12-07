@@ -61,7 +61,8 @@ function Bookings() {
   const propertyList = properties.data?.items ?? [];
   const nameOf = (id: string) => propertyList.find((p) => p.id === id)?.name ?? '';
   const colors = propertyColors(propertyList);
-  const photos = new Map(propertyList.map((p) => [p.id, p.coverPhoto?.thumbUrl ?? null]));
+  // The scene is the property's place in this list, as on the Properties page, so its stand-in picture is the same.
+  const photos = new Map(propertyList.map((p, i) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: i }]));
   const items = bookings.data?.items ?? [];
   const noProperties = properties.isSuccess && propertyList.length === 0;
   const showProperty = !propertyId && propertyList.length > 1;
