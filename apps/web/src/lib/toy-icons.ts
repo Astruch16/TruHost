@@ -27,6 +27,7 @@ export type ToyIconName =
   | 'empty-states/no-supplies'
   | 'empty-states/nothing-coming-up'
   | 'empty-states/revenue'
+  | 'empty-states/time-off'
   | 'expense-categories/furnishings'
   | 'expense-categories/insurance'
   | 'expense-categories/internet'

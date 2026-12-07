@@ -50,8 +50,8 @@ export function IconImage({
 
 /**
  * A UI icon shown as an empty state, drawn the way the empty-state files are: scaled 1.6× on a 64×64 grid inside a
- * faint dashed ring, with the same line weight. For empty screens that have no illustration of their own (time off,
- * a page that isn't available).
+ * faint dashed ring, with the same line weight. For empty screens that have no illustration of their own (a page that
+ * isn't available).
  */
 export function IconEmptyState({
   path,

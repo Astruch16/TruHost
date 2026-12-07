@@ -101,7 +101,7 @@ describe('admins and time off', () => {
     renderWith({ GET, POST } as unknown as ApiClient, <AdminTimeOffPage />);
     const card = await screen.findByRole('listitem', { name: /^Casey Clean: Mon, Dec 21/ });
     expect(GET).toHaveBeenCalledWith('/v1/time-off', { params: { query: { status: 'PENDING' } } });
-    expect(screen.getByRole('button', { name: 'Waiting (1)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Waiting 1' })).toHaveAttribute('aria-pressed', 'true');
     expect(card).toHaveTextContent('1 clean in these dates to reassign');
     const user = userEvent.setup();
     await user.type(within(card).getByLabelText(/Note for the cleaner/), 'Enjoy');

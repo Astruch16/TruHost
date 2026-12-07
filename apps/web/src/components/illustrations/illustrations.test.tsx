@@ -23,6 +23,7 @@ import { RoomIcon } from './room-icons';
 import { ROOM_TYPES } from '../../lib/rooms';
 import { RevenueIllustration } from './revenue';
 import { SuppliesIllustration } from './supplies';
+import { TimeOffIllustration } from './time-off';
 
 const ALL = [
   [RevenueIllustration, 'A piggy bank'],
@@ -34,6 +35,7 @@ const ALL = [
   [AllClearIllustration, 'A badge with a check mark'],
   [DamageIllustration, 'A first-aid kit'],
   [SuppliesIllustration, 'An open, empty box'],
+  [TimeOffIllustration, 'A beach umbrella over a deck chair'],
 ] as const;
 
 const icons = (container: HTMLElement) => [...container.querySelectorAll('svg[data-icon]')];
