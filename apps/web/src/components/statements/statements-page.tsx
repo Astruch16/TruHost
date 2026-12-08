@@ -12,7 +12,6 @@ import { queries } from '../../lib/queries';
 import { STATE_BAR, STATE_LABEL, STATE_ORDER, STATE_TONE } from '../../lib/statements';
 import { buttonStyles, updatingStyles } from '../../lib/styles';
 import { KpiCard, KpiMoney } from '../dashboard/kpi-card';
-import { StatementDocIcon } from '../illustrations/list-icons';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -22,6 +21,8 @@ import { MonthStepper } from '../ui/month-stepper';
 import { PageHeader } from '../ui/page-header';
 import { Pill } from '../ui/pill';
 import { Skeleton } from '../ui/skeleton';
+import { Table } from '../ui/table';
+import { ToyIcon } from '../ui/toy-icon';
 
 /**
  * The admin Statements page: every property's owner statement for a month, with its state and net, totals for the
@@ -120,8 +121,8 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
               }
             />
           </div>
-          {/* The list takes most of the width; the month's progress sits beside it on a wide screen. */}
-          <div className="grid grid-cols-1 items-start gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_22rem]">
+          {/* The month's progress sits beside the list only where the list's columns still fit; else it goes below. */}
+          <div className="grid grid-cols-1 items-start gap-6 @[84rem]/content:grid-cols-[minmax(0,1fr)_22rem]">
             <Card
               title="By Property"
               description={`${monthLabel(m.month)} · ${total} propert${total === 1 ? 'y' : 'ies'}`}
@@ -136,21 +137,99 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
                   Statements belong to properties. Add one under Properties, then come back here.
                 </EmptyState>
               ) : (
+                // Each figure has its own labelled column, with fixed widths for all but the name. Where the card is
+                // too narrow for the columns (under 52rem), each row stacks instead: the name, then the status and
+                // what's to do, then the net and the action, then nights and gross. Roles are spelled out because a
+                // row laid out as a grid can lose its table semantics. (Not the shared Th/Td: their padding and
+                // display would fight the stacked layout.)
                 <div className="@container/list">
-                  <ul
+                  <Table
+                    role="table"
                     aria-label={`Statements for ${monthLabel(m.month)}`}
                     aria-busy={data.isPlaceholderData || undefined}
-                    className={cx('flex flex-col divide-y divide-line-soft', updatingStyles(data.isPlaceholderData))}
+                    className={cx('block table-fixed @[52rem]/list:table', updatingStyles(data.isPlaceholderData))}
                   >
-                    {m.items.map((row) => (
-                      <StatementListRow
-                        key={row.property.id}
-                        row={row}
-                        starting={start.isPending && start.variables === row.property.id}
-                        onStart={() => start.mutate(row.property.id)}
-                      />
-                    ))}
-                  </ul>
+                    <thead
+                      role="rowgroup"
+                      className="hidden text-xs font-semibold text-muted @[52rem]/list:table-header-group"
+                    >
+                      <tr role="row">
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          Property
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="w-[7.25rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          Status
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="w-[10.75rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          To do
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="hidden w-[14rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap @[72rem]/list:table-cell"
+                        >
+                          Progress
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="w-[4rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          Nights
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="w-[6.5rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          Gross
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="w-[7.25rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          Net to owner
+                        </th>
+                        <th
+                          role="columnheader"
+                          scope="col"
+                          className="w-[7.5rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                        >
+                          <span className="sr-only">Action</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody
+                      role="rowgroup"
+                      className={cx(
+                        'block px-3 @[52rem]/list:table-row-group @[52rem]/list:px-0',
+                        '[&>tr+tr]:border-t [&>tr+tr]:border-line-soft',
+                        '@[52rem]/list:[&>tr+tr>td]:border-t @[52rem]/list:[&>tr+tr>td]:border-line-soft',
+                      )}
+                    >
+                      {m.items.map((row) => (
+                        <StatementListRow
+                          key={row.property.id}
+                          row={row}
+                          starting={start.isPending && start.variables === row.property.id}
+                          onStart={() => start.mutate(row.property.id)}
+                        />
+                      ))}
+                    </tbody>
+                  </Table>
                 </div>
               )}
             </Card>
@@ -162,52 +241,87 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
   );
 }
 
+/** A cell: a block in a stacked row, a padded table cell where the columns fit. */
+const CELL = 'block p-0 @[52rem]/list:table-cell @[52rem]/list:px-3 @[52rem]/list:py-3 @[52rem]/list:align-middle';
+/** A stacked row's lines sit under the name, past the icon. */
+const INDENT = 'pl-[3.25rem]';
+/** Shown only in a stacked row, where the column headings are hidden. */
+const STACKED_ONLY = '@[52rem]/list:hidden';
+
 /**
- * One property's statement for the month: the statement icon, the name with its state and what's next, the three
- * steps (draft, finalized, released), the net with nights and gross under it, and the action. Narrow, the figures and
- * the action drop under the name.
+ * One property's statement for the month, a column each: the 3D statement icon and the name, the state, what's left
+ * to do, the three steps (draft, finalized, released), nights, gross, the net, and the action. Stacked (a narrow
+ * card), the figures carry their own labels.
  */
 function StatementListRow({ row, starting, onStart }: { row: StatementRow; starting: boolean; onStart: () => void }) {
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 @2xl/list:grid-cols-[auto_minmax(0,1fr)_auto_9.5rem_6.5rem]">
-      <StatementDocIcon />
-      <div className="min-w-0">
-        <p className="flex min-w-0 items-baseline gap-2">
-          {row.statementId ? (
-            <Link
-              to="/admin/statements/$statementId"
-              params={{ statementId: row.statementId }}
-              className="truncate font-semibold text-ink link-underline"
-            >
-              {row.property.name}
-            </Link>
-          ) : (
-            <span className="truncate font-semibold text-ink">{row.property.name}</span>
-          )}
-          {row.property.archived && <span className="shrink-0 text-xs text-muted">Archived</span>}
-        </p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <Pill tone={STATE_TONE[row.state]}>{STATE_LABEL[row.state]}</Pill>
-          <RowNote row={row} />
-        </div>
-      </div>
-      <StatementSteps state={row.state} className="hidden @2xl/list:grid" />
-      {/* Narrow: one line under the name. Wide: its own two columns. */}
-      <div className="col-start-2 flex items-center justify-between gap-4 @2xl/list:contents">
-        <div className="@2xl/list:text-right">
-          <p className={cx('figure text-base font-semibold', row.netCents < 0 ? 'text-danger-deep' : 'text-ink')}>
-            <span className="sr-only">Net to owner: </span>
-            {formatCents(row.netCents)}
-          </p>
-          <p className="figure text-xs text-muted">
-            {row.nightsBooked} night{row.nightsBooked === 1 ? '' : 's'} · {formatCents(row.grossCents)} gross
-          </p>
-        </div>
-        <div className="flex justify-end">
-          <RowAction row={row} starting={starting} onStart={onStart} />
-        </div>
-      </div>
-    </li>
+    // Hovering the row lifts its icon (styles.css: .toy-hover-target).
+    <tr
+      role="row"
+      className="toy-hover-target grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-4 first:pt-1 last:pb-1 @[52rem]/list:table-row"
+    >
+      <td role="cell" className={cx(CELL, 'col-span-3')}>
+        <span className="flex min-w-0 items-center gap-3">
+          <ToyIcon name="notices/monthly-statement" size={40} tile={false} className="shrink-0" />
+          <span className="flex min-w-0 flex-col">
+            {row.statementId ? (
+              <Link
+                to="/admin/statements/$statementId"
+                params={{ statementId: row.statementId }}
+                className="truncate text-[15px] font-semibold text-ink link-underline"
+              >
+                {row.property.name}
+              </Link>
+            ) : (
+              <span className="truncate text-[15px] font-semibold text-ink">{row.property.name}</span>
+            )}
+            {row.property.archived && <span className="text-xs text-muted">Archived</span>}
+          </span>
+        </span>
+      </td>
+      <td role="cell" className={cx(CELL, INDENT, 'row-start-2')}>
+        <Pill tone={STATE_TONE[row.state]}>{STATE_LABEL[row.state]}</Pill>
+      </td>
+      <td role="cell" className={cx(CELL, 'col-span-2 row-start-2')}>
+        <RowNote row={row} />
+      </td>
+      <td role="cell" className="hidden px-3 py-3 align-middle @[72rem]/list:table-cell">
+        <StatementSteps state={row.state} className="grid" />
+      </td>
+      {/* Stacked, nights and gross share the last line, under the net; the Gross column's own cell is hidden. */}
+      <td
+        role="cell"
+        className={cx(
+          CELL,
+          INDENT,
+          'figure col-span-3 row-start-4 text-xs text-muted @[52rem]/list:text-right @[52rem]/list:text-sm',
+        )}
+      >
+        {row.nightsBooked}
+        <span className={STACKED_ONLY}>
+          {' '}
+          night{row.nightsBooked === 1 ? '' : 's'} · {formatCents(row.grossCents)} gross
+        </span>
+      </td>
+      <td role="cell" className="figure hidden px-3 py-3 text-right align-middle text-muted @[52rem]/list:table-cell">
+        {formatCents(row.grossCents)}
+      </td>
+      <td
+        role="cell"
+        className={cx(
+          CELL,
+          INDENT,
+          'figure col-span-2 row-start-3 text-[15px] font-semibold @[52rem]/list:text-right',
+          row.netCents < 0 ? 'text-danger-deep' : 'text-ink',
+        )}
+      >
+        <span className={cx(STACKED_ONLY, 'mr-1.5 text-sm font-normal text-muted')}>Net to owner</span>
+        {formatCents(row.netCents)}
+      </td>
+      <td role="cell" className={cx(CELL, 'col-start-3 row-start-3 @[52rem]/list:text-right')}>
+        <RowAction row={row} starting={starting} onStart={onStart} />
+      </td>
+    </tr>
   );
 }
 
@@ -338,7 +452,12 @@ function MonthProgress({ month: m }: { month: StatementMonth }) {
 
 function RowNote({ row }: { row: StatementRow }) {
   if (row.state === 'RELEASED' && row.releasedOn) {
-    return <span className="text-sm whitespace-nowrap text-muted">Paid {shortDate(row.releasedOn)}</span>;
+    return (
+      <span className="inline-flex items-center gap-1 text-sm whitespace-nowrap text-sky-deep">
+        <CircleCheck aria-hidden className="size-3.5" />
+        Paid {shortDate(row.releasedOn)}
+      </span>
+    );
   }
   if (row.state === 'FINALIZED') return <span className="text-sm whitespace-nowrap text-muted">Ready to release</span>;
   const notes = [];
@@ -365,7 +484,7 @@ function RowNote({ row }: { row: StatementRow }) {
       </span>
     );
   }
-  return <span className="flex flex-wrap gap-x-3 gap-y-1 text-sm font-medium whitespace-nowrap">{notes}</span>;
+  return <span className="flex flex-col items-start gap-0.5 text-sm font-medium whitespace-nowrap">{notes}</span>;
 }
 
 function RowAction({ row, starting, onStart }: { row: StatementRow; starting: boolean; onStart: () => void }) {
