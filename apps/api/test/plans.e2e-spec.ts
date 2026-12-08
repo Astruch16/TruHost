@@ -34,6 +34,36 @@ describe('plans', () => {
     await t.as('admin').patch(`/v1/plans/${plan.body.id}`, { managementFeeBps: 1800 }).expect(200);
   });
 
+  it('lists each plan with the properties on it now', async () => {
+    const other = await t.as('admin').post('/v1/plans', { name: 'Other', managementFeeBps: 2000 }).expect(201);
+    expect(other.body.properties).toEqual([]);
+    const names = async () => {
+      const res = await t.as('admin').get('/v1/plans').expect(200);
+      return Object.fromEntries(
+        (res.body.items as { name: string; properties: { id: string }[] }[]).map((p) => [
+          p.name,
+          p.properties.map((x) => x.id),
+        ]),
+      );
+    };
+    const before = await names();
+    expect(before.TruPlan).toContain(w.propertyA.id);
+    expect(before.Other).toEqual([]);
+
+    // A property that moves to another plan leaves the old one's list; the old plan's rate stays locked.
+    await t
+      .as('admin')
+      .post(`/v1/properties/${w.propertyA.id}/plan`, { planId: other.body.id, effectiveFrom: '2026-11-01' })
+      .expect(200);
+    const after = await names();
+    expect(after.Other).toEqual([w.propertyA.id]);
+    expect(after.TruPlan).not.toContain(w.propertyA.id);
+
+    // An archived property is left out.
+    await t.prisma.property.update({ where: { id: w.propertyA.id }, data: { archivedAt: new Date() } });
+    expect((await names()).Other).toEqual([]);
+  });
+
   it('assigns a new plan from a month, closing the open period', async () => {
     const other = await t.as('admin').post('/v1/plans', { name: 'Other', managementFeeBps: 2000 }).expect(201);
     const res = await t

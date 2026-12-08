@@ -3452,6 +3452,11 @@ export interface operations {
               description: string | null;
               managementFeeBps: number;
               inUse: boolean;
+              properties: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
               /** Format: date-time */
               archivedAt: string | null;
             }[];
@@ -3492,6 +3497,11 @@ export interface operations {
             description: string | null;
             managementFeeBps: number;
             inUse: boolean;
+            properties: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             /** Format: date-time */
             archivedAt: string | null;
           };
@@ -3530,6 +3540,11 @@ export interface operations {
             description: string | null;
             managementFeeBps: number;
             inUse: boolean;
+            properties: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             /** Format: date-time */
             archivedAt: string | null;
           };
@@ -3560,6 +3575,11 @@ export interface operations {
             description: string | null;
             managementFeeBps: number;
             inUse: boolean;
+            properties: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             /** Format: date-time */
             archivedAt: string | null;
           };

@@ -229,6 +229,8 @@ export const plan = z.object({
   managementFeeBps: bps,
   /** True once assigned to any property; the rate is then immutable. */
   inUse: z.boolean(),
+  /** Properties on this plan now (their open plan period), by name. Archived properties are left out. */
+  properties: z.array(z.object({ id, name: z.string() })),
   archivedAt: isoDateTime.nullable(),
 });
 export type Plan = z.infer<typeof plan>;
