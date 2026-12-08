@@ -11,8 +11,19 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { monthName } from '../reporting/statement.js';
 
-type PlanRow = Prisma.PlanGetPayload<{ include: { _count: { select: { properties: true } } } }>;
-const WITH_USAGE = { _count: { select: { properties: true } } } as const;
+/**
+ * Whether any plan period ever used the plan (the rate lock), and the properties on it now. Every caller has
+ * `plan:manage`, which is staff only, and staff see every property.
+ */
+const WITH_USAGE = {
+  _count: { select: { properties: true } },
+  properties: {
+    where: { effectiveTo: null, property: { archivedAt: null } },
+    select: { property: { select: { id: true, name: true } } },
+    orderBy: { property: { name: 'asc' } },
+  },
+} as const;
+type PlanRow = Prisma.PlanGetPayload<{ include: typeof WITH_USAGE }>;
 
 @Injectable()
 export class PlansService {
@@ -244,6 +255,7 @@ function presentPlan(p: PlanRow) {
     description: p.description,
     managementFeeBps: p.managementFeeBps,
     inUse: p._count.properties > 0,
+    properties: p.properties.map((period) => period.property),
     archivedAt: p.archivedAt,
   };
 }

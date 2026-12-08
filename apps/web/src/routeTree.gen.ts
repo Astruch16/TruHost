@@ -28,6 +28,7 @@ import { Route as DevNoAccessRouteImport } from './routes/dev/no-access'
 import { Route as DevOwnerRouteImport } from './routes/dev/owner'
 import { Route as DevOwnerPropertyRouteImport } from './routes/dev/owner-property'
 import { Route as DevPayoutsRouteImport } from './routes/dev/payouts'
+import { Route as DevPlansRouteImport } from './routes/dev/plans'
 import { Route as DevPropertiesRouteImport } from './routes/dev/properties'
 import { Route as DevRoomsRouteImport } from './routes/dev/rooms'
 import { Route as DevSettingsRouteImport } from './routes/dev/settings'
@@ -159,6 +160,11 @@ const DevOwnerPropertyRoute = DevOwnerPropertyRouteImport.update({
 const DevPayoutsRoute = DevPayoutsRouteImport.update({
   id: '/dev/payouts',
   path: '/dev/payouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevPlansRoute = DevPlansRouteImport.update({
+  id: '/dev/plans',
+  path: '/dev/plans',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevPropertiesRoute = DevPropertiesRouteImport.update({
@@ -375,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/dev/owner': typeof DevOwnerRoute
   '/dev/owner-property': typeof DevOwnerPropertyRoute
   '/dev/payouts': typeof DevPayoutsRoute
+  '/dev/plans': typeof DevPlansRoute
   '/dev/properties': typeof DevPropertiesRoute
   '/dev/rooms': typeof DevRoomsRoute
   '/dev/settings': typeof DevSettingsRoute
@@ -428,6 +435,7 @@ export interface FileRoutesByTo {
   '/dev/owner': typeof DevOwnerRoute
   '/dev/owner-property': typeof DevOwnerPropertyRoute
   '/dev/payouts': typeof DevPayoutsRoute
+  '/dev/plans': typeof DevPlansRoute
   '/dev/properties': typeof DevPropertiesRoute
   '/dev/rooms': typeof DevRoomsRoute
   '/dev/settings': typeof DevSettingsRoute
@@ -488,6 +496,7 @@ export interface FileRoutesById {
   '/dev/owner': typeof DevOwnerRoute
   '/dev/owner-property': typeof DevOwnerPropertyRoute
   '/dev/payouts': typeof DevPayoutsRoute
+  '/dev/plans': typeof DevPlansRoute
   '/dev/properties': typeof DevPropertiesRoute
   '/dev/rooms': typeof DevRoomsRoute
   '/dev/settings': typeof DevSettingsRoute
@@ -549,6 +558,7 @@ export interface FileRouteTypes {
     | '/dev/owner'
     | '/dev/owner-property'
     | '/dev/payouts'
+    | '/dev/plans'
     | '/dev/properties'
     | '/dev/rooms'
     | '/dev/settings'
@@ -602,6 +612,7 @@ export interface FileRouteTypes {
     | '/dev/owner'
     | '/dev/owner-property'
     | '/dev/payouts'
+    | '/dev/plans'
     | '/dev/properties'
     | '/dev/rooms'
     | '/dev/settings'
@@ -661,6 +672,7 @@ export interface FileRouteTypes {
     | '/dev/owner'
     | '/dev/owner-property'
     | '/dev/payouts'
+    | '/dev/plans'
     | '/dev/properties'
     | '/dev/rooms'
     | '/dev/settings'
@@ -717,6 +729,7 @@ export interface RootRouteChildren {
   DevOwnerRoute: typeof DevOwnerRoute
   DevOwnerPropertyRoute: typeof DevOwnerPropertyRoute
   DevPayoutsRoute: typeof DevPayoutsRoute
+  DevPlansRoute: typeof DevPlansRoute
   DevPropertiesRoute: typeof DevPropertiesRoute
   DevRoomsRoute: typeof DevRoomsRoute
   DevSettingsRoute: typeof DevSettingsRoute
@@ -861,6 +874,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/payouts'
       fullPath: '/dev/payouts'
       preLoaderRoute: typeof DevPayoutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/plans': {
+      id: '/dev/plans'
+      path: '/dev/plans'
+      fullPath: '/dev/plans'
+      preLoaderRoute: typeof DevPlansRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/properties': {
@@ -1263,6 +1283,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevOwnerRoute: DevOwnerRoute,
   DevOwnerPropertyRoute: DevOwnerPropertyRoute,
   DevPayoutsRoute: DevPayoutsRoute,
+  DevPlansRoute: DevPlansRoute,
   DevPropertiesRoute: DevPropertiesRoute,
   DevRoomsRoute: DevRoomsRoute,
   DevSettingsRoute: DevSettingsRoute,
