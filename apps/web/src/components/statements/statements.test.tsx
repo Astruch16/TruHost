@@ -254,6 +254,38 @@ describe('Statement page', () => {
     expect(screen.getByRole('button', { name: 'Release payout' })).toBeEnabled();
   });
 
+  it('deletes a draft after asking, and goes back to the month', async () => {
+    const DELETE = vi.fn(() => ok(undefined));
+    const { api } = detailApi(SEASIDE_DRAFT);
+    renderWith({ ...api, DELETE } as unknown as Partial<ApiClient>, <StatementDetail statementId="s-seaside" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    const dialog = await screen.findByRole('dialog', { name: /^Delete the .+ Draft\?$/ });
+    expect(within(dialog).getByText(/goes back to not started/)).toBeInTheDocument();
+    expect(DELETE).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete draft' }));
+    expect(DELETE).toHaveBeenCalledWith('/v1/statements/{id}', { params: { path: { id: 's-seaside' } } });
+    // Back on the month's list.
+    expect(await screen.findByText('Elsewhere')).toBeInTheDocument();
+  });
+
+  it('keeps a draft that holds adjustments, and offers no Delete once finalized', async () => {
+    const DELETE = vi.fn();
+    const { api } = detailApi(CEDAR_DRAFT);
+    renderWith({ ...api, DELETE } as unknown as Partial<ApiClient>, <StatementDetail statementId="s-cedar" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    const dialog = await screen.findByRole('dialog', { name: 'This Draft Can’t Be Deleted' });
+    expect(within(dialog).getByText(/Adjustments are kept on record/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Delete draft' })).not.toBeInTheDocument();
+    expect(DELETE).not.toHaveBeenCalled();
+  });
+
+  it('has no Delete on a finalized statement', async () => {
+    const { api } = detailApi(CEDAR_FINALIZED);
+    renderWith(api, <StatementDetail statementId="s-cedar" />);
+    await screen.findByRole('button', { name: 'Release payout' });
+    expect(screen.queryByRole('button', { name: 'Delete draft' })).not.toBeInTheDocument();
+  });
+
   it('releases with the payment date and reference', async () => {
     const { api, post } = detailApi(
       CEDAR_FINALIZED,

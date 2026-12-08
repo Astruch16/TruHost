@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   addDamagePhoto,
@@ -81,6 +81,13 @@ export class DamageController {
     @Body(new ZodPipe(updateDamageReport)) body: UpdateDamageReport,
   ) {
     return this.damage.update(actor, id, body);
+  }
+
+  /** An unsent report only: it leaves every list (a sent one is kept: 409). */
+  @Delete('damage-reports/:id')
+  @HttpCode(204)
+  async remove(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
+    await this.damage.discard(actor, id);
   }
 
   @Post('damage-reports/:id/photos')

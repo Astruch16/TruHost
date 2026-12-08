@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, StreamableFile } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, StreamableFile } from '@nestjs/common';
 import { ApiOkResponse, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
   createAdjustment,
@@ -71,6 +71,13 @@ export class StatementsController {
   @ZodResponse(statement)
   get(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
     return this.statements.get(actor, id);
+  }
+
+  /** A draft with no adjustments only: the month is back to "not started". Anything else is kept (409). */
+  @Delete('statements/:id')
+  @HttpCode(204)
+  async remove(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
+    await this.statements.deleteDraft(actor, id);
   }
 
   /** The PDF as it would print now, for a draft or a finalized statement. Released ones have their stored PDF. */

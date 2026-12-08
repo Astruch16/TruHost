@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText, Pencil, XCircle } from 'lucide-react';
+import { FileText, Pencil, X, XCircle } from 'lucide-react';
 import type { Expense } from '../../lib/api-types';
 import {
   EXPENSE_FILTER_LABELS,
@@ -37,6 +37,7 @@ export function ExpensesList({
   onEdit,
   onVoid,
   onView,
+  onRemoveReceipt,
   onError,
 }: {
   month: string;
@@ -50,6 +51,7 @@ export function ExpensesList({
   onEdit: (expense: Expense) => void;
   onVoid: (expense: Expense) => void;
   onView: (fileId: string) => void;
+  onRemoveReceipt: (expense: Expense, receipt: Expense['receipts'][number]) => void;
   onError: (error: unknown) => void;
 }) {
   const [filter, setFilter] = useState<ExpenseFilter>('ALL');
@@ -146,16 +148,30 @@ export function ExpensesList({
                     ) : (
                       <span className="flex flex-wrap items-center gap-1.5">
                         {e.receipts.map((r) => (
-                          <button
+                          // One pill, two controls: the name opens the receipt, the × removes it.
+                          <span
                             key={r.id}
-                            type="button"
-                            onClick={() => onView(r.fileId)}
-                            className="inline-flex max-w-40 items-center gap-1.5 rounded-full bg-surface py-[3px] pr-2.5 pl-2 text-xs font-medium text-ink shadow-[0_1px_1px_rgb(16_20_18/0.04)] ring-1 ring-line transition-colors ring-inset hover:bg-ground"
+                            className="inline-flex max-w-44 items-center rounded-full bg-surface text-xs font-medium text-ink shadow-[0_1px_1px_rgb(16_20_18/0.04)] ring-1 ring-line ring-inset"
                           >
-                            <FileText aria-hidden className="size-3.5 shrink-0 text-primary" />
-                            <span className="sr-only">View receipt </span>
-                            <span className="truncate">{r.filename ?? 'Receipt'}</span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => onView(r.fileId)}
+                              className="inline-flex min-w-0 items-center gap-1.5 rounded-l-full py-[3px] pr-1.5 pl-2 transition-colors hover:bg-ground"
+                            >
+                              <FileText aria-hidden className="size-3.5 shrink-0 text-primary" />
+                              <span className="sr-only">View receipt </span>
+                              <span className="truncate">{r.filename ?? 'Receipt'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onRemoveReceipt(e, r)}
+                              aria-label={`Remove receipt ${r.filename ?? ''} from ${e.description}`.replace('  ', ' ')}
+                              title="Remove receipt"
+                              className="inline-flex shrink-0 items-center rounded-r-full py-[5px] pr-2 pl-1 text-muted transition-colors hover:bg-ground hover:text-danger-deep"
+                            >
+                              <X aria-hidden className="size-3.5" />
+                            </button>
+                          </span>
                         ))}
                         {e.missingReceipt && <Pill tone="rose">Missing receipt</Pill>}
                         <ReceiptUploadButton

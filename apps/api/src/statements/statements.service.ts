@@ -270,6 +270,45 @@ export class StatementsService {
     return created.id;
   }
 
+  /**
+   * Deletes a draft, so the month is back to "not started". Only a draft with no adjustments: an adjustment is never
+   * deleted (not even a voided one), so a draft that holds any stays. A finalized or released statement is never
+   * deleted. The audit log keeps a record.
+   */
+  async deleteDraft(actor: Actor, id: string): Promise<void> {
+    const st = await this.find(this.prisma, actor, id, 'statement:manage');
+    await this.prisma.$transaction(async (tx) => {
+      // Locked, so it can't be finalized or given an adjustment while it is being deleted.
+      await tx.$queryRaw`SELECT id FROM "OwnerStatement" WHERE id = ${id}::uuid FOR UPDATE`;
+      const current = await tx.ownerStatement.findUnique({
+        where: { id },
+        select: { status: true, _count: { select: { adjustments: true } } },
+      });
+      if (!current) throw notFound('Statement');
+      if (current.status !== 'DRAFT') {
+        throw conflict(
+          'STATEMENT_NOT_DRAFT',
+          `${monthName(monthOf(st.periodMonth))} is finalized, so its statement is kept. Put a correction on the next month’s statement.`,
+        );
+      }
+      if (current._count.adjustments > 0) {
+        throw conflict(
+          'STATEMENT_HAS_ADJUSTMENTS',
+          'This draft has adjustments, which are kept (void the ones that are wrong), so it can’t be deleted.',
+        );
+      }
+      await tx.ownerStatement.delete({ where: { id } });
+      await this.audit.record(tx, actor, {
+        action: 'statement.delete',
+        entityType: 'OwnerStatement',
+        entityId: id,
+        propertyId: st.propertyId,
+        before: { month: monthOf(st.periodMonth), status: 'DRAFT' },
+        after: null,
+      });
+    });
+  }
+
   // ── Adjustments ──
 
   async addAdjustment(actor: Actor, statementId: string, input: Required<CreateAdjustment>): Promise<Statement> {

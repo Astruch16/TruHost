@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
-import { ArrowLeft, CircleAlert, Clock3, Download, Eye, Lock, Send } from 'lucide-react';
+import { ArrowLeft, CircleAlert, Clock3, Download, Eye, Lock, Send, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import type { Statement } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
@@ -26,14 +26,16 @@ import {
   ReleaseDialog,
   VoidAdjustmentDialog,
 } from './statement-dialogs';
+import { DeleteStatementDialog } from './delete-statement-dialog';
 import { AdjustmentsSection, ExpensesSection, OwnerStaysSection, StaysSection } from './statement-sections';
 import { StatementSummary } from './statement-summary';
 
-type Open = 'finalize' | 'release' | 'adjust' | 'preview' | { void: string } | null;
+type Open = 'finalize' | 'release' | 'adjust' | 'preview' | 'delete' | { void: string } | null;
 
 /**
  * One owner statement (admin): its totals beside the stays, owner stays, expenses and adjustments, what blocks it,
- * and the actions for where it stands (finalize a draft, release a finalized one, open a released one's PDF).
+ * and the actions for where it stands (finalize or delete a draft, release a finalized one, open a released one's
+ * PDF).
  * `correcting` is a finalized statement whose correction the admin came here to add (opens the adjustment form).
  */
 export function StatementDetail({ statementId, correcting }: { statementId: string; correcting?: string }) {
@@ -120,6 +122,11 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
               </Button>
             )}
             {s.status === 'DRAFT' && (
+              <Button variant="danger" onClick={() => setOpen('delete')}>
+                <Trash2 aria-hidden className="size-4" /> Delete draft
+              </Button>
+            )}
+            {s.status === 'DRAFT' && (
               <Button onClick={() => setOpen('finalize')} disabled={!s.can.finalize}>
                 <Lock aria-hidden className="size-4" /> Finalize
               </Button>
@@ -193,6 +200,19 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
         <VoidAdjustmentDialog adjustment={voiding} open onOpenChange={() => setOpen(null)} onDone={(n) => done(n)} />
       )}
       {open === 'preview' && <PdfPreviewDialog statement={s} open onOpenChange={() => setOpen(null)} />}
+      {open === 'delete' && s.status === 'DRAFT' && (
+        <DeleteStatementDialog
+          statement={s}
+          open
+          onOpenChange={() => setOpen(null)}
+          onDeleted={() =>
+            // Back to the month's list, where the property now shows as not started; then forget the deleted draft.
+            void navigate({ to: '/admin/statements', search: { month: s.month }, replace: true }).then(() =>
+              qc.removeQueries({ queryKey: queries.statement(api, statementId).queryKey }),
+            )
+          }
+        />
+      )}
     </>
   );
 }

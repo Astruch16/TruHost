@@ -87,6 +87,37 @@ describe('plans', () => {
     await t.as('ownerA').post(`/v1/plans/${id}/unarchive`).expect(404);
   });
 
+  it('deletes a plan no property was ever on; one that has been assigned is kept', async () => {
+    const id = (await t.as('admin').post('/v1/plans', { name: 'Mistake', managementFeeBps: 2000 }).expect(201)).body
+      .id as string;
+    await t.as('ownerA').delete(`/v1/plans/${id}`).expect(404);
+    await t.as('admin').delete(`/v1/plans/${id}`).expect(204);
+    await t.as('admin').delete(`/v1/plans/${id}`).expect(404);
+
+    const list = (await t.as('admin').get('/v1/plans').expect(200)).body.items as { name: string }[];
+    expect(list.map((p) => p.name)).not.toContain('Mistake');
+    // Its name is free again.
+    await t.as('admin').post('/v1/plans', { name: 'Mistake', managementFeeBps: 2000 }).expect(201);
+    const log = await t.prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { createdAt: 'asc' } });
+    expect(log.map((l) => l.action)).toEqual(['plan.create', 'plan.delete']);
+    expect(log[1]!.before).toMatchObject({ name: 'Mistake', managementFeeBps: 2000 });
+
+    // Assigned to property A: part of its fee history, even once the property has moved to another plan.
+    const other = (await t.as('admin').post('/v1/plans', { name: 'Other', managementFeeBps: 2000 }).expect(201)).body;
+    await t
+      .as('admin')
+      .post(`/v1/properties/${w.propertyA.id}/plan`, { planId: other.id, effectiveFrom: '2026-11-01' })
+      .expect(200);
+    for (const used of [w.planId, other.id as string]) {
+      expect((await t.as('admin').delete(`/v1/plans/${used}`).expect(409)).body.code).toBe('PLAN_IN_USE');
+    }
+    // The database refuses too.
+    await expect(t.prisma.$executeRaw`DELETE FROM "Plan" WHERE id = ${w.planId}::uuid`).rejects.toThrow();
+
+    const own = await t.as('admin').delete(`/v1/plans/${OWN_PROPERTY_PLAN_ID}`).expect(422);
+    expect(own.body.code).toBe('PLAN_RESERVED');
+  });
+
   it('assigns a new plan from a month, closing the open period', async () => {
     const other = await t.as('admin').post('/v1/plans', { name: 'Other', managementFeeBps: 2000 }).expect(201);
     const res = await t

@@ -46,7 +46,7 @@ const REPORT: DamageReportDetail = {
   photoCount: 1,
   coverThumbUrl: '/thumb.jpg',
   claimDeadline: '2099-10-18',
-  can: { edit: false, addPhotos: true, submit: false, manage: true },
+  can: { edit: false, addPhotos: true, submit: false, delete: false, manage: true },
   photos: [
     {
       id: 'ph1',
@@ -207,14 +207,47 @@ describe('a damage report', () => {
     });
   });
 
+  it('lets its reporter delete an unsent report, after asking', async () => {
+    const DELETE = vi.fn(() => ok(undefined));
+    const onOpenChange = vi.fn();
+    const draft = {
+      ...REPORT,
+      status: 'DRAFT',
+      submittedAt: null,
+      can: { edit: true, addPhotos: true, submit: true, delete: true, manage: false },
+    };
+    renderWith(
+      { GET: vi.fn(() => ok(draft)), DELETE } as unknown as ApiClient,
+      <DamageReportDialog reportId="d1" open onOpenChange={onOpenChange} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    // Asked first: keeping it changes nothing.
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Delete this draft?' })).getByRole('button', { name: 'Keep draft' }),
+    );
+    expect(DELETE).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send report' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete draft' }));
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Delete this draft?' })).getByRole('button', { name: 'Delete draft' }),
+    );
+    expect(DELETE).toHaveBeenCalledWith('/v1/damage-reports/{id}', { params: { path: { id: 'd1' } } });
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
   it('gives no next step to someone who can’t manage it (an owner)', async () => {
     renderWith(
       {
-        GET: vi.fn(() => ok({ ...REPORT, can: { edit: false, addPhotos: false, submit: false, manage: false } })),
+        GET: vi.fn(() =>
+          ok({ ...REPORT, can: { edit: false, addPhotos: false, submit: false, delete: false, manage: false } }),
+        ),
       } as unknown as ApiClient,
       <DamageReportDialog reportId="d1" open onOpenChange={() => undefined} />,
     );
     await screen.findByRole('link', { name: 'Open photo 1 full size' });
+    // A sent report is kept: nobody is offered Delete.
+    expect(screen.queryByRole('button', { name: 'Delete draft' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Next Step' })).not.toBeInTheDocument();
     expect(screen.queryByText('Add photos')).not.toBeInTheDocument();
   });

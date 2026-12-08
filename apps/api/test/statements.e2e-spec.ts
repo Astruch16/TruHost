@@ -163,6 +163,35 @@ describe('owner statements', () => {
       expect(early.body.code).toBe('STATEMENT_OUT_OF_ORDER');
     });
 
+    it('can be deleted, putting the month back to not started, unless they hold adjustments', async () => {
+      const id = (await admin().post(`/v1/properties/${A}/statements`, { month: '2026-09' }).expect(200)).body
+        .id as string;
+      await t.as('ownerA').delete(`/v1/statements/${id}`).expect(404);
+      await admin().delete(`/v1/statements/${id}`).expect(204);
+      await admin().get(`/v1/statements/${id}`).expect(404);
+      await admin().delete(`/v1/statements/${id}`).expect(404);
+      const log = await t.prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { createdAt: 'asc' } });
+      expect(log.map((l) => l.action)).toEqual(['statement.create', 'statement.delete']);
+      expect(log[1]!.before).toMatchObject({ month: '2026-09', status: 'DRAFT' });
+      // The month can be started again.
+      const again = await admin().post(`/v1/properties/${A}/statements`, { month: '2026-09' }).expect(200);
+      expect(again.body.id).not.toBe(id);
+
+      // October's draft holds an adjustment. Adjustments are never deleted, not even a voided one, so the draft stays.
+      const october = () => admin().delete(`/v1/statements/${w.statements.draftA}`).expect(409);
+      expect((await october()).body.code).toBe('STATEMENT_HAS_ADJUSTMENTS');
+      await admin().post(`/v1/adjustments/${w.statements.adjustmentA}/void`, { reason: 'Entered twice' }).expect(200);
+      expect((await october()).body.code).toBe('STATEMENT_HAS_ADJUSTMENTS');
+    });
+
+    it('are the only statements that can be deleted: finalized and released ones are kept', async () => {
+      for (const id of [w.statements.finalizedB, w.statements.releasedB]) {
+        expect((await admin().delete(`/v1/statements/${id}`).expect(409)).body.code).toBe('STATEMENT_NOT_DRAFT');
+        // The database refuses too.
+        await expect(t.prisma.$executeRaw`DELETE FROM "OwnerStatement" WHERE id = ${id}::uuid`).rejects.toThrow();
+      }
+    });
+
     it('list every property for a month, and generate the missing drafts', async () => {
       await september();
       const before = await admin().get('/v1/statements?month=2026-09').expect(200);

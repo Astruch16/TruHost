@@ -119,6 +119,7 @@ function fakeApi(view: View, many: boolean): ApiClient {
       if (path === '/v1/files/{id}/url') return respond({ url: 'about:blank', expiresAt: '2026-10-15T20:00:00.000Z' });
       return respond({ items: [] });
     },
+    DELETE: () => respond(undefined, 204),
     POST: (path: string, init: { body: Record<string, unknown> }) => {
       if (path === '/v1/statements/{id}/finalize') current = { ...CEDAR_FINALIZED, adjustments: current.adjustments };
       if (path === '/v1/statements/{id}/release') {

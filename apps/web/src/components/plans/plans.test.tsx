@@ -41,7 +41,7 @@ const lite = plan({
 });
 const old = plan({ id: 'plan-3', name: 'Launch offer', properties: [], archivedAt: '2026-09-01T17:00:00Z' });
 
-function renderPage(plans: Plan[], api: Partial<Record<'GET' | 'POST' | 'PATCH', unknown>> = {}) {
+function renderPage(plans: Plan[], api: Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', unknown>> = {}) {
   const GET = vi.fn((path: string) =>
     ok({ items: path === '/v1/plans' ? plans : [{ id: 'p1', name: 'Cedar Cabin', coverPhoto: null }] }),
   );
@@ -189,6 +189,39 @@ describe('the plans page', () => {
     expect(POST).toHaveBeenLastCalledWith('/v1/plans/{id}/unarchive', { params: { path: { id: 'plan-1' } } });
     await waitFor(() => expect(screen.queryByText(/^Off since/)).not.toBeInTheDocument());
     expect(screen.getByRole('switch', { name: 'TruPlan available' })).toBeChecked();
+  });
+
+  it('deletes a plan no property has used, after asking', async () => {
+    // What the server holds: each read gets a fresh copy.
+    let stored = [plan(), lite];
+    const DELETE = vi.fn(() => {
+      stored = [plan()];
+      return ok(undefined);
+    });
+    const GET = vi.fn((path: string) => ok({ items: path === '/v1/plans' ? [...stored] : [] }));
+    renderPage([], { GET, DELETE });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Delete Lite' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Lite?' });
+    expect(DELETE).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Delete plan' }));
+    expect(DELETE).toHaveBeenCalledWith('/v1/plans/{id}', { params: { path: { id: 'plan-2' } } });
+    await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Lite' })).not.toBeInTheDocument());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: 'TruPlan' })).toBeInTheDocument();
+  });
+
+  it('explains why a plan that has been assigned can’t be deleted, and gives the built-in plan no Delete', async () => {
+    const DELETE = vi.fn();
+    renderPage([plan(), own], { DELETE });
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete TruPlan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'TruPlan Can’t Be Deleted' });
+    expect(within(dialog).getByText(/part of that property’s fee history/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/^Turn it off instead, with the switch on its card/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Delete plan' })).not.toBeInTheDocument();
+    expect(DELETE).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Delete Own property' })).not.toBeInTheDocument();
   });
 
   it('puts the switch back and says so when the change fails', async () => {

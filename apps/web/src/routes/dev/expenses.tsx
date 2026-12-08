@@ -133,6 +133,7 @@ function ExpensesPreview() {
               onEdit={() => undefined}
               onVoid={() => undefined}
               onView={() => undefined}
+              onRemoveReceipt={() => undefined}
               onError={() => undefined}
             />
           </Card>

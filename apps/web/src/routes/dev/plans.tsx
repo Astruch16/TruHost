@@ -90,7 +90,8 @@ function fakeApi(archived: boolean): ApiClient {
     return respond(plans.find((p) => p.id === id));
   };
   return {
-    GET: (path: string) => respond({ items: path === '/v1/plans' ? plans : PROPERTIES, nextCursor: null }),
+    // A fresh list each time, so a change shows.
+    GET: (path: string) => respond({ items: path === '/v1/plans' ? [...plans] : PROPERTIES, nextCursor: null }),
     POST: (path: string, init: Init) => {
       if (path === '/v1/plans/{id}/archive') {
         return change(init.params?.path?.id, { archivedAt: new Date().toISOString() });
@@ -101,6 +102,10 @@ function fakeApi(archived: boolean): ApiClient {
       return respond(created, 201);
     },
     PATCH: (_path: string, init: Init) => change(init.params?.path?.id, init.body ?? {}),
+    DELETE: (_path: string, init: Init) => {
+      plans = plans.filter((p) => p.id !== init.params?.path?.id);
+      return respond(undefined, 204);
+    },
   } as unknown as ApiClient;
 }
 

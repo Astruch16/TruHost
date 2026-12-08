@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { unwrap } from '@truhost/api-client';
 import { OWN_PROPERTY_PLAN_ID, type Plan } from '@truhost/shared';
-import { Lock, Pencil } from 'lucide-react';
+import { Lock, Pencil, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { formatBps } from '../../lib/format';
@@ -22,17 +22,20 @@ export interface PlanPropertyLook {
 /**
  * One plan: its name and what it's for, the rate, the properties on it now (each a link to the property), and a
  * switch that turns it off or on. A plan that is off (archived) can't be chosen for a property; properties already on
- * it stay on it. The built-in Own property plan is always on, so it has no switch.
+ * it stay on it. The built-in Own property plan is always on, so it has no switch, and no Delete either.
  */
 export function PlanCard({
   plan,
   look,
   onEdit,
+  onDelete,
 }: {
   plan: Plan;
   /** A property's picture and colour, as on the Bookings list. */
   look: (propertyId: string) => PlanPropertyLook | undefined;
   onEdit: () => void;
+  /** The built-in plan can't be deleted, so it has no Delete. */
+  onDelete: () => void;
 }) {
   const api = useApi();
   const qc = useQueryClient();
@@ -141,6 +144,11 @@ export function PlanCard({
           <Button variant="secondary" size="sm" onClick={onEdit} aria-label={`Edit ${plan.name}`}>
             <Pencil aria-hidden className="size-4" /> Edit
           </Button>
+          {!builtIn && (
+            <Button variant="danger" size="sm" onClick={onDelete} aria-label={`Delete ${plan.name}`}>
+              <Trash2 aria-hidden className="size-4" /> Delete
+            </Button>
+          )}
         </div>
       </div>
     </li>
