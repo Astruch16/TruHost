@@ -164,7 +164,7 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
                         <th
                           role="columnheader"
                           scope="col"
-                          className="w-[7.25rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                          className="w-[7.75rem] border-b border-line px-3 py-2.5 text-center font-semibold whitespace-nowrap"
                         >
                           Status
                         </th>
@@ -279,7 +279,8 @@ function StatementListRow({ row, starting, onStart }: { row: StatementRow; start
           </span>
         </span>
       </td>
-      <td role="cell" className={cx(CELL, INDENT, 'row-start-2')}>
+      {/* Centred under its heading where there are columns; stacked, it starts the line under the name. */}
+      <td role="cell" className={cx(CELL, INDENT, 'row-start-2 @[52rem]/list:text-center')}>
         <Pill tone={STATE_TONE[row.state]}>{STATE_LABEL[row.state]}</Pill>
       </td>
       <td role="cell" className={cx(CELL, 'col-span-2 row-start-2')}>
