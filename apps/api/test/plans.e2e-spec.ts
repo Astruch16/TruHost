@@ -64,6 +64,29 @@ describe('plans', () => {
     expect((await names()).Other).toEqual([]);
   });
 
+  it('turns a plan off and back on: off, it can’t be assigned; each change is audited once', async () => {
+    const other = await t.as('admin').post('/v1/plans', { name: 'Other', managementFeeBps: 2000 }).expect(201);
+    const id = other.body.id as string;
+    const assign = () =>
+      t.as('admin').post(`/v1/properties/${w.propertyA.id}/plan`, { planId: id, effectiveFrom: '2026-11-01' });
+
+    const off = await t.as('admin').post(`/v1/plans/${id}/archive`).expect(200);
+    expect(off.body.archivedAt).not.toBeNull();
+    expect((await assign().expect(422)).body.code).toBe('UNKNOWN_PLAN');
+
+    const on = await t.as('admin').post(`/v1/plans/${id}/unarchive`).expect(200);
+    expect(on.body).toMatchObject({ id, archivedAt: null, inUse: false });
+    // Again changes nothing and writes no second entry.
+    await t.as('admin').post(`/v1/plans/${id}/unarchive`).expect(200);
+    await assign().expect(200);
+
+    const log = await t.prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { createdAt: 'asc' } });
+    expect(log.map((l) => l.action)).toEqual(['plan.create', 'plan.archive', 'plan.unarchive']);
+
+    await t.as('admin').post('/v1/plans/00000000-0000-7000-8000-000000000000/unarchive').expect(404);
+    await t.as('ownerA').post(`/v1/plans/${id}/unarchive`).expect(404);
+  });
+
   it('assigns a new plan from a month, closing the open period', async () => {
     const other = await t.as('admin').post('/v1/plans', { name: 'Other', managementFeeBps: 2000 }).expect(201);
     const res = await t

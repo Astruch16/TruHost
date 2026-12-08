@@ -108,6 +108,20 @@ export class PlansService {
     });
   }
 
+  /** Puts an archived plan back on offer, so it can be chosen for a property again. Idempotent. */
+  async unarchive(actor: Actor, id: string) {
+    this.access.assert(actor, 'plan:manage');
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.plan.findUnique({ where: { id } });
+      if (!before) throw notFound('Plan');
+      const row = await tx.plan.update({ where: { id }, data: { archivedAt: null }, include: WITH_USAGE });
+      if (before.archivedAt) {
+        await this.audit.record(tx, actor, { action: 'plan.unarchive', entityType: 'Plan', entityId: id });
+      }
+      return presentPlan(row);
+    });
+  }
+
   async propertyPlan(actor: Actor, propertyId: string) {
     this.access.assert(actor, 'propertyPlan:read', propertyId, 'Property');
     const exists = await this.prisma.property.count({ where: { id: propertyId } });

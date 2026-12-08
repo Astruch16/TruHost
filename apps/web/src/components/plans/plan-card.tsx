@@ -1,12 +1,17 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { unwrap } from '@truhost/api-client';
 import { OWN_PROPERTY_PLAN_ID, type Plan } from '@truhost/shared';
-import { Archive, Lock, Pencil } from 'lucide-react';
+import { Lock, Pencil } from 'lucide-react';
+import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { formatBps } from '../../lib/format';
 import { formatArchivedOn } from '../../lib/plans';
+import { ErrorAlert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Pill } from '../ui/pill';
 import { PropertyPhoto } from '../ui/property-photo';
+import { Switch } from '../ui/switch';
 
 export interface PlanPropertyLook {
   url: string | null;
@@ -15,22 +20,32 @@ export interface PlanPropertyLook {
 }
 
 /**
- * One plan: its name and what it's for, the rate, the properties on it now (each a link to the property), and its
- * actions. An archived plan is shown for the record, with no actions. The built-in Own property plan can't be archived.
+ * One plan: its name and what it's for, the rate, the properties on it now (each a link to the property), and a
+ * switch that turns it off or on. A plan that is off (archived) can't be chosen for a property; properties already on
+ * it stay on it. The built-in Own property plan is always on, so it has no switch.
  */
 export function PlanCard({
   plan,
   look,
   onEdit,
-  onArchive,
 }: {
   plan: Plan;
   /** A property's picture and colour, as on the Bookings list. */
   look: (propertyId: string) => PlanPropertyLook | undefined;
   onEdit: () => void;
-  onArchive: () => void;
 }) {
-  const archived = Boolean(plan.archivedAt);
+  const api = useApi();
+  const qc = useQueryClient();
+  const toggle = useMutation({
+    mutationFn: (on: boolean) =>
+      unwrap(
+        api.POST(on ? '/v1/plans/{id}/unarchive' : '/v1/plans/{id}/archive', { params: { path: { id: plan.id } } }),
+      ),
+    // Pending until the list is back, so the switch never flickers to the old position.
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['plans'] }),
+  });
+  // The switch moves at once and settles on what the server says.
+  const on = toggle.isPending ? toggle.variables : !plan.archivedAt;
   const builtIn = plan.id === OWN_PROPERTY_PLAN_ID;
   const count = plan.properties.length;
   return (
@@ -42,10 +57,20 @@ export function PlanCard({
         <h2 className="min-w-0 font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink">
           {plan.name}
         </h2>
-        {(archived || builtIn) && (
-          <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
-            {builtIn && <Pill tone="sky">Built in</Pill>}
-            {archived && <Pill tone="neutral">Archived</Pill>}
+        {builtIn ? (
+          <Pill tone="sky" className="shrink-0">
+            Built in
+          </Pill>
+        ) : (
+          <div className="flex shrink-0 items-center gap-2">
+            <span aria-hidden className={cx('text-[13px] font-semibold', on ? 'text-ink' : 'text-muted')}>
+              {on ? 'On' : 'Off'}
+            </span>
+            <Switch
+              checked={on}
+              onChange={(next) => !toggle.isPending && toggle.mutate(next)}
+              aria-label={`${plan.name} available`}
+            />
           </div>
         )}
       </div>
@@ -55,8 +80,8 @@ export function PlanCard({
         <p className="flex items-baseline gap-2">
           <span
             className={cx(
-              'figure text-[2.25rem] leading-none font-bold tracking-[-0.03em]',
-              archived ? 'text-muted' : 'text-ink',
+              'figure text-[2.25rem] leading-none font-bold tracking-[-0.03em] transition-colors',
+              on ? 'text-ink' : 'text-muted',
             )}
           >
             {formatBps(plan.managementFeeBps)}
@@ -104,21 +129,19 @@ export function PlanCard({
       </div>
 
       {/* Pinned to the foot, so the actions line up across a row of cards. */}
-      <div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-5">
-        {archived ? (
-          <p className="mr-auto text-[13px] text-muted">Archived {formatArchivedOn(plan.archivedAt!)}</p>
-        ) : (
-          <>
-            {!builtIn && (
-              <Button variant="quiet" size="sm" onClick={onArchive} aria-label={`Archive ${plan.name}`}>
-                <Archive aria-hidden className="size-4" /> Archive
-              </Button>
-            )}
-            <Button variant="secondary" size="sm" onClick={onEdit} aria-label={`Edit ${plan.name}`}>
-              <Pencil aria-hidden className="size-4" /> Edit
-            </Button>
-          </>
-        )}
+      <div className="mt-auto flex flex-col gap-3 pt-5">
+        <ErrorAlert error={toggle.error} />
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          {!on && (
+            <p className="mr-auto text-[13px] leading-snug text-muted">
+              {/* The date arrives with the refreshed list. */}
+              Off{plan.archivedAt ? ` since ${formatArchivedOn(plan.archivedAt)}` : ''}: can’t be chosen for a property.
+            </p>
+          )}
+          <Button variant="secondary" size="sm" onClick={onEdit} aria-label={`Edit ${plan.name}`}>
+            <Pencil aria-hidden className="size-4" /> Edit
+          </Button>
+        </div>
       </div>
     </li>
   );

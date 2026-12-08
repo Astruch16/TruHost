@@ -54,6 +54,14 @@ export class PlansController {
     return this.plans.archive(actor, id);
   }
 
+  /** Back on offer: the plan can be chosen for a property again. */
+  @Post('plans/:id/unarchive')
+  @HttpCode(200)
+  @ZodResponse(plan)
+  unarchive(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
+    return this.plans.unarchive(actor, id);
+  }
+
   @Get('properties/:id/plan')
   @ZodResponse(propertyPlanHistory)
   propertyPlan(@CurrentActor() actor: Actor, @Param('id', uuidParam) propertyId: string) {

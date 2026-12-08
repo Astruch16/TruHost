@@ -7,8 +7,8 @@ import { PlansPage } from '../../components/plans/plans-page';
 import { ApiContext } from '../../lib/api-context';
 
 /**
- * Dev only: the admin Plans page on a fake API (no sign-in), for review screenshots. Creating, editing and archiving
- * a plan change the list in memory. `?archived=1` starts with an archived plan.
+ * Dev only: the admin Plans page on a fake API (no sign-in), for review screenshots. Creating and editing a plan, and
+ * turning one off or on, change the list in memory. `?archived=1` starts with a plan that is off.
  */
 export const Route = createFileRoute('/dev/plans')({
   beforeLoad: () => {
@@ -95,6 +95,7 @@ function fakeApi(archived: boolean): ApiClient {
       if (path === '/v1/plans/{id}/archive') {
         return change(init.params?.path?.id, { archivedAt: new Date().toISOString() });
       }
+      if (path === '/v1/plans/{id}/unarchive') return change(init.params?.path?.id, { archivedAt: null });
       const created = { ...init.body, id: `plan-${plans.length + 1}`, inUse: false, properties: [], archivedAt: null };
       plans = [...plans, created as Plan];
       return respond(created, 201);
