@@ -31,6 +31,14 @@ export const STATE_BAR: Record<StatementState, string> = {
   RELEASED: 'bg-sky-mid',
 };
 
+/** The outline for each state's count card: the colour of its dot (STATE_BAR). */
+export const STATE_BORDER: Record<StatementState, string> = {
+  NOT_STARTED: 'border-muted/30',
+  DRAFT: 'border-lavender-mid',
+  FINALIZED: 'border-amber-mid',
+  RELEASED: 'border-sky-mid',
+};
+
 /** The states in order, from no statement to paid out. */
 export const STATE_ORDER: readonly StatementState[] = ['NOT_STARTED', 'DRAFT', 'FINALIZED', 'RELEASED'];
 

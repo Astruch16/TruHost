@@ -1,16 +1,17 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
-import { CircleAlert, CircleCheck, Clock3, FilePlus2, FileSearch, Send } from 'lucide-react';
+import { CircleAlert, CircleCheck, Clock3, FilePlus2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import type { StatementMonth, StatementRow } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
 import { queries } from '../../lib/queries';
-import { STATE_BAR, STATE_LABEL, STATE_ORDER, STATE_TONE } from '../../lib/statements';
+import { STATE_BAR, STATE_BORDER, STATE_LABEL, STATE_ORDER, STATE_TONE } from '../../lib/statements';
 import { buttonStyles, updatingStyles } from '../../lib/styles';
+import type { ToyIconName } from '../../lib/toy-icons';
 import { KpiCard, KpiMoney } from '../dashboard/kpi-card';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -363,41 +364,43 @@ function MonthProgress({ month: m }: { month: StatementMonth }) {
   const blockers = m.items.reduce((n, r) => n + r.blockers, 0);
   const pending = m.items.reduce((n, r) => n + r.pendingPayouts, 0);
   const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-  const next: { key: string; icon: ReactNode; text: string }[] = [];
+  // Each step's picture is one of the 3D icons already in the set (lib/toy-icons.ts).
+  const next: { key: string; icon: ToyIconName; text: string }[] = [];
   if (counts.NOT_STARTED > 0) {
+    // A statement page.
     next.push({
       key: 'start',
-      icon: <FilePlus2 aria-hidden className="size-4 text-muted" />,
+      icon: 'notices/monthly-statement',
       text: `Start ${plural(counts.NOT_STARTED, 'draft')}`,
     });
   }
   if (blockers > 0) {
+    // A wrench and a screwdriver.
     next.push({
       key: 'fix',
-      icon: <CircleAlert aria-hidden className="size-4 text-danger-deep" />,
+      icon: 'expense-categories/repairs-maintenance',
       text: `Fix ${plural(blockers, 'issue')} before finalizing`,
     });
   }
   if (pending > 0) {
+    // An hourglass: still waiting on them.
     next.push({
       key: 'payouts',
-      icon: <Clock3 aria-hidden className="size-4 text-amber-deep" />,
+      icon: 'empty-states/nothing-coming-up',
       text: `${plural(pending, 'payout')} not entered yet`,
     });
   }
   if (counts.DRAFT > 0) {
+    // A stamped certificate.
     next.push({
       key: 'review',
-      icon: <FileSearch aria-hidden className="size-4 text-lavender-mid" />,
+      icon: 'expense-categories/licensing-permits',
       text: `Review and finalize ${plural(counts.DRAFT, 'draft')}`,
     });
   }
   if (counts.FINALIZED > 0) {
-    next.push({
-      key: 'release',
-      icon: <Send aria-hidden className="size-4 text-amber-mid" />,
-      text: `Release ${plural(counts.FINALIZED, 'payout')}`,
-    });
+    // Coins beside a wallet.
+    next.push({ key: 'release', icon: 'details/cleaner-pay', text: `Release ${plural(counts.FINALIZED, 'payout')}` });
   }
 
   return (
@@ -418,7 +421,8 @@ function MonthProgress({ month: m }: { month: StatementMonth }) {
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-2 @xl/progress:grid-cols-4">
             {STATE_ORDER.map((s) => (
-              <div key={s} className="rounded-inner border border-line-soft bg-ground/60 px-3 py-2.5">
+              // White, outlined in the colour of its dot.
+              <div key={s} className={cx('rounded-inner border-[1.5px] bg-surface px-3 py-2.5', STATE_BORDER[s])}>
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <span aria-hidden className={cx('size-2 rounded-full', STATE_BAR[s])} />
                   {STATE_LABEL[s]}
@@ -427,16 +431,17 @@ function MonthProgress({ month: m }: { month: StatementMonth }) {
               </div>
             ))}
           </dl>
-          <h3 className="mt-5 mb-2 text-sm font-semibold text-ink">Up Next</h3>
+          <h3 className="mt-6 mb-4 text-sm font-semibold text-ink">Up Next</h3>
           {next.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-sky-deep">
-              <CircleCheck aria-hidden className="size-4" /> Every statement is paid out.
+            <p className="toy-hover-target flex items-center gap-3 text-sm text-ink">
+              <ToyIcon name="empty-states/all-clear" size={36} tile={false} className="shrink-0" />
+              Every statement is paid out.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2 text-sm text-ink">
+            <ul className="flex flex-col gap-3.5 text-sm text-ink">
               {next.map((n) => (
-                <li key={n.key} className="flex items-center gap-2.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ground">{n.icon}</span>
+                <li key={n.key} className="toy-hover-target flex items-center gap-3">
+                  <ToyIcon name={n.icon} size={36} tile={false} className="shrink-0" />
                   {n.text}
                 </li>
               ))}
