@@ -102,6 +102,17 @@ describe('Statements page', () => {
     ]) {
       expect(screen.getByText(next)).toBeInTheDocument();
     }
+    // Each step has a 3D icon from the set.
+    const icon = (text: string) =>
+      screen.getByText(text).closest('li')?.querySelector('[data-toy-icon]')?.getAttribute('data-toy-icon');
+    expect(icon('Start 1 draft')).toBe('notices/monthly-statement');
+    expect(icon('Fix 1 issue before finalizing')).toBe('expense-categories/repairs-maintenance');
+    expect(icon('1 payout not entered yet')).toBe('empty-states/nothing-coming-up');
+    expect(icon('Review and finalize 1 draft')).toBe('expense-categories/licensing-permits');
+    expect(icon('Release 1 payout')).toBe('details/cleaner-pay');
+    // The count cards are white, outlined in the colour of their dots.
+    const draftCount = screen.getByText('Draft', { selector: 'dt' }).parentElement!;
+    expect(draftCount).toHaveClass('bg-surface', 'border-lavender-mid');
 
     await userEvent.click(within(rows[2]!).getByRole('button', { name: 'Start draft' }));
     await waitFor(() =>
