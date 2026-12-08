@@ -4904,6 +4904,25 @@
           }
         },
         "tags": ["plans"]
+      },
+      "delete": {
+        "operationId": "Plans_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["plans"]
       }
     },
     "/v1/plans/{id}/archive": {
@@ -10819,6 +10838,25 @@
           }
         },
         "tags": ["statements"]
+      },
+      "delete": {
+        "operationId": "Statements_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["statements"]
       }
     },
     "/v1/statements/{id}/preview": {
@@ -14960,11 +14998,14 @@
                               "submit": {
                                 "type": "boolean"
                               },
+                              "delete": {
+                                "type": "boolean"
+                              },
                               "manage": {
                                 "type": "boolean"
                               }
                             },
-                            "required": ["edit", "addPhotos", "submit", "manage"],
+                            "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                             "additionalProperties": false
                           }
                         },
@@ -15201,11 +15242,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {
@@ -15637,11 +15681,14 @@
                               "submit": {
                                 "type": "boolean"
                               },
+                              "delete": {
+                                "type": "boolean"
+                              },
                               "manage": {
                                 "type": "boolean"
                               }
                             },
-                            "required": ["edit", "addPhotos", "submit", "manage"],
+                            "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                             "additionalProperties": false
                           }
                         },
@@ -15883,11 +15930,14 @@
                               "submit": {
                                 "type": "boolean"
                               },
+                              "delete": {
+                                "type": "boolean"
+                              },
                               "manage": {
                                 "type": "boolean"
                               }
                             },
-                            "required": ["edit", "addPhotos", "submit", "manage"],
+                            "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                             "additionalProperties": false
                           }
                         },
@@ -16182,11 +16232,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {
@@ -16543,11 +16596,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {
@@ -16876,11 +16932,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {
@@ -16962,6 +17021,25 @@
                 }
               }
             }
+          }
+        },
+        "tags": ["damage"]
+      },
+      "delete": {
+        "operationId": "Damage_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
           }
         },
         "tags": ["damage"]
@@ -17185,11 +17263,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {
@@ -17471,11 +17552,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {
@@ -17792,11 +17876,14 @@
                         "submit": {
                           "type": "boolean"
                         },
+                        "delete": {
+                          "type": "boolean"
+                        },
                         "manage": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["edit", "addPhotos", "submit", "manage"],
+                      "required": ["edit", "addPhotos", "submit", "delete", "manage"],
                       "additionalProperties": false
                     },
                     "photos": {

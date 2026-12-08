@@ -122,6 +122,43 @@ export class PlansService {
     });
   }
 
+  /**
+   * Deletes a plan no property was ever on. A plan that has been assigned, now or in the past, is part of those
+   * properties' fee history, so it can only be turned off (409). The audit log keeps a record of the deletion.
+   */
+  async delete(actor: Actor, id: string) {
+    this.access.assert(actor, 'plan:manage');
+    if (id === OWN_PROPERTY_PLAN_ID) {
+      throw unprocessable(
+        'PLAN_RESERVED',
+        'The Own property plan is used for staff-owned properties and can’t be deleted',
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      // Locked, so it can't be assigned to a property while it is being deleted.
+      const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Plan" WHERE id = ${id}::uuid FOR UPDATE`;
+      if (locked.length === 0) throw notFound('Plan');
+      const before = await tx.plan.findUniqueOrThrow({
+        where: { id },
+        include: { _count: { select: { properties: true } } },
+      });
+      if (before._count.properties > 0) {
+        throw conflict(
+          'PLAN_IN_USE',
+          'This plan has been assigned to a property, so it is part of that property’s fee history. Turn it off instead.',
+        );
+      }
+      await tx.plan.delete({ where: { id } });
+      await this.audit.record(tx, actor, {
+        action: 'plan.delete',
+        entityType: 'Plan',
+        entityId: id,
+        before: { name: before.name, description: before.description, managementFeeBps: before.managementFeeBps },
+        after: null,
+      });
+    });
+  }
+
   async propertyPlan(actor: Actor, propertyId: string) {
     this.access.assert(actor, 'propertyPlan:read', propertyId, 'Property');
     const exists = await this.prisma.property.count({ where: { id: propertyId } });

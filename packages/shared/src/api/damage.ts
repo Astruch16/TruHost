@@ -74,7 +74,14 @@ export const damageReport = z.object({
    */
   claimDeadline: isoDate.nullable(),
   /** What the caller may do with it, decided by the API. */
-  can: z.object({ edit: z.boolean(), addPhotos: z.boolean(), submit: z.boolean(), manage: z.boolean() }),
+  can: z.object({
+    edit: z.boolean(),
+    addPhotos: z.boolean(),
+    submit: z.boolean(),
+    /** An unsent report can be deleted by its reporter or an admin. */
+    delete: z.boolean(),
+    manage: z.boolean(),
+  }),
 });
 export type DamageReport = z.infer<typeof damageReport>;
 

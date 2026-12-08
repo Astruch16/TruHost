@@ -10,6 +10,7 @@ import { LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
+import { DeletePlanDialog } from './delete-plan-dialog';
 import { PlanCard, type PlanPropertyLook } from './plan-card';
 import { PlanDialog } from './plan-dialog';
 
@@ -25,6 +26,7 @@ export function PlansPage() {
   // Only for the properties' pictures and colours: the plans say which properties are on them.
   const properties = useQuery(queries.properties(api));
   const [editing, setEditing] = useState<Plan | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Plan | null>(null);
 
   const propertyList = properties.data?.items ?? [];
   const colors = propertyColors(propertyList);
@@ -58,9 +60,18 @@ export function PlansPage() {
       ) : (
         <ul aria-label="Plans" className={GRID}>
           {items.map((p) => (
-            <PlanCard key={p.id} plan={p} look={(id) => looks.get(id)} onEdit={() => setEditing(p)} />
+            <PlanCard
+              key={p.id}
+              plan={p}
+              look={(id) => looks.get(id)}
+              onEdit={() => setEditing(p)}
+              onDelete={() => setDeleting(p)}
+            />
           ))}
         </ul>
+      )}
+      {deleting && (
+        <DeletePlanDialog key={deleting.id} plan={deleting} open onOpenChange={(open) => !open && setDeleting(null)} />
       )}
       {editing && (
         <PlanDialog

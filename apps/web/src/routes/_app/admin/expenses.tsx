@@ -5,6 +5,7 @@ import { unwrap } from '@truhost/api-client';
 import { ReceiptText } from 'lucide-react';
 import { ExpenseDialog } from '../../../components/expense-dialog';
 import { ExpensesList } from '../../../components/expenses/expenses-list';
+import { RemoveReceiptDialog } from '../../../components/expenses/remove-receipt-dialog';
 import { ExpensesSummary } from '../../../components/expenses/expenses-summary';
 import { ErrorAlert } from '../../../components/ui/alert';
 import { Button } from '../../../components/ui/button';
@@ -45,6 +46,7 @@ function Expenses() {
   const propertyId = scopedId ?? '';
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
   const [voiding, setVoiding] = useState<Expense | null>(null);
+  const [removing, setRemoving] = useState<{ expense: Expense; receipt: Expense['receipts'][number] } | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
   const properties = useQuery(queries.properties(api));
   const expenses = useQuery(queries.expenses(api, monthRange(month), propertyId || undefined));
@@ -115,6 +117,7 @@ function Expenses() {
               onEdit={setEditing}
               onVoid={setVoiding}
               onView={view}
+              onRemoveReceipt={(expense, receipt) => setRemoving({ expense, receipt })}
               onError={setActionError}
             />
           )}
@@ -130,6 +133,14 @@ function Expenses() {
         />
       )}
       {voiding && <VoidDialog expense={voiding} onClose={() => setVoiding(null)} />}
+      {removing && (
+        <RemoveReceiptDialog
+          key={removing.receipt.id}
+          expense={removing.expense}
+          receipt={removing.receipt}
+          onClose={() => setRemoving(null)}
+        />
+      )}
     </>
   );
 }

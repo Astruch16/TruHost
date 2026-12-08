@@ -23,7 +23,8 @@ export const Route = createFileRoute('/dev/damage')({
   component: DamagePreview,
 });
 
-function fakeApi(reports: typeof DEV_DAMAGE): ApiClient {
+function fakeApi(all: typeof DEV_DAMAGE): ApiClient {
+  let reports = all;
   const respond = (data: unknown, status = 200) =>
     Promise.resolve({ data, error: undefined, response: new Response(null, { status }) });
   // Lists don't carry the photos (the API leaves them for the single report).
@@ -66,6 +67,10 @@ function fakeApi(reports: typeof DEV_DAMAGE): ApiClient {
       return respond({ items: [] });
     },
     POST: () => respond(reports[0]),
+    DELETE: (_path: string, init?: { params?: { path?: { id?: string } } }) => {
+      reports = reports.filter((r) => r.id !== init?.params?.path?.id);
+      return respond(undefined, 204);
+    },
   } as unknown as ApiClient;
 }
 

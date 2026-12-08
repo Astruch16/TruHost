@@ -91,7 +91,7 @@ function fakeApi(): ApiClient {
       const owned = DEV_DAMAGE.filter((r) => r.status !== 'DRAFT').map((r) => ({
         ...r,
         booking: r.booking && { ...r.booking, guestName: null },
-        can: { edit: false, addPhotos: false, submit: false, manage: false },
+        can: { edit: false, addPhotos: false, submit: false, delete: false, manage: false },
       }));
       if (path === '/v1/owner/damage') return respond({ items: owned });
       if (path === '/v1/owner/damage/{id}') return respond(owned[0]);

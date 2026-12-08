@@ -886,13 +886,17 @@ model DamageReport {
   acknowledgedAt     DateTime?      @db.Timestamptz
   claimFiledAt       DateTime?      @db.Timestamptz
   resolvedAt         DateTime?      @db.Timestamptz
+  /// Set when an unsent report is deleted in the app: it leaves every list, and the row and its photos stay. Only a
+  /// DRAFT can be discarded (CHECK), and it stays discarded (guard).
+  discardedAt        DateTime?      @db.Timestamptz
   /// The clean it was found on, when reported from a clean's checklist: at the same property (composite FK), fixed.
   cleanId            String?        @db.Uuid
   clean              Clean?         @relation(fields: [propertyId, cleanId], references: [propertyId, id], onDelete: Restrict)
   createdAt          DateTime       @default(now()) @db.Timestamptz
   updatedAt          DateTime       @updatedAt @db.Timestamptz
   photos             DamagePhoto[]
-  // + damage_report_guard trigger: no deletes, details locked once submitted, status forward only (raw SQL)
+  // + damage_report_guard trigger: no deletes, details locked once submitted, status forward only, discarded for
+  //   good (raw SQL)
 
   @@index([propertyId, status])
   @@index([status, submittedAt])

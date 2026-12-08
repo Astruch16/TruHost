@@ -47,7 +47,7 @@ const DETAIL = {
 
 type ListRow = Prisma.DamageReportGetPayload<{ include: typeof LIST }>;
 type DetailRow = Prisma.DamageReportGetPayload<{ include: typeof DETAIL }>;
-type Visible = { propertyId: string; status: DamageStatus; reportedById: string };
+type Visible = { propertyId: string; status: DamageStatus; reportedById: string; discardedAt: Date | null };
 
 /** How far back (from the day it was found) a stay can be blamed. */
 const STAY_LOOKBACK_DAYS = 30;
@@ -75,6 +75,7 @@ export class DamageService {
     this.access.assert(actor, 'damage:manage');
     const rows = await this.prisma.damageReport.findMany({
       where: {
+        discardedAt: null,
         ...(query.propertyId ? { propertyId: query.propertyId } : {}),
         ...(query.status === 'OPEN'
           ? { status: { not: 'RESOLVED' } }
@@ -93,7 +94,7 @@ export class DamageService {
     this.access.assert(actor, 'damage:read', propertyId, 'Property');
     await this.assertPropertyExists(propertyId);
     const rows = await this.prisma.damageReport.findMany({
-      where: { propertyId, ...this.visibleWhere(actor, propertyId) },
+      where: { propertyId, discardedAt: null, ...this.visibleWhere(actor, propertyId) },
       orderBy: [{ createdAt: 'desc' }],
       include: LIST,
     });
@@ -295,6 +296,33 @@ export class DamageService {
     return this.get(actor, id);
   }
 
+  /**
+   * Deletes an unsent report (its reporter or an admin): it leaves every list. The row and any photos already on it
+   * stay in the database, marked discarded, since reports and photos are never removed. A sent report can't be
+   * deleted (409). Audited.
+   */
+  async discard(actor: Actor, id: string): Promise<void> {
+    const report = await this.findActionable(actor, id);
+    await this.prisma.$transaction(async (tx) => {
+      // Conditional: a report sent meanwhile is left alone.
+      const { count } = await tx.damageReport.updateMany({
+        where: { id, status: 'DRAFT', discardedAt: null },
+        data: { discardedAt: new Date() },
+      });
+      if (count === 0) {
+        throw conflict('DAMAGE_REPORT_SENT', 'This report has been sent, so it is kept. An admin can resolve it.');
+      }
+      await this.audit.record(tx, actor, {
+        action: 'damage.discard',
+        entityType: 'DamageReport',
+        entityId: id,
+        propertyId: report.propertyId,
+        before: { status: 'DRAFT', title: report.title },
+        after: { discarded: true },
+      });
+    });
+  }
+
   /** Stays a report could blame: guest stays under way on the day, or that ended up to 30 days before. */
   async stays(actor: Actor, propertyId: string, on: string) {
     this.access.assert(actor, 'damage:report', propertyId, 'Property');
@@ -325,6 +353,8 @@ export class DamageService {
   }
 
   private visible(actor: Actor, r: Visible): boolean {
+    // A deleted draft is gone for everyone: it can't be opened, changed, sent or given photos.
+    if (r.discardedAt) return false;
     if (this.access.can(actor, 'damage:manage', r.propertyId)) return true;
     if (!this.access.can(actor, 'damage:read', r.propertyId)) return false;
     return r.status !== 'DRAFT' || r.reportedById === actor.userId;
@@ -460,6 +490,7 @@ export class DamageService {
         edit: act && r.status === 'DRAFT',
         addPhotos: act && r.status !== 'RESOLVED',
         submit: act && r.status === 'DRAFT',
+        delete: act && r.status === 'DRAFT',
         manage,
       },
     };

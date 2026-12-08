@@ -462,7 +462,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['Plans_remove'];
     options?: never;
     head?: never;
     patch: operations['Plans_update'];
@@ -830,7 +830,7 @@ export interface paths {
     get: operations['Statements_get'];
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['Statements_remove'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1134,7 +1134,7 @@ export interface paths {
     get: operations['Damage_get'];
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['Damage_remove'];
     options?: never;
     head?: never;
     patch: operations['Damage_update'];
@@ -3525,6 +3525,25 @@ export interface operations {
       };
     };
   };
+  Plans_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   Plans_update: {
     parameters: {
       query?: never;
@@ -5612,6 +5631,25 @@ export interface operations {
       };
     };
   };
+  Statements_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   Statements_preview: {
     parameters: {
       query?: never;
@@ -6943,6 +6981,7 @@ export interface operations {
                 edit: boolean;
                 addPhotos: boolean;
                 submit: boolean;
+                delete: boolean;
                 manage: boolean;
               };
             }[];
@@ -7026,6 +7065,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {
@@ -7172,6 +7212,7 @@ export interface operations {
                 edit: boolean;
                 addPhotos: boolean;
                 submit: boolean;
+                delete: boolean;
                 manage: boolean;
               };
             }[];
@@ -7256,6 +7297,7 @@ export interface operations {
                 edit: boolean;
                 addPhotos: boolean;
                 submit: boolean;
+                delete: boolean;
                 manage: boolean;
               };
             }[];
@@ -7367,6 +7409,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {
@@ -7500,6 +7543,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {
@@ -7520,6 +7564,25 @@ export interface operations {
             }[];
           };
         };
+      };
+    };
+  };
+  Damage_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -7614,6 +7677,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {
@@ -7721,6 +7785,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {
@@ -7819,6 +7884,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {
@@ -7927,6 +7993,7 @@ export interface operations {
               edit: boolean;
               addPhotos: boolean;
               submit: boolean;
+              delete: boolean;
               manage: boolean;
             };
             photos: {

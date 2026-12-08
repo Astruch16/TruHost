@@ -190,6 +190,57 @@ describe('damage reports', () => {
     });
   });
 
+  describe('deleting', () => {
+    it('an unsent report leaves every list for good; the row and its photos stay on file', async () => {
+      const draft = (await create('cleanerA').expect(201)).body;
+      expect(draft.can.delete).toBe(true);
+      await t
+        .as('cleanerA')
+        .post(`/v1/damage-reports/${draft.id}/photos`, await upload('cleanerA'))
+        .expect(201);
+      const path = `/v1/damage-reports/${draft.id}`;
+
+      // Its reporter or an admin, nobody else.
+      await t.as('ownerA').delete(path).expect(404);
+      await t.as('cleanerA').delete(path).expect(204);
+
+      for (const who of ['cleanerA', 'admin']) {
+        await t.as(who).get(path).expect(404);
+        const list = (await t.as(who).get(`/v1/properties/${w.propertyA.id}/damage-reports`).expect(200)).body;
+        expect(list.items.map((r: { id: string }) => r.id)).not.toContain(draft.id);
+      }
+      const all = (await t.as('admin').get('/v1/damage-reports?status=OPEN').expect(200)).body;
+      expect(all.items.map((r: { id: string }) => r.id)).not.toContain(draft.id);
+      // Nothing more can be done with it.
+      await t.as('cleanerA').post(`${path}/submit`).expect(404);
+      await t.as('cleanerA').patch(path, { title: 'Changed my mind' }).expect(404);
+      await t.as('admin').delete(path).expect(404);
+
+      const row = await t.prisma.damageReport.findUniqueOrThrow({ where: { id: draft.id }, include: { photos: true } });
+      expect(row.status).toBe('DRAFT');
+      expect(row.discardedAt).not.toBeNull();
+      expect(row.photos).toHaveLength(1);
+      const log = await t.prisma.auditLog.findMany({ where: { entityId: draft.id, action: 'damage.discard' } });
+      expect(log).toHaveLength(1);
+      expect(log[0]!.actorId).toBe(w.users.cleanerA.id);
+    });
+
+    it('an admin can delete someone else’s unsent report', async () => {
+      await t.as('admin').delete(`/v1/damage-reports/${w.damage.draftA}`).expect(204);
+      await t.as('cleanerA').get(`/v1/damage-reports/${w.damage.draftA}`).expect(404);
+    });
+
+    it('a sent report is kept', async () => {
+      const sent = (await t.as('cleanerA').get(`/v1/damage-reports/${w.damage.sentA}`).expect(200)).body;
+      expect(sent.can.delete).toBe(false);
+      for (const who of ['cleanerA', 'admin']) {
+        const res = await t.as(who).delete(`/v1/damage-reports/${w.damage.sentA}`).expect(409);
+        expect(res.body.code).toBe('DAMAGE_REPORT_SENT');
+      }
+      await t.as('admin').get(`/v1/damage-reports/${w.damage.sentA}`).expect(200);
+    });
+  });
+
   describe('once sent', () => {
     it('locks the details, but photos can still be added (audited)', async () => {
       const sent = w.damage.sentA;
@@ -303,6 +354,24 @@ describe('damage reports', () => {
       ).rejects.toThrow(/property, reporter and clean are fixed/);
       // A draft's details can change.
       await t.prisma.$executeRaw`UPDATE "DamageReport" SET title = 'Chipped mugs' WHERE id = ${w.damage.draftA}::uuid`;
+    });
+
+    it('only a draft can be discarded, and it stays discarded and unsent', async () => {
+      const { sentA, draftA } = w.damage;
+      await expect(
+        t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = now() WHERE id = ${sentA}::uuid`,
+      ).rejects.toThrow(/damage_report_discarded_only_draft/);
+      await t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = now() WHERE id = ${draftA}::uuid`;
+      await expect(
+        t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = NULL WHERE id = ${draftA}::uuid`,
+      ).rejects.toThrow(/stays discarded/);
+      await expect(
+        t.prisma
+          .$executeRaw`UPDATE "DamageReport" SET "status" = 'SUBMITTED', "submittedAt" = now() WHERE id = ${draftA}::uuid`,
+      ).rejects.toThrow(/damage_report_discarded_only_draft/);
+      await expect(t.prisma.$executeRaw`DELETE FROM "DamageReport" WHERE id = ${draftA}::uuid`).rejects.toThrow(
+        /cannot be deleted/,
+      );
     });
 
     it('checks titles, costs, sent and resolved times, and that the stay is at the same property', async () => {

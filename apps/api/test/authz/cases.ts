@@ -356,6 +356,14 @@ export const CASES: AuthzCase[] = [
     allow: ADMIN,
   },
   {
+    route: 'DELETE /v1/statements/:id',
+    path: (w) => `/v1/statements/${w.statements.draftA}`,
+    // The fixture draft holds an adjustment, which is kept, so even an admin can't delete it.
+    allow: ADMIN,
+    adminGets: 409,
+    mutates: true,
+  },
+  {
     route: 'POST /v1/statements/:id/finalize',
     path: (w) => `/v1/statements/${w.statements.draftA}/finalize`,
     body: () => ({ confirmPendingPayouts: false }),
@@ -496,6 +504,13 @@ export const CASES: AuthzCase[] = [
     mutates: true,
   },
   {
+    route: 'DELETE /v1/damage-reports/:id',
+    // An unsent report: its reporter and admins only.
+    path: (w) => `/v1/damage-reports/${w.damage.draftA}`,
+    allow: ['admin', 'cleanerA'],
+    mutates: true,
+  },
+  {
     route: 'POST /v1/damage-reports/:id/photos',
     path: (w) => `/v1/damage-reports/${w.damage.draftA}/photos`,
     // With no upload in the fixture, the files aren't found (and never another's).
@@ -554,6 +569,14 @@ export const CASES: AuthzCase[] = [
     route: 'POST /v1/plans/:id/unarchive',
     path: (w) => `/v1/plans/${w.planId}/unarchive`,
     allow: ADMIN,
+    mutates: true,
+  },
+  {
+    route: 'DELETE /v1/plans/:id',
+    path: (w) => `/v1/plans/${w.planId}`,
+    // The fixture plan is assigned to property A, so even an admin can't delete it.
+    allow: ADMIN,
+    adminGets: 409,
     mutates: true,
   },
   {

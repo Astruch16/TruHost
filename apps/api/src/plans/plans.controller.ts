@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   assignPlan,
@@ -60,6 +60,13 @@ export class PlansController {
   @ZodResponse(plan)
   unarchive(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
     return this.plans.unarchive(actor, id);
+  }
+
+  /** Only a plan no property was ever on; any other is turned off instead (409). */
+  @Delete('plans/:id')
+  @HttpCode(204)
+  async remove(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
+    await this.plans.delete(actor, id);
   }
 
   @Get('properties/:id/plan')

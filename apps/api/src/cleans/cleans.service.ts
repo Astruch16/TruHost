@@ -417,7 +417,7 @@ export class CleansService {
         distinct: ['roomId', 'phase'],
       }),
       db.damageReport.findMany({
-        where: { cleanId: c.id },
+        where: { cleanId: c.id, discardedAt: null },
         orderBy: { createdAt: 'asc' },
         select: { id: true, title: true, status: true, reportedById: true, _count: { select: { photos: true } } },
       }),

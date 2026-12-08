@@ -7,7 +7,7 @@ import {
   type DamageReportDetail,
   type SetDamageStatus,
 } from '@truhost/shared';
-import { Camera, ExternalLink } from 'lucide-react';
+import { Camera, ExternalLink, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { claimWindow, damageTimeline, SEVERITY_TONE, STATUS_TONE } from '../../lib/damage';
@@ -80,13 +80,21 @@ export function DamageReportDialog({
           <Skeleton className="h-40" />
         </div>
       ) : (
-        <ReportBody report={r} owner={owner} />
+        <ReportBody report={r} owner={owner} onDeleted={() => onOpenChange(false)} />
       )}
     </Dialog>
   );
 }
 
-function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: boolean }) {
+function ReportBody({
+  report: r,
+  owner,
+  onDeleted,
+}: {
+  report: DamageReportDetail;
+  owner: boolean;
+  onDeleted: () => void;
+}) {
   const window = claimWindow(r, todayIso());
   return (
     <div className="@container/content flex flex-col gap-4">
@@ -164,7 +172,7 @@ function ReportBody({ report: r, owner }: { report: DamageReportDetail; owner: b
         <p className="rounded-inner bg-sky-tint/50 px-4 py-2.5 text-sm text-sky-deep">{r.resolutionNote}</p>
       )}
 
-      {r.can.submit && <SendDraft report={r} />}
+      {(r.can.submit || r.can.delete) && <SendDraft report={r} onDeleted={onDeleted} />}
       {r.can.manage && r.status !== 'DRAFT' && r.status !== 'RESOLVED' && <NextStep report={r} />}
     </div>
   );
@@ -274,10 +282,22 @@ function Photos({ report }: { report: DamageReportDetail }) {
   );
 }
 
-/** A draft (e.g. one whose sending was interrupted): send it once it has a photo. */
-function SendDraft({ report }: { report: DamageReportDetail }) {
+/** A draft (e.g. one whose sending was interrupted): send it once it has a photo, or delete it. */
+function SendDraft({ report, onDeleted }: { report: DamageReportDetail; onDeleted: () => void }) {
   const api = useApi();
   const qc = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => unwrap(api.DELETE('/v1/damage-reports/{id}', { params: { path: { id: report.id } } })),
+    onSuccess: () => {
+      // Closed first, so the lists refresh without this report being asked for again.
+      onDeleted();
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ['damage'] }),
+        qc.invalidateQueries({ queryKey: ['cleans'] }),
+      ]);
+    },
+  });
   const send = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/damage-reports/{id}/submit', { params: { path: { id: report.id } } })),
     onSuccess: () =>
@@ -292,12 +312,33 @@ function SendDraft({ report }: { report: DamageReportDetail }) {
         This is still a draft: only you and TruHost can see it.{' '}
         {report.photoCount === 0 ? 'Add a photo, then send it.' : 'Send it to tell TruHost and the owner.'}
       </p>
-      <ErrorAlert error={send.error} />
-      <div>
-        <Button onClick={() => send.mutate()} loading={send.isPending} disabled={report.photoCount === 0}>
-          Send report
-        </Button>
-      </div>
+      <ErrorAlert error={send.error ?? remove.error} />
+      {confirming ? (
+        <div role="group" aria-label="Delete this draft?" className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-ink">Delete this draft? It can’t be brought back.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="danger-solid" onClick={() => remove.mutate()} loading={remove.isPending}>
+              Delete draft
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(false)} disabled={remove.isPending}>
+              Keep draft
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {report.can.submit && (
+            <Button onClick={() => send.mutate()} loading={send.isPending} disabled={report.photoCount === 0}>
+              Send report
+            </Button>
+          )}
+          {report.can.delete && (
+            <Button variant="danger" onClick={() => setConfirming(true)} disabled={send.isPending}>
+              <Trash2 aria-hidden className="size-4" /> Delete draft
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
