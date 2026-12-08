@@ -5,36 +5,58 @@ import { unwrap } from '@truhost/api-client';
 import { CircleAlert, CircleCheck, Clock3, FilePlus2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import type { StatementMonth, StatementRow } from '../../lib/api-types';
+import { propertyColors } from '../../lib/cleans';
 import { cx } from '../../lib/cx';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
+import { clampPage, pageCount, pageSlice } from '../../lib/paging';
 import { queries } from '../../lib/queries';
-import { STATE_BAR, STATE_BORDER, STATE_LABEL, STATE_ORDER, STATE_TONE } from '../../lib/statements';
+import {
+  STATE_BAR,
+  STATE_BORDER,
+  STATE_LABEL,
+  STATE_ORDER,
+  STATE_TONE,
+  STATEMENTS_PAGE_SIZE,
+} from '../../lib/statements';
 import { buttonStyles, updatingStyles } from '../../lib/styles';
 import type { ToyIconName } from '../../lib/toy-icons';
 import { KpiCard, KpiMoney } from '../dashboard/kpi-card';
 import { ErrorAlert, LoadError } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Confirmation } from '../ui/confirmation';
 import { EmptyState } from '../ui/empty-state';
 import { MonthStepper } from '../ui/month-stepper';
 import { PageHeader } from '../ui/page-header';
+import { Pager } from '../ui/pager';
 import { Pill } from '../ui/pill';
+import { PillTabs } from '../ui/pill-tabs';
+import { PropertyPhoto } from '../ui/property-photo';
 import { Skeleton } from '../ui/skeleton';
 import { Table } from '../ui/table';
 import { ToyIcon } from '../ui/toy-icon';
 
+/** What the list is narrowed to: every property, or those whose statement is in one state. */
+type Filter = 'ALL' | StatementRow['state'];
+
 /**
  * The admin Statements page: every property's owner statement for a month, with its state and net, totals for the
- * month, and "Generate drafts for all properties". Opening a row goes to the statement.
+ * month, and "Generate drafts for all properties". Opening a row goes to the statement. The list can be narrowed to
+ * one state, and more than a page of properties (STATEMENTS_PAGE_SIZE) is stepped through below it.
  */
+
 export function StatementsPage({ month, onMonthChange }: { month: string; onMonthChange: (month: string) => void }) {
   const api = useApi();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const data = useQuery(queries.statementMonth(api, month));
+  // Only for the properties' pictures and colours.
+  const properties = useQuery(queries.properties(api));
   const [done, setDone] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('ALL');
+  const [page, setPage] = useState(1);
 
   const generate = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/statements/generate', { body: { month } })),
@@ -65,8 +87,25 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
   const changeMonth = (next: string) => {
     setDone(null);
     generate.reset();
+    setPage(1);
     onMonthChange(next);
   };
+
+  const propertyList = properties.data?.items ?? [];
+  const colors = propertyColors(propertyList);
+  const looks = new Map(
+    propertyList.map((p, i) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: i, color: colors.get(p.id) }]),
+  );
+  // Narrowing and paging what the API returned; the month's totals above always cover every property.
+  const filters: { key: Filter; label: string; count?: number }[] = [
+    { key: 'ALL', label: 'All', count: total },
+    ...STATE_ORDER.map((s) => ({ key: s, label: STATE_LABEL[s], count: counts?.[s] })),
+  ];
+  const matching = (m?.items ?? []).filter((r) => filter === 'ALL' || r.state === filter);
+  const pages = pageCount(matching.length, STATEMENTS_PAGE_SIZE);
+  const current = clampPage(page, matching.length, STATEMENTS_PAGE_SIZE);
+  const shown = pageSlice(matching, current, STATEMENTS_PAGE_SIZE);
+  const firstShown = (current - 1) * STATEMENTS_PAGE_SIZE + 1;
 
   return (
     <>
@@ -138,99 +177,138 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
                   Statements belong to properties. Add one under Properties, then come back here.
                 </EmptyState>
               ) : (
-                // Each figure has its own labelled column, with fixed widths for all but the name. Where the card is
-                // too narrow for the columns (under 52rem), each row stacks instead: the name, then the status and
-                // what's to do, then the net and the action, then nights and gross. Roles are spelled out because a
-                // row laid out as a grid can lose its table semantics. (Not the shared Th/Td: their padding and
-                // display would fight the stacked layout.)
-                <div className="@container/list">
-                  <Table
-                    role="table"
-                    aria-label={`Statements for ${monthLabel(m.month)}`}
-                    aria-busy={data.isPlaceholderData || undefined}
-                    className={cx('block table-fixed @[52rem]/list:table', updatingStyles(data.isPlaceholderData))}
-                  >
-                    <thead
-                      role="rowgroup"
-                      className="hidden text-xs font-semibold text-muted @[52rem]/list:table-header-group"
-                    >
-                      <tr role="row">
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                <div className="flex flex-col gap-4">
+                  {/* The sliding switch the dashboard, Expenses, Damage, Bookings and Time Off use. */}
+                  <PillTabs
+                    label="Show"
+                    options={filters}
+                    value={filter}
+                    onChange={(next) => {
+                      setFilter(next);
+                      setPage(1);
+                    }}
+                    className="self-start"
+                  />
+                  {/* The card's height glides when the filter or the page changes how many rows there are. */}
+                  <AnimatedHeight>
+                    {matching.length === 0 ? (
+                      <p key={filter} className="animate-fade-in px-1 py-8 text-center text-sm text-muted">
+                        No statements are {STATE_LABEL[filter as StatementRow['state']].toLowerCase()} for{' '}
+                        {monthLabel(m.month)}.
+                      </p>
+                    ) : (
+                      // Each figure has its own labelled column, with fixed widths for all but the name. Where the card is
+                      // too narrow for the columns (under 52rem), each row stacks instead: the name, then the status and
+                      // what's to do, then the net and the action, then nights and gross. Roles are spelled out because a
+                      // row laid out as a grid can lose its table semantics. (Not the shared Th/Td: their padding and
+                      // display would fight the stacked layout.)
+                      <div className="@container/list">
+                        <Table
+                          role="table"
+                          aria-label={`Statements for ${monthLabel(m.month)}`}
+                          aria-busy={data.isPlaceholderData || undefined}
+                          className={cx(
+                            'block table-fixed @[52rem]/list:table',
+                            updatingStyles(data.isPlaceholderData),
+                          )}
                         >
-                          Property
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="w-[7.75rem] border-b border-line px-3 py-2.5 text-center font-semibold whitespace-nowrap"
-                        >
-                          Status
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="w-[10.75rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
-                        >
-                          To do
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="hidden w-[14rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap @[72rem]/list:table-cell"
-                        >
-                          Progress
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="w-[4rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
-                        >
-                          Nights
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="w-[6.5rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
-                        >
-                          Gross
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="w-[7.25rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
-                        >
-                          Net to owner
-                        </th>
-                        <th
-                          role="columnheader"
-                          scope="col"
-                          className="w-[7.5rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
-                        >
-                          <span className="sr-only">Action</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody
-                      role="rowgroup"
-                      className={cx(
-                        'block px-3 @[52rem]/list:table-row-group @[52rem]/list:px-0',
-                        '[&>tr+tr]:border-t [&>tr+tr]:border-line-soft',
-                        '@[52rem]/list:[&>tr+tr>td]:border-t @[52rem]/list:[&>tr+tr>td]:border-line-soft',
-                      )}
-                    >
-                      {m.items.map((row) => (
-                        <StatementListRow
-                          key={row.property.id}
-                          row={row}
-                          starting={start.isPending && start.variables === row.property.id}
-                          onStart={() => start.mutate(row.property.id)}
-                        />
-                      ))}
-                    </tbody>
-                  </Table>
+                          <thead
+                            role="rowgroup"
+                            className="hidden text-xs font-semibold text-muted @[52rem]/list:table-header-group"
+                          >
+                            <tr role="row">
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                              >
+                                Property
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="w-[7.75rem] border-b border-line px-3 py-2.5 text-center font-semibold whitespace-nowrap"
+                              >
+                                Status
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="w-[10.75rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                              >
+                                To do
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="hidden w-[14rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap @[72rem]/list:table-cell"
+                              >
+                                Progress
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="w-[4rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                              >
+                                Nights
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="w-[6.5rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                              >
+                                Gross
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="w-[7.25rem] text-right border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                              >
+                                Net to owner
+                              </th>
+                              <th
+                                role="columnheader"
+                                scope="col"
+                                className="w-[7.5rem] border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap"
+                              >
+                                <span className="sr-only">Action</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody
+                            role="rowgroup"
+                            className={cx(
+                              'block px-3 @[52rem]/list:table-row-group @[52rem]/list:px-0',
+                              '[&>tr+tr]:border-t [&>tr+tr]:border-line-soft',
+                              '@[52rem]/list:[&>tr+tr>td]:border-t @[52rem]/list:[&>tr+tr>td]:border-line-soft',
+                            )}
+                          >
+                            {shown.map((row) => (
+                              <StatementListRow
+                                key={row.property.id}
+                                row={row}
+                                look={looks.get(row.property.id)}
+                                starting={start.isPending && start.variables === row.property.id}
+                                onStart={() => start.mutate(row.property.id)}
+                              />
+                            ))}
+                          </tbody>
+                        </Table>
+                      </div>
+                    )}
+                  </AnimatedHeight>
+                  {pages > 1 && (
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <p aria-live="polite" className="figure text-sm text-muted">
+                        Showing{' '}
+                        <strong className="font-semibold text-ink">
+                          {shown.length > 1 ? `${firstShown}–${firstShown + shown.length - 1}` : firstShown}
+                        </strong>{' '}
+                        of <strong className="font-semibold text-ink">{matching.length}</strong>
+                      </p>
+                      <Pager label="Statement pages" page={current} pageCount={pages} onChange={setPage} />
+                    </div>
+                  )}
                 </div>
               )}
             </Card>
@@ -244,26 +322,37 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
 
 /** A cell: a block in a stacked row, a padded table cell where the columns fit. */
 const CELL = 'block p-0 @[52rem]/list:table-cell @[52rem]/list:px-3 @[52rem]/list:py-3 @[52rem]/list:align-middle';
-/** A stacked row's lines sit under the name, past the icon. */
+/** A stacked row's lines sit under the name, past the picture. */
 const INDENT = 'pl-[3.25rem]';
 /** Shown only in a stacked row, where the column headings are hidden. */
 const STACKED_ONLY = '@[52rem]/list:hidden';
 
 /**
- * One property's statement for the month, a column each: the 3D statement icon and the name, the state, what's left
+ * One property's statement for the month, a column each: the property's picture and name, the state, what's left
  * to do, the three steps (draft, finalized, released), nights, gross, the net, and the action. Stacked (a narrow
  * card), the figures carry their own labels.
  */
-function StatementListRow({ row, starting, onStart }: { row: StatementRow; starting: boolean; onStart: () => void }) {
+function StatementListRow({
+  row,
+  look,
+  starting,
+  onStart,
+}: {
+  row: StatementRow;
+  /** The property's picture and colour, as in the Bookings list. */
+  look: { url: string | null; scene: number; color: string | undefined } | undefined;
+  starting: boolean;
+  onStart: () => void;
+}) {
   return (
-    // Hovering the row lifts its icon (styles.css: .toy-hover-target).
     <tr
       role="row"
-      className="toy-hover-target grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-4 first:pt-1 last:pb-1 @[52rem]/list:table-row"
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-4 first:pt-1 last:pb-1 @[52rem]/list:table-row"
     >
       <td role="cell" className={cx(CELL, 'col-span-3')}>
         <span className="flex min-w-0 items-center gap-3">
-          <ToyIcon name="notices/monthly-statement" size={40} tile={false} className="shrink-0" />
+          {/* The margin leaves room for the picture's ring. */}
+          <PropertyPhoto className="ml-[3px]" url={look?.url} scene={look?.scene ?? 0} color={look?.color} />
           <span className="flex min-w-0 flex-col">
             {row.statementId ? (
               <Link

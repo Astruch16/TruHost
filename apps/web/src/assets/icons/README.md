@@ -25,7 +25,7 @@
 31 full-colour 3D pictures sit beside the line icons of the same name: the 9 empty states, the 13 rooms and 9 expense categories (`<name>@1x.webp` at 96px, plus `@2x`, `@3x` and a `@3x.png` fallback). They were generated in Flora and cleaned up by the handoff's `process_icons.py` in white-tile mode, which snaps the background to pure white.
 
 - `empty-states/time-off` (a beach umbrella over a deck chair, the Time off pages' empty state) was added later and is 3D only: its line icon is `notices/time-off`.
-- `notices/monthly-statement` (a page with a bar chart, the 3D version of the line icon of that name) was added later for the rows of the admin Statements page's By Property card, at 40px.
+- `notices/monthly-statement` (a page with a bar chart, the 3D version of the line icon of that name) was added later for the admin Statements page: first its By Property rows, which now show the property's photo instead, and now the "Start drafts" step under Up Next.
 - Use them through `ToyIcon` (`components/ui/toy-icon.tsx`). It loads the 1x/2x/3x WebP files and puts them on a white rounded tile if asked, with motion from `.toy-icon` in `styles.css`.
 - They are pictures and can't be tinted. Use them only in the big, friendly spots: empty states, room tiles and room headers, category tiles.
 - Anything small (under about 40px), inline, tinted or on navy keeps the line icons above.

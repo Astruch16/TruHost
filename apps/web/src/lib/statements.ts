@@ -39,6 +39,9 @@ export const STATE_BORDER: Record<StatementState, string> = {
   RELEASED: 'border-sky-mid',
 };
 
+/** How many properties the Statements page lists at a time; more are split into pages. */
+export const STATEMENTS_PAGE_SIZE = 8;
+
 /** The states in order, from no statement to paid out. */
 export const STATE_ORDER: readonly StatementState[] = ['NOT_STARTED', 'DRAFT', 'FINALIZED', 'RELEASED'];
 

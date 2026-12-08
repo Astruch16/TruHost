@@ -65,9 +65,9 @@ describe('Statements page', () => {
     ).toEqual(['Property', 'Status', 'To do', 'Progress', 'Nights', 'Gross', 'Net to owner', 'Action']);
     const rows = within(table).getAllByRole('row').slice(1);
     const text = rows.map((r) => r.textContent);
-    // Each row starts with the 3D statement icon.
+    // Each row starts with the property's picture in a circle.
     for (const row of rows) {
-      expect(row.querySelector('[data-toy-icon="notices/monthly-statement"]')).not.toBeNull();
+      expect(row.querySelector('[data-property-photo]')).not.toBeNull();
     }
     const cells = within(rows[0]!).getAllByRole('cell');
     expect(cells[1]!.textContent).toBe('Finalized');
@@ -121,6 +121,92 @@ describe('Statements page', () => {
         body: { month: '2026-09' },
       }),
     );
+  });
+
+  it('narrows the list to one status', async () => {
+    renderWith(
+      { GET: vi.fn(() => ok(SEPTEMBER)) } as unknown as Partial<ApiClient>,
+      <StatementsPage month="2026-09" onMonthChange={() => undefined} />,
+    );
+    const table = await screen.findByRole('table', { name: 'Statements for September 2026' });
+    const names = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((r) => within(r).getAllByRole('cell')[0]!.textContent);
+    expect(names()).toEqual(['Cedar Cabin', 'Harbour Suite', 'Kits Garden Suite', 'Seaside Loft']);
+
+    const show = screen.getByRole('group', { name: 'Show' });
+    expect(
+      within(show)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['All 4', 'Not started 1', 'Draft 1', 'Finalized 1', 'Released 1']);
+    await userEvent.click(within(show).getByRole('button', { name: /^Draft/ }));
+    expect(names()).toEqual(['Seaside Loft']);
+    await userEvent.click(within(show).getByRole('button', { name: /^All/ }));
+    expect(names()).toHaveLength(4);
+    // Four properties fit on one page.
+    expect(screen.queryByRole('navigation', { name: 'Statement pages' })).not.toBeInTheDocument();
+  });
+
+  it('says so when no statement is in the chosen status', async () => {
+    const month = {
+      ...SEPTEMBER,
+      items: SEPTEMBER.items.filter((r) => r.state !== 'RELEASED'),
+      totals: { ...SEPTEMBER.totals, counts: { ...SEPTEMBER.totals.counts, RELEASED: 0 } },
+    };
+    renderWith(
+      { GET: vi.fn(() => ok(month)) } as unknown as Partial<ApiClient>,
+      <StatementsPage month="2026-09" onMonthChange={() => undefined} />,
+    );
+    await screen.findByRole('table', { name: 'Statements for September 2026' });
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Show' })).getByRole('button', { name: /^Released/ }),
+    );
+    expect(screen.getByText('No statements are released for September 2026.')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('splits more than eight properties into pages, and starts a filter from its first page', async () => {
+    const items = Array.from({ length: 11 }, (_, i) => ({
+      ...SEPTEMBER.items[2]!,
+      property: { id: `p-${i}`, name: `Property ${String(i + 1).padStart(2, '0')}`, archived: false },
+      state: i < 9 ? ('NOT_STARTED' as const) : ('DRAFT' as const),
+      statementId: i < 9 ? null : `s-${i}`,
+    }));
+    const month = {
+      ...SEPTEMBER,
+      items,
+      totals: { ...SEPTEMBER.totals, counts: { NOT_STARTED: 9, DRAFT: 2, FINALIZED: 0, RELEASED: 0 } },
+    };
+    renderWith(
+      { GET: vi.fn(() => ok(month)) } as unknown as Partial<ApiClient>,
+      <StatementsPage month="2026-09" onMonthChange={() => undefined} />,
+    );
+    const rows = () =>
+      within(screen.getByRole('table', { name: 'Statements for September 2026' }))
+        .getAllByRole('row')
+        .slice(1);
+    await screen.findByRole('table', { name: 'Statements for September 2026' });
+    expect(rows()).toHaveLength(8);
+    expect(screen.getByText('Showing', { exact: false }).textContent).toBe('Showing 1–8 of 11');
+
+    const pager = screen.getByRole('navigation', { name: 'Statement pages' });
+    await userEvent.click(within(pager).getByRole('button', { name: 'Page 2' }));
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0]!.textContent).toContain('Property 09');
+    expect(screen.getByText('Showing', { exact: false }).textContent).toBe('Showing 9–11 of 11');
+
+    // Nine not started: still two pages, back on the first.
+    const show = screen.getByRole('group', { name: 'Show' });
+    await userEvent.click(within(show).getByRole('button', { name: /^Not started/ }));
+    expect(rows()).toHaveLength(8);
+    expect(within(pager).getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+    // Two drafts: one page, no pager.
+    await userEvent.click(within(show).getByRole('button', { name: /^Draft/ }));
+    expect(rows()).toHaveLength(2);
+    expect(screen.queryByRole('navigation', { name: 'Statement pages' })).not.toBeInTheDocument();
   });
 });
 
