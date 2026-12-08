@@ -8,7 +8,7 @@ import { dayLabel } from '../../lib/dashboard-format';
 import { shortDate } from '../../lib/months';
 import { sheenStyles } from '../../lib/styles';
 import { timelineDays, timelineRow, TIMELINE_DAYS } from '../../lib/timeline';
-import { PropertyDot } from '../ui/property-dot';
+import { PropertyPhoto } from '../ui/property-photo';
 import { CleanMark } from './clean-mark';
 
 /** A bar's height, the gap between lanes, and the room under them for clean markers. */
@@ -62,7 +62,8 @@ function KeySwatch({ style, className }: { style: CSSProperties; className: stri
 }
 
 /**
- * Dashboard: the next seven days at a glance. One row per property (its colour, as a glossy dot, beside its name), a column per day
+ * Dashboard: the next seven days at a glance. One row per property (its picture in a circle ringed in its colour, beside
+ * its name: the cover photo, or the stand-in scene from its property card), a column per day
  * (today circled in the header), each stay as a bar from midday on check-in to midday on check-out. Guest stays are in the
  * property's colour, owner stays striped lavender; a gold marker shows each clean a check-out needs. Narrow, each
  * property's name sits above its row.
@@ -78,11 +79,13 @@ export function WeekTimeline({
   stays: CalendarStay[];
   /** The properties shown, one row each. */
   properties: { id: string; name: string }[];
-  /** Every property, so each keeps its colour whatever the scope. */
-  allProperties: { id: string; name: string }[];
+  /** Every property, so each keeps its colour and its stand-in scene whatever the scope. Cover photos come from here. */
+  allProperties: { id: string; name: string; coverPhoto?: { thumbUrl: string } | null }[];
 }) {
   const days = timelineDays(start);
   const colors = propertyColors(allProperties);
+  // The scene is the property's place in the full list, as on its property card.
+  const photos = new Map(allProperties.map((p, i) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: i }]));
   const rows = [...properties]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((p) => ({
@@ -97,7 +100,7 @@ export function WeekTimeline({
   return (
     <div className="@container/timeline flex flex-col gap-3">
       {/* Day headers, over the day columns */}
-      <div className="grid grid-cols-7 @xl/timeline:grid-cols-[11rem_repeat(7,minmax(0,1fr))]">
+      <div className="grid grid-cols-7 @xl/timeline:grid-cols-[13rem_repeat(7,minmax(0,1fr))]">
         <span className="hidden @xl/timeline:block" />
         {days.map((d, i) => (
           <span key={d} className="flex flex-col items-center gap-0.5 text-center">
@@ -124,10 +127,16 @@ export function WeekTimeline({
           return (
             <div
               key={property.id}
-              className="grid grid-cols-7 items-center gap-y-1.5 py-2.5 @xl/timeline:grid-cols-[11rem_repeat(7,minmax(0,1fr))]"
+              className="grid grid-cols-7 items-center gap-y-1.5 py-2.5 @xl/timeline:grid-cols-[13rem_repeat(7,minmax(0,1fr))]"
             >
-              <p className="col-span-7 flex min-w-0 items-center gap-2 pr-3 @xl/timeline:col-span-1">
-                <PropertyDot color={color} />
+              <p className="col-span-7 flex min-w-0 items-center gap-2.5 pr-3 @xl/timeline:col-span-1">
+                {/* Its ring sits outside the photo: nudged in so it isn't clipped at the card's edge. */}
+                <PropertyPhoto
+                  url={photos.get(property.id)?.url}
+                  scene={photos.get(property.id)?.scene ?? 0}
+                  color={color}
+                  className="ml-[3px]"
+                />
                 <span className="truncate text-sm font-semibold text-ink">{property.name}</span>
               </p>
               <div className="relative col-span-7" style={{ height }}>
