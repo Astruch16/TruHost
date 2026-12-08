@@ -40,9 +40,10 @@ const SAMPLE_PHOTO = `data:image/svg+xml,${encodeURIComponent(SAMPLE_PHOTO_SVG)}
 const samplePhoto = { id: 'photo-1', url: SAMPLE_PHOTO, thumbUrl: SAMPLE_PHOTO, expiresAt: '2026-11-20T20:05:00Z' };
 
 const FIXTURE_PROPERTIES = [
-  { id: 'p1', name: 'Fixture Suite', city: 'Chilliwack', province: 'BC' },
-  { id: 'p2', name: 'Fixture Cabin', city: 'Cultus Lake', province: 'BC' },
-  { id: 'p3', name: 'Fixture Retreat', city: 'Harrison Hot Springs', province: 'BC' },
+  // The first has a cover photo; the others show their stand-in scenes.
+  { id: 'p1', name: 'Fixture Suite', city: 'Chilliwack', province: 'BC', coverPhoto: samplePhoto },
+  { id: 'p2', name: 'Fixture Cabin', city: 'Cultus Lake', province: 'BC', coverPhoto: null },
+  { id: 'p3', name: 'Fixture Retreat', city: 'Harrison Hot Springs', province: 'BC', coverPhoto: null },
 ];
 
 const stay = (
