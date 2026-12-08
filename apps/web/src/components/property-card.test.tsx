@@ -38,6 +38,41 @@ async function renderCard(wide: boolean, GET = vi.fn(() => new Promise(() => und
 }
 
 describe('property card', () => {
+  it('has Edit and Delete buttons beside the link when asked for', async () => {
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    const router = createRouter({
+      routeTree: createRootRoute({
+        component: () => (
+          <PropertyCard
+            property={PROPERTY}
+            index={0}
+            revenueLabel="Gross, Oct"
+            figures={FIGURES}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ),
+      }),
+      history: createMemoryHistory({ initialEntries: ['/admin'] }),
+    });
+    render(
+      <ApiContext.Provider value={{ GET: vi.fn(() => new Promise(() => undefined)) } as unknown as ApiClient}>
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </ApiContext.Provider>,
+    );
+    const link = await screen.findByRole('link', { name: /Petersburg Retreat/ });
+    const remove = screen.getByRole('button', { name: 'Delete Petersburg Retreat' });
+    // Not inside the link: pressing one doesn't open the property.
+    expect(link).not.toContainElement(remove);
+    fireEvent.click(remove);
+    expect(onDelete).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Petersburg Retreat' }));
+    expect(onEdit).toHaveBeenCalledOnce();
+  });
+
   it('shows occupancy and gross', async () => {
     await renderCard(false);
     expect(screen.getByText('39%')).toBeInTheDocument();

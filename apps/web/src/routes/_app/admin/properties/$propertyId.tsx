@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { Archive, Pencil, Plus, Trash2, UserMinus } from 'lucide-react';
 import { CoverPhotoCard } from '../../../../components/cover-photo-card';
+import { ArchivePropertyDialog } from '../../../../components/archive-property-dialog';
 import { DeletePropertyDialog } from '../../../../components/delete-property-dialog';
 import { PropertyDetailsCard } from '../../../../components/property-details-card';
 import { PropertyDialog } from '../../../../components/property-dialog';
@@ -33,7 +34,6 @@ export const Route = createFileRoute('/_app/admin/properties/$propertyId')({
 function AdminProperty() {
   const { propertyId } = Route.useParams();
   const api = useApi();
-  const qc = useQueryClient();
   const [confirmArchive, setConfirmArchive] = useState(false);
   const property = useProperty(propertyId);
   // Its place in the property list picks the illustrated scene shown without a photo, the same one as on its cards.
@@ -43,13 +43,6 @@ function AdminProperty() {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const archive = useMutation({
-    mutationFn: () => unwrap(api.POST('/v1/properties/{id}/archive', { params: { path: { id: propertyId } } })),
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['properties'] });
-      setConfirmArchive(false);
-    },
-  });
 
   if (property.error) return <ErrorAlert error={property.error} />;
   if (!property.data) return <LoadingBlock />;
@@ -78,17 +71,7 @@ function AdminProperty() {
           </>
         }
       />
-      <ConfirmDialog
-        open={confirmArchive}
-        onOpenChange={setConfirmArchive}
-        title={`Archive ${p.name}?`}
-        description="It will be hidden from lists. Owners keep access to its history."
-        confirmLabel="Archive property"
-        destructive
-        pending={archive.isPending}
-        error={archive.error}
-        onConfirm={() => archive.mutate()}
-      />
+      <ArchivePropertyDialog property={p} open={confirmArchive} onOpenChange={setConfirmArchive} />
       <PropertyDialog property={p} open={editing} onOpenChange={setEditing} />
       <DeletePropertyDialog
         property={p}
