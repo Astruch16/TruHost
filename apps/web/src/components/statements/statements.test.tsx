@@ -56,9 +56,24 @@ describe('Statements page', () => {
       { GET: vi.fn(() => ok(SEPTEMBER)), POST: post } as unknown as Partial<ApiClient>,
       <StatementsPage month="2026-09" onMonthChange={() => undefined} />,
     );
-    const list = await screen.findByRole('list', { name: 'Statements for September 2026' });
-    const rows = [...list.children] as HTMLElement[];
+    const table = await screen.findByRole('table', { name: 'Statements for September 2026' });
+    // A labelled column each (the last, for the action, is named for screen readers only).
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Property', 'Status', 'To do', 'Progress', 'Nights', 'Gross', 'Net to owner', 'Action']);
+    const rows = within(table).getAllByRole('row').slice(1);
     const text = rows.map((r) => r.textContent);
+    // Each row starts with the 3D statement icon.
+    for (const row of rows) {
+      expect(row.querySelector('[data-toy-icon="notices/monthly-statement"]')).not.toBeNull();
+    }
+    const cells = within(rows[0]!).getAllByRole('cell');
+    expect(cells[1]!.textContent).toBe('Finalized');
+    expect(cells[2]!.textContent).toBe('Ready to release');
+    expect(cells[5]!.textContent).toBe('$3,980.00');
+    expect(cells[6]!.textContent).toContain('$2,762.15');
     expect(text[0]).toContain('Cedar Cabin');
     expect(text[0]).toContain('Finalized');
     expect(text[0]).toContain('$2,762.15');

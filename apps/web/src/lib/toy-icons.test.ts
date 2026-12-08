@@ -25,6 +25,7 @@ describe('toy icons', () => {
       'details/cleaner-pay',
       'checklist/supply-alert-low',
       'checklist/supply-alert-out',
+      'notices/monthly-statement',
     ];
     const named = [...Object.values(ROOM_TOY_ICON), ...Object.values(CATEGORY_TOY_ICON), ...details];
     for (const name of named) {
@@ -32,8 +33,8 @@ describe('toy icons', () => {
       expect(src).toBeTruthy();
       expect(srcSet).not.toContain('undefined');
     }
-    // 43 icons (10 empty states, 13 rooms, 9 categories, 8 property details, 2 supply alerts, 1 status), three sizes
-    // each.
-    expect(TOY_ICON_FILES).toHaveLength(43 * 3);
+    // 44 icons (10 empty states, 13 rooms, 9 categories, 8 property details, 2 supply alerts, 1 status, 1 statement),
+    // three sizes each.
+    expect(TOY_ICON_FILES).toHaveLength(44 * 3);
   });
 });
