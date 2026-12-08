@@ -886,8 +886,8 @@ model DamageReport {
   acknowledgedAt     DateTime?      @db.Timestamptz
   claimFiledAt       DateTime?      @db.Timestamptz
   resolvedAt         DateTime?      @db.Timestamptz
-  /// Set when an unsent report is deleted in the app: it leaves every list, and the row and its photos stay. Only a
-  /// DRAFT can be discarded (CHECK), and it stays discarded (guard).
+  /// Set when a report is deleted in the app: it leaves every list, and the row and its photos stay. Only an unsent
+  /// (DRAFT) or a RESOLVED report can be discarded (CHECK), and it stays discarded (guard).
   discardedAt        DateTime?      @db.Timestamptz
   /// The clean it was found on, when reported from a clean's checklist: at the same property (composite FK), fixed.
   cleanId            String?        @db.Uuid

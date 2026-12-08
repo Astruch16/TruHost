@@ -107,7 +107,7 @@ export class DamageService {
    */
   async listForOwner(actor: Actor, propertyIds: string[]) {
     const rows = await this.prisma.damageReport.findMany({
-      where: { propertyId: { in: propertyIds }, status: { not: 'DRAFT' } },
+      where: { propertyId: { in: propertyIds }, status: { not: 'DRAFT' }, discardedAt: null },
       orderBy: [{ discoveredOn: 'desc' }, { createdAt: 'desc' }],
       include: LIST,
     });
@@ -117,7 +117,7 @@ export class DamageService {
   /** One sent report at a property the caller owns, as an owner sees it (with photos); anything else is 404. */
   async getForOwner(actor: Actor, id: string) {
     const row = await this.prisma.damageReport.findUnique({ where: { id }, include: DETAIL });
-    if (!row || row.status === 'DRAFT' || !this.access.can(actor, 'owner:portal', row.propertyId)) {
+    if (!row || row.status === 'DRAFT' || row.discardedAt || !this.access.can(actor, 'owner:portal', row.propertyId)) {
       throw notFound('Damage report');
     }
     return this.toDetail(actor, row, true);
@@ -297,27 +297,31 @@ export class DamageService {
   }
 
   /**
-   * Deletes an unsent report (its reporter or an admin): it leaves every list. The row and any photos already on it
-   * stay in the database, marked discarded, since reports and photos are never removed. A sent report can't be
-   * deleted (409). Audited.
+   * Deletes a report: it leaves every list, for everyone. Two kinds can be deleted: an unsent one (by its reporter or
+   * an admin) and a resolved one (by an admin). A report that is sent but not resolved yet is kept (409). The row and
+   * its photos stay in the database, marked discarded, since reports and photos are never removed. Audited.
    */
   async discard(actor: Actor, id: string): Promise<void> {
     const report = await this.findActionable(actor, id);
+    const manage = this.access.can(actor, 'damage:manage', report.propertyId);
     await this.prisma.$transaction(async (tx) => {
-      // Conditional: a report sent meanwhile is left alone.
+      // Conditional on the status: a draft sent meanwhile is left alone.
       const { count } = await tx.damageReport.updateMany({
-        where: { id, status: 'DRAFT', discardedAt: null },
+        where: { id, status: { in: manage ? ['DRAFT', 'RESOLVED'] : ['DRAFT'] }, discardedAt: null },
         data: { discardedAt: new Date() },
       });
       if (count === 0) {
-        throw conflict('DAMAGE_REPORT_SENT', 'This report has been sent, so it is kept. An admin can resolve it.');
+        throw manage
+          ? conflict('DAMAGE_REPORT_NOT_RESOLVED', 'This report is still open. It can be deleted once it is resolved.')
+          : conflict('DAMAGE_REPORT_SENT', 'This report has been sent, so it is kept.');
       }
+      const after = await tx.damageReport.findUniqueOrThrow({ where: { id }, select: { status: true } });
       await this.audit.record(tx, actor, {
         action: 'damage.discard',
         entityType: 'DamageReport',
         entityId: id,
         propertyId: report.propertyId,
-        before: { status: 'DRAFT', title: report.title },
+        before: { status: after.status, title: report.title },
         after: { discarded: true },
       });
     });
@@ -353,7 +357,7 @@ export class DamageService {
   }
 
   private visible(actor: Actor, r: Visible): boolean {
-    // A deleted draft is gone for everyone: it can't be opened, changed, sent or given photos.
+    // A deleted report is gone for everyone: it can't be opened, changed, sent or given photos.
     if (r.discardedAt) return false;
     if (this.access.can(actor, 'damage:manage', r.propertyId)) return true;
     if (!this.access.can(actor, 'damage:read', r.propertyId)) return false;
@@ -490,7 +494,8 @@ export class DamageService {
         edit: act && r.status === 'DRAFT',
         addPhotos: act && r.status !== 'RESOLVED',
         submit: act && r.status === 'DRAFT',
-        delete: act && r.status === 'DRAFT',
+        // An unsent report by whoever may act on it; a resolved one by an admin.
+        delete: act && (r.status === 'DRAFT' || (manage && r.status === 'RESOLVED')),
         manage,
       },
     };

@@ -36,7 +36,8 @@ const when = (iso: string) =>
  * (each opens full size), what's damaged and the description, the facts, the claim window, and where it stands. Every
  * part has a bold Title Case heading. It is laid out to fit a laptop screen without scrolling: small photo tiles with
  * "Add photos" as the last tile, the facts three across, and the admin's next step without hint lines. What the
- * caller can do comes from the API (`can`): add photos, send a draft, or (admins) move it on.
+ * caller can do comes from the API (`can`): add photos, send or delete a draft, or (admins) move it on and delete it
+ * once it is resolved.
  */
 export function DamageReportDialog({
   reportId,
@@ -172,8 +173,9 @@ function ReportBody({
         <p className="rounded-inner bg-sky-tint/50 px-4 py-2.5 text-sm text-sky-deep">{r.resolutionNote}</p>
       )}
 
-      {(r.can.submit || r.can.delete) && <SendDraft report={r} onDeleted={onDeleted} />}
+      {r.status === 'DRAFT' && (r.can.submit || r.can.delete) && <SendDraft report={r} onDeleted={onDeleted} />}
       {r.can.manage && r.status !== 'DRAFT' && r.status !== 'RESOLVED' && <NextStep report={r} />}
+      {r.status === 'RESOLVED' && r.can.delete && <DeleteResolved report={r} onDeleted={onDeleted} />}
     </div>
   );
 }
@@ -287,17 +289,7 @@ function SendDraft({ report, onDeleted }: { report: DamageReportDetail; onDelete
   const api = useApi();
   const qc = useQueryClient();
   const [confirming, setConfirming] = useState(false);
-  const remove = useMutation({
-    mutationFn: () => unwrap(api.DELETE('/v1/damage-reports/{id}', { params: { path: { id: report.id } } })),
-    onSuccess: () => {
-      // Closed first, so the lists refresh without this report being asked for again.
-      onDeleted();
-      return Promise.all([
-        qc.invalidateQueries({ queryKey: ['damage'] }),
-        qc.invalidateQueries({ queryKey: ['cleans'] }),
-      ]);
-    },
-  });
+  const remove = useDeleteReport(report.id, onDeleted);
   const send = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/damage-reports/{id}/submit', { params: { path: { id: report.id } } })),
     onSuccess: () =>
@@ -337,6 +329,62 @@ function SendDraft({ report, onDeleted }: { report: DamageReportDetail; onDelete
               <Trash2 aria-hidden className="size-4" /> Delete draft
             </Button>
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Deleting a report (an unsent one, or a resolved one for admins): it leaves every list, here and in the portals. */
+function useDeleteReport(id: string, onDeleted: () => void) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.DELETE('/v1/damage-reports/{id}', { params: { path: { id } } })),
+    onSuccess: () => {
+      // Closed first, so the lists refresh without this report being asked for again.
+      onDeleted();
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ['damage'] }),
+        qc.invalidateQueries({ queryKey: ['cleans'] }),
+        qc.invalidateQueries({ queryKey: ['owner', 'damage'] }),
+      ]);
+    },
+  });
+}
+
+/**
+ * Admins: a resolved report can be deleted. It then leaves every list, for the owner and the cleaner too, so it asks
+ * first. A report that is still open has no Delete: it has to be resolved first.
+ */
+function DeleteResolved({ report, onDeleted }: { report: DamageReportDetail; onDeleted: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const remove = useDeleteReport(report.id, onDeleted);
+  return (
+    <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
+      <ErrorAlert error={remove.error} />
+      {confirming ? (
+        <div role="group" aria-label="Delete this report?" className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-ink">Delete this report?</p>
+          <p className="text-sm text-muted">
+            It leaves every list, for the owner and the cleaner too, and can’t be brought back. Its record and photos
+            stay on file.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="danger-solid" onClick={() => remove.mutate()} loading={remove.isPending}>
+              Delete report
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(false)} disabled={remove.isPending}>
+              Keep report
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted">Resolved: nothing more to do on this report.</p>
+          <Button variant="danger" size="sm" onClick={() => setConfirming(true)}>
+            <Trash2 aria-hidden className="size-4" /> Delete report
+          </Button>
         </div>
       )}
     </div>

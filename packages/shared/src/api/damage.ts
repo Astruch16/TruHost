@@ -78,7 +78,7 @@ export const damageReport = z.object({
     edit: z.boolean(),
     addPhotos: z.boolean(),
     submit: z.boolean(),
-    /** An unsent report can be deleted by its reporter or an admin. */
+    /** An unsent report can be deleted by its reporter or an admin; a resolved one by an admin. */
     delete: z.boolean(),
     manage: z.boolean(),
   }),
