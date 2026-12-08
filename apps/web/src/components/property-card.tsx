@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Pencil } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { cx } from '../lib/cx';
 import { usePrefetchProperty } from '../lib/property-query';
 import { TINTS } from '../lib/dashboard-format';
@@ -13,10 +13,14 @@ import { Skeleton } from './ui/skeleton';
 
 /** The cover photo, or the drawn scene in its place; both zoom in a touch when the card is hovered. */
 const COVER = 'size-full transition-transform duration-300 group-hover:scale-[1.02]';
+/** A small white button on the photo (Edit, Delete). */
+const ACTION =
+  'inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-sm transition-colors hover:bg-white';
 
 /**
  * Property card with its cover photo (or a drawn cabin in the hills without one), status and the month's figures.
- * Used on the dashboard and the admin properties page (which adds `footer`: more about each property). `wide` is for a card that has a row to itself (the dashboard with one
+ * Used on the dashboard and the admin properties page (which adds `footer`, more about each property, and the Edit
+ * and Delete buttons). `wide` is for a card that has a row to itself (the dashboard with one
  * property): once it's wide enough, the photo sits beside the details, with occupancy as a bar and nights booked too.
  */
 export function PropertyCard({
@@ -25,6 +29,7 @@ export function PropertyCard({
   revenueLabel,
   figures,
   onEdit,
+  onDelete,
   wide = false,
   details,
   footer,
@@ -45,6 +50,8 @@ export function PropertyCard({
   figures: { occupancyBps: number | null; grossCents: number; nightsBooked?: number } | 'loading' | null;
   /** Shows an Edit button on the photo (the properties page). */
   onEdit?: () => void;
+  /** Shows a Delete button beside it. */
+  onDelete?: () => void;
   wide?: boolean;
   /** The property's details, shown between its name and the figures on a wide card with the room. */
   details?: ReactNode;
@@ -147,19 +154,29 @@ export function PropertyCard({
     </Link>
   );
   // A wide card lays out against its own width, so the container is a wrapper (an element can't query itself).
-  if (!onEdit) return wide ? <div className="@container/card h-full">{card}</div> : card;
-  // The button sits beside the link (not inside it) so each is its own control.
+  if (!onEdit && !onDelete) return wide ? <div className="@container/card h-full">{card}</div> : card;
+  // The buttons sit beside the link (not inside it) so each is its own control. With a pointer they show when the
+  // card is hovered or one of them has keyboard focus; on a touch screen they are always there.
   return (
     <div className="group/card relative h-full">
       {card}
-      <button
-        type="button"
-        onClick={onEdit}
-        aria-label={`Edit ${property.name}`}
-        className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-sm transition-[opacity,background-color] hover:bg-white focus-visible:opacity-100 sm:opacity-0 sm:group-hover/card:opacity-100 sm:focus-visible:opacity-100"
-      >
-        <Pencil aria-hidden className="size-3.5" /> Edit
-      </button>
+      <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 transition-opacity sm:opacity-0 sm:group-hover/card:opacity-100 sm:has-[:focus-visible]:opacity-100">
+        {onEdit && (
+          <button type="button" onClick={onEdit} aria-label={`Edit ${property.name}`} className={ACTION}>
+            <Pencil aria-hidden className="size-3.5" /> Edit
+          </button>
+        )}
+        {onDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${property.name}`}
+            className={cx(ACTION, 'hover:text-danger-deep')}
+          >
+            <Trash2 aria-hidden className="size-3.5" /> Delete
+          </button>
+        )}
+      </div>
     </div>
   );
 }

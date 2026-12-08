@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -77,9 +77,17 @@ const stay = (id: string, propertyId: string, from: number, to: number): Booking
 // Cedar Cabin has a guest until the day after tomorrow; Seaside Loft's next guest arrives in four days.
 const BOOKINGS = [stay('b1', 'p1', -1, 2), stay('b2', 'p2', 4, 6)];
 
+const NO_RECORDS = { allowed: true, bookings: 0, expenses: 0, receipts: 0, damageReports: 0, statements: 0 };
+
 function renderPage() {
-  const GET = vi.fn((path: string) => {
-    if (path === '/v1/properties') return ok({ items: PROPERTIES });
+  let properties = PROPERTIES;
+  const GET = vi.fn((path: string, init?: { params?: { path?: { id?: string } } }) => {
+    // A fresh list each time, as the API gives.
+    if (path === '/v1/properties') return ok({ items: [...properties] });
+    if (path === '/v1/properties/{id}/deletion') {
+      // Cedar Cabin has a booking; the others have no records.
+      return ok(init?.params?.path?.id === 'p1' ? { ...NO_RECORDS, allowed: false, bookings: 1 } : NO_RECORDS);
+    }
     if (path === '/v1/bookings') return ok({ items: BOOKINGS });
     if (path === '/v1/plans') {
       return ok({ items: [{ id: 'plan-1', name: 'TruPlan', properties: [{ id: 'p1', name: 'Cedar Cabin' }] }] });
@@ -95,18 +103,28 @@ function renderPage() {
     }
     return ok({ items: [] });
   });
+  const DELETE = vi.fn((_path: string, init: { params: { path: { id: string } } }) => {
+    properties = properties.filter((p) => p.id !== init.params.path.id);
+    return ok(undefined);
+  });
+  const POST = vi.fn((_path: string, init: { params: { path: { id: string } } }) => {
+    properties = properties.map((p) =>
+      p.id === init.params.path.id ? { ...p, archivedAt: '2026-12-08T20:00:00Z' } : p,
+    );
+    return ok(properties.find((p) => p.id === init.params.path.id));
+  });
   const root = createRootRoute();
   const page = createRoute({ getParentRoute: () => root, path: '/', component: AdminPropertiesPage });
   const router = createRouter({ routeTree: root.addChildren([page]), history: createMemoryHistory() });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <ApiContext.Provider value={{ GET } as unknown as ApiClient}>
+    <ApiContext.Provider value={{ GET, POST, DELETE } as unknown as ApiClient}>
       <QueryClientProvider client={client}>
         <RouterProvider router={router} />
       </QueryClientProvider>
     </ApiContext.Provider>,
   );
-  return { GET };
+  return { GET, POST, DELETE };
 }
 
 const names = () =>
@@ -180,5 +198,45 @@ describe('the admin Properties page', () => {
     expect(screen.getByText('No properties match “nowhere”.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(names()).toEqual(['Cedar Cabin', 'Seaside Loft']);
+  });
+
+  it('deletes a property with no records from its card, once its name is typed', async () => {
+    const { DELETE } = renderPage();
+    await screen.findByText(/^Guest staying until/);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Delete Seaside Loft' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Seaside Loft?' });
+    const confirm = within(dialog).getByRole('button', { name: 'Delete property' });
+    await user.type(await within(dialog).findByRole('textbox'), 'Seaside');
+    expect(confirm).toBeDisabled();
+    await user.type(within(dialog).getByRole('textbox'), ' Loft');
+    await user.click(confirm);
+
+    expect(DELETE).toHaveBeenCalledWith('/v1/properties/{id}', { params: { path: { id: 'p2' } } });
+    await waitFor(() => expect(names()).toEqual(['Cedar Cabin']));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(within(screen.getByRole('group', { name: 'Show' })).getAllByRole('button')[0]).toHaveTextContent('Active 1');
+  });
+
+  it('offers Archive instead for a property with records, and archives it from there', async () => {
+    const { POST, DELETE } = renderPage();
+    await screen.findByText(/^Guest staying until/);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Delete Cedar Cabin' }));
+    const blocked = await screen.findByRole('dialog', { name: 'Cedar Cabin Can’t Be Deleted' });
+    expect(within(blocked).getByText(/It has 1 booking\./)).toBeInTheDocument();
+    expect(within(blocked).queryByRole('button', { name: 'Delete property' })).not.toBeInTheDocument();
+    await user.click(within(blocked).getByRole('button', { name: 'Archive instead' }));
+
+    const archive = await screen.findByRole('dialog', { name: 'Archive Cedar Cabin?' });
+    await user.click(within(archive).getByRole('button', { name: 'Archive property' }));
+    expect(POST).toHaveBeenCalledWith('/v1/properties/{id}/archive', { params: { path: { id: 'p1' } } });
+    expect(DELETE).not.toHaveBeenCalled();
+    await waitFor(() => expect(names()).toEqual(['Seaside Loft']));
+    expect(within(screen.getByRole('group', { name: 'Show' })).getAllByRole('button')[3]).toHaveTextContent(
+      'Archived 2',
+    );
   });
 });

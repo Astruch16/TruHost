@@ -18,7 +18,9 @@ import {
 } from '../../lib/properties-overview';
 import { layoutSummary } from '../../lib/property-values';
 import { queries } from '../../lib/queries';
+import { ArchivePropertyDialog } from '../archive-property-dialog';
 import { KpiCard, KpiOf } from '../dashboard/kpi-card';
+import { DeletePropertyDialog } from '../delete-property-dialog';
 import { PropertyCard } from '../property-card';
 import { PropertyDialog } from '../property-dialog';
 import { ErrorAlert, LoadError } from '../ui/alert';
@@ -49,6 +51,9 @@ export function AdminPropertiesPage() {
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Property | null>(null);
+  // The property each dialog is about stays after it closes, so the dialog can fade out with its name still in it.
+  const [deleting, setDeleting] = useState<{ property: Property; open: boolean } | null>(null);
+  const [archiving, setArchiving] = useState<{ property: Property; open: boolean } | null>(null);
   // Archived ones too, so the filter can count and show them.
   const list = useQuery(queries.properties(api, true));
   // This month's figures per property come from the reporting module, via the dashboard (archived properties
@@ -126,6 +131,26 @@ export function AdminPropertiesPage() {
         onCreated={(p) => void navigate({ to: '/admin/properties/$propertyId', params: { propertyId: p.id } })}
       />
       <PropertyDialog property={editing} open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} />
+      {deleting && (
+        // The same dialog as on the property's own page: it checks with the API first, and a property with financial
+        // records or damage evidence is offered Archive instead. Keyed, so each property starts with an empty box.
+        <DeletePropertyDialog
+          key={deleting.property.id}
+          property={deleting.property}
+          open={deleting.open}
+          onOpenChange={(open) => setDeleting({ property: deleting.property, open })}
+          onArchive={() => setArchiving({ property: deleting.property, open: true })}
+          onDeleted={() => setDeleting({ property: deleting.property, open: false })}
+        />
+      )}
+      {archiving && (
+        <ArchivePropertyDialog
+          key={archiving.property.id}
+          property={archiving.property}
+          open={archiving.open}
+          onOpenChange={(open) => setArchiving({ property: archiving.property, open })}
+        />
+      )}
       {list.error ? (
         <ErrorAlert error={list.error} />
       ) : !list.data ? (
@@ -259,6 +284,7 @@ export function AdminPropertiesPage() {
                       index={order.get(p.id) ?? 0}
                       revenueLabel={`Gross, ${monthLabel(month).split(' ')[0]!.slice(0, 3)}`}
                       onEdit={() => setEditing(p)}
+                      onDelete={() => setDeleting({ property: p, open: true })}
                       footer={
                         <PropertyCardFacts
                           layout={layoutSummary(p)}

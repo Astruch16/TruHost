@@ -10,6 +10,8 @@ import { addDays, todayIso } from '../../lib/dates';
 /**
  * Dev only: the admin Properties page on a fake API (no sign-in), for review screenshots. Stays are placed around
  * today, so one property is booked tonight and the week ahead has arrivals. `?archived=1` adds an archived property.
+ * Deleting works as on the real API: Fixture Loft has no records and can be deleted; the others have bookings and
+ * are offered Archive instead.
  */
 export const Route = createFileRoute('/dev/admin-properties')({
   beforeLoad: () => {
@@ -116,12 +118,7 @@ const stay = (id: string, propertyId: string, from: number, to: number, kind: Bo
   complete: false,
   cancelledAt: null,
 });
-const BOOKINGS: Booking[] = [
-  stay('b1', 'p1', -2, 3),
-  stay('b2', 'p1', 5, 9),
-  stay('b3', 'p2', 2, 6),
-  stay('b4', 'p3', 20, 24, 'OWNER_STAY'),
-];
+const BOOKINGS: Booking[] = [stay('b1', 'p1', -2, 3), stay('b2', 'p1', 5, 9), stay('b3', 'p2', 2, 6)];
 
 const PLANS: Plan[] = [
   {
@@ -144,16 +141,42 @@ const FIGURES = [
   { id: 'p3', hasPlan: false, feeRateBps: null, occupancyBps: 1290, nightsBooked: 4, grossCents: 0 },
 ];
 
+type Init = { params?: { path?: { id?: string } } };
+
 function fakeApi(archived: boolean): ApiClient {
   const respond = (data: unknown, status = 200) =>
     Promise.resolve({ data, error: undefined, response: new Response(null, { status }) });
+  let properties = archived ? [...PROPERTIES, ARCHIVED] : PROPERTIES;
   return {
-    GET: (path: string) => {
-      if (path === '/v1/properties') return respond({ items: archived ? [...PROPERTIES, ARCHIVED] : PROPERTIES });
+    GET: (path: string, init?: Init) => {
+      // A fresh list each time, so a change shows.
+      if (path === '/v1/properties') return respond({ items: [...properties] });
+      if (path === '/v1/properties/{id}/deletion') {
+        const bookings = BOOKINGS.filter((b) => b.propertyId === init?.params?.path?.id).length;
+        return respond({
+          allowed: bookings === 0,
+          bookings,
+          expenses: 0,
+          receipts: 0,
+          damageReports: 0,
+          statements: 0,
+        });
+      }
       if (path === '/v1/dashboard') return respond({ today: TODAY, properties: FIGURES });
       if (path === '/v1/bookings') return respond({ items: BOOKINGS });
       if (path === '/v1/plans') return respond({ items: PLANS, nextCursor: null });
       return respond({ items: [] });
+    },
+    POST: (path: string, init?: Init) => {
+      const id = init?.params?.path?.id;
+      if (path === '/v1/properties/{id}/archive') {
+        properties = properties.map((p) => (p.id === id ? { ...p, archivedAt: new Date().toISOString() } : p));
+      }
+      return respond(properties.find((p) => p.id === id));
+    },
+    DELETE: (_path: string, init?: Init) => {
+      properties = properties.filter((p) => p.id !== init?.params?.path?.id);
+      return respond(undefined, 204);
     },
   } as unknown as ApiClient;
 }
