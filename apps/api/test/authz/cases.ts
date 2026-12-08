@@ -551,6 +551,12 @@ export const CASES: AuthzCase[] = [
   },
   { route: 'POST /v1/plans/:id/archive', path: (w) => `/v1/plans/${w.planId}/archive`, allow: ADMIN, mutates: true },
   {
+    route: 'POST /v1/plans/:id/unarchive',
+    path: (w) => `/v1/plans/${w.planId}/unarchive`,
+    allow: ADMIN,
+    mutates: true,
+  },
+  {
     route: 'GET /v1/properties/:id/plan',
     label: 'A',
     path: (w) => `/v1/properties/${w.propertyA.id}/plan`,

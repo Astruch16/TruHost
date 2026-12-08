@@ -12,7 +12,7 @@ import {
 import type { ApiClient } from '@truhost/api-client';
 import { OWN_PROPERTY_PLAN_ID, type Plan } from '@truhost/shared';
 import { ApiContext } from '../../lib/api-context';
-import { bpsToPercentInput, groupPlans } from '../../lib/plans';
+import { bpsToPercentInput, sortPlans } from '../../lib/plans';
 import { PlansPage } from './plans-page';
 
 const ok = (data: unknown, status = 200) => Promise.resolve({ data, response: new Response(null, { status }) });
@@ -41,7 +41,7 @@ const lite = plan({
 });
 const old = plan({ id: 'plan-3', name: 'Launch offer', properties: [], archivedAt: '2026-09-01T17:00:00Z' });
 
-function renderPage(plans: Plan[], api: Partial<Record<'POST' | 'PATCH', unknown>> = {}) {
+function renderPage(plans: Plan[], api: Partial<Record<'GET' | 'POST' | 'PATCH', unknown>> = {}) {
   const GET = vi.fn((path: string) =>
     ok({ items: path === '/v1/plans' ? plans : [{ id: 'p1', name: 'Cedar Cabin', coverPhoto: null }] }),
   );
@@ -64,10 +64,13 @@ describe('plan helpers', () => {
     expect([2200, 1250, 0, 1255, 10000].map(bpsToPercentInput)).toEqual(['22', '12.5', '0', '12.55', '100']);
   });
 
-  it('puts the most-used plan first and sets archived plans apart', () => {
-    const { active, archived } = groupPlans([old, lite, own, plan()]);
-    expect(active.map((p) => p.name)).toEqual(['TruPlan', 'Lite', 'Own property']);
-    expect(archived.map((p) => p.name)).toEqual(['Launch offer']);
+  it('puts the most-used plan first, then by name, wherever its switch is', () => {
+    expect(sortPlans([old, lite, own, plan()]).map((p) => p.name)).toEqual([
+      'TruPlan',
+      'Launch offer',
+      'Lite',
+      'Own property',
+    ]);
   });
 });
 
@@ -76,7 +79,7 @@ describe('the plans page', () => {
     renderPage([own, plan(), lite, old]);
     const list = await screen.findByRole('list', { name: 'Plans' });
     const cards = within(list).getAllByRole('heading', { level: 2 });
-    expect(cards.map((h) => h.textContent)).toEqual(['TruPlan', 'Lite', 'Own property']);
+    expect(cards.map((h) => h.textContent)).toEqual(['TruPlan', 'Launch offer', 'Lite', 'Own property']);
 
     const truPlan = within(list).getByRole('listitem', { name: 'TruPlan' });
     expect(within(truPlan).getByText('22%')).toBeInTheDocument();
@@ -90,24 +93,19 @@ describe('the plans page', () => {
     expect(within(unused).getByText('No properties on this plan.')).toBeInTheDocument();
   });
 
-  it('never offers to archive the built-in plan, and shows archived plans without actions', async () => {
+  it('gives every plan but the built-in one a switch, on or off', async () => {
     renderPage([own, plan(), old]);
     const list = await screen.findByRole('list', { name: 'Plans' });
     const builtIn = within(list).getByRole('listitem', { name: 'Own property' });
     expect(within(builtIn).getByText('Built in')).toBeInTheDocument();
     expect(within(builtIn).getByRole('button', { name: 'Edit Own property' })).toBeInTheDocument();
-    expect(within(builtIn).queryByRole('button', { name: /Archive/ })).not.toBeInTheDocument();
+    expect(within(builtIn).queryByRole('switch')).not.toBeInTheDocument();
 
-    const archived = screen.getByRole('region', { name: 'Archived' });
-    const card = within(archived).getByRole('listitem', { name: 'Launch offer' });
-    expect(within(card).getByText('Archived Sep 1, 2026')).toBeInTheDocument();
-    expect(within(card).queryByRole('button')).not.toBeInTheDocument();
-  });
-
-  it('has no Archived group when nothing is archived', async () => {
-    renderPage([plan()]);
-    await screen.findByRole('list', { name: 'Plans' });
-    expect(screen.queryByRole('region', { name: 'Archived' })).not.toBeInTheDocument();
+    expect(within(list).getByRole('switch', { name: 'TruPlan available' })).toBeChecked();
+    const off = within(list).getByRole('listitem', { name: 'Launch offer' });
+    expect(within(off).getByRole('switch', { name: 'Launch offer available' })).not.toBeChecked();
+    expect(within(off).getByText('Off since Sep 1, 2026: can’t be chosen for a property.')).toBeInTheDocument();
+    expect(within(off).getByRole('button', { name: 'Edit Launch offer' })).toBeInTheDocument();
   });
 
   it('adds a plan from a dialog, checking the percentage first', async () => {
@@ -167,16 +165,43 @@ describe('the plans page', () => {
     });
   });
 
-  it('archives a plan only after confirming, saying how many properties are on it', async () => {
-    const POST = vi.fn(() => ok(plan({ archivedAt: '2026-12-07T18:00:00Z' })));
+  it('turns a plan off, and back on, from its switch', async () => {
+    // What the server holds: each read gets a fresh copy.
+    let stored = plan();
+    const POST = vi.fn((path: string) => {
+      stored = plan({ archivedAt: path.endsWith('/archive') ? '2026-12-07T18:00:00Z' : null });
+      return ok(stored);
+    });
+    const GET = vi.fn((path: string) => ok({ items: path === '/v1/plans' ? [stored] : [] }));
+    renderPage([], { GET, POST });
+    const user = userEvent.setup();
+    const toggle = await screen.findByRole('switch', { name: 'TruPlan available' });
+    expect(toggle).toBeChecked();
+
+    await user.click(toggle);
+    expect(POST).toHaveBeenLastCalledWith('/v1/plans/{id}/archive', { params: { path: { id: 'plan-1' } } });
+    expect(await screen.findByText(/^Off since Dec 7, 2026/)).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'TruPlan available' })).not.toBeChecked();
+    // No confirmation: it can be turned back on.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('switch', { name: 'TruPlan available' }));
+    expect(POST).toHaveBeenLastCalledWith('/v1/plans/{id}/unarchive', { params: { path: { id: 'plan-1' } } });
+    await waitFor(() => expect(screen.queryByText(/^Off since/)).not.toBeInTheDocument());
+    expect(screen.getByRole('switch', { name: 'TruPlan available' })).toBeChecked();
+  });
+
+  it('puts the switch back and says so when the change fails', async () => {
+    const POST = vi.fn(() =>
+      Promise.resolve({
+        error: { title: 'Server error', status: 500 },
+        response: new Response(null, { status: 500 }),
+      }),
+    );
     renderPage([plan()], { POST });
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Archive TruPlan' }));
-    const dialog = screen.getByRole('dialog', { name: 'Archive TruPlan?' });
-    expect(within(dialog).getByText(/2 properties are on this plan and will stay on it/)).toBeInTheDocument();
-    expect(POST).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole('button', { name: 'Archive plan' }));
-    expect(POST).toHaveBeenCalledWith('/v1/plans/{id}/archive', { params: { path: { id: 'plan-1' } } });
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(await screen.findByRole('switch', { name: 'TruPlan available' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'TruPlan available' })).toBeChecked();
   });
 });
