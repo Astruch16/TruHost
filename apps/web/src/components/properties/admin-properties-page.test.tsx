@@ -1,0 +1,184 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
+import type { ApiClient } from '@truhost/api-client';
+import type { Booking, Property } from '@truhost/shared';
+import { ApiContext } from '../../lib/api-context';
+import { addDays, todayIso } from '../../lib/dates';
+import { shortDate } from '../../lib/months';
+import { AdminPropertiesPage } from './admin-properties-page';
+
+const ok = (data: unknown) => Promise.resolve({ data, response: new Response(null, { status: 200 }) });
+const TODAY = todayIso();
+
+const property = (over: Partial<Property>): Property => ({
+  id: 'p1',
+  name: 'Cedar Cabin',
+  description: null,
+  bedrooms: 3,
+  bathrooms: 2,
+  halfBathrooms: 1,
+  maxGuests: 6,
+  airbnbUrl: 'https://www.airbnb.ca/rooms/1',
+  vrboUrl: null,
+  bookingComUrl: null,
+  addressLine1: '45 Alpine Way',
+  addressLine2: null,
+  city: 'Whistler',
+  province: 'BC',
+  postalCode: 'V8E 0A1',
+  country: 'CA',
+  timeZone: 'America/Vancouver',
+  checkInTime: '16:00',
+  checkOutTime: '11:00',
+  provincialRegistrationNumber: null,
+  businessLicenceNumber: null,
+  archivedAt: null,
+  coverPhoto: null,
+  ...over,
+});
+const PROPERTIES = [
+  property({}),
+  property({
+    id: 'p2',
+    name: 'Seaside Loft',
+    addressLine1: '1200 Beach Ave',
+    city: 'Vancouver',
+    bedrooms: 0,
+    bathrooms: 1,
+    halfBathrooms: 0,
+    maxGuests: 2,
+    airbnbUrl: null,
+  }),
+  property({ id: 'p3', name: 'Old Bungalow', city: 'Hope', archivedAt: '2026-09-01T17:00:00Z' }),
+];
+const stay = (id: string, propertyId: string, from: number, to: number): Booking => ({
+  id,
+  propertyId,
+  source: 'MANUAL',
+  channel: 'AIRBNB',
+  kind: 'GUEST',
+  status: 'CONFIRMED',
+  checkInDate: addDays(TODAY, from),
+  checkOutDate: addDays(TODAY, to),
+  nights: to - from,
+  ownerGrossCents: null,
+  complete: false,
+  cancelledAt: null,
+});
+// Cedar Cabin has a guest until the day after tomorrow; Seaside Loft's next guest arrives in four days.
+const BOOKINGS = [stay('b1', 'p1', -1, 2), stay('b2', 'p2', 4, 6)];
+
+function renderPage() {
+  const GET = vi.fn((path: string) => {
+    if (path === '/v1/properties') return ok({ items: PROPERTIES });
+    if (path === '/v1/bookings') return ok({ items: BOOKINGS });
+    if (path === '/v1/plans') {
+      return ok({ items: [{ id: 'plan-1', name: 'TruPlan', properties: [{ id: 'p1', name: 'Cedar Cabin' }] }] });
+    }
+    if (path === '/v1/dashboard') {
+      return ok({
+        today: TODAY,
+        properties: [
+          { id: 'p1', hasPlan: true, feeRateBps: 2200, occupancyBps: 6100, nightsBooked: 19, grossCents: 412_000 },
+          { id: 'p2', hasPlan: false, feeRateBps: null, occupancyBps: 1300, nightsBooked: 4, grossCents: 0 },
+        ],
+      });
+    }
+    return ok({ items: [] });
+  });
+  const root = createRootRoute();
+  const page = createRoute({ getParentRoute: () => root, path: '/', component: AdminPropertiesPage });
+  const router = createRouter({ routeTree: root.addChildren([page]), history: createMemoryHistory() });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <ApiContext.Provider value={{ GET } as unknown as ApiClient}>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </ApiContext.Provider>,
+  );
+  return { GET };
+}
+
+const names = () =>
+  within(screen.getByRole('list', { name: 'Properties' }))
+    .getAllByRole('link')
+    .map((card) => within(card).getAllByRole('paragraph')[0]!.textContent);
+const tile = (label: string) => screen.getByRole('heading', { level: 3, name: label }).closest('section')!;
+
+describe('the admin Properties page', () => {
+  it('sums up tonight and the week ahead, and says more about each property', async () => {
+    const { GET } = renderPage();
+    expect(await screen.findByText('Guest staying until ' + shortDate(addDays(TODAY, 2)))).toBeInTheDocument();
+    // Archived properties are fetched too, for the filter; they aren't shown until asked for.
+    expect(GET).toHaveBeenCalledWith('/v1/properties', { params: { query: { includeArchived: 'true' } } });
+    expect(names()).toEqual(['Cedar Cabin', 'Seaside Loft']);
+
+    expect(tile('Properties').textContent).toContain('In 2 cities · 1 archived');
+    expect(tile('Booked Tonight').textContent).toContain('1 of 2');
+    expect(tile('Booked Tonight').textContent).toContain('1 free tonight');
+    expect(tile('Check-Ins, Next 7 Days').textContent).toContain(
+      `1Next: Seaside Loft, ${shortDate(addDays(TODAY, 4))}`,
+    );
+    expect(tile('Check-Outs, Next 7 Days').textContent).toContain(
+      `2Next: Cedar Cabin, ${shortDate(addDays(TODAY, 2))}`,
+    );
+
+    const cabin = screen.getByRole('link', { name: /Cedar Cabin/ });
+    expect(within(cabin).getByText('3 bedrooms · 2.5 baths · sleeps 6')).toBeInTheDocument();
+    expect(within(cabin).getByText('TruPlan · 22%')).toBeInTheDocument();
+    expect(within(cabin).getByText('Listed on Airbnb')).toBeInTheDocument();
+
+    const loft = screen.getByRole('link', { name: /Seaside Loft/ });
+    expect(within(loft).getByText('Studio · 1 bath · sleeps 2')).toBeInTheDocument();
+    expect(within(loft).getByText(`Free tonight · next check-in ${shortDate(addDays(TODAY, 4))}`)).toBeInTheDocument();
+    expect(within(loft).getByText('No plan assigned')).toBeInTheDocument();
+    expect(within(loft).getByText('No listings added')).toBeInTheDocument();
+  });
+
+  it('filters by who is in tonight and by archived, and searches by name, address or city', async () => {
+    renderPage();
+    await screen.findByText(/^Guest staying until/);
+    const user = userEvent.setup();
+    const show = screen.getByRole('group', { name: 'Show' });
+    expect(
+      within(show)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Active 2', 'Booked tonight 1', 'Free tonight 1', 'Archived 1']);
+
+    await user.click(within(show).getByRole('button', { name: /^Booked tonight/ }));
+    expect(names()).toEqual(['Cedar Cabin']);
+    await user.click(within(show).getByRole('button', { name: /^Free tonight/ }));
+    expect(names()).toEqual(['Seaside Loft']);
+
+    await user.click(within(show).getByRole('button', { name: /^Archived/ }));
+    expect(names()).toEqual(['Old Bungalow']);
+    const bungalow = screen.getByRole('link', { name: /Old Bungalow/ });
+    expect(within(bungalow).getByText('Archived Sep 1, 2026')).toBeInTheDocument();
+    expect(within(bungalow).queryByText(/tonight/)).not.toBeInTheDocument();
+
+    await user.click(within(show).getByRole('button', { name: /^Active/ }));
+    const search = screen.getByRole('searchbox', { name: 'Search properties' });
+    await user.type(search, 'beach');
+    expect(names()).toEqual(['Seaside Loft']);
+    await user.clear(search);
+    await user.type(search, 'WHISTLER');
+    expect(names()).toEqual(['Cedar Cabin']);
+
+    await user.clear(search);
+    await user.type(search, 'nowhere');
+    expect(screen.getByText('No properties match “nowhere”.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(names()).toEqual(['Cedar Cabin', 'Seaside Loft']);
+  });
+});
