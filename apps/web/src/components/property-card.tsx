@@ -16,7 +16,7 @@ const COVER = 'size-full transition-transform duration-300 group-hover:scale-[1.
 
 /**
  * Property card with its cover photo (or a drawn cabin in the hills without one), status and the month's figures.
- * Used on the dashboard and the admin properties page. `wide` is for a card that has a row to itself (the dashboard with one
+ * Used on the dashboard and the admin properties page (which adds `footer`: more about each property). `wide` is for a card that has a row to itself (the dashboard with one
  * property): once it's wide enough, the photo sits beside the details, with occupancy as a bar and nights booked too.
  */
 export function PropertyCard({
@@ -27,6 +27,7 @@ export function PropertyCard({
   onEdit,
   wide = false,
   details,
+  footer,
 }: {
   property: {
     id: string;
@@ -47,6 +48,8 @@ export function PropertyCard({
   wide?: boolean;
   /** The property's details, shown between its name and the figures on a wide card with the room. */
   details?: ReactNode;
+  /** Under the figures (the properties page's facts about each property). */
+  footer?: ReactNode;
 }) {
   const tint = TINTS[index % TINTS.length]!;
   // Its page opens with a cross-fade, its data already on the way from when the pointer or focus arrived.
@@ -139,6 +142,7 @@ export function PropertyCard({
             </dd>
           </div>
         </dl>
+        {footer}
       </div>
     </Link>
   );

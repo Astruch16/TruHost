@@ -16,6 +16,7 @@ import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppCleanerRouteImport } from './routes/_app/cleaner'
 import { Route as AppOwnerRouteImport } from './routes/_app/owner'
+import { Route as DevAdminPropertiesRouteImport } from './routes/dev/admin-properties'
 import { Route as DevBookingsRouteImport } from './routes/dev/bookings'
 import { Route as DevCalendarRouteImport } from './routes/dev/calendar'
 import { Route as DevCleanRouteImport } from './routes/dev/clean'
@@ -101,6 +102,11 @@ const AppOwnerRoute = AppOwnerRouteImport.update({
   id: '/owner',
   path: '/owner',
   getParentRoute: () => AppRoute,
+} as any)
+const DevAdminPropertiesRoute = DevAdminPropertiesRouteImport.update({
+  id: '/dev/admin-properties',
+  path: '/dev/admin-properties',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DevBookingsRoute = DevBookingsRouteImport.update({
   id: '/dev/bookings',
@@ -369,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRouteWithChildren
   '/cleaner': typeof AppCleanerRouteWithChildren
   '/owner': typeof AppOwnerRouteWithChildren
+  '/dev/admin-properties': typeof DevAdminPropertiesRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
   '/dev/clean': typeof DevCleanRoute
@@ -423,6 +430,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/sso-callback': typeof SsoCallbackRoute
+  '/dev/admin-properties': typeof DevAdminPropertiesRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
   '/dev/clean': typeof DevCleanRoute
@@ -484,6 +492,7 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/cleaner': typeof AppCleanerRouteWithChildren
   '/_app/owner': typeof AppOwnerRouteWithChildren
+  '/dev/admin-properties': typeof DevAdminPropertiesRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
   '/dev/clean': typeof DevCleanRoute
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cleaner'
     | '/owner'
+    | '/dev/admin-properties'
     | '/dev/bookings'
     | '/dev/calendar'
     | '/dev/clean'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sso-callback'
+    | '/dev/admin-properties'
     | '/dev/bookings'
     | '/dev/calendar'
     | '/dev/clean'
@@ -660,6 +671,7 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/_app/cleaner'
     | '/_app/owner'
+    | '/dev/admin-properties'
     | '/dev/bookings'
     | '/dev/calendar'
     | '/dev/clean'
@@ -717,6 +729,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   SsoCallbackRoute: typeof SsoCallbackRoute
+  DevAdminPropertiesRoute: typeof DevAdminPropertiesRoute
   DevBookingsRoute: typeof DevBookingsRoute
   DevCalendarRoute: typeof DevCalendarRoute
   DevCleanRoute: typeof DevCleanRoute
@@ -791,6 +804,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/owner'
       preLoaderRoute: typeof AppOwnerRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/dev/admin-properties': {
+      id: '/dev/admin-properties'
+      path: '/dev/admin-properties'
+      fullPath: '/dev/admin-properties'
+      preLoaderRoute: typeof DevAdminPropertiesRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dev/bookings': {
       id: '/dev/bookings'
@@ -1271,6 +1291,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   SsoCallbackRoute: SsoCallbackRoute,
+  DevAdminPropertiesRoute: DevAdminPropertiesRoute,
   DevBookingsRoute: DevBookingsRoute,
   DevCalendarRoute: DevCalendarRoute,
   DevCleanRoute: DevCleanRoute,
