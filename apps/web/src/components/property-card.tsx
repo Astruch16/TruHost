@@ -26,6 +26,11 @@ const ACTION =
 const FIGURE =
   '@[60rem]/card:grid @[60rem]/card:grid-cols-[auto_minmax(0,1fr)] @[60rem]/card:content-start @[60rem]/card:items-center @[60rem]/card:gap-x-3';
 
+/** A figure's label: small and quiet on a card in a grid. */
+const LABEL = 'text-xs text-muted';
+/** On the wide card it's a heading like its details' (property-details.tsx): a size up, bold, in ink. */
+const WIDE_LABEL = '@[34rem]/card:text-sm @[34rem]/card:font-bold @[34rem]/card:text-ink';
+
 /**
  * A figure's 3D icon on the wide card, shown once the card is wide enough for its details: above the label, then
  * beside it when the card is very wide. Decorative: the label says what the figure is.
@@ -141,7 +146,7 @@ export function PropertyCard({
         >
           <div className={cx(wide && FIGURE)}>
             {wide && <FigureIcon name="rooms/bedroom" />}
-            <dt className="text-xs text-muted">Occupancy</dt>
+            <dt className={cx(LABEL, wide && WIDE_LABEL)}>Occupancy</dt>
             <dd className={cx('text-lg font-bold text-ink', wide && '@[34rem]/card:text-xl @[60rem]/card:text-2xl')}>
               {figure(known ? formatOccupancy(known.occupancyBps) : '—')}
             </dd>
@@ -161,7 +166,7 @@ export function PropertyCard({
           {wide && known?.nightsBooked !== undefined && (
             <div className={cx('hidden @[34rem]/card:block', FIGURE)}>
               <FigureIcon name="empty-states/no-bookings" />
-              <dt className="text-xs text-muted">Nights booked</dt>
+              <dt className={cx(LABEL, WIDE_LABEL)}>Nights booked</dt>
               <dd className="text-lg font-bold text-ink @[34rem]/card:text-xl @[60rem]/card:text-2xl">
                 <span className="figure">{known.nightsBooked}</span>
               </dd>
@@ -169,7 +174,7 @@ export function PropertyCard({
           )}
           <div className={cx(wide && FIGURE)}>
             {wide && <FigureIcon name="empty-states/revenue" />}
-            <dt className="text-xs text-muted">{revenueLabel}</dt>
+            <dt className={cx(LABEL, wide && WIDE_LABEL)}>{revenueLabel}</dt>
             <dd className={cx('text-lg font-bold text-ink', wide && '@[34rem]/card:text-xl @[60rem]/card:text-2xl')}>
               {figure(known ? formatCents(known.grossCents) : '—')}
             </dd>

@@ -61,6 +61,15 @@ describe('property details', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
+  it('sets each label as a small bold heading over its value in regular weight', () => {
+    render(<PropertyDetails property={PROPERTY} feeRateBps={2200} />);
+    for (const label of ['Address', 'Layout', 'Stay times', 'Listed on', 'Management plan']) {
+      const dt = screen.getByText(label, { selector: 'dt' });
+      expect(dt).toHaveClass('text-sm', 'font-bold', 'text-ink');
+      expect(dt.nextElementSibling).not.toHaveClass('font-medium');
+    }
+  });
+
   it('leaves out what hasn’t been entered, and reads a 0% plan as owner-managed', () => {
     render(
       <PropertyDetails
