@@ -452,7 +452,7 @@ function StyleGuide() {
               {(
                 [
                   [
-                    'Where the revenue went',
+                    'Revenue breakdown',
                     <RevenueIllustration key="i" />,
                     'No revenue this month yet',
                     "Once a stay's payout is entered, you'll see how it splits between owners, fees and expenses.",

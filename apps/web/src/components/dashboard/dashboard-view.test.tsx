@@ -111,7 +111,7 @@ describe('dashboard layout', () => {
     const container = await renderDashboard();
     const rail = container.querySelector('aside')!;
     const main = rail.previousElementSibling!;
-    expect(titles(main)).toEqual(['Property Performance', 'Where the Revenue Went', 'Needs Attention']);
+    expect(titles(main)).toEqual(['Property Performance', 'Revenue Breakdown', 'Needs Attention']);
     expect(within(main as HTMLElement).getByText('Receipt missing')).toBeInTheDocument();
     expect(screen.queryByText('Next 7 Days')).not.toBeInTheDocument();
   });
