@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ApiClient } from '@truhost/api-client';
 import { ApiContext } from '../../lib/api-context';
-import { monthKey } from '../../lib/months';
+import { addMonths, monthKey } from '../../lib/months';
 import { PropertyCalendarDialog } from './property-calendar-dialog';
 
 const month = monthKey();
@@ -74,5 +74,24 @@ describe('PropertyCalendarDialog', () => {
     await screen.findAllByRole('button', { name: /^Maya/ });
     await userEvent.click(screen.getByRole('button', { name: 'Add booking' }));
     expect(await screen.findByRole('dialog', { name: 'Add Booking' })).toBeInTheDocument();
+  });
+
+  it('slides the next month in from the side it moves towards, its height gliding to fit', async () => {
+    renderDialog();
+    await screen.findAllByRole('button', { name: /^Maya/ });
+    const shown = () => screen.getByRole('dialog').querySelector('[data-month]')!;
+    // Opening: no slide.
+    expect(shown()).not.toHaveClass('animate-slide-from-right');
+    expect(shown()).not.toHaveClass('animate-slide-from-left');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    await waitFor(() => expect(shown()).toHaveAttribute('data-month', addMonths(month, 1)));
+    expect(shown()).toHaveClass('animate-slide-from-right');
+    // Inside a box whose height glides (AnimatedHeight).
+    expect(shown().parentElement?.parentElement).toHaveClass('transition-[height]');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    await waitFor(() => expect(shown()).toHaveAttribute('data-month', month));
+    expect(shown()).toHaveClass('animate-slide-from-left');
   });
 });
