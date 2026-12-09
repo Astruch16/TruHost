@@ -66,7 +66,7 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
           icon={owner ? undefined : <Sparkles />}
           className="absolute top-4 left-4 shadow-sm"
         >
-          {owner ? 'You own this' : 'You clean here'}
+          {owner ? 'You Own This' : 'You Clean Here'}
         </Pill>
       </Link>
 

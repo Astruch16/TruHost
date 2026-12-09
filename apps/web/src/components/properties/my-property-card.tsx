@@ -58,7 +58,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
             icon={owner ? undefined : <Sparkles />}
             className="absolute top-3 left-3 shadow-sm"
           >
-            {owner ? 'You own this' : 'You clean here'}
+            {owner ? 'You Own This' : 'You Clean Here'}
           </Pill>
         </div>
         <div className="flex flex-1 flex-col gap-3 p-5">
