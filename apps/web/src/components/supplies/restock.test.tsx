@@ -189,14 +189,17 @@ describe('supplies page', () => {
     expect(within(card).getByRole('heading', { name: 'Bathroom 2 items', level: 3 })).toBeInTheDocument();
   });
 
-  it('“Restocked” marks the item full', async () => {
+  it('the round tick marks the item restocked (full)', async () => {
     const POST = await renderPage();
     // The list's tile, not the hover tip on the summary strip.
     const tile = screen
       .getAllByText('Hand soap')
       .map((el) => el.closest('li'))
       .find(Boolean)!;
-    await userEvent.click(within(tile).getByRole('button', { name: 'Restocked' }));
+    const tick = within(tile).getByRole('button', { name: 'Restocked: Hand soap' });
+    expect(tick).toHaveClass('rounded-full', 'size-8', 'border-green-deep', 'text-green-deep');
+    expect(tick).not.toHaveTextContent('Restocked');
+    await userEvent.click(tick);
     expect(POST).toHaveBeenCalledWith('/v1/properties/{id}/supply-statuses', {
       params: { path: { id: 'p1' } },
       body: { readings: [{ supplyItemId: 'c', levelPct: 100, note: null }] },

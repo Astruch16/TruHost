@@ -49,9 +49,9 @@ const countLabel = (u: RestockUrgency, n: number) => `${n} ${URGENCY_LABELS[u].t
  * A card's header is its toggle: the property's picture, name and town, when it was last checked, and how many items
  * are out, running low and low soon, so a closed card still says what it holds. Open, its items sit in a panel per
  * area (bathroom, kitchen, ...), the most urgent first in each, one row per item: name and where it stands, how much
- * is left, its bar, when it was checked, and "Restocked".
+ * is left, its bar, when it was checked, and a round tick to mark it restocked.
  *
- * "Restocked" marks an item full, which takes it off the list: its bar fills up to full straight away, and once saved
+ * The tick marks an item restocked (full), which takes it off the list: its bar fills up to full straight away, and once saved
  * the row fades off and the list refreshes.
  */
 export function RestockList({ items, properties }: { items: RestockItem[]; properties?: readonly PropertyLook[] }) {
@@ -289,8 +289,8 @@ function PropertySupplies({
 }
 
 /**
- * One item: its name and where it stands with "Restocked" beside them, then its bar and how much is left, then when it
- * was checked and its restock point.
+ * One item: its name and where it stands with a round tick beside them (marks it restocked), then its bar and how much
+ * is left, then when it was checked and its restock point.
  */
 function SupplyRow({
   item,
@@ -315,15 +315,24 @@ function SupplyRow({
         <span className="font-semibold text-pretty text-ink">{item.name}</span>
         {!phase && <UrgencyPill urgency={item.urgency} />}
       </span>
-      <Button
-        size="sm"
-        variant="secondary"
-        loading={phase !== undefined}
+      {/* A small round tick in green: tinted on hover, filled once tapped while it saves and the row goes. */}
+      <button
+        type="button"
+        aria-label={`Restocked: ${item.name}`}
+        title="Mark restocked"
         disabled={phase !== undefined}
+        aria-busy={phase !== undefined || undefined}
         onClick={onRestocked}
+        className={cx(
+          'grid size-8 shrink-0 place-items-center rounded-full border transition-colors',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
+          phase
+            ? 'cursor-progress border-green-deep bg-green-deep text-white'
+            : 'border-green-deep bg-surface text-green-deep hover:bg-green-deep/10',
+        )}
       >
-        <Check aria-hidden className="size-4" /> Restocked
-      </Button>
+        <Check aria-hidden className="size-4" strokeWidth={2.5} />
+      </button>
       <span className="col-span-2 flex items-center gap-3">
         <SupplyBar
           name={item.name}
