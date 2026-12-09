@@ -140,6 +140,14 @@ export function devDamageMany(count: number, today: string): DamageReportDetail[
       claimDeadline: stay && airbnb ? day(i - 14) : null,
       coverThumbUrl: i % 5 === 4 ? null : DEV_PHOTOS[i % DEV_PHOTOS.length]!,
       photoCount: i % 5 === 4 ? 0 : (i % 3) + 1,
+      // As an admin sees them: a draft or a resolved report can be deleted.
+      can: {
+        edit: status === 'DRAFT',
+        addPhotos: status !== 'RESOLVED',
+        submit: status === 'DRAFT',
+        delete: status === 'DRAFT' || status === 'RESOLVED',
+        manage: true,
+      },
     });
   });
 }

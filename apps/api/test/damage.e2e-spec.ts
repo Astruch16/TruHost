@@ -230,14 +230,62 @@ describe('damage reports', () => {
       await t.as('cleanerA').get(`/v1/damage-reports/${w.damage.draftA}`).expect(404);
     });
 
-    it('a sent report is kept', async () => {
-      const sent = (await t.as('cleanerA').get(`/v1/damage-reports/${w.damage.sentA}`).expect(200)).body;
-      expect(sent.can.delete).toBe(false);
+    it('a report that is sent but not resolved is kept', async () => {
+      const path = `/v1/damage-reports/${w.damage.sentA}`;
       for (const who of ['cleanerA', 'admin']) {
-        const res = await t.as(who).delete(`/v1/damage-reports/${w.damage.sentA}`).expect(409);
-        expect(res.body.code).toBe('DAMAGE_REPORT_SENT');
+        expect((await t.as(who).get(path).expect(200)).body.can.delete).toBe(false);
       }
-      await t.as('admin').get(`/v1/damage-reports/${w.damage.sentA}`).expect(200);
+      expect((await t.as('cleanerA').delete(path).expect(409)).body.code).toBe('DAMAGE_REPORT_SENT');
+      expect((await t.as('admin').delete(path).expect(409)).body.code).toBe('DAMAGE_REPORT_NOT_RESOLVED');
+      // Every step short of resolved.
+      for (const body of [{ status: 'ACKNOWLEDGED' }, { status: 'CLAIM_FILED', claimReference: 'HMX123' }]) {
+        await t.as('admin').post(`${path}/status`, body).expect(200);
+        expect((await t.as('admin').delete(path).expect(409)).body.code).toBe('DAMAGE_REPORT_NOT_RESOLVED');
+      }
+      await t.as('admin').get(path).expect(200);
+    });
+
+    it('an admin can delete a resolved report: it is gone for the owner and cleaner too, and stays on file', async () => {
+      const id = w.damage.sentA;
+      const path = `/v1/damage-reports/${id}`;
+      await t.as('admin').post(`${path}/status`, { status: 'RESOLVED', resolutionNote: 'AirCover paid.' }).expect(200);
+
+      // Admins only: its reporter can still see it, and can't delete it.
+      expect((await t.as('admin').get(path).expect(200)).body.can.delete).toBe(true);
+      expect((await t.as('cleanerA').get(path).expect(200)).body.can.delete).toBe(false);
+      expect((await t.as('cleanerA').delete(path).expect(409)).body.code).toBe('DAMAGE_REPORT_SENT');
+      await t.as('ownerA').delete(path).expect(404);
+      // Before: the owner sees it and can open its photo.
+      await t.as('ownerA').get(`/v1/owner/damage/${id}`).expect(200);
+      await t.as('ownerA').get(`/v1/files/${w.damage.sentPhotoFile}/url`).expect(200);
+
+      await t.as('admin').delete(path).expect(204);
+
+      for (const who of ['admin', 'cleanerA', 'ownerA']) {
+        await t.as(who).get(path).expect(404);
+        const list = (await t.as(who).get(`/v1/properties/${w.propertyA.id}/damage-reports`).expect(200)).body;
+        expect(list.items.map((r: { id: string }) => r.id)).not.toContain(id);
+      }
+      for (const status of ['OPEN', 'RESOLVED']) {
+        const all = (await t.as('admin').get(`/v1/damage-reports?status=${status}`).expect(200)).body;
+        expect(all.items.map((r: { id: string }) => r.id)).not.toContain(id);
+      }
+      await t.as('ownerA').get(`/v1/owner/damage/${id}`).expect(404);
+      const owned = (await t.as('ownerA').get('/v1/owner/damage').expect(200)).body;
+      expect(owned.items.map((r: { id: string }) => r.id)).not.toContain(id);
+      // Its photos are no longer shown to the owner or the cleaner.
+      await t.as('ownerA').get(`/v1/files/${w.damage.sentPhotoFile}/url`).expect(404);
+      await t.as('cleanerA').get(`/v1/files/${w.damage.sentPhotoThumb}/url`).expect(404);
+      await t.as('admin').delete(path).expect(404);
+
+      // Kept on file, with its photo, and the deletion is on the audit log.
+      const row = await t.prisma.damageReport.findUniqueOrThrow({ where: { id }, include: { photos: true } });
+      expect(row).toMatchObject({ status: 'RESOLVED', resolutionNote: 'AirCover paid.' });
+      expect(row.discardedAt).not.toBeNull();
+      expect(row.photos).toHaveLength(1);
+      const log = await t.prisma.auditLog.findMany({ where: { entityId: id, action: 'damage.discard' } });
+      expect(log).toHaveLength(1);
+      expect(log[0]).toMatchObject({ actorId: w.users.admin.id, before: { status: 'RESOLVED' } });
     });
   });
 
@@ -356,11 +404,11 @@ describe('damage reports', () => {
       await t.prisma.$executeRaw`UPDATE "DamageReport" SET title = 'Chipped mugs' WHERE id = ${w.damage.draftA}::uuid`;
     });
 
-    it('only a draft can be discarded, and it stays discarded and unsent', async () => {
+    it('only an unsent or a resolved report can be discarded, and it stays discarded', async () => {
       const { sentA, draftA } = w.damage;
       await expect(
         t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = now() WHERE id = ${sentA}::uuid`,
-      ).rejects.toThrow(/damage_report_discarded_only_draft/);
+      ).rejects.toThrow(/damage_report_discarded_draft_or_resolved/);
       await t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = now() WHERE id = ${draftA}::uuid`;
       await expect(
         t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = NULL WHERE id = ${draftA}::uuid`,
@@ -368,8 +416,18 @@ describe('damage reports', () => {
       await expect(
         t.prisma
           .$executeRaw`UPDATE "DamageReport" SET "status" = 'SUBMITTED', "submittedAt" = now() WHERE id = ${draftA}::uuid`,
-      ).rejects.toThrow(/damage_report_discarded_only_draft/);
+      ).rejects.toThrow(/damage_report_discarded_draft_or_resolved/);
       await expect(t.prisma.$executeRaw`DELETE FROM "DamageReport" WHERE id = ${draftA}::uuid`).rejects.toThrow(
+        /cannot be deleted/,
+      );
+
+      // Resolved: it can be discarded, for good, and is still never deleted.
+      await t.as('admin').post(`/v1/damage-reports/${sentA}/status`, { status: 'RESOLVED' }).expect(200);
+      await t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = now() WHERE id = ${sentA}::uuid`;
+      await expect(
+        t.prisma.$executeRaw`UPDATE "DamageReport" SET "discardedAt" = NULL WHERE id = ${sentA}::uuid`,
+      ).rejects.toThrow(/stays discarded/);
+      await expect(t.prisma.$executeRaw`DELETE FROM "DamageReport" WHERE id = ${sentA}::uuid`).rejects.toThrow(
         /cannot be deleted/,
       );
     });

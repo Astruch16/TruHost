@@ -188,6 +188,8 @@ describe('a damage report', () => {
       <DamageReportDialog reportId="d1" open onOpenChange={() => undefined} />,
     );
     expect(await screen.findByRole('link', { name: 'Open photo 1 full size' })).toHaveAttribute('href', '/large.jpg');
+    // Still open: it can't be deleted until it is resolved.
+    expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Jordan Guest · Oct 1 → Oct 4 · Airbnb/)).toBeInTheDocument();
     expect(screen.getByText(/File the AirCover claim by Oct 18/)).toBeInTheDocument();
     expect(screen.getByText('$400.00')).toBeInTheDocument();
@@ -234,6 +236,53 @@ describe('a damage report', () => {
     );
     expect(DELETE).toHaveBeenCalledWith('/v1/damage-reports/{id}', { params: { path: { id: 'd1' } } });
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it('lets an admin delete a resolved report, after saying what that means', async () => {
+    const DELETE = vi.fn(() => ok(undefined));
+    const onOpenChange = vi.fn();
+    const resolved = {
+      ...REPORT,
+      status: 'RESOLVED',
+      resolvedAt: '2026-10-20T17:00:00.000Z',
+      can: { edit: false, addPhotos: false, submit: false, delete: true, manage: true },
+    };
+    renderWith(
+      { GET: vi.fn(() => ok(resolved)), DELETE } as unknown as ApiClient,
+      <DamageReportDialog reportId="d1" open onOpenChange={onOpenChange} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete report' }));
+    const ask = screen.getByRole('group', { name: 'Delete this report?' });
+    expect(within(ask).getByText(/for the owner and the cleaner too/)).toBeInTheDocument();
+    expect(DELETE).not.toHaveBeenCalled();
+    await userEvent.click(within(ask).getByRole('button', { name: 'Keep report' }));
+    expect(screen.queryByRole('group', { name: 'Delete this report?' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete report' }));
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Delete this report?' })).getByRole('button', {
+        name: 'Delete report',
+      }),
+    );
+    expect(DELETE).toHaveBeenCalledWith('/v1/damage-reports/{id}', { params: { path: { id: 'd1' } } });
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it('offers no Delete on a resolved report to someone who can’t (its cleaner), or on one still open', async () => {
+    renderWith(
+      {
+        GET: vi.fn(() =>
+          ok({
+            ...REPORT,
+            status: 'RESOLVED',
+            can: { edit: false, addPhotos: false, submit: false, delete: false, manage: false },
+          }),
+        ),
+      } as unknown as ApiClient,
+      <DamageReportDialog reportId="d1" open onOpenChange={() => undefined} />,
+    );
+    await screen.findByRole('link', { name: 'Open photo 1 full size' });
+    expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument();
   });
 
   it('gives no next step to someone who can’t manage it (an owner)', async () => {

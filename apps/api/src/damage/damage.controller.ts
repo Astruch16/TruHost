@@ -83,7 +83,7 @@ export class DamageController {
     return this.damage.update(actor, id, body);
   }
 
-  /** An unsent report only: it leaves every list (a sent one is kept: 409). */
+  /** An unsent report, or a resolved one (admins): it leaves every list. One that is still open is kept (409). */
   @Delete('damage-reports/:id')
   @HttpCode(204)
   async remove(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {

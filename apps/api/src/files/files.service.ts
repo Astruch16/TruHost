@@ -22,7 +22,7 @@ const UPLOAD_ACTION: Record<Exclude<UploadInput['purpose'], 'AVATAR'>, Action> =
 };
 
 type FileRef = { objectKey: string; contentType: string };
-type DamageVisibility = { status: string; reportedById: string };
+type DamageVisibility = { status: string; reportedById: string; discardedAt: Date | null };
 
 @Injectable()
 export class FilesService {
@@ -141,8 +141,8 @@ export class FilesService {
         propertyPhoto: { select: { id: true } },
         propertyPhotoThumb: { select: { id: true } },
         avatarOf: { select: { id: true } },
-        damagePhoto: { select: { report: { select: { status: true, reportedById: true } } } },
-        damagePhotoThumb: { select: { report: { select: { status: true, reportedById: true } } } },
+        damagePhoto: { select: { report: { select: { status: true, reportedById: true, discardedAt: true } } } },
+        damagePhotoThumb: { select: { report: { select: { status: true, reportedById: true, discardedAt: true } } } },
         statementPdf: { select: { id: true } },
         cleanPhoto: { select: { id: true } },
         cleanPhotoThumb: { select: { id: true } },
@@ -177,6 +177,8 @@ export class FilesService {
     if (damage) {
       if (this.access.can(actor, 'damage:manage', file.propertyId)) return true;
       if (!this.access.can(actor, 'damage:read', file.propertyId)) return false;
+      // The photos of a deleted report are kept on file, and no longer shown to its owners and cleaners.
+      if (damage.discardedAt) return false;
       return damage.status !== 'DRAFT' || damage.reportedById === actor.userId;
     }
     // Clean photos: whoever can see the property's cleans.
