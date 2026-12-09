@@ -34,7 +34,7 @@ describe('calendar bars', () => {
       />,
     );
     // Oct 10 is a Saturday: the stay carries on into the next week, so it's two pieces, each opening it.
-    const pieces = screen.getAllByRole('button', { name: /^Andrew · 2 nights, Airbnb, Oct 10 to Oct 12/ });
+    const pieces = screen.getAllByRole('button', { name: /^Andrew · 2 Nights, Airbnb, Oct 10 to Oct 12/ });
     expect(pieces).toHaveLength(2);
     await userEvent.click(pieces[1]!);
     expect(onSelect).toHaveBeenCalledWith('a');
@@ -44,7 +44,7 @@ describe('calendar bars', () => {
   it('are plain (not buttons) without onSelect, as on the dashboard', () => {
     render(<MonthCalendar month="2026-10" stays={STAYS} propertyNames={NAMES} today={null} showProperty={false} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByText('Andrew · 2 nights')).toBeInTheDocument();
+    expect(screen.getByText('Andrew · 2 Nights')).toBeInTheDocument();
   });
 });
 

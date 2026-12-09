@@ -56,7 +56,7 @@ describe('PropertyCalendarDialog', () => {
   it('shows this property’s confirmed stays for this month, asking only for its bookings', async () => {
     const { get } = renderDialog();
     expect(screen.getByRole('dialog', { name: 'Petersburg Retreat Calendar' })).toBeInTheDocument();
-    expect((await screen.findAllByRole('button', { name: /^Maya · 3 nights/ })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('button', { name: /^Maya · 3 Nights/ })).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /^Riley/ })).not.toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/v1/bookings', {
       params: { query: { from: `${month}-01`, to: expect.any(String), propertyId: 'p1' } },
@@ -65,7 +65,7 @@ describe('PropertyCalendarDialog', () => {
 
   it('opens a stay’s details from its bar', async () => {
     renderDialog();
-    await userEvent.click((await screen.findAllByRole('button', { name: /^Maya · 3 nights/ }))[0]!);
+    await userEvent.click((await screen.findAllByRole('button', { name: /^Maya · 3 Nights/ }))[0]!);
     expect(await screen.findByRole('dialog', { name: 'Maya' })).toBeInTheDocument();
   });
 

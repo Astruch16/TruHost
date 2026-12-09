@@ -4,7 +4,7 @@ import {
   freeOnNight,
   monthGrid,
   monthLegend,
-  stayLabel,
+  barLabel,
   stayStyle,
   type CalendarStay,
   type StayStyle,
@@ -158,8 +158,8 @@ export function MonthCalendar({
             {week.segments.map((seg) => {
               const style = stayStyle(seg.stay);
               const property = propertyNames.get(seg.stay.propertyId) ?? '';
-              const label = `${showProperty ? `${monogram(property)} · ` : ''}${stayLabel(seg.stay)}`;
-              const description = `${showProperty ? `${property}: ` : ''}${stayLabel(seg.stay)}, ${style.label}, ${shortDate(
+              const label = `${showProperty ? `${monogram(property)} · ` : ''}${barLabel(seg.stay)}`;
+              const description = `${showProperty ? `${property}: ` : ''}${barLabel(seg.stay)}, ${style.label}, ${shortDate(
                 seg.stay.checkInDate,
               )} to ${shortDate(seg.stay.checkOutDate)}`;
               // Day columns, fractional: a stay starts halfway through its check-in day and ends halfway through its
@@ -203,7 +203,12 @@ export function MonthCalendar({
                   }}
                 >
                   <span aria-hidden className={SHEEN} />
-                  <span className="relative min-w-0 truncate">{showLabel ? label : ''}</span>
+                  {/* The words in ink on every colour (blocked nights stay grey, like their stripes). */}
+                  <span
+                    className={cx('relative min-w-0 truncate', seg.stay.kind === 'BLOCK' ? 'text-muted' : 'text-ink')}
+                  >
+                    {showLabel ? label : ''}
+                  </span>
                 </Bar>
               );
             })}

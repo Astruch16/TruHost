@@ -32,10 +32,10 @@ describe('month calendar', () => {
         showProperty={false}
       />,
     );
-    const maya = screen.getAllByText('Maya · 1 night');
+    const maya = screen.getAllByText('Maya · 1 Night');
     expect(maya).toHaveLength(1);
     expect(maya[0]!.closest('[title]')).toHaveStyle({ left: 'calc(0% + 0px)' });
-    expect(screen.getAllByText('Andrew · 8 nights')).toHaveLength(2);
+    expect(screen.getAllByText('Andrew · 8 Nights')).toHaveLength(2);
   });
 });
 
@@ -60,5 +60,28 @@ describe('month calendar clean chips', () => {
       expect(lanes.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(lanes.style.height).toBe(`${2 * (22 + 4)}px`);
     }
+  });
+});
+
+describe('month calendar bar words', () => {
+  it('say "Nights" in ink on every channel colour', () => {
+    render(
+      <MonthCalendar
+        month="2026-10"
+        stays={[
+          stay('a', '2026-10-05', '2026-10-08', 3, 'Andrew'),
+          { ...stay('b', '2026-10-13', '2026-10-14', 1, ''), channel: 'VRBO' } as CalendarStay,
+        ]}
+        propertyNames={new Map([['p1', 'Petersburg Retreat']])}
+        today={null}
+        showProperty={false}
+      />,
+    );
+    for (const words of ['Andrew · 3 Nights', '1 Night']) {
+      const label = screen.getByText(words);
+      expect(label).toHaveClass('text-ink');
+      expect(label).not.toHaveClass('text-muted');
+    }
+    expect(screen.queryByText(/nights?$/)).not.toBeInTheDocument();
   });
 });

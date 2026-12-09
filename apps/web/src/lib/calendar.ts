@@ -224,11 +224,19 @@ export function monthLegend(month: string, stays: readonly CalendarStay[]): { st
   };
 }
 
-/** A bar's words: "Andrew · 8 nights", "8 nights" (no name), "Owner stay" or "Blocked". */
+/** A stay in a sentence or list: "Andrew · 8 nights", "8 nights" (no name), "Owner stay" or "Blocked". */
 export function stayLabel(stay: Pick<CalendarStay, 'kind' | 'nights' | 'guestName'>): string {
   if (stay.kind === 'OWNER_STAY') return 'Owner stay';
   if (stay.kind === 'BLOCK') return 'Blocked';
   const nights = `${stay.nights} night${stay.nights === 1 ? '' : 's'}`;
+  const name = stay.guestName?.trim();
+  return name ? `${name} · ${nights}` : nights;
+}
+
+/** A calendar bar's words: "Andrew · 8 Nights", "1 Night" (no name), "Owner stay" or "Blocked". */
+export function barLabel(stay: Pick<CalendarStay, 'kind' | 'nights' | 'guestName'>): string {
+  if (stay.kind !== 'GUEST') return stayLabel(stay);
+  const nights = `${stay.nights} Night${stay.nights === 1 ? '' : 's'}`;
   const name = stay.guestName?.trim();
   return name ? `${name} · ${nights}` : nights;
 }
