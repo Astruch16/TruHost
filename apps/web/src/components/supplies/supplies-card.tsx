@@ -322,7 +322,7 @@ function SupplyArea({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={onToggle}
-          className="group flex w-full items-center gap-2.5 rounded-inner px-4 py-3 text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep"
+          className="group flex w-full items-center gap-2.5 rounded-inner px-4 pt-3 pb-2 text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep"
         >
           <CategoryIcon category={category} />
           {/* On a narrow card the pills drop below the name, so the count never breaks. */}
@@ -356,7 +356,9 @@ function SupplyArea({
       </h3>
       <AnimatedHeight>
         {open && (
-          <div id={bodyId} className="px-3 pb-3">
+          // The tiles' borders (and a notification's spotlight ring) are drawn just outside them, and the panel clips while
+          // it glides open: room on every side keeps them whole.
+          <div id={bodyId} className="px-3 pt-1 pb-3">
             {children}
           </div>
         )}
