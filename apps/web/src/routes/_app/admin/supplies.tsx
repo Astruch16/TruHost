@@ -20,7 +20,10 @@ export const Route = createFileRoute('/_app/admin/supplies')({
 });
 
 function Supplies() {
-  const restock = useQuery(queries.restock(useApi()));
+  const api = useApi();
+  const restock = useQuery(queries.restock(api));
+  // Each property's town and picture, for its card's header (the cards show without them while they load).
+  const properties = useQuery(queries.properties(api));
   const { propertyId } = useScope();
   const items = (restock.data?.items ?? []).filter((i) => !propertyId || i.property.id === propertyId);
 
@@ -50,7 +53,7 @@ function Supplies() {
       ) : (
         <div className="flex flex-col gap-6">
           <RestockSummary items={items} />
-          <RestockList items={items} />
+          <RestockList items={items} properties={properties.data?.items} />
         </div>
       )}
     </>

@@ -6,6 +6,8 @@ import {
   restockFirst,
   groupByProperty,
   restockSummary,
+  urgencyCounts,
+  latestCheck,
   levelText,
   restockCount,
   suggestedSupplies,
@@ -122,5 +124,25 @@ describe('restock list helpers', () => {
     );
     expect(restockSummary([item('c', 'p', 'SOON')])).toBe('1 low soon');
     expect(restockSummary([])).toBe('');
+  });
+
+  it('counts what’s out, running low and low soon', () => {
+    expect(urgencyCounts([item('a', 'p', 'OUT'), item('b', 'p', 'LOW'), item('c', 'p', 'LOW')])).toEqual({
+      OUT: 1,
+      LOW: 2,
+      SOON: 0,
+    });
+    expect(urgencyCounts([])).toEqual({ OUT: 0, LOW: 0, SOON: 0 });
+  });
+
+  it('finds the latest check among items, if any was checked', () => {
+    expect(
+      latestCheck([
+        { lastCheckedAt: '2026-10-12T10:00:00.000Z' },
+        { lastCheckedAt: null },
+        { lastCheckedAt: '2026-10-13T09:00:00.000Z' },
+      ]),
+    ).toBe('2026-10-13T09:00:00.000Z');
+    expect(latestCheck([{ lastCheckedAt: null }])).toBeNull();
   });
 });

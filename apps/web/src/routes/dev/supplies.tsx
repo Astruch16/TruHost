@@ -37,6 +37,12 @@ type Row = {
 };
 
 const PROPERTIES: Record<string, string> = { cedar: 'Cedar Cabin', loft: 'Seaside Loft', fresh: 'New Listing' };
+/** Where each property is, for the Supplies page's card headers (no cover photos: they show their drawn scenes). */
+const PROPERTY_LOOKS = [
+  { id: 'cedar', city: 'Chilliwack', province: 'BC', coverPhoto: null },
+  { id: 'loft', city: 'Vancouver', province: 'BC', coverPhoto: null },
+  { id: 'fresh', city: 'Hope', province: 'BC', coverPhoto: null },
+];
 
 const START: Row[] = [
   {
@@ -294,7 +300,7 @@ function Restock() {
   return restock.data ? (
     <div className="flex flex-col gap-6">
       <RestockSummary items={restock.data.items} />
-      <RestockList items={restock.data.items} />
+      <RestockList items={restock.data.items} properties={PROPERTY_LOOKS} />
     </div>
   ) : null;
 }

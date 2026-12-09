@@ -120,3 +120,21 @@ export function restockSummary(items: readonly Pick<RestockItem, 'urgency'>[]): 
   const soon = items.length - now;
   return [now && `${now} to restock`, soon && `${soon} low soon`].filter(Boolean).join(' · ');
 }
+
+/** What the Supplies page shows: everything on the restock list, or only what's out, running low or low soon. */
+export type RestockFilter = 'ALL' | RestockUrgency;
+
+/** How many items are out, running low and low soon. */
+export function urgencyCounts(items: readonly Pick<RestockItem, 'urgency'>[]): Record<RestockUrgency, number> {
+  const counts: Record<RestockUrgency, number> = { OUT: 0, LOW: 0, SOON: 0 };
+  for (const i of items) counts[i.urgency] += 1;
+  return counts;
+}
+
+/** The latest time any of the items was checked, or null when none has been. */
+export function latestCheck(items: readonly Pick<RestockItem, 'lastCheckedAt'>[]): string | null {
+  return items.reduce<string | null>(
+    (latest, i) => (i.lastCheckedAt && (!latest || i.lastCheckedAt > latest) ? i.lastCheckedAt : latest),
+    null,
+  );
+}
