@@ -14,6 +14,8 @@ export const POLICY = {
   'property:write': { admin: true, roles: [] },
   /** Default cleaner, cleaner pay and standard cleaning fee. */
   'property:readAdminFields': { admin: true, roles: [] },
+  /** The owner's name on the property (admins and its owners; not cleaners). */
+  'property:readOwnerName': { admin: true, roles: ['OWNER'] },
   'membership:manage': { admin: true, roles: [] },
   'room:read': { admin: true, roles: ['OWNER', 'CLEANER'] },
   'room:write': { admin: true, roles: [] },

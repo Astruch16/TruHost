@@ -40,6 +40,28 @@ describe('properties', () => {
     }
   });
 
+  it('stores the owner’s name, shown to admins and the property’s owners but never to cleaners', async () => {
+    const res = await t
+      .as('admin')
+      .patch(`/v1/properties/${w.propertyA.id}`)
+      .send({ ownerName: '  Pat Example  ' })
+      .expect(200);
+    expect(res.body.ownerName).toBe('Pat Example');
+    expect((await t.as('ownerA').get(`/v1/properties/${w.propertyA.id}`).expect(200)).body.ownerName).toBe(
+      'Pat Example',
+    );
+    const cleaner = (await t.as('cleanerA').get(`/v1/properties/${w.propertyA.id}`).expect(200)).body;
+    expect(cleaner).not.toHaveProperty('ownerName');
+    const listed = (await t.as('cleanerA').get('/v1/properties').expect(200)).body.items;
+    expect(listed[0]).not.toHaveProperty('ownerName');
+    // Cleared with null; an empty name is refused rather than stored.
+    await t.as('admin').patch(`/v1/properties/${w.propertyA.id}`).send({ ownerName: '' }).expect(400);
+    const cleared = await t.as('admin').patch(`/v1/properties/${w.propertyA.id}`).send({ ownerName: null }).expect(200);
+    expect(cleared.body.ownerName).toBeNull();
+    // Only admins set it.
+    await t.as('ownerA').patch(`/v1/properties/${w.propertyA.id}`).send({ ownerName: 'Someone' }).expect(404);
+  });
+
   it('never stores access codes: the old field is gone and unknown fields are ignored', async () => {
     const res = await t
       .as('admin')

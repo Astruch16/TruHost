@@ -306,6 +306,7 @@ export class PropertiesService {
       bookingComUrl: p.bookingComUrl,
       archivedAt: p.archivedAt,
       coverPhoto: p.coverPhoto ? await this.files.photoLinks(p.coverPhoto) : null,
+      ...(this.access.can(actor, 'property:readOwnerName', p.id) ? { ownerName: p.ownerName } : {}),
       ...(this.access.can(actor, 'property:readAdminFields', p.id)
         ? {
             defaultCleanerId: p.defaultCleanerId,

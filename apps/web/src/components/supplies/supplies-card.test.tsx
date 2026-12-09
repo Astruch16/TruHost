@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ApiClient } from '@truhost/api-client';
 import type { SupplyCategory } from '@truhost/shared';
@@ -19,12 +20,14 @@ const supply = (id: string, name: string, category: SupplyCategory, position: nu
   archivedAt: null,
 });
 
-function renderCard(mode: 'report' | 'view') {
-  const items = [
+function renderCard(
+  mode: 'report' | 'view' | 'manage',
+  items: unknown[] = [
     supply('a', 'Toilet paper', 'BATHROOM', 0),
     supply('b', 'Shampoo', 'BATHROOM', 1),
     supply('c', 'Dish soap', 'KITCHEN', 0),
-  ];
+  ],
+) {
   const api = {
     GET: () => Promise.resolve({ data: { items }, response: new Response(null, { status: 200 }) }),
   } as unknown as ApiClient;
@@ -64,5 +67,51 @@ describe('SuppliesCard areas', () => {
     renderCard('view');
     expect(await screen.findByRole('region', { name: 'Supplies' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+  });
+});
+
+describe('SuppliesCard for admins (manage)', () => {
+  const items = [
+    { ...supply('a', 'Toilet paper', 'BATHROOM', 0), state: 'OUT', levelPct: 0 },
+    { ...supply('b', 'Shampoo', 'BATHROOM', 1), state: 'LOW', levelPct: 25 },
+    supply('c', 'Dish soap', 'KITCHEN', 0),
+    { ...supply('d', 'Sponges', 'KITCHEN', 1), state: 'UNKNOWN', levelPct: null },
+  ];
+
+  it('filters by state, with counts, and keeps each area in its own panel', async () => {
+    renderCard('manage', items);
+    const filter = await screen.findByRole('group', { name: 'Show supplies' });
+    const option = (name: RegExp) => within(filter).getByRole('button', { name });
+    expect(option(/^All/)).toHaveTextContent('All 4');
+    expect(option(/^To restock/)).toHaveTextContent('To restock 2');
+    expect(option(/^Stocked/)).toHaveTextContent('Stocked 1');
+    expect(option(/^Not checked/)).toHaveTextContent('Not checked 1');
+    expect(option(/^All/)).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('region', { name: 'Bathroom' })).toHaveClass('rounded-inner', 'ring-1');
+
+    await userEvent.click(option(/^To restock/));
+    expect(screen.getByRole('button', { name: 'Toilet paper: history' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Shampoo: history' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dish soap: history' })).not.toBeInTheDocument();
+    // An area with nothing to show is left out.
+    expect(screen.queryByRole('region', { name: 'Kitchen' })).not.toBeInTheDocument();
+
+    await userEvent.click(option(/^Not checked/));
+    expect(screen.getByRole('button', { name: 'Sponges: history' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Bathroom' })).not.toBeInTheDocument();
+  });
+
+  it('says so when a filter matches nothing', async () => {
+    renderCard('manage', [supply('c', 'Dish soap', 'KITCHEN', 0)]);
+    await userEvent.click(
+      within(await screen.findByRole('group', { name: 'Show supplies' })).getByRole('button', { name: /^To restock/ }),
+    );
+    expect(screen.getByText('Nothing needs restocking.')).toBeInTheDocument();
+  });
+
+  it('has no filter for cleaners or owners', async () => {
+    renderCard('report');
+    await screen.findByRole('region', { name: 'Bathroom' });
+    expect(screen.queryByRole('group', { name: 'Show supplies' })).not.toBeInTheDocument();
   });
 });

@@ -2450,6 +2450,7 @@ export interface operations {
               checkOutTime: string;
               provincialRegistrationNumber: string | null;
               businessLicenceNumber: string | null;
+              ownerName?: string | null;
               /** Format: date-time */
               archivedAt: string | null;
               coverPhoto: {
@@ -2516,6 +2517,8 @@ export interface operations {
           provincialRegistrationNumber?: string | null;
           /** @default null */
           businessLicenceNumber?: string | null;
+          /** @default null */
+          ownerName?: string | null;
           /** @default 0 */
           defaultCleanerPayCents?: number;
           /** @default 0 */
@@ -2554,6 +2557,7 @@ export interface operations {
             checkOutTime: string;
             provincialRegistrationNumber: string | null;
             businessLicenceNumber: string | null;
+            ownerName?: string | null;
             /** Format: date-time */
             archivedAt: string | null;
             coverPhoto: {
@@ -2612,6 +2616,7 @@ export interface operations {
             checkOutTime: string;
             provincialRegistrationNumber: string | null;
             businessLicenceNumber: string | null;
+            ownerName?: string | null;
             /** Format: date-time */
             archivedAt: string | null;
             coverPhoto: {
@@ -2681,6 +2686,7 @@ export interface operations {
           checkOutTime?: string;
           provincialRegistrationNumber?: string | null;
           businessLicenceNumber?: string | null;
+          ownerName?: string | null;
           defaultCleanerPayCents?: number;
           standardCleaningFeeCents?: number;
           /** Format: uuid */
@@ -2717,6 +2723,7 @@ export interface operations {
             checkOutTime: string;
             provincialRegistrationNumber: string | null;
             businessLicenceNumber: string | null;
+            ownerName?: string | null;
             /** Format: date-time */
             archivedAt: string | null;
             coverPhoto: {
@@ -2803,6 +2810,7 @@ export interface operations {
             checkOutTime: string;
             provincialRegistrationNumber: string | null;
             businessLicenceNumber: string | null;
+            ownerName?: string | null;
             /** Format: date-time */
             archivedAt: string | null;
             coverPhoto: {
@@ -2870,6 +2878,7 @@ export interface operations {
             checkOutTime: string;
             provincialRegistrationNumber: string | null;
             businessLicenceNumber: string | null;
+            ownerName?: string | null;
             /** Format: date-time */
             archivedAt: string | null;
             coverPhoto: {
@@ -2928,6 +2937,7 @@ export interface operations {
             checkOutTime: string;
             provincialRegistrationNumber: string | null;
             businessLicenceNumber: string | null;
+            ownerName?: string | null;
             /** Format: date-time */
             archivedAt: string | null;
             coverPhoto: {

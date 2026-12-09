@@ -25,6 +25,7 @@ type Text = Record<
   | 'bookingComUrl'
   | 'provincialRegistrationNumber'
   | 'businessLicenceNumber'
+  | 'ownerName'
   | 'pay'
   | 'cleaningFee',
   string
@@ -88,6 +89,7 @@ export function PropertyForm({
     bookingComUrl: str(initial.bookingComUrl),
     provincialRegistrationNumber: str(initial.provincialRegistrationNumber),
     businessLicenceNumber: str(initial.businessLicenceNumber),
+    ownerName: str(initial.ownerName),
     pay: centsToInput(initial.defaultCleanerPayCents),
     cleaningFee: centsToInput(initial.standardCleaningFeeCents),
   });
@@ -136,6 +138,7 @@ export function PropertyForm({
       bookingComUrl: orNull(v.bookingComUrl),
       provincialRegistrationNumber: orNull(v.provincialRegistrationNumber),
       businessLicenceNumber: orNull(v.businessLicenceNumber),
+      ownerName: orNull(v.ownerName),
       defaultCleanerPayCents: pay,
       standardCleaningFeeCents: fee,
     });
@@ -148,6 +151,13 @@ export function PropertyForm({
       <Section title="Basics" hint="How the team refers to it.">
         <Field label="Name" error={errorFor('name')} hint="Internal nickname, e.g. “Cedar Suite”" required>
           <Input value={v.name} onChange={set('name')} autoComplete="off" />
+        </Field>
+        <Field
+          label="Owner name"
+          error={errorFor('ownerName')}
+          hint="Shown to admins and its owners, never to cleaners."
+        >
+          <Input value={v.ownerName} onChange={set('ownerName')} autoComplete="off" maxLength={120} />
         </Field>
         <Field
           label="Description"

@@ -15,7 +15,11 @@ import {
   restockFirst,
   LEVEL_OPTIONS,
   levelText,
+  matchesSupplyFilter,
   restockCount,
+  SUPPLY_FILTER_LABELS,
+  supplyFilterCounts,
+  type SupplyFilter,
   suggestedSupplies,
   suppliesSummary,
   THRESHOLD_OPTIONS,
@@ -30,6 +34,7 @@ import { EmptyState } from '../ui/empty-state';
 import { Field } from '../ui/field';
 import { Input } from '../ui/input';
 import { Pill } from '../ui/pill';
+import { PillTabs } from '../ui/pill-tabs';
 import { Select } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
 import { CategoryHeading } from './category-heading';
@@ -103,6 +108,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [history, setHistory] = useState<SupplyItem | null>(null);
+  const [filter, setFilter] = useState<SupplyFilter>('ALL');
 
   const record = useMutation({
     mutationFn: (reading: { supplyItemId: string; levelPct: number }) =>
@@ -150,33 +156,64 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
     );
   }
 
+  const manage = mode === 'manage';
+  const counts = supplyFilterCounts(items);
+  const shown = manage ? items.filter((i) => matchesSupplyFilter(i, filter)) : items;
+  // Owners: one list, what needs restocking first. Cleaners and admins: by area, as a walkthrough goes.
+  const groups =
+    mode === 'view' ? [{ category: 'ALL', label: null, items: restockFirst(shown) }] : groupByCategory(shown);
+
   return (
     <div className="flex flex-col gap-5">
-      {mode === 'manage' &&
-        (adding ? (
-          <AddSupply propertyId={propertyId} existing={items} onDone={() => setAdding(false)} />
-        ) : (
-          <div>
+      {manage && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <PillTabs
+            label="Show supplies"
+            value={filter}
+            onChange={setFilter}
+            options={(['ALL', 'RESTOCK', 'OK', 'UNKNOWN'] as const).map((key) => ({
+              key,
+              label: SUPPLY_FILTER_LABELS[key],
+              count: counts[key],
+            }))}
+          />
+          {!adding && (
             <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
               <Plus aria-hidden className="size-4" /> Add a supply
             </Button>
-          </div>
-        ))}
-      {/* Owners: one list, what needs restocking first. Cleaners and admins: by area, as a walkthrough goes. */}
-      {(mode === 'view' ? [{ category: 'ALL', label: null, items: restockFirst(items) }] : groupByCategory(items)).map(
-        (group) => (
-          // Each area after the first sits below a thin line.
+          )}
+        </div>
+      )}
+      {manage && adding && <AddSupply propertyId={propertyId} existing={items} onDone={() => setAdding(false)} />}
+      {manage && shown.length === 0 && (
+        <p className="rounded-inner bg-ground/70 px-4 py-6 text-center text-sm text-muted ring-1 ring-line-soft">
+          {filter === 'RESTOCK'
+            ? 'Nothing needs restocking.'
+            : filter === 'OK'
+              ? 'Nothing is marked stocked yet.'
+              : 'Everything has been checked.'}
+        </p>
+      )}
+      {/* Admins: each area in its own panel. Cleaners: areas one under another, each after the first below a line. */}
+      <div className={cx('flex flex-col', manage ? 'gap-4' : 'gap-5')}>
+        {groups.map((group) => (
           <section
             key={group.category}
             aria-label={group.label ?? 'Supplies'}
-            className="border-t border-line-soft pt-5 first-of-type:border-t-0 first-of-type:pt-0"
+            className={
+              manage
+                ? 'rounded-inner bg-ground/70 p-3 pt-3.5 ring-1 ring-line-soft'
+                : 'border-t border-line-soft pt-5 first-of-type:border-t-0 first-of-type:pt-0'
+            }
           >
             {group.label && (
-              <CategoryHeading
-                category={group.category as SupplyCategory}
-                label={group.label}
-                count={group.items.length}
-              />
+              <div className={cx(manage && 'px-1')}>
+                <CategoryHeading
+                  category={group.category as SupplyCategory}
+                  label={group.label}
+                  count={group.items.length}
+                />
+              </div>
             )}
             {/* Tiles fill the card's width: one column on a phone, three or four across a wide card. */}
             <ul
@@ -199,15 +236,15 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
                     mode={mode}
                     pendingPct={pending?.supplyItemId === item.id ? pending.levelPct : null}
                     onReport={canReport ? (levelPct) => record.mutate({ supplyItemId: item.id, levelPct }) : undefined}
-                    onEdit={mode === 'manage' ? () => setEditing(item.id) : undefined}
+                    onEdit={manage ? () => setEditing(item.id) : undefined}
                     onHistory={mode === 'report' ? undefined : () => setHistory(item)}
                   />
                 ),
               )}
             </ul>
           </section>
-        ),
-      )}
+        ))}
+      </div>
       <ErrorAlert error={record.error} />
       {history && <HistoryDialog item={history} open onOpenChange={(open) => !open && setHistory(null)} />}
     </div>

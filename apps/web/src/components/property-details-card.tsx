@@ -12,18 +12,21 @@ import { ToyIcon } from './ui/toy-icon';
 const notSet = <span className="font-normal text-muted">Not set</span>;
 
 /**
- * One detail as a small tile (here and on the owner's Details card): its 3D icon on a little white tile (it lifts when the detail is hovered), a small caps
- * label, and the value under it. `wide` spans both columns.
+ * One detail as a small tile (here and on the owner's Details card): its 3D icon on a little white tile (it lifts when
+ * the detail is hovered), a bold label, and the value under it in regular weight. `wide` spans both columns; `action`
+ * sits at the tile's right (the plan's Change button).
  */
 export function Detail({
   icon,
   label,
   wide = false,
+  action,
   children,
 }: {
   icon: ToyIconName;
   label: string;
   wide?: boolean;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -34,10 +37,11 @@ export function Detail({
       )}
     >
       <ToyIcon name={icon} size={26} className="shrink-0" />
-      <div className="min-w-0">
-        <dt className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">{label}</dt>
-        <dd className="mt-1 text-sm font-medium text-pretty break-words text-ink">{children}</dd>
+      <div className="min-w-0 flex-1">
+        <dt className="text-sm font-bold text-ink">{label}</dt>
+        <dd className="mt-0.5 text-sm text-pretty break-words text-ink">{children}</dd>
       </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -46,17 +50,27 @@ export function Detail({
 export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h3 className="mb-2.5 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{title}</h3>
+      <h3 className="mb-2.5 text-[0.8125rem] font-bold tracking-[0.08em] text-ink/75 uppercase">{title}</h3>
       <dl className="grid gap-2.5 @md:grid-cols-2">{children}</dl>
     </section>
   );
 }
 
 /**
- * A property's details at a glance, with Edit opening the full form: the description as a lead line, then three
- * titled groups of tiles (the property; listings and licences; cleaning, for admins). Anything missing says "Not set".
+ * A property's details at a glance, with Edit opening the full form: the description as a lead line, then titled
+ * groups of tiles (the property and its owner; listings and licences; its management plan, given as `plan`; cleaning,
+ * for admins). Anything missing says "Not set".
  */
-export function PropertyDetailsCard({ property: p, onEdit }: { property: Property; onEdit: () => void }) {
+export function PropertyDetailsCard({
+  property: p,
+  onEdit,
+  plan,
+}: {
+  property: Property;
+  onEdit: () => void;
+  /** The management plan's tile (with its Change control), shown in its own group. */
+  plan?: ReactNode;
+}) {
   const listings = [
     { name: 'Airbnb', url: p.airbnbUrl },
     { name: 'VRBO', url: p.vrboUrl },
@@ -93,6 +107,11 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
               <span className="font-normal text-muted"> · Out</span> {p.checkOutTime}
             </span>
           </Detail>
+          {p.ownerName !== undefined && (
+            <Detail icon="rooms/entry" label="Owner" wide>
+              {p.ownerName ?? notSet}
+            </Detail>
+          )}
         </Group>
         <Group title="Listings & Licences">
           <Detail icon="details/listings" label="Listings" wide>
@@ -123,6 +142,7 @@ export function PropertyDetailsCard({ property: p, onEdit }: { property: Propert
             {p.businessLicenceNumber ?? notSet}
           </Detail>
         </Group>
+        {plan && <Group title="Management">{plan}</Group>}
         {cleaning && (
           <Group title="Cleaning">
             {p.standardCleaningFeeCents !== undefined && (
