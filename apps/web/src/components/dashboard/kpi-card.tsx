@@ -12,8 +12,8 @@ export interface KpiChange {
 }
 
 /**
- * One KPI tile, Option A in docs/design/KpiCards.dc.html: no icon, the number leads. Label, large figure,
- * supporting line (with the "vs. previous month" chip when there is one) and one small chart.
+ * One KPI tile, Option A in docs/design/KpiCards.dc.html: no icon, the number leads. Label (bold, in ink, so it
+ * reads at a glance), large figure, supporting line (with the "vs. previous month" chip when there is one) and one small chart.
  */
 export function KpiCard({
   label,
@@ -31,7 +31,7 @@ export function KpiCard({
 }) {
   return (
     <section className="@container/kpi flex min-w-0 flex-col gap-1.5 rounded-2xl border border-line bg-surface px-4 py-4 @2xl/content:px-[22px] @2xl/content:py-5">
-      <h3 className="text-[13px] font-semibold text-muted">{label}</h3>
+      <h3 className="text-sm font-bold text-balance text-ink">{label}</h3>
       {/* The board's 32px wherever the card is wide enough (its own width, not the page's). */}
       <p className="figure text-[1.625rem] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap text-ink @[13rem]/kpi:text-[2rem]">
         {value}
