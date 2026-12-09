@@ -21,9 +21,9 @@ const dayLabel = (month: string, index: number) =>
 /**
  * One segment of a small chart that shows what it is on hover: a taller hit area around the mark (so a 6px bar is easy
  * to land on), the mark growing a little, and a dark tip above it. Near the ends the tip lines up with that end, so it
- * stays over the card. `at` is where the segment sits along the chart, 0 to 1.
+ * stays over the card. `at` is where the segment sits along the chart, 0 to 1. Also used by the Supplies page's strips.
  */
-function Point({
+export function Point({
   title,
   lines,
   at,

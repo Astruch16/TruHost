@@ -71,6 +71,39 @@ describe('supplies page', () => {
     expect(within(tile('Low Soon')).getByText('1')).toBeInTheDocument();
   });
 
+  it('shows each item behind a mark when it is hovered: its name, property, level and restock point', async () => {
+    await renderPage();
+    const tile = (label: string) => screen.getByRole('heading', { name: label, level: 3 }).closest('section')!;
+    const tips = (label: string) =>
+      [...tile(label).querySelectorAll('[data-tip]')].map((t) =>
+        [...t.children].map((line) => line.textContent).join(' | '),
+      );
+    // One filled mark, with a tip, per item; the rest of the strip says nothing.
+    expect(tile('Out').querySelectorAll('[data-mark]')).toHaveLength(2);
+    expect(tips('Out')).toEqual([
+      'Coffee pods | Petersburg Retreat | Empty · restock at 25%',
+      'Conditioner | Cedar Cabin | Empty · restock at 25%',
+    ]);
+    expect(tips('Running Low')).toEqual(['Hand soap | Petersburg Retreat | ¼ left · restock at 25%']);
+    expect(tips('Low Soon')).toEqual(['Shampoo | Petersburg Retreat | ½ left · restock at 25%']);
+  });
+
+  it('says when an item was last checked, and lets the last mark stand for the items that don’t fit', () => {
+    const checked = { ...item('z', 'p1', 'Dish soap', 0, 'OUT'), lastCheckedAt: new Date().toISOString() };
+    const many = Array.from({ length: 30 }, (_, i) => item(`m${i}`, 'p2', `Item ${i + 1}`, 0, 'OUT'));
+    const { container } = render(<RestockSummary items={[checked, ...many]} />);
+    const out = container.querySelector('section')!;
+    const tips = [...out.querySelectorAll('[data-tip]')].map((t) =>
+      [...t.children].map((line) => line.textContent).join(' | '),
+    );
+    // 31 items on a strip of 24: 23 marks of their own, and the last for the other 8.
+    expect(tips).toHaveLength(24);
+    expect(tips[0]).toBe('Dish soap | Petersburg Retreat | Empty · restock at 25% | Checked just now');
+    expect(tips[23]).toBe(
+      '8 more | Item 23, Cedar Cabin | Item 24, Cedar Cabin | Item 25, Cedar Cabin | Item 26, Cedar Cabin | Item 27, Cedar Cabin | and 3 more',
+    );
+  });
+
   it('gives each property a full card of tiles, with a link to all its supplies', async () => {
     await renderPage();
     const card = screen.getByRole('heading', { name: 'Petersburg Retreat' }).closest('section')!;
@@ -100,7 +133,11 @@ describe('supplies page', () => {
 
   it('“Restocked” marks the item full', async () => {
     const POST = await renderPage();
-    const tile = screen.getByText('Hand soap').closest('li')!;
+    // The list's tile, not the hover tip on the summary strip.
+    const tile = screen
+      .getAllByText('Hand soap')
+      .map((el) => el.closest('li'))
+      .find(Boolean)!;
     await userEvent.click(within(tile).getByRole('button', { name: 'Restocked' }));
     expect(POST).toHaveBeenCalledWith('/v1/properties/{id}/supply-statuses', {
       params: { path: { id: 'p1' } },
