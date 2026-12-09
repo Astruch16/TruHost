@@ -67,5 +67,11 @@ describe('NotificationsBell property line', () => {
     const item = screen.getByText('Condiments is running low').closest('button')!;
     const lines = [...item.querySelectorAll('span.min-w-0.flex-1 > span')].map((s) => s.textContent);
     expect(lines.slice(0, 3)).toEqual(['Cedar Cabin', 'Condiments is running low', '25% left (restocked at 25%)']);
+    // The name alone, in bold: not a pill, and no icon beside it.
+    const property = item.querySelector('[data-property]')!;
+    expect(property).toHaveTextContent('Cedar Cabin');
+    expect(property).toHaveClass('font-bold');
+    expect(property.className).not.toMatch(/rounded-full|bg-/);
+    expect(property.querySelector('svg')).toBeNull();
   });
 });
