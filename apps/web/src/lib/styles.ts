@@ -5,8 +5,8 @@ export type ButtonSize = 'sm' | 'md';
 
 /**
  * Button classes, shared by <Button> and by router <Link>s that should look like buttons.
- * Motion is limited to color/border/shadow transitions on state change. The primary button is white with a blue
- * border and fills with a faded blue and lifts 1px on hover (styles.css: btn-primary).
+ * Every variant moves the same way: it lifts 1px on hover and settles back, a little deeper, when pressed (styles.css:
+ * btn-primary for the primary, which fills with a faded blue; btn-motion for the rest, each with its own colours).
  */
 export function buttonStyles({
   variant = 'primary',
@@ -14,8 +14,9 @@ export function buttonStyles({
   block = false,
 }: { variant?: ButtonVariant; size?: ButtonSize; block?: boolean } = {}) {
   return cx(
-    'inline-flex shrink-0 select-none items-center justify-center gap-2 font-sans font-semibold whitespace-nowrap',
-    variant !== 'primary' && 'transition-[background-color,border-color,color,box-shadow]',
+    'relative inline-flex shrink-0 select-none items-center justify-center gap-2 font-sans font-semibold whitespace-nowrap',
+    // The primary's lift and press, for every other variant (the primary has its own, with its fill).
+    variant !== 'primary' && 'btn-motion',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
     'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     size === 'md' ? 'min-h-11 rounded-control px-4 text-sm' : 'min-h-9 rounded-control-sm px-3 text-sm',
@@ -23,17 +24,18 @@ export function buttonStyles({
     // White with a blue border; a faded blue fill and a 1px lift on hover.
     variant === 'primary' && 'btn-primary focus-visible:outline-primary',
     variant === 'secondary' &&
-      'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-ground focus-visible:outline-sky-deep',
-    variant === 'quiet' && 'text-muted hover:bg-ink/5 hover:text-ink focus-visible:outline-sky-deep',
+      'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-ground active:not-disabled:border-ink/40 active:not-disabled:bg-line-soft focus-visible:outline-sky-deep',
+    variant === 'quiet' &&
+      'text-muted hover:bg-ink/5 hover:text-ink active:not-disabled:bg-ink/10 active:not-disabled:text-ink focus-visible:outline-sky-deep',
     variant === 'danger' &&
-      'border border-danger-line bg-surface text-danger-deep hover:bg-danger-tint focus-visible:outline-danger-deep',
+      'border border-danger-line bg-surface text-danger-deep hover:bg-danger-tint active:not-disabled:bg-danger-line/50 focus-visible:outline-danger-deep',
     // A small destructive action in a list (e.g. Remove access): red border and text, with the same light red fill on
     // hover as the danger button.
     variant === 'danger-outline' &&
-      'border border-danger-mid bg-surface text-danger-deep hover:bg-danger-tint focus-visible:outline-danger-deep disabled:hover:bg-surface',
+      'border border-danger-mid bg-surface text-danger-deep hover:bg-danger-tint active:not-disabled:bg-danger-line/50 focus-visible:outline-danger-deep disabled:hover:bg-surface',
     // Final confirmation of a destructive action (inside ConfirmDialog only).
     variant === 'danger-solid' &&
-      'bg-danger-deep text-white hover:bg-danger-deep/90 focus-visible:outline-danger-deep disabled:hover:bg-danger-deep',
+      'bg-danger-deep text-white hover:bg-danger-deep/90 active:not-disabled:bg-danger-deep focus-visible:outline-danger-deep disabled:hover:bg-danger-deep',
   );
 }
 
