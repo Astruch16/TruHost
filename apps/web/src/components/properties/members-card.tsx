@@ -119,7 +119,7 @@ export function MembersCard({ propertyId, defaultCleanerId }: { propertyId: stri
             e.preventDefault();
             add.mutate();
           }}
-          className="flex flex-col gap-3 rounded-inner bg-ground p-4"
+          className="flex flex-col gap-3 rounded-inner border border-primary bg-surface p-4"
         >
           <h3 className="text-sm font-bold text-ink">Give Someone Access</h3>
           <div className="grid gap-3 @xl/content:grid-cols-[minmax(0,1fr)_12rem_auto] @xl/content:items-end">

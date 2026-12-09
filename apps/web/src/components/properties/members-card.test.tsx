@@ -79,6 +79,9 @@ describe('MembersCard', () => {
     renderCard([]);
     const form = await screen.findByRole('form', { name: 'Give someone access' });
     expect(within(form).getByRole('heading', { name: 'Give Someone Access' })).toBeInTheDocument();
+    // White inside, with a blue border.
+    expect(form).toHaveClass('bg-surface', 'border', 'border-primary');
+    expect(form).not.toHaveClass('bg-ground');
     expect(within(form).getByRole('button', { name: 'Add' })).toBeInTheDocument();
   });
 });
