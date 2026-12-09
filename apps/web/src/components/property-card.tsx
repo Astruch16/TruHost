@@ -6,16 +6,39 @@ import { usePrefetchProperty } from '../lib/property-query';
 import { TINTS } from '../lib/dashboard-format';
 import { formatOccupancy } from '../lib/format';
 import { formatCents } from '../lib/money';
+import type { ToyIconName } from '../lib/toy-icons';
 import { CoverImage } from './cover-image';
 import { PropertyScene } from './illustrations/property-scene';
 import { Pill } from './ui/pill';
 import { Skeleton } from './ui/skeleton';
+import { ToyIcon } from './ui/toy-icon';
 
 /** The cover photo, or the drawn scene in its place; both zoom in a touch when the card is hovered. */
 const COVER = 'size-full transition-transform duration-300 group-hover:scale-[1.02]';
 /** A small white button on the photo (Edit, Delete). */
 const ACTION =
   'inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-sm transition-colors hover:bg-white';
+
+/**
+ * A figure on the wide card: once the card is very wide, its icon sits beside the label and number (the occupancy bar
+ * runs under both).
+ */
+const FIGURE =
+  '@[60rem]/card:grid @[60rem]/card:grid-cols-[auto_minmax(0,1fr)] @[60rem]/card:content-start @[60rem]/card:items-center @[60rem]/card:gap-x-3';
+
+/**
+ * A figure's 3D icon on the wide card, shown once the card is wide enough for its details: above the label, then
+ * beside it when the card is very wide. Decorative: the label says what the figure is.
+ */
+function FigureIcon({ name }: { name: ToyIconName }) {
+  return (
+    <ToyIcon
+      name={name}
+      size={26}
+      className="mb-2 hidden @[34rem]/card:inline-grid @[60rem]/card:row-span-2 @[60rem]/card:mb-0"
+    />
+  );
+}
 
 /**
  * Property card with its cover photo (or a drawn cabin in the hills without one), status and the month's figures.
@@ -116,7 +139,8 @@ export function PropertyCard({
             wide && Boolean(details) && '@[34rem]/card:border-t @[34rem]/card:border-line-soft @[34rem]/card:pt-4',
           )}
         >
-          <div>
+          <div className={cx(wide && FIGURE)}>
+            {wide && <FigureIcon name="rooms/bedroom" />}
             <dt className="text-xs text-muted">Occupancy</dt>
             <dd className={cx('text-lg font-bold text-ink', wide && '@[34rem]/card:text-xl @[60rem]/card:text-2xl')}>
               {figure(known ? formatOccupancy(known.occupancyBps) : '—')}
@@ -125,7 +149,7 @@ export function PropertyCard({
               // Same figure as a bar, where the card has the room.
               <span
                 aria-hidden
-                className="mt-2 hidden h-1.5 overflow-hidden rounded-full bg-line-soft @[34rem]/card:block"
+                className="mt-2 hidden h-1.5 overflow-hidden rounded-full bg-line-soft @[34rem]/card:block @[60rem]/card:col-span-2"
               >
                 <span
                   className="block h-full rounded-full bg-sky-mid"
@@ -135,14 +159,16 @@ export function PropertyCard({
             )}
           </div>
           {wide && known?.nightsBooked !== undefined && (
-            <div className="hidden @[34rem]/card:block">
+            <div className={cx('hidden @[34rem]/card:block', FIGURE)}>
+              <FigureIcon name="empty-states/no-bookings" />
               <dt className="text-xs text-muted">Nights booked</dt>
               <dd className="text-lg font-bold text-ink @[34rem]/card:text-xl @[60rem]/card:text-2xl">
                 <span className="figure">{known.nightsBooked}</span>
               </dd>
             </div>
           )}
-          <div>
+          <div className={cx(wide && FIGURE)}>
+            {wide && <FigureIcon name="empty-states/revenue" />}
             <dt className="text-xs text-muted">{revenueLabel}</dt>
             <dd className={cx('text-lg font-bold text-ink', wide && '@[34rem]/card:text-xl @[60rem]/card:text-2xl')}>
               {figure(known ? formatCents(known.grossCents) : '—')}

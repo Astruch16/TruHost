@@ -44,6 +44,23 @@ describe('property details', () => {
     expect(detail('Management plan')).toHaveTextContent('22% of gross');
   });
 
+  it('gives each detail its 3D icon (the pictures the property page uses), not a line icon', () => {
+    const { container } = render(
+      <PropertyDetails property={{ ...PROPERTY, provincialRegistrationNumber: 'H000000000' }} feeRateBps={2200} />,
+    );
+    const icon = (label: string) =>
+      screen.getByText(label, { selector: 'dt' }).parentElement?.parentElement?.querySelector('[data-toy-icon]');
+    expect(icon('Address')).toHaveAttribute('data-toy-icon', 'details/address');
+    expect(icon('Layout')).toHaveAttribute('data-toy-icon', 'details/layout');
+    expect(icon('Stay times')).toHaveAttribute('data-toy-icon', 'details/check-in-out');
+    expect(icon('Listed on')).toHaveAttribute('data-toy-icon', 'details/listings');
+    expect(icon('Management plan')).toHaveAttribute('data-toy-icon', 'details/cleaner-pay');
+    expect(icon('Registration')).toHaveAttribute('data-toy-icon', 'details/str-registration');
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    // Decorative: each label already says what the detail is.
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
   it('leaves out what hasn’t been entered, and reads a 0% plan as owner-managed', () => {
     render(
       <PropertyDetails
