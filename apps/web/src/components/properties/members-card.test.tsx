@@ -69,8 +69,9 @@ describe('MembersCard', () => {
   it('asks before removing someone, then revokes their access', async () => {
     const { post } = renderCard([member('m1', 'OWNER', 'Olive', 'Owner')]);
     const remove = await screen.findByRole('button', { name: 'Remove Olive Owner' });
-    // Red border and text, filling red (white text) on hover.
-    expect(remove).toHaveClass('border-danger-mid', 'text-danger-deep', 'hover:bg-danger-mid', 'hover:text-white');
+    // Red border and text, with the delete buttons' light red fill on hover.
+    expect(remove).toHaveClass('border-danger-mid', 'text-danger-deep', 'hover:bg-danger-tint');
+    expect(remove).not.toHaveClass('hover:bg-danger-mid', 'hover:text-white');
     await userEvent.click(remove);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('Olive’s owner access');
