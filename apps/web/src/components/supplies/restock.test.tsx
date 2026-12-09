@@ -49,7 +49,13 @@ async function renderPage() {
         <ApiContext.Provider value={api}>
           <QueryClientProvider client={client}>
             <RestockSummary items={ITEMS} />
-            <RestockList items={ITEMS} />
+            <RestockList
+              items={ITEMS}
+              properties={[
+                { id: 'p2', city: 'Hope', province: 'BC', coverPhoto: null },
+                { id: 'p1', city: 'Chilliwack', province: 'BC', coverPhoto: null },
+              ]}
+            />
           </QueryClientProvider>
         </ApiContext.Provider>
       ),
@@ -57,9 +63,12 @@ async function renderPage() {
     history: createMemoryHistory({ initialEntries: ['/admin/supplies'] }),
   });
   render(<RouterProvider router={router} />);
-  await screen.findByRole('heading', { name: 'Petersburg Retreat' });
+  await screen.findByRole('button', { name: /Petersburg Retreat/ });
   return POST;
 }
+
+/** Petersburg Retreat's card. */
+const card1 = () => document.querySelector<HTMLElement>('[data-property="p1"]')!;
 
 describe('supplies page', () => {
   it('counts what’s out, running low and low soon', async () => {
@@ -104,17 +113,66 @@ describe('supplies page', () => {
     );
   });
 
-  it('gives each property a full card of tiles, with a link to all its supplies', async () => {
+  it('gives each property a card headed by its name, town and counts, with a link to all its supplies', async () => {
     await renderPage();
-    const card = screen.getByRole('heading', { name: 'Petersburg Retreat' }).closest('section')!;
-    expect(within(card).getByText('2 to restock · 1 low soon')).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: /Petersburg Retreat/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveTextContent('Chilliwack, BC');
+    expect(toggle).toHaveTextContent('1 out1 running low1 low soon');
+    const card = card1();
     expect(within(card).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(card).getByRole('link', { name: /All supplies/ })).toHaveAttribute('href', '/admin/properties/p1');
+    expect(within(card).getByRole('link', { name: /All supplies at Petersburg Retreat/ })).toHaveAttribute(
+      'href',
+      '/admin/properties/p1',
+    );
+  });
+
+  it('closes a card from its header, which still says what it holds', async () => {
+    await renderPage();
+    const toggle = screen.getByRole('button', { name: /Petersburg Retreat/ });
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(card1()).queryAllByRole('listitem')).toHaveLength(0);
+    expect(toggle).toHaveTextContent('1 out1 running low1 low soon');
+    await userEvent.click(toggle);
+    expect(within(card1()).getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('collapses and expands every card at once', async () => {
+    await renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    for (const name of [/Petersburg Retreat/, /Cedar Cabin/]) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'false');
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    for (const name of [/Petersburg Retreat/, /Cedar Cabin/]) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'true');
+    }
+  });
+
+  it('narrows the list to what’s out, running low or low soon', async () => {
+    await renderPage();
+    const show = screen.getByRole('group', { name: 'Show' });
+    await userEvent.click(within(show).getByRole('button', { name: /^Running low/ }));
+    // Only Petersburg Retreat has an item running low, so Cedar Cabin's card goes.
+    expect(screen.queryByRole('button', { name: /Cedar Cabin/ })).not.toBeInTheDocument();
+    expect(
+      within(card1())
+        .getAllByRole('meter')
+        .map((m) => m.getAttribute('aria-label')),
+    ).toEqual(['Hand soap level']);
+    await userEvent.click(within(show).getByRole('button', { name: /^Out/ }));
+    expect(screen.getByRole('button', { name: /Cedar Cabin/ })).toBeInTheDocument();
+    expect(
+      within(card1())
+        .getAllByRole('meter')
+        .map((m) => m.getAttribute('aria-label')),
+    ).toEqual(['Coffee pods level']);
   });
 
   it('sorts each property’s items by area, most urgent first in each', async () => {
     await renderPage();
-    const card = screen.getByRole('heading', { name: 'Petersburg Retreat' }).closest('section')!;
+    const card = card1();
     const areas = within(card)
       .getAllByRole('region')
       .map((area) => [

@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from 'react';
 import { cx } from '../../lib/cx';
 
 /**
- * A supply's card in a list (the property's supplies, the restock list): white with a soft border and shadow, like
+ * A supply's card in the property's supplies list: white with a soft border and shadow, like
  * the portal's other cards. A strip down its left edge says when the item is running low (amber) or out (rose), and
  * fades away when it's restocked. `leaving` fades and shrinks it slightly as it goes off a list. `lit` marks the one a
  * notification led to (lib/spotlight.ts): a blue ring and tint, rippling, that fade back after a moment.
