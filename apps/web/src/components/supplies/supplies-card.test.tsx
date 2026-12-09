@@ -115,3 +115,19 @@ describe('SuppliesCard for admins (manage)', () => {
     expect(screen.queryByRole('group', { name: 'Show supplies' })).not.toBeInTheDocument();
   });
 });
+
+describe('SuppliesCard level picker', () => {
+  it('lifts an option under the pointer and presses it in on a tap, gently under reduced motion', async () => {
+    renderCard('report');
+    const half = await screen.findByRole('button', { name: 'Toilet paper: Half' });
+    const full = screen.getByRole('button', { name: 'Toilet paper: Full' });
+    // Toilet paper is at ½: the chosen option sits on the sliding pill, so only the others get the hover pill.
+    expect(half).toHaveAttribute('aria-pressed', 'true');
+    expect(full).toHaveClass('enabled:hover:bg-surface/70', 'enabled:hover:text-ink', 'enabled:active:scale-95');
+    expect(half).not.toHaveClass('enabled:hover:bg-surface/70');
+    expect(half).toHaveClass('enabled:active:scale-95', 'motion-reduce:enabled:active:scale-100');
+    const label = full.querySelector('span');
+    expect(label).toHaveTextContent('Full');
+    expect(label).toHaveClass('group-enabled:group-hover:scale-110', 'motion-reduce:transition-none');
+  });
+});
