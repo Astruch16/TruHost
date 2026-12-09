@@ -217,7 +217,7 @@ function PersonRow({ member, isDefault, onRemove }: { member: Membership; isDefa
         <p className="truncate text-sm text-muted">{email}</p>
       </div>
       <Button
-        variant="quiet"
+        variant="danger-outline"
         size="sm"
         aria-label={`Remove ${firstName} ${lastName}`}
         title="Remove access"

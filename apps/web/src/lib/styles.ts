@@ -1,6 +1,6 @@
 import { cx } from './cx';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'danger-solid';
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'danger-outline' | 'danger-solid';
 export type ButtonSize = 'sm' | 'md';
 
 /**
@@ -27,6 +27,9 @@ export function buttonStyles({
     variant === 'quiet' && 'text-muted hover:bg-ink/5 hover:text-ink focus-visible:outline-sky-deep',
     variant === 'danger' &&
       'border border-danger-line bg-surface text-danger-deep hover:bg-danger-tint focus-visible:outline-danger-deep',
+    // A small destructive action in a list (e.g. Remove access): red border and text, filling red on hover.
+    variant === 'danger-outline' &&
+      'border border-danger-mid bg-surface text-danger-deep hover:bg-danger-mid hover:text-white focus-visible:outline-danger-deep disabled:hover:bg-surface disabled:hover:text-danger-deep',
     // Final confirmation of a destructive action (inside ConfirmDialog only).
     variant === 'danger-solid' &&
       'bg-danger-deep text-white hover:bg-danger-deep/90 focus-visible:outline-danger-deep disabled:hover:bg-danger-deep',
