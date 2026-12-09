@@ -7,10 +7,12 @@ import { todayIso } from '../../lib/dates';
 import { usePrefetchAdjacentMonths } from '../../lib/month-prefetch';
 import { monthKey, monthLabel, monthRange } from '../../lib/months';
 import { queries } from '../../lib/queries';
+import { cx } from '../../lib/cx';
 import { updatingStyles } from '../../lib/styles';
 import { BookingDialog } from '../booking-dialog';
 import { CalendarLegend, MonthCalendar } from '../dashboard/month-calendar';
 import { ErrorAlert } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { MonthStepper } from '../ui/month-stepper';
@@ -19,7 +21,8 @@ import { Skeleton } from '../ui/skeleton';
 /**
  * One property's calendar in a dialog (from its page): the month's confirmed stays as bars with the guests' names, and
  * check-outs as cleans, for this property only. The stepper moves between months (opening on this one). Clicking a
- * stay opens its details, with a switch to edit it; clicking a free day, or "Add booking", adds one here.
+ * stay opens its details, with a switch to edit it; clicking a free day, or "Add booking", adds one here. Stepping
+ * months slides the new one in from that side while the dialog's height glides to fit.
  */
 export function PropertyCalendarDialog({
   property,
@@ -43,6 +46,10 @@ export function PropertyCalendarDialog({
   const [shownMonth, setShownMonth] = useState(month);
   if (bookings.data && !bookings.isPlaceholderData && shownMonth !== month) setShownMonth(month);
   const calendarMonth = bookings.isPlaceholderData ? shownMonth : month;
+  // Which way the calendar last moved: the new month slides in from that side, as the stepper's label does.
+  const [slide, setSlide] = useState({ month: calendarMonth, direction: 0 });
+  if (slide.month !== calendarMonth)
+    setSlide({ month: calendarMonth, direction: calendarMonth > slide.month ? 1 : -1 });
   const [adding, setAdding] = useState<{ checkInDate?: string } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -75,24 +82,34 @@ export function PropertyCalendarDialog({
           ) : !bookings.data ? (
             <Skeleton className="h-[30rem]" />
           ) : (
-            <div
-              aria-busy={bookings.isPlaceholderData || undefined}
-              className={updatingStyles(bookings.isPlaceholderData)}
-            >
-              {stays.length === 0 && (
-                <p className="mb-3 text-sm text-muted">No stays in {monthLabel(calendarMonth)} yet.</p>
-              )}
-              <MonthCalendar
-                month={calendarMonth}
-                stays={stays}
-                propertyNames={names}
-                today={todayIso()}
-                showProperty={false}
-                onSelect={setEditingId}
-                propertyIds={[property.id]}
-                onAddBooking={(date) => setAdding({ checkInDate: date })}
-              />
-            </div>
+            // The height glides between five- and six-week months; the month itself slides in (both instant under
+            // reduced motion). While the next month loads, the one shown stays, dimmed.
+            <AnimatedHeight>
+              <div
+                key={calendarMonth}
+                data-month={calendarMonth}
+                aria-busy={bookings.isPlaceholderData || undefined}
+                className={cx(
+                  updatingStyles(bookings.isPlaceholderData),
+                  slide.direction > 0 && 'animate-slide-from-right',
+                  slide.direction < 0 && 'animate-slide-from-left',
+                )}
+              >
+                {stays.length === 0 && (
+                  <p className="mb-3 text-sm text-muted">No stays in {monthLabel(calendarMonth)} yet.</p>
+                )}
+                <MonthCalendar
+                  month={calendarMonth}
+                  stays={stays}
+                  propertyNames={names}
+                  today={todayIso()}
+                  showProperty={false}
+                  onSelect={setEditingId}
+                  propertyIds={[property.id]}
+                  onAddBooking={(date) => setAdding({ checkInDate: date })}
+                />
+              </div>
+            </AnimatedHeight>
           )}
         </div>
       </Dialog>
