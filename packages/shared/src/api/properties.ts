@@ -18,7 +18,7 @@ export type PropertyPhotoLinks = z.infer<typeof propertyPhotoLinks>;
 
 /**
  * Property as returned to any caller. Admin-only fields (default cleaner, cleaner pay, standard cleaning fee) are
- * optional and omitted (not null) for everyone else.
+ * optional and omitted (not null) for everyone else, and the owner's name is omitted for cleaners.
  */
 export const property = z.object({
   id,
@@ -42,6 +42,8 @@ export const property = z.object({
   checkOutTime: z.string(),
   provincialRegistrationNumber: z.string().nullable(),
   businessLicenceNumber: z.string().nullable(),
+  /** The owner's name as TruHost knows it. Admins and the property's owners only; omitted for cleaners. */
+  ownerName: z.string().nullable().optional(),
   archivedAt: isoDateTime.nullable(),
   /** The current cover photo, or null. */
   coverPhoto: propertyPhotoLinks.nullable(),
@@ -94,6 +96,7 @@ const propertyFields = {
   checkOutTime: timeOfDay,
   provincialRegistrationNumber: text(50).nullable(),
   businessLicenceNumber: text(50).nullable(),
+  ownerName: text(120).nullable(),
   defaultCleanerPayCents: nonNegativeCents,
   standardCleaningFeeCents: nonNegativeCents,
 };
@@ -115,6 +118,7 @@ export const createProperty = z.object({
   checkOutTime: propertyFields.checkOutTime.default('11:00'),
   provincialRegistrationNumber: propertyFields.provincialRegistrationNumber.default(null),
   businessLicenceNumber: propertyFields.businessLicenceNumber.default(null),
+  ownerName: propertyFields.ownerName.default(null),
   defaultCleanerPayCents: propertyFields.defaultCleanerPayCents.default(0),
   standardCleaningFeeCents: propertyFields.standardCleaningFeeCents.default(0),
   /**

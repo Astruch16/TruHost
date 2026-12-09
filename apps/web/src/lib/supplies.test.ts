@@ -12,6 +12,8 @@ import {
   restockCount,
   suggestedSupplies,
   suppliesSummary,
+  matchesSupplyFilter,
+  supplyFilterCounts,
 } from './supplies';
 
 describe('supplies helpers', () => {
@@ -144,5 +146,22 @@ describe('restock list helpers', () => {
       ]),
     ).toBe('2026-10-13T09:00:00.000Z');
     expect(latestCheck([{ lastCheckedAt: null }])).toBeNull();
+  });
+});
+
+describe('supply filters', () => {
+  const states = ['OUT', 'LOW', 'OK', 'OK', 'UNKNOWN'] as const;
+  it('counts what each filter would show (to restock is low or out)', () => {
+    expect(supplyFilterCounts(states.map((state) => ({ state })))).toEqual({ ALL: 5, RESTOCK: 2, OK: 2, UNKNOWN: 1 });
+  });
+  it.each([
+    ['ALL', ['OUT', 'LOW', 'OK', 'UNKNOWN']],
+    ['RESTOCK', ['OUT', 'LOW']],
+    ['OK', ['OK']],
+    ['UNKNOWN', ['UNKNOWN']],
+  ] as const)('%s shows %j', (filter, shown) => {
+    expect(
+      (['OUT', 'LOW', 'OK', 'UNKNOWN'] as const).filter((state) => matchesSupplyFilter({ state }, filter)),
+    ).toEqual(shown);
   });
 });

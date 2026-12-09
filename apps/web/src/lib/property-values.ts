@@ -19,6 +19,8 @@ export interface PropertyFormValues {
   bookingComUrl: string | null;
   provincialRegistrationNumber: string | null;
   businessLicenceNumber: string | null;
+  /** The owner's name as TruHost knows it; only admins edit it. */
+  ownerName: string | null;
   defaultCleanerPayCents: number;
   standardCleaningFeeCents: number;
 }
@@ -41,6 +43,7 @@ export const emptyProperty: PropertyFormValues = {
   bookingComUrl: null,
   provincialRegistrationNumber: null,
   businessLicenceNumber: null,
+  ownerName: null,
   defaultCleanerPayCents: 0,
   standardCleaningFeeCents: 0,
 };
@@ -65,6 +68,7 @@ export function propertyToFormValues(p: Property): PropertyFormValues {
     bookingComUrl: p.bookingComUrl,
     provincialRegistrationNumber: p.provincialRegistrationNumber,
     businessLicenceNumber: p.businessLicenceNumber,
+    ownerName: p.ownerName ?? null,
     defaultCleanerPayCents: p.defaultCleanerPayCents ?? 0,
     standardCleaningFeeCents: p.standardCleaningFeeCents ?? 0,
   };

@@ -17,6 +17,7 @@ import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppCleanerRouteImport } from './routes/_app/cleaner'
 import { Route as AppOwnerRouteImport } from './routes/_app/owner'
 import { Route as DevAdminPropertiesRouteImport } from './routes/dev/admin-properties'
+import { Route as DevAdminPropertyRouteImport } from './routes/dev/admin-property'
 import { Route as DevBookingsRouteImport } from './routes/dev/bookings'
 import { Route as DevCalendarRouteImport } from './routes/dev/calendar'
 import { Route as DevCleanRouteImport } from './routes/dev/clean'
@@ -106,6 +107,11 @@ const AppOwnerRoute = AppOwnerRouteImport.update({
 const DevAdminPropertiesRoute = DevAdminPropertiesRouteImport.update({
   id: '/dev/admin-properties',
   path: '/dev/admin-properties',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevAdminPropertyRoute = DevAdminPropertyRouteImport.update({
+  id: '/dev/admin-property',
+  path: '/dev/admin-property',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevBookingsRoute = DevBookingsRouteImport.update({
@@ -376,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/cleaner': typeof AppCleanerRouteWithChildren
   '/owner': typeof AppOwnerRouteWithChildren
   '/dev/admin-properties': typeof DevAdminPropertiesRoute
+  '/dev/admin-property': typeof DevAdminPropertyRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
   '/dev/clean': typeof DevCleanRoute
@@ -431,6 +438,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/sso-callback': typeof SsoCallbackRoute
   '/dev/admin-properties': typeof DevAdminPropertiesRoute
+  '/dev/admin-property': typeof DevAdminPropertyRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
   '/dev/clean': typeof DevCleanRoute
@@ -493,6 +501,7 @@ export interface FileRoutesById {
   '/_app/cleaner': typeof AppCleanerRouteWithChildren
   '/_app/owner': typeof AppOwnerRouteWithChildren
   '/dev/admin-properties': typeof DevAdminPropertiesRoute
+  '/dev/admin-property': typeof DevAdminPropertyRoute
   '/dev/bookings': typeof DevBookingsRoute
   '/dev/calendar': typeof DevCalendarRoute
   '/dev/clean': typeof DevCleanRoute
@@ -556,6 +565,7 @@ export interface FileRouteTypes {
     | '/cleaner'
     | '/owner'
     | '/dev/admin-properties'
+    | '/dev/admin-property'
     | '/dev/bookings'
     | '/dev/calendar'
     | '/dev/clean'
@@ -611,6 +621,7 @@ export interface FileRouteTypes {
   to:
     | '/sso-callback'
     | '/dev/admin-properties'
+    | '/dev/admin-property'
     | '/dev/bookings'
     | '/dev/calendar'
     | '/dev/clean'
@@ -672,6 +683,7 @@ export interface FileRouteTypes {
     | '/_app/cleaner'
     | '/_app/owner'
     | '/dev/admin-properties'
+    | '/dev/admin-property'
     | '/dev/bookings'
     | '/dev/calendar'
     | '/dev/clean'
@@ -730,6 +742,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   SsoCallbackRoute: typeof SsoCallbackRoute
   DevAdminPropertiesRoute: typeof DevAdminPropertiesRoute
+  DevAdminPropertyRoute: typeof DevAdminPropertyRoute
   DevBookingsRoute: typeof DevBookingsRoute
   DevCalendarRoute: typeof DevCalendarRoute
   DevCleanRoute: typeof DevCleanRoute
@@ -810,6 +823,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/admin-properties'
       fullPath: '/dev/admin-properties'
       preLoaderRoute: typeof DevAdminPropertiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/admin-property': {
+      id: '/dev/admin-property'
+      path: '/dev/admin-property'
+      fullPath: '/dev/admin-property'
+      preLoaderRoute: typeof DevAdminPropertyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/bookings': {
@@ -1292,6 +1312,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   SsoCallbackRoute: SsoCallbackRoute,
   DevAdminPropertiesRoute: DevAdminPropertiesRoute,
+  DevAdminPropertyRoute: DevAdminPropertyRoute,
   DevBookingsRoute: DevBookingsRoute,
   DevCalendarRoute: DevCalendarRoute,
   DevCleanRoute: DevCleanRoute,

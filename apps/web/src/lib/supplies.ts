@@ -138,3 +138,31 @@ export function latestCheck(items: readonly Pick<RestockItem, 'lastCheckedAt'>[]
     null,
   );
 }
+
+/** The filter on a property's supplies (admins): everything, what needs restocking, what's stocked, or unchecked. */
+export type SupplyFilter = 'ALL' | 'RESTOCK' | 'OK' | 'UNKNOWN';
+
+export const SUPPLY_FILTER_LABELS: Record<SupplyFilter, string> = {
+  ALL: 'All',
+  RESTOCK: 'To restock',
+  OK: 'Stocked',
+  UNKNOWN: 'Not checked',
+};
+
+/** Whether an item shows under a filter. "To restock" is anything low or out. */
+export function matchesSupplyFilter(item: Pick<SupplyItem, 'state'>, filter: SupplyFilter): boolean {
+  if (filter === 'ALL') return true;
+  if (filter === 'RESTOCK') return item.state === 'LOW' || item.state === 'OUT';
+  return item.state === filter;
+}
+
+/** How many items each filter would show. */
+export function supplyFilterCounts(items: readonly Pick<SupplyItem, 'state'>[]): Record<SupplyFilter, number> {
+  const counts: Record<SupplyFilter, number> = { ALL: 0, RESTOCK: 0, OK: 0, UNKNOWN: 0 };
+  for (const i of items) {
+    counts.ALL += 1;
+    if (i.state === 'LOW' || i.state === 'OUT') counts.RESTOCK += 1;
+    else counts[i.state] += 1;
+  }
+  return counts;
+}

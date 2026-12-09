@@ -80,4 +80,39 @@ describe('PropertyDetailsCard', () => {
     await userEvent.click(edit);
     expect(onEdit).toHaveBeenCalledOnce();
   });
+
+  it('shows the owner’s name when it is sent (Not set when empty), and leaves the tile out when it is not', () => {
+    const { unmount } = render(
+      <PropertyDetailsCard property={{ ...property, ownerName: 'Pat Example' }} onEdit={() => undefined} />,
+    );
+    const owner = screen.getByText('Owner', { selector: 'dt' });
+    expect(owner.nextElementSibling).toHaveTextContent('Pat Example');
+    expect(within(screen.getByRole('region', { name: 'The Property' })).getByText('Owner')).toBe(owner);
+    unmount();
+
+    const { unmount: again } = render(
+      <PropertyDetailsCard property={{ ...property, ownerName: null }} onEdit={() => undefined} />,
+    );
+    expect(screen.getByText('Owner', { selector: 'dt' }).nextElementSibling).toHaveTextContent('Not set');
+    again();
+
+    render(<PropertyDetailsCard property={property} onEdit={() => undefined} />);
+    expect(screen.queryByText('Owner', { selector: 'dt' })).not.toBeInTheDocument();
+  });
+
+  it('sets labels in bold ink and group headings in bold caps', () => {
+    render(<PropertyDetailsCard property={property} onEdit={() => undefined} />);
+    expect(screen.getByText('Address', { selector: 'dt' })).toHaveClass('text-sm', 'font-bold', 'text-ink');
+    expect(screen.getByRole('heading', { name: 'The Property' })).toHaveClass('font-bold', 'uppercase');
+  });
+
+  it('puts the plan, when given, under a Management heading', () => {
+    render(<PropertyDetailsCard property={property} onEdit={() => undefined} plan={<div>Plan tile</div>} />);
+    expect(within(screen.getByRole('region', { name: 'Management' })).getByText('Plan tile')).toBeInTheDocument();
+  });
+
+  it('has no Management group without a plan', () => {
+    render(<PropertyDetailsCard property={property} onEdit={() => undefined} />);
+    expect(screen.queryByRole('region', { name: 'Management' })).not.toBeInTheDocument();
+  });
 });

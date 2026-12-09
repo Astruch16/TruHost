@@ -2057,6 +2057,10 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "ownerName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "archivedAt": {
                             "nullable": true,
                             "type": "string",
@@ -2270,6 +2274,13 @@
                     "minLength": 1,
                     "maxLength": 50
                   },
+                  "ownerName": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
                   "defaultCleanerPayCents": {
                     "default": 0,
                     "type": "integer",
@@ -2381,6 +2392,10 @@
                       "type": "string"
                     },
                     "businessLicenceNumber": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "ownerName": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -2567,6 +2582,10 @@
                       "type": "string"
                     },
                     "businessLicenceNumber": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "ownerName": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -2766,6 +2785,12 @@
                     "minLength": 1,
                     "maxLength": 50
                   },
+                  "ownerName": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
                   "defaultCleanerPayCents": {
                     "type": "integer",
                     "minimum": 0,
@@ -2876,6 +2901,10 @@
                       "type": "string"
                     },
                     "businessLicenceNumber": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "ownerName": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -3144,6 +3173,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "ownerName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "archivedAt": {
                       "nullable": true,
                       "type": "string",
@@ -3353,6 +3386,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "ownerName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "archivedAt": {
                       "nullable": true,
                       "type": "string",
@@ -3534,6 +3571,10 @@
                       "type": "string"
                     },
                     "businessLicenceNumber": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "ownerName": {
                       "nullable": true,
                       "type": "string"
                     },

@@ -26,6 +26,9 @@ describe('AccessService', () => {
     expect(access.can(owner, 'property:read', P2)).toBe(false);
     expect(access.can(owner, 'property:readAdminFields', P1)).toBe(false);
     expect(access.can(cleaner, 'property:readAdminFields', P1)).toBe(false);
+    expect(access.can(owner, 'property:readOwnerName', P1)).toBe(true);
+    expect(access.can(owner, 'property:readOwnerName', P2)).toBe(false);
+    expect(access.can(cleaner, 'property:readOwnerName', P1)).toBe(false);
     expect(access.can(cleaner, 'propertyPlan:read', P1)).toBe(false);
     expect(access.can(owner, 'propertyPlan:read', P1)).toBe(true);
   });

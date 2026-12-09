@@ -42,9 +42,26 @@ describe('PropertyForm', () => {
         description: null,
         airbnbUrl: 'https://www.airbnb.ca/rooms/1',
         vrboUrl: null,
+        ownerName: null,
         standardCleaningFeeCents: 0,
       }),
     );
+  });
+
+  it('sends the owner’s name, trimmed, and starts from the property’s', async () => {
+    const { onSubmit, user } = renderForm({
+      ...emptyProperty,
+      name: 'Spare Cabin',
+      addressLine1: '9 Sample Rd',
+      postalCode: 'V0X 1L0',
+      ownerName: 'Pat',
+    });
+    const owner = screen.getByLabelText(/^Owner name/);
+    expect(owner).toHaveValue('Pat');
+    await user.clear(owner);
+    await user.type(owner, '  Pat Example ');
+    await user.click(screen.getByRole('button', { name: 'Create property' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ ownerName: 'Pat Example' }));
   });
 
   it('asks for whole numbers and amounts before sending', async () => {

@@ -236,6 +236,9 @@ model Property {
   provincialRegistrationNumber String?
   /// Municipal business licence, distinct from the provincial registration.
   businessLicenceNumber        String?
+  /// The owner's name as TruHost knows it (free text, set by admins; the owner needn't have an account). Shown to
+  /// admins and the property's owners, never to cleaners.
+  ownerName                    String?
   // No lockbox or door codes are stored in the app (docs/spec.md decision 2026-10-06).
   /// Cleaner assigned to new cleans by default. Must hold an active CLEANER membership here (checked in the
   /// service); cleared when that membership is revoked or the user is deactivated.
