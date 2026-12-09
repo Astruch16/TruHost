@@ -72,7 +72,7 @@ export function WeekBoard({
             <button
               type="button"
               onClick={() => onWeek(0)}
-              className="min-h-9 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-ground"
+              className="min-h-9 btn-motion relative rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-ground active:bg-line-soft"
             >
               This week
             </button>
@@ -81,7 +81,7 @@ export function WeekBoard({
             type="button"
             aria-label="Week before"
             onClick={() => onWeek(-1)}
-            className="grid size-9 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-ground"
+            className="btn-motion relative grid size-9 place-items-center rounded-full border border-line bg-surface text-ink hover:bg-ground active:bg-line-soft"
           >
             <ChevronLeft aria-hidden className="size-4" />
           </button>
@@ -89,7 +89,7 @@ export function WeekBoard({
             type="button"
             aria-label="Week after"
             onClick={() => onWeek(1)}
-            className="grid size-9 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-ground"
+            className="btn-motion relative grid size-9 place-items-center rounded-full border border-line bg-surface text-ink hover:bg-ground active:bg-line-soft"
           >
             <ChevronRight aria-hidden className="size-4" />
           </button>

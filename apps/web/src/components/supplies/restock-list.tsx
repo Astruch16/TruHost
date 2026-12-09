@@ -324,11 +324,12 @@ function SupplyRow({
         aria-busy={phase !== undefined || undefined}
         onClick={onRestocked}
         className={cx(
-          'grid size-8 shrink-0 place-items-center rounded-full border transition-colors',
+          // Lifts on hover and settles when pressed, like the app's buttons.
+          'btn-motion relative grid size-8 shrink-0 place-items-center rounded-full border',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
           phase
             ? 'cursor-progress border-green-deep bg-green-deep text-white'
-            : 'border-green-deep bg-surface text-green-deep hover:bg-green-deep/10',
+            : 'border-green-deep bg-surface text-green-deep hover:bg-green-deep/10 active:bg-green-deep/20',
         )}
       >
         <Check aria-hidden className="size-4" strokeWidth={2.5} />
