@@ -38,3 +38,27 @@ describe('month calendar', () => {
     expect(screen.getAllByText('Andrew · 8 nights')).toHaveLength(2);
   });
 });
+
+describe('month calendar clean chips', () => {
+  it('sit below the week’s bars, never over them, in the compact calendar', () => {
+    // Two overlapping stays in one week, so two lanes of bars.
+    render(
+      <MonthCalendar
+        month="2026-10"
+        stays={[stay('a', '2026-10-19', '2026-10-21', 2, 'Leila'), stay('b', '2026-10-20', '2026-10-23', 3, 'Tessa')]}
+        propertyNames={new Map([['p1', 'Petersburg Retreat']])}
+        today={null}
+        showProperty={false}
+      />,
+    );
+    const chips = screen.getAllByText('Clean');
+    expect(chips).toHaveLength(2); // Leila on the 21st, Tessa on the 23rd
+    for (const text of chips) {
+      const chip = text.closest('span')!;
+      const lanes = chip.parentElement!.querySelector<HTMLElement>('[data-lanes]')!;
+      // The lanes' space comes before the chip in the day, as tall as the bars (2 lanes of 22px bars, 4px apart).
+      expect(lanes.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(lanes.style.height).toBe(`${2 * (22 + 4)}px`);
+    }
+  });
+});
