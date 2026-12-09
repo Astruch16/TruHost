@@ -80,6 +80,8 @@ describe('property card', () => {
     expect(screen.queryByText('Nights booked')).not.toBeInTheDocument();
     // A card in a grid has no room for icons on its figures.
     expect(document.querySelector('[data-toy-icon]')).not.toBeInTheDocument();
+    expect(screen.getByText('Occupancy')).toHaveClass('text-xs', 'text-muted');
+    expect(screen.getByText('Occupancy')).not.toHaveClass('@[34rem]/card:font-bold');
   });
 
   it('with a row to itself, adds nights booked (shown once the card is wide enough)', async () => {
@@ -91,6 +93,10 @@ describe('property card', () => {
     expect(icon('Occupancy')).toHaveAttribute('data-toy-icon', 'rooms/bedroom');
     expect(icon('Nights booked')).toHaveAttribute('data-toy-icon', 'empty-states/no-bookings');
     expect(icon('Gross, Oct')).toHaveAttribute('data-toy-icon', 'empty-states/revenue');
+    // And its label is a bold heading once the card is wide enough, like the details above it.
+    for (const label of ['Occupancy', 'Nights booked', 'Gross, Oct']) {
+      expect(screen.getByText(label)).toHaveClass('@[34rem]/card:text-sm', '@[34rem]/card:font-bold');
+    }
     expect(screen.getByRole('link', { name: /Petersburg Retreat/ })).toHaveAttribute('href', '/admin/properties/p1');
   });
 

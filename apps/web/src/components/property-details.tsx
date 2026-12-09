@@ -11,6 +11,7 @@ import { ToyIcon } from './ui/toy-icon';
  * 3D icon on a small white tile (the same pictures as the property page's Details card; the plan's is the one on the
  * owner's Management Fee card). Only what's been entered is shown. Listings are named, not linked: the card around it
  * is itself a link, so hovering the card lifts the icons together.
+ * Each label is a small heading (bold, in ink) over its value in regular weight.
  */
 export function PropertyDetails({ property: p, feeRateBps }: { property: Property; feeRateBps: number | null }) {
   const facts = propertyFacts(p);
@@ -66,8 +67,8 @@ export function PropertyDetails({ property: p, feeRateBps }: { property: Propert
           <div key={label} className="flex min-w-0 items-start gap-3">
             <ToyIcon name={icon} size={26} className="shrink-0" />
             <div className="min-w-0">
-              <dt className="text-xs text-muted">{label}</dt>
-              <dd className="text-sm font-medium text-pretty text-ink">{value}</dd>
+              <dt className="text-sm font-bold text-ink">{label}</dt>
+              <dd className="text-sm text-pretty text-ink">{value}</dd>
             </div>
           </div>
         ))}
