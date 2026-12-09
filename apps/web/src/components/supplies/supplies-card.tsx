@@ -373,7 +373,8 @@ function StatePill({ state }: { state: SupplyItem['state'] }) {
 /**
  * Five big options (thumb-sized on a phone) on one track, like the app's other switches: the current level is marked
  * by a white pill with a blue border (rose for Empty) that slides to a newly tapped level, which saves straight away.
- * Nothing is marked before the first check.
+ * Nothing is marked before the first check. Under the pointer an option lifts a faint white pill and its label grows
+ * a touch; a tap presses it in (colour changes only, under reduced motion).
  */
 function LevelPicker({
   name,
@@ -418,12 +419,22 @@ function LevelPicker({
             disabled={pendingPct !== null}
             onClick={() => onPick(o.pct)}
             className={cx(
-              'min-h-10 rounded-control-sm text-sm font-semibold transition-colors duration-300 disabled:cursor-progress',
+              'group min-h-10 rounded-control-sm text-sm font-semibold disabled:cursor-progress',
+              'transition-[color,background-color,transform] duration-200 ease-out enabled:active:scale-95',
+              'motion-reduce:transition-colors motion-reduce:enabled:active:scale-100',
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep',
-              on ? (o.pct === 0 ? 'text-rose-deep' : 'text-primary') : 'text-muted enabled:hover:text-ink',
+              on
+                ? o.pct === 0
+                  ? 'text-rose-deep'
+                  : 'text-primary'
+                : // Hovering an option lifts a faint white pill under it; the chosen one already sits on the white pill.
+                  'text-muted enabled:hover:bg-surface/70 enabled:hover:text-ink enabled:hover:shadow-xs',
             )}
           >
-            {o.label}
+            {/* The label grows a touch under the pointer, and the button presses in on a tap. */}
+            <span className="inline-block transition-transform duration-200 ease-out group-enabled:group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-enabled:group-hover:scale-100">
+              {o.label}
+            </span>
           </button>
         );
       })}
