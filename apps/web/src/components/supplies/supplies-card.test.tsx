@@ -131,3 +131,28 @@ describe('SuppliesCard level picker', () => {
     expect(label).toHaveClass('group-enabled:group-hover:scale-110', 'motion-reduce:transition-none');
   });
 });
+
+describe('SuppliesCard tile borders', () => {
+  it('borders each tile in its status colour, the same width all round, with no strip down the side', async () => {
+    renderCard('manage', [
+      supply('a', 'Toilet paper', 'BATHROOM', 0),
+      { ...supply('b', 'Shampoo', 'BATHROOM', 1), state: 'LOW', levelPct: 25 },
+      { ...supply('c', 'Dish soap', 'KITCHEN', 0), state: 'OUT', levelPct: 0 },
+      { ...supply('d', 'Sponges', 'KITCHEN', 1), state: 'UNKNOWN', levelPct: null },
+    ]);
+    const tile = async (name: string) =>
+      (await screen.findByRole('button', { name: `${name}: history` })).closest('li')!;
+    const expected = [
+      ['Toilet paper', 'ring-sky-mid'],
+      ['Shampoo', 'ring-amber-mid'],
+      ['Dish soap', 'ring-rose-mid'],
+      ['Sponges', 'ring-line'],
+    ] as const;
+    for (const [name, ring] of expected) {
+      const li = await tile(name);
+      expect(li).toHaveClass('ring-1', ring);
+      expect(li).not.toHaveClass('pl-5');
+      expect(li.querySelector(':scope > span[aria-hidden]')).toBeNull();
+    }
+  });
+});

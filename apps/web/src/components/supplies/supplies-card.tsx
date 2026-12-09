@@ -272,7 +272,7 @@ function SupplyRow({
   // Opened from a notification about this item: it glides into view and lights up.
   const { ref, lit } = useSpotlight<HTMLLIElement>(item.id);
   return (
-    <SupplyTile ref={ref} lit={lit} tone={item.state === 'OUT' ? 'OUT' : item.state === 'LOW' ? 'LOW' : null}>
+    <SupplyTile ref={ref} lit={lit} tone={item.state}>
       <div className="flex min-h-7 items-start justify-between gap-2">
         {onHistory ? (
           <button
