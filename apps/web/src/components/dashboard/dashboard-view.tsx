@@ -260,7 +260,7 @@ export function DashboardView({
               )}
             </Card>
 
-            <Card title="Where the Revenue Went" description={monthLabel(dataMonth)}>
+            <Card title="Revenue Breakdown" description={monthLabel(dataMonth)}>
               {!d ? (
                 <Skeleton className="h-40" />
               ) : d.breakdown.grossCents === 0 &&
