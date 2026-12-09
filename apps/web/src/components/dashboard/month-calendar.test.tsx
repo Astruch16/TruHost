@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { CalendarStay } from '../../lib/calendar';
 import { MonthCalendar } from './month-calendar';
 
@@ -34,7 +35,7 @@ describe('month calendar', () => {
     );
     const maya = screen.getAllByText('Maya · 1 Night');
     expect(maya).toHaveLength(1);
-    expect(maya[0]!.closest('[title]')).toHaveStyle({ left: 'calc(0% + 0px)' });
+    expect(maya[0]!.closest('[data-stay]')).toHaveStyle({ left: 'calc(0% + 0px)' });
     expect(screen.getAllByText('Andrew · 8 Nights')).toHaveLength(2);
   });
 });
@@ -83,5 +84,53 @@ describe('month calendar bar words', () => {
       expect(label).not.toHaveClass('text-muted');
     }
     expect(screen.queryByText(/nights?$/)).not.toBeInTheDocument();
+  });
+});
+
+describe('month calendar hover cards', () => {
+  // The card measures itself to sit above its bar (jsdom has no ResizeObserver).
+  beforeEach(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    ),
+  );
+  afterEach(() => vi.unstubAllGlobals());
+
+  const renderStays = (showProperty = false) =>
+    render(
+      <MonthCalendar
+        month="2026-10"
+        stays={[stay('a', '2026-10-11', '2026-10-19', 8, 'Andrew')]}
+        propertyNames={new Map([['p1', 'Petersburg Retreat']])}
+        today={null}
+        showProperty={showProperty}
+        onSelect={() => {}}
+      />,
+    );
+
+  it('show who, how long, the channel and the days in and out after a short pause, instead of a browser tooltip', async () => {
+    renderStays();
+    const [bar] = screen.getAllByRole('button', { name: /^Andrew · 8 Nights/ });
+    expect(bar).not.toHaveAttribute('title');
+    await userEvent.hover(bar!);
+    // Not at once: after the browser tooltip's usual pause.
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    const card = await screen.findByRole('tooltip');
+    expect(card).toHaveTextContent('Andrew');
+    expect(card).toHaveTextContent('8 Nights · Airbnb');
+    expect(card).toHaveTextContent('Sun, Oct 11');
+    expect(card).toHaveTextContent('Mon, Oct 19');
+    expect(card).not.toHaveTextContent('Petersburg Retreat');
+  });
+
+  it('name the property on a calendar of several', async () => {
+    renderStays(true);
+    await userEvent.hover(screen.getAllByRole('button', { name: /Andrew · 8 Nights/ })[0]!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Petersburg Retreat');
   });
 });

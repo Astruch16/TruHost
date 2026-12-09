@@ -94,6 +94,15 @@ const fullFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'UTC',
 });
 
+const dayFormat = new Intl.DateTimeFormat('en-CA', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** "Sun, Oct 11": a day within the month on screen (a calendar stay's hover card). */
+export const formatDay = (iso: string) => dayFormat.format(parse(iso));
 /** "Thu, Oct 8, 2026": how a chosen date reads on the picker's button. */
 export const formatDate = (iso: string) => longFormat.format(parse(iso));
 /** "Thursday, October 8, 2026": what screen readers hear for each day. */
