@@ -567,7 +567,7 @@ html:has([data-auth-frame]) {
 }
 
 /* Dashboard Damage reports with nothing open (DamagePanel). On a wide screen the card is stretched to end level with
-   Next 7 days, so it's only as tall as the room there: the illustration shows only when there's room for it, and the
+   Needs attention, so it's only as tall as the room there: the illustration shows only when there's room for it, and the
    explanation only with room for that. Elsewhere the card is its natural height and shows everything. */
 @container content (min-width: 68.75rem) {
   .damage-empty {

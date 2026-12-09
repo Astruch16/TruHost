@@ -8,7 +8,6 @@ import { DashboardView, type DashboardAction, type KpiView } from '../../../comp
 import { PayoutsDialog } from '../../../components/dashboard/payouts-dialog';
 import { ExpenseDialog } from '../../../components/expense-dialog';
 import { useApi } from '../../../lib/api-context';
-import { addDays, todayIso } from '../../../lib/dates';
 import { monthKey } from '../../../lib/months';
 import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { queries } from '../../../lib/queries';
@@ -44,9 +43,6 @@ function Dashboard() {
   const damage = useQuery(queries.damageReports(api, 'OPEN', propertyId ?? undefined));
   const [reportingDamage, setReportingDamage] = useState(false);
   const [openDamage, setOpenDamage] = useState<string | null>(null);
-  // The week ahead (today and the six days after it), whatever month the figures are for.
-  const today = todayIso();
-  const week = useQuery(queries.bookings(api, { from: today, to: addDays(today, 7) }, propertyId ?? undefined));
   usePrefetchAdjacentMonths(month, (m) => queries.dashboard(api, m, propertyId), dash.isSuccess);
   // In Year to date and Trends, the neighbouring months' year figures too, so stepping a month there is instant.
   usePrefetchAdjacentMonths(
@@ -70,11 +66,6 @@ function Dashboard() {
         dashboardError={dash.error}
         onRetryDashboard={() => void dash.refetch()}
         retryingDashboard={dash.isFetching}
-        weekStart={today}
-        stays={week.data?.items.filter((b) => b.status === 'CONFIRMED')}
-        staysError={week.error}
-        onRetryStays={() => void week.refetch()}
-        retryingStays={week.isFetching}
         supplies={restock.data?.items.filter((i) => !propertyId || i.property.id === propertyId)}
         suppliesError={restock.error}
         onRetrySupplies={() => void restock.refetch()}

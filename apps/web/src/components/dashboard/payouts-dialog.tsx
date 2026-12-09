@@ -44,7 +44,7 @@ export function PayoutsDialog({
   today: string;
   /** The property in scope, or null for all. */
   propertyId: string | null;
-  /** Every property: names, and each one's colour (the same as on the dashboard's Next 7 days). */
+  /** Every property: names, and each one's colour (the same as everywhere else). */
   properties: readonly { id: string; name: string }[];
 }) {
   const api = useApi();

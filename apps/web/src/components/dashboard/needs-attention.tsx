@@ -83,22 +83,25 @@ function Target({
  * its detail); several of a kind read as one ("Stays waiting on payout" with its count), with a quiet line naming the
  * properties involved and the earliest date, then what to do. Stays waiting on payout open a
  * list where every payout can be entered in one place (`onEnterPayouts`); the rest go to the page that fixes them.
+ * On the dashboard it closes the main column, where `className` lets it grow to the bottom of the rail.
  */
 export function NeedsAttention({
   items,
   counts,
   showProperty,
   onEnterPayouts,
+  className,
 }: {
   items: AttentionItem[];
   /** How many of each kind there are (items lists at most ten of each). */
   counts: Record<AttentionItem['kind'], number>;
   showProperty: boolean;
   onEnterPayouts?: () => void;
+  className?: string;
 }) {
   const groups = attentionGroups(items, counts);
   return (
-    <Card title="Needs Attention" tour="needs-attention">
+    <Card title="Needs Attention" tour="needs-attention" className={className}>
       {groups.length === 0 ? (
         <EmptyState size="compact" illustration={<AllClearIllustration />} title="All clear">
           No missing payouts, receipts or plans. Anything that needs you will show up here.

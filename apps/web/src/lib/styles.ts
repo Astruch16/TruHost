@@ -174,7 +174,7 @@ export const menuItemStyles = cx(
 );
 
 /**
- * The glossy sheen over a stay bar or its swatch (the month calendar, Next 7 days and their keys): lighter at the top,
+ * The glossy sheen over a stay bar or its swatch (the month calendar and its key): lighter at the top,
  * a touch darker at the bottom, so it reads as a soft raised pill. Goes on an absolutely placed span inside it.
  */
 export const sheenStyles =

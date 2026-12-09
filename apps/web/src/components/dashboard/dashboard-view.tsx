@@ -3,9 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight, CalendarPlus, ReceiptText } from 'lucide-react';
 import type { DamageReport, Property, RestockItem } from '@truhost/shared';
 import type { Dashboard, DashboardYear } from '../../lib/api-types';
-import type { CalendarStay } from '../../lib/calendar';
-import { addDays } from '../../lib/dates';
-import { dayLabel, formatChange, formatPoints, greeting, longDate } from '../../lib/dashboard-format';
+import { formatChange, formatPoints, greeting, longDate } from '../../lib/dashboard-format';
 import { formatBps, formatOccupancy } from '../../lib/format';
 import { monthLabel } from '../../lib/months';
 import { LoadError } from '../ui/alert';
@@ -16,14 +14,12 @@ import { MonthStepper } from '../ui/month-stepper';
 import { cx } from '../../lib/cx';
 import { updatingStyles } from '../../lib/styles';
 import { Skeleton } from '../ui/skeleton';
-import { CalendarLink } from './calendar-link';
 import { ComingUp } from './coming-up';
 import { RevenueIllustration } from '../illustrations/revenue';
 import { PropertyCard } from '../property-card';
 import { PropertyDetails } from '../property-details';
 import { KpiCard, KpiMoney, KpiOf, type KpiChange } from './kpi-card';
 import { NightlyRange, NightsStrip, ShareBar, StaysBar } from './kpi-charts';
-import { WeekTimeline } from './week-timeline';
 import { AnimatedHeight } from '../ui/animated-height';
 import { PillTabs } from '../ui/pill-tabs';
 import { TrendDialog } from './trend-dialog';
@@ -52,8 +48,9 @@ const KPI_GRID = 'grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:g
  * same thing. Layout follows the width of the content area (container queries), not the viewport:
  * - narrow: one column; rail panels stack under the main content
  * - medium (≥ 42rem): KPIs four across; rail panels in a two-column grid below
- * - wide (≥ 68.75rem ≈ 1100px of content): main column (KPIs, performance, breakdown, the next 7 days, damage) plus a
- *   380px right rail (quick actions, needs attention, coming up, supplies)
+ * - wide (≥ 68.75rem ≈ 1100px of content): main column (KPIs, performance, breakdown, needs attention) plus a 380px
+ *   right rail (quick actions, coming up, supplies, damage). The two columns end level: the last card of the shorter
+ *   one (Needs attention, or Damage reports) grows to the bottom of the other.
  * Property performance and the breakdown each take the main column's width (neither is stretched to match the other,
  * so neither has empty space): up to three property cards across, and the breakdown in two columns when it's wide.
  */
@@ -69,11 +66,6 @@ export function DashboardView({
   dashboardError,
   onRetryDashboard,
   retryingDashboard,
-  weekStart,
-  stays,
-  staysError,
-  onRetryStays,
-  retryingStays,
   supplies,
   suppliesError,
   onRetrySupplies,
@@ -107,13 +99,6 @@ export function DashboardView({
   dashboardError: unknown;
   onRetryDashboard: () => void;
   retryingDashboard: boolean;
-  /** Today, where the next-7-days timeline starts. */
-  weekStart: string;
-  /** Confirmed stays overlapping the next seven days; undefined while loading. */
-  stays: CalendarStay[] | undefined;
-  staysError: unknown;
-  onRetryStays: () => void;
-  retryingStays: boolean;
   /** Supplies to restock now or soon, in scope; undefined while loading (or if they couldn't load). */
   supplies: RestockItem[] | undefined;
   suppliesError?: unknown;
@@ -150,7 +135,10 @@ export function DashboardView({
   // While the next month loads, the figures on screen are still the previous month's: label them with their own
   // month and dim them, rather than blanking to skeletons.
   const dataMonth = d?.month ?? month;
-  const dim = (updating: boolean) => ({ 'aria-busy': updating || undefined, className: updatingStyles(updating) });
+  const dim = (updating: boolean, className?: string) => ({
+    'aria-busy': updating || undefined,
+    className: cx(updatingStyles(updating), className),
+  });
 
   return (
     <div className="grid gap-6 @[68.75rem]/content:grid-cols-[minmax(0,1fr)_380px]">
@@ -294,27 +282,23 @@ export function DashboardView({
               )}
             </Card>
 
-            {/* Not tied to the month: the week ahead, from today. */}
-            <Card
-              title="Next 7 Days"
-              description={`${dayLabel(weekStart)} – ${dayLabel(addDays(weekStart, 6))}`}
-              actions={
-                <CalendarLink className="text-sm font-semibold text-primary link-underline">Full calendar</CalendarLink>
-              }
-            >
-              {staysError && !stays ? (
-                <LoadError what="the week ahead" onRetry={onRetryStays} retrying={retryingStays} />
-              ) : !stays ? (
-                <Skeleton className="h-48" />
-              ) : (
-                <WeekTimeline
-                  start={weekStart}
-                  stays={stays}
-                  properties={scope.propertyId ? propertyList.filter((p) => p.id === scope.propertyId) : propertyList}
-                  allProperties={propertyList}
+            {/*
+              What needs the admin, last in the main column. On a wide screen it grows to the bottom of the rail when
+              the rail is the taller of the two, so both columns end level.
+            */}
+            {d ? (
+              <div {...dim(dashboardUpdating, 'flex flex-col @[68.75rem]/content:flex-1')}>
+                <NeedsAttention
+                  items={d.attention.items}
+                  counts={d.attention.counts}
+                  showProperty={multi}
+                  onEnterPayouts={() => onAction('payouts')}
+                  className="flex-1"
                 />
-              )}
-            </Card>
+              </div>
+            ) : (
+              <Skeleton className="h-40 rounded-card" />
+            )}
           </>
         )}
       </div>
@@ -336,19 +320,8 @@ export function DashboardView({
           </div>
         </Card>
         {d ? (
-          <div {...dim(dashboardUpdating)}>
-            <NeedsAttention
-              items={d.attention.items}
-              counts={d.attention.counts}
-              showProperty={multi}
-              onEnterPayouts={() => onAction('payouts')}
-            />
-          </div>
-        ) : (
-          railSkeleton
-        )}
-        {d ? (
-          <div {...dim(dashboardUpdating)}>
+          // Beside Quick actions and Supplies (medium), it takes both rows, so Supplies sits right under Quick actions.
+          <div {...dim(dashboardUpdating, '@2xl/content:row-span-2')}>
             <ComingUp items={d.upcoming.items} total={d.upcoming.total} showProperty={multi} />
           </div>
         ) : (
@@ -367,11 +340,12 @@ export function DashboardView({
           ))}
         {/*
           Open damage, last in the rail. On a wide screen it's taken out of the rail's height (absolute) and stretched
-          to the bottom of the main column, so its bottom lines up with Next 7 days; its list scrolls inside. Only a small
-          floor (15rem), for when the rail above is already as tall as the main column: then it sits below at that height.
+          to the bottom of the main column, so its bottom lines up with Needs attention; its list scrolls inside. It has
+          a floor (24rem, room for a report or two), for when the rail above is already as tall as the main column: then
+          Needs attention grows to meet it instead.
         */}
         {!noProperties && (
-          <div className="min-w-0 @2xl/content:col-span-2 @[68.75rem]/content:relative @[68.75rem]/content:min-h-[15rem] @[68.75rem]/content:flex-1">
+          <div className="min-w-0 @2xl/content:col-span-2 @[68.75rem]/content:relative @[68.75rem]/content:min-h-[24rem] @[68.75rem]/content:flex-1">
             {damage ? (
               <DamagePanel
                 items={damage}
