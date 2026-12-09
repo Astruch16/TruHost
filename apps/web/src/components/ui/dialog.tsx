@@ -50,7 +50,7 @@ export function Dialog({
           {/* The title stays put; only the body scrolls, inside the card's rounded shape, with the portal's scrollbar. */}
           <div
             className={cx(
-              'flex shrink-0 items-start justify-between gap-4 border-b px-6 pt-6 pb-4 transition-colors',
+              'flex shrink-0 items-start justify-between gap-4 border-b px-6 pt-6 pb-3 transition-colors',
               scrolled ? 'border-line-soft' : 'border-transparent',
             )}
           >
@@ -71,8 +71,10 @@ export function Dialog({
               </Button>
             </RadixDialog.Close>
           </div>
+          {/* The body clips what's drawn outside it: 4px above (taken from the header's padding, so the spacing reads the
+              same) keeps the first row's rings, shadows and focus outlines whole. */}
           <div
-            className="scroll-area min-h-0 flex-1 overflow-y-auto px-6 pb-6"
+            className="scroll-area min-h-0 flex-1 overflow-y-auto px-6 pt-1 pb-6"
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
           >
             {children}

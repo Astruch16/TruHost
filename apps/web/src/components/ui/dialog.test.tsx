@@ -27,4 +27,16 @@ describe('Dialog', () => {
     fireEvent.scroll(body, { target: { scrollTop: 0 } });
     expect(header).toHaveClass('border-transparent');
   });
+
+  it('leaves room above the body’s first row, so its rings and focus outlines are not clipped', () => {
+    render(
+      <Dialog open onOpenChange={vi.fn()} title="Fixture Suite Calendar">
+        <p>First row</p>
+      </Dialog>,
+    );
+    const body = screen.getByText('First row').parentElement!;
+    // 4px of room (enough for a 2px outline 2px out), taken from the header so the gap between them is unchanged.
+    expect(body).toHaveClass('pt-1');
+    expect(screen.getByRole('dialog').firstElementChild).toHaveClass('pb-3');
+  });
 });
