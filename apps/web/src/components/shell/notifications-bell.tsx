@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import type { Me, Notification } from '@truhost/shared';
-import { Bell, BellOff, MapPin } from 'lucide-react';
+import { Bell, BellOff } from 'lucide-react';
 import { propertyPath } from '../../lib/access';
 import { usesOwnerPortal } from '../../lib/nav';
 import { useApi } from '../../lib/api-context';
@@ -174,11 +174,10 @@ export function NotificationsBell({
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
-                      {/* The property first, so it's the first thing read. */}
+                      {/* The property first, so it's the first thing read: its name in bold, plain text. */}
                       {n.property && (
-                        <span className="mb-1 inline-flex max-w-full items-center gap-1 rounded-full bg-sky-tint px-2 py-0.5 text-xs font-semibold text-sky-deep">
-                          <MapPin aria-hidden className="size-3 shrink-0" />
-                          <span className="truncate">{n.property.name}</span>
+                        <span data-property className="block truncate text-sm font-bold text-ink">
+                          {n.property.name}
                         </span>
                       )}
                       <span className={cx('block text-sm text-ink', n.readAt ? 'font-medium' : 'font-semibold')}>
