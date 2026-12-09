@@ -54,7 +54,7 @@ export function PropertyHero({
             icon={role === 'OWNER' ? undefined : <Sparkles />}
             className="shadow-sm"
           >
-            {role === 'OWNER' ? 'You own this' : 'You clean here'}
+            {role === 'OWNER' ? 'You Own This' : 'You Clean Here'}
           </Pill>
           {actions && <div className="flex flex-wrap justify-end gap-2">{actions}</div>}
         </div>

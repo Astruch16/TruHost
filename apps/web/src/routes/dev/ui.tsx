@@ -227,9 +227,9 @@ function StyleGuide() {
               <Pill tone="neutral">Archived</Pill>
               <Pill tone="danger">Overdue</Pill>
               <Pill tone="rose">Airbnb</Pill>
-              <Pill tone="sky">You own this</Pill>
+              <Pill tone="sky">You Own This</Pill>
               <Pill tone="lavender" icon={<Sparkles />}>
-                You clean here
+                You Clean Here
               </Pill>
               <Pill plain>2 bedrooms</Pill>
             </div>

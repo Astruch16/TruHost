@@ -293,10 +293,10 @@ describe('cleaners', () => {
 describe('owners', () => {
   it('are told a property is theirs in a pill with no key, on its page and on My Properties', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
-    expect((await screen.findByText('You own this')).querySelector('svg')).not.toBeInTheDocument();
+    expect((await screen.findByText('You Own This')).querySelector('svg')).not.toBeInTheDocument();
     cleanup();
     renderAt('/properties', owner);
-    const pills = await screen.findAllByText('You own this');
+    const pills = await screen.findAllByText('You Own This');
     expect(pills.length).toBeGreaterThan(0);
     for (const pill of pills) expect(pill.querySelector('svg')).not.toBeInTheDocument();
   });

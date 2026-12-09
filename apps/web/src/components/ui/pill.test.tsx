@@ -39,12 +39,12 @@ describe('Pill', () => {
     expect(container.querySelector('[data-pulse]')).toHaveAttribute('aria-hidden', 'true');
     rerender(
       <Pill tone="lavender" icon={<Sparkles data-testid="mark" />}>
-        You clean here
+        You Clean Here
       </Pill>,
     );
     expect(screen.getByTestId('mark').parentElement).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('mark').parentElement).toHaveClass('text-lavender-mid');
-    expect(screen.getByText('You clean here')).toHaveClass('ring-lavender-mid');
+    expect(screen.getByText('You Clean Here')).toHaveClass('ring-lavender-mid');
     rerender(<Pill plain>2 bedrooms</Pill>);
     expect(screen.getByText('2 bedrooms')).toHaveClass('bg-surface', 'text-muted', 'ring-line', 'ring-1');
     expect(container.querySelector('[aria-hidden]')).toBeNull();
