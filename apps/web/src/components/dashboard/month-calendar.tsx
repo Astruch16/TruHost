@@ -135,6 +135,16 @@ export function MonthCalendar({
                       <span className="hidden @[6.5rem]/day:inline">{turnover ? 'Check-in' : 'Add'}</span>
                     </span>
                   )}
+                  {day && (
+                    // The bars' lanes (drawn over the week, below the date): the clean chip flows under them, so it never
+                    // overlaps a bar, and the day grows to fit when it must (compact calendars).
+                    <span
+                      aria-hidden
+                      data-lanes
+                      className="pointer-events-none shrink-0"
+                      style={{ height: week.lanes * (BAR_H + BAR_GAP) }}
+                    />
+                  )}
                   {showCleans && day && checkouts.has(day) && (
                     // A compact chip, in the blue the Arrivals and Departures list uses for check-out and clean.
                     <span className="relative mt-auto mb-1.5 inline-flex items-center gap-1 self-start rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-xs font-semibold text-primary shadow-xs ring-1 ring-line">
