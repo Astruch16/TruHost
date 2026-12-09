@@ -1,6 +1,5 @@
 @import '@fontsource-variable/hanken-grotesk';
 @import '@fontsource-variable/outfit';
-@import '@fontsource-variable/source-serif-4/opsz.css';
 @import '@fontsource/caveat/500.css';
 @import 'tailwindcss';
 
@@ -11,8 +10,9 @@
 @theme {
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-hand: 'Caveat', 'Segoe Script', cursive;
-  /* Headings: card, dialog, page and section titles (font-display, at weight 600). Body text stays in Hanken. */
-  --font-display: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  /* Headings: card, dialog, page and section titles (font-display, at weight 600), in every portal. The same Hanken
+     Grotesk as the body, so headings match the rest of the theme; the weight and size set them apart. */
+  --font-display: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   /* The sidebar's section headers (Money, Operations, People): a rounder geometric sans, so they stand apart. */
   --font-section: 'Outfit Variable', 'Hanken Grotesk Variable', ui-sans-serif, sans-serif;
 
