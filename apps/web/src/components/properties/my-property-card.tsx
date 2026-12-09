@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Clock, KeyRound, MapPin, Pencil, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, MapPin, Pencil, Sparkles } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { usePrefetchProperty } from '../../lib/property-query';
 import { TINTS } from '../../lib/dashboard-format';
@@ -55,7 +55,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
           />
           <Pill
             tone={owner ? 'sky' : 'lavender'}
-            icon={owner ? <KeyRound /> : <Sparkles />}
+            icon={owner ? undefined : <Sparkles />}
             className="absolute top-3 left-3 shadow-sm"
           >
             {owner ? 'You own this' : 'You clean here'}

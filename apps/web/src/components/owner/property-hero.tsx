@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Property } from '@truhost/shared';
-import { Clock, KeyRound, MapPin, Sparkles } from 'lucide-react';
+import { Clock, MapPin, Sparkles } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { monogram, TINTS } from '../../lib/dashboard-format';
 import { formatTime, propertyFacts } from '../../lib/my-properties';
@@ -51,7 +51,7 @@ export function PropertyHero({
         <div className="flex items-start justify-between gap-3">
           <Pill
             tone={role === 'OWNER' ? 'sky' : 'lavender'}
-            icon={role === 'OWNER' ? <KeyRound /> : <Sparkles />}
+            icon={role === 'OWNER' ? undefined : <Sparkles />}
             className="shadow-sm"
           >
             {role === 'OWNER' ? 'You own this' : 'You clean here'}

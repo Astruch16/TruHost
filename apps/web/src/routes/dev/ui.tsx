@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { KeyRound, Plus } from 'lucide-react';
+import { Plus, Sparkles } from 'lucide-react';
 import { ApiError } from '@truhost/api-client';
 import { CoverPhotoCard } from '../../components/cover-photo-card';
 import { DeletePropertyDialog } from '../../components/delete-property-dialog';
@@ -227,8 +227,9 @@ function StyleGuide() {
               <Pill tone="neutral">Archived</Pill>
               <Pill tone="danger">Overdue</Pill>
               <Pill tone="rose">Airbnb</Pill>
-              <Pill tone="sky" icon={<KeyRound />}>
-                You own this
+              <Pill tone="sky">You own this</Pill>
+              <Pill tone="lavender" icon={<Sparkles />}>
+                You clean here
               </Pill>
               <Pill plain>2 bedrooms</Pill>
             </div>

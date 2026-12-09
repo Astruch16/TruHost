@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { KeyRound } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { CleanStatusPill } from '../cleaner/clean-status-pill';
 import { Pill } from './pill';
 
@@ -38,13 +38,13 @@ describe('Pill', () => {
     );
     expect(container.querySelector('[data-pulse]')).toHaveAttribute('aria-hidden', 'true');
     rerender(
-      <Pill tone="sky" icon={<KeyRound data-testid="key" />}>
-        You own this
+      <Pill tone="lavender" icon={<Sparkles data-testid="mark" />}>
+        You clean here
       </Pill>,
     );
-    expect(screen.getByTestId('key').parentElement).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByTestId('key').parentElement).toHaveClass('text-sky-mid');
-    expect(screen.getByText('You own this')).toHaveClass('ring-sky-mid');
+    expect(screen.getByTestId('mark').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('mark').parentElement).toHaveClass('text-lavender-mid');
+    expect(screen.getByText('You clean here')).toHaveClass('ring-lavender-mid');
     rerender(<Pill plain>2 bedrooms</Pill>);
     expect(screen.getByText('2 bedrooms')).toHaveClass('bg-surface', 'text-muted', 'ring-line', 'ring-1');
     expect(container.querySelector('[aria-hidden]')).toBeNull();
