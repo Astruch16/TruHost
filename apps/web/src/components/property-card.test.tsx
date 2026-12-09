@@ -78,12 +78,19 @@ describe('property card', () => {
     expect(screen.getByText('39%')).toBeInTheDocument();
     expect(screen.getByText('$1,398.56')).toBeInTheDocument();
     expect(screen.queryByText('Nights booked')).not.toBeInTheDocument();
+    // A card in a grid has no room for icons on its figures.
+    expect(document.querySelector('[data-toy-icon]')).not.toBeInTheDocument();
   });
 
   it('with a row to itself, adds nights booked (shown once the card is wide enough)', async () => {
     await renderCard(true);
     expect(screen.getByText('Nights booked')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
+    // Each figure has its 3D icon.
+    const icon = (label: string) => screen.getByText(label).parentElement?.querySelector('[data-toy-icon]');
+    expect(icon('Occupancy')).toHaveAttribute('data-toy-icon', 'rooms/bedroom');
+    expect(icon('Nights booked')).toHaveAttribute('data-toy-icon', 'empty-states/no-bookings');
+    expect(icon('Gross, Oct')).toHaveAttribute('data-toy-icon', 'empty-states/revenue');
     expect(screen.getByRole('link', { name: /Petersburg Retreat/ })).toHaveAttribute('href', '/admin/properties/p1');
   });
 
