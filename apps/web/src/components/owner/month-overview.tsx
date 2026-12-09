@@ -126,7 +126,7 @@ function Tile({
 }) {
   return (
     <div className={cx('flex flex-col gap-1 rounded-inner border border-line-soft p-4', className)}>
-      <p className="text-sm text-muted">{label}</p>
+      <p className="text-sm font-bold text-ink">{label}</p>
       <p className="figure text-2xl font-bold tracking-tight text-ink">{value}</p>
       <div className="text-xs text-muted">{note}</div>
     </div>

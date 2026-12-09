@@ -42,7 +42,8 @@ describe('KPI figures', () => {
         }
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Gross Revenue' })).toBeInTheDocument();
+    // Bold and in ink, a size up from the small grey label it was, so it reads at a glance.
+    expect(screen.getByRole('heading', { name: 'Gross Revenue' })).toHaveClass('text-sm', 'font-bold', 'text-ink');
     expect(screen.getByText('.00')).toHaveClass('text-muted');
     expect(screen.getByText('$2,856', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('From 5 stays')).toBeInTheDocument();
