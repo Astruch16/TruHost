@@ -26,7 +26,8 @@ export function Dialog({
   description?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** 2xl: wide content such as a month calendar. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }) {
   // Once the body has scrolled, a hairline under the title shows where the content goes.
   const [scrolled, setScrolled] = useState(false);
@@ -42,6 +43,7 @@ export function Dialog({
             size === 'md' && 'max-w-lg',
             size === 'lg' && 'max-w-2xl',
             size === 'xl' && 'max-w-3xl',
+            size === '2xl' && 'max-w-5xl',
           )}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >

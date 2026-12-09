@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Archive, Pencil, Trash2 } from 'lucide-react';
+import { Archive, CalendarDays, Pencil, Trash2 } from 'lucide-react';
 import { ArchivePropertyDialog } from '../../../../components/archive-property-dialog';
+import { PropertyCalendarDialog } from '../../../../components/calendar/property-calendar-dialog';
 import { DeletePropertyDialog } from '../../../../components/delete-property-dialog';
 import { PropertyDialog } from '../../../../components/property-dialog';
 import { AdminPropertySections } from '../../../../components/properties/admin-property-sections';
@@ -31,6 +32,7 @@ function AdminProperty() {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [calendar, setCalendar] = useState(false);
 
   if (property.error) return <ErrorAlert error={property.error} />;
   if (!property.data) return <LoadingBlock />;
@@ -45,6 +47,9 @@ function AdminProperty() {
         actions={
           <>
             {p.archivedAt && <Pill tone="neutral">Archived</Pill>}
+            <Button variant="secondary" onClick={() => setCalendar(true)}>
+              <CalendarDays aria-hidden className="size-4" /> Calendar
+            </Button>
             <Button variant="secondary" onClick={() => setEditing(true)}>
               <Pencil aria-hidden className="size-4" /> Edit details
             </Button>
@@ -61,6 +66,8 @@ function AdminProperty() {
       />
       <ArchivePropertyDialog property={p} open={confirmArchive} onOpenChange={setConfirmArchive} />
       <PropertyDialog property={p} open={editing} onOpenChange={setEditing} />
+      {/* Mounted only while open, so it opens on this month each time. */}
+      {calendar && <PropertyCalendarDialog property={p} open onOpenChange={setCalendar} />}
       <DeletePropertyDialog
         property={p}
         open={deleting}
