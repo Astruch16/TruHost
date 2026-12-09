@@ -197,7 +197,7 @@ describe('supplies page', () => {
       .map((el) => el.closest('li'))
       .find(Boolean)!;
     const tick = within(tile).getByRole('button', { name: 'Restocked: Hand soap' });
-    expect(tick).toHaveClass('rounded-full', 'size-8');
+    expect(tick).toHaveClass('rounded-full', 'size-8', 'border-green-deep', 'text-green-deep');
     expect(tick).not.toHaveTextContent('Restocked');
     await userEvent.click(tick);
     expect(POST).toHaveBeenCalledWith('/v1/properties/{id}/supply-statuses', {

@@ -315,7 +315,7 @@ function SupplyRow({
         <span className="font-semibold text-pretty text-ink">{item.name}</span>
         {!phase && <UrgencyPill urgency={item.urgency} />}
       </span>
-      {/* A small round tick: grey until hovered, then filled blue once tapped while it saves and the row goes. */}
+      {/* A small round tick in green: tinted on hover, filled once tapped while it saves and the row goes. */}
       <button
         type="button"
         aria-label={`Restocked: ${item.name}`}
@@ -327,8 +327,8 @@ function SupplyRow({
           'grid size-8 shrink-0 place-items-center rounded-full border transition-colors',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
           phase
-            ? 'cursor-progress border-primary bg-primary text-white'
-            : 'border-line bg-surface text-muted hover:border-primary hover:bg-sky-tint hover:text-primary',
+            ? 'cursor-progress border-green-deep bg-green-deep text-white'
+            : 'border-green-deep bg-surface text-green-deep hover:bg-green-deep/10',
         )}
       >
         <Check aria-hidden className="size-4" strokeWidth={2.5} />
