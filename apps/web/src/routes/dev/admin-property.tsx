@@ -3,11 +3,17 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ApiClient } from '@truhost/api-client';
 import type { Property } from '@truhost/shared';
+import { CalendarDays } from 'lucide-react';
+import { PropertyCalendarDialog } from '../../components/calendar/property-calendar-dialog';
 import { AdminPropertySections } from '../../components/properties/admin-property-sections';
+import { Button } from '../../components/ui/button';
 import { ApiContext } from '../../lib/api-context';
 import { DEV_DAMAGE } from '../../lib/dev-damage-fixtures';
 
-/** Dev only: the admin property page below its header, on a fake API (`?empty=1`: no plan, people or supplies). */
+/**
+ * Dev only: the admin property page below its header, on a fake API (`?empty=1`: no plan, people or supplies), with
+ * the header's Calendar button (stays in whichever month is shown).
+ */
 export const Route = createFileRoute('/dev/admin-property')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
@@ -142,8 +148,46 @@ function fakeApi(empty: boolean): ApiClient {
       nextCursor: null,
     },
   };
+  // Stays in whichever month is asked for (by its first day), so every month has some.
+  const stays = (from: string) => {
+    const month = from.slice(0, 7);
+    const day = (d: number) => `${month}-${String(d).padStart(2, '0')}`;
+    const stay = (id: string, a: number, b: number, guestName: string | null, kind = 'GUEST', channel = 'AIRBNB') => ({
+      id: `${month}-${id}`,
+      propertyId: 'p1',
+      kind,
+      channel,
+      source: 'MANUAL',
+      status: 'CONFIRMED',
+      checkInDate: day(a),
+      checkOutDate: day(b),
+      nights: b - a,
+      guestName,
+      guestCount: kind === 'GUEST' ? 2 : null,
+      externalId: null,
+      payoutCents: kind === 'GUEST' ? 45_000 : null,
+      guestCleaningFeeCents: kind === 'GUEST' ? 9_500 : null,
+      taxesCollectedCents: null,
+      ownerGrossCents: kind === 'GUEST' ? 35_500 : null,
+      complete: true,
+      notes: null,
+      cancelledAt: null,
+      version: 1,
+    });
+    return empty
+      ? []
+      : [
+          stay('a', 2, 5, 'Maya'),
+          stay('b', 9, 14, 'Andrew', 'GUEST', 'VRBO'),
+          stay('c', 17, 19, 'Leila', 'GUEST', 'BOOKING_COM'),
+          stay('d', 22, 25, null, 'OWNER_STAY', 'DIRECT'),
+        ];
+  };
   return {
-    GET: (path: string) => respond(data[path] ?? { items: [] }),
+    GET: (path: string, init?: { params?: { query?: { from?: string } } }) =>
+      path === '/v1/bookings'
+        ? respond({ items: stays(init?.params?.query?.from ?? '2026-12-01') })
+        : respond(data[path] ?? { items: [] }),
     POST: () => respond({}),
     PATCH: () => respond({}),
   } as unknown as ApiClient;
@@ -155,11 +199,18 @@ function Preview() {
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }),
   );
+  const [calendar, setCalendar] = useState(false);
   return (
     <ApiContext.Provider value={api}>
       <QueryClientProvider client={client}>
         <div className="@container/content min-h-dvh bg-ground px-4 py-6 @2xl/content:px-8">
           <div className="mx-auto max-w-[1680px]">
+            <div className="mb-6 flex justify-end">
+              <Button variant="secondary" onClick={() => setCalendar(true)}>
+                <CalendarDays aria-hidden className="size-4" /> Calendar
+              </Button>
+            </div>
+            {calendar && <PropertyCalendarDialog property={PROPERTY} open onOpenChange={setCalendar} />}
             <AdminPropertySections property={PROPERTY} sceneIndex={0} onEdit={() => undefined} />
           </div>
         </div>
