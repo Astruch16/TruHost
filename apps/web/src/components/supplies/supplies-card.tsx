@@ -2,7 +2,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { SUPPLY_CATEGORY_LABELS, type SupplyCategory, type SupplyItem } from '@truhost/shared';
-import { Check, History, Pencil, Plus, Settings2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, History, Pencil, Plus, Settings2, X } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { useSlidingHighlight } from '../../lib/motion';
@@ -37,7 +37,7 @@ import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
 import { Select } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
-import { CategoryHeading } from './category-heading';
+import { CategoryHeading, CategoryIcon } from './category-heading';
 import { SupplyBar, SupplyMeta } from './supply-bar';
 import { SupplyTile } from './supply-tile';
 
@@ -109,6 +109,8 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
   const [editing, setEditing] = useState<string | null>(null);
   const [history, setHistory] = useState<SupplyItem | null>(null);
   const [filter, setFilter] = useState<SupplyFilter>('ALL');
+  // Areas closed here (admins); every area starts open.
+  const [closed, setClosed] = useState<ReadonlySet<SupplyCategory>>(() => new Set());
 
   const record = useMutation({
     mutationFn: (reading: { supplyItemId: string; levelPct: number }) =>
@@ -162,6 +164,42 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
   // Owners: one list, what needs restocking first. Cleaners and admins: by area, as a walkthrough goes.
   const groups =
     mode === 'view' ? [{ category: 'ALL', label: null, items: restockFirst(shown) }] : groupByCategory(shown);
+  const anyOpen = groups.some((g) => !closed.has(g.category as SupplyCategory));
+  const toggle = (category: SupplyCategory) =>
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(category)) next.add(category);
+      return next;
+    });
+  // Tiles fill the card's width: one column on a phone, three or four across a wide card.
+  const tiles = (list: SupplyItem[]) => (
+    <ul
+      className={cx(
+        'grid items-start gap-3',
+        mode === 'view'
+          ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]'
+          : 'grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]',
+      )}
+    >
+      {list.map((item) =>
+        editing === item.id ? (
+          <li key={item.id} className="col-span-full rounded-inner border border-line bg-surface p-4">
+            <EditSupply item={item} existing={items} onDone={() => setEditing(null)} />
+          </li>
+        ) : (
+          <SupplyRow
+            key={item.id}
+            item={item}
+            mode={mode}
+            pendingPct={pending?.supplyItemId === item.id ? pending.levelPct : null}
+            onReport={canReport ? (levelPct) => record.mutate({ supplyItemId: item.id, levelPct }) : undefined}
+            onEdit={manage ? () => setEditing(item.id) : undefined}
+            onHistory={mode === 'report' ? undefined : () => setHistory(item)}
+          />
+        ),
+      )}
+    </ul>
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -177,11 +215,32 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
               count: counts[key],
             }))}
           />
-          {!adding && (
-            <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
-              <Plus aria-hidden className="size-4" /> Add a supply
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {groups.length > 1 && (
+              <Button
+                size="sm"
+                variant="quiet"
+                onClick={() =>
+                  setClosed(anyOpen ? new Set(groups.map((g) => g.category as SupplyCategory)) : new Set())
+                }
+              >
+                {anyOpen ? (
+                  <>
+                    <ChevronsDownUp aria-hidden className="size-4" /> Collapse all
+                  </>
+                ) : (
+                  <>
+                    <ChevronsUpDown aria-hidden className="size-4" /> Expand all
+                  </>
+                )}
+              </Button>
+            )}
+            {!adding && (
+              <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+                <Plus aria-hidden className="size-4" /> Add a supply
+              </Button>
+            )}
+          </div>
         </div>
       )}
       {manage && adding && <AddSupply propertyId={propertyId} existing={items} onDone={() => setAdding(false)} />}
@@ -194,60 +253,115 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
               : 'Everything has been checked.'}
         </p>
       )}
-      {/* Admins: each area in its own panel. Cleaners: areas one under another, each after the first below a line. */}
+      {/* Admins: each area in its own panel, which folds away. Cleaners: areas one under another, each after the
+          first below a line. Owners: one list. */}
       <div className={cx('flex flex-col', manage ? 'gap-4' : 'gap-5')}>
-        {groups.map((group) => (
-          <section
-            key={group.category}
-            aria-label={group.label ?? 'Supplies'}
-            className={
-              manage
-                ? 'rounded-inner bg-ground/70 p-3 pt-3.5 ring-1 ring-line-soft'
-                : 'border-t border-line-soft pt-5 first-of-type:border-t-0 first-of-type:pt-0'
-            }
-          >
-            {group.label && (
-              <div className={cx(manage && 'px-1')}>
+        {groups.map((group) =>
+          manage && group.label ? (
+            <SupplyArea
+              key={group.category}
+              category={group.category as SupplyCategory}
+              label={group.label}
+              items={group.items}
+              open={!closed.has(group.category as SupplyCategory)}
+              onToggle={() => toggle(group.category as SupplyCategory)}
+            >
+              {tiles(group.items)}
+            </SupplyArea>
+          ) : (
+            <section
+              key={group.category}
+              aria-label={group.label ?? 'Supplies'}
+              className="border-t border-line-soft pt-5 first-of-type:border-t-0 first-of-type:pt-0"
+            >
+              {group.label && (
                 <CategoryHeading
                   category={group.category as SupplyCategory}
                   label={group.label}
                   count={group.items.length}
                 />
-              </div>
-            )}
-            {/* Tiles fill the card's width: one column on a phone, three or four across a wide card. */}
-            <ul
-              className={cx(
-                'grid items-start gap-3',
-                mode === 'view'
-                  ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))]'
-                  : 'grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]',
               )}
-            >
-              {group.items.map((item) =>
-                editing === item.id ? (
-                  <li key={item.id} className="col-span-full rounded-inner border border-line bg-surface p-4">
-                    <EditSupply item={item} existing={items} onDone={() => setEditing(null)} />
-                  </li>
-                ) : (
-                  <SupplyRow
-                    key={item.id}
-                    item={item}
-                    mode={mode}
-                    pendingPct={pending?.supplyItemId === item.id ? pending.levelPct : null}
-                    onReport={canReport ? (levelPct) => record.mutate({ supplyItemId: item.id, levelPct }) : undefined}
-                    onEdit={manage ? () => setEditing(item.id) : undefined}
-                    onHistory={mode === 'report' ? undefined : () => setHistory(item)}
-                  />
-                ),
-              )}
-            </ul>
-          </section>
-        ))}
+              {tiles(group.items)}
+            </section>
+          ),
+        )}
       </div>
       <ErrorAlert error={record.error} />
       {history && <HistoryDialog item={history} open onOpenChange={(open) => !open && setHistory(null)} />}
     </div>
+  );
+}
+
+/**
+ * An area's panel (admins): its heading is a button that folds the tiles away or back, gliding. While folded, pills
+ * still say what's out or running low in it.
+ */
+function SupplyArea({
+  category,
+  label,
+  items,
+  open,
+  onToggle,
+  children,
+}: {
+  category: SupplyCategory;
+  label: string;
+  items: SupplyItem[];
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const bodyId = useId();
+  const out = items.filter((i) => i.state === 'OUT').length;
+  const low = items.filter((i) => i.state === 'LOW').length;
+  return (
+    <section aria-label={label} className="rounded-inner bg-ground/70 ring-1 ring-line-soft">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={onToggle}
+          className="group flex w-full items-center gap-2.5 rounded-inner px-4 py-3 text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep"
+        >
+          <CategoryIcon category={category} />
+          {/* On a narrow card the pills drop below the name, so the count never breaks. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="text-base font-bold text-ink">{label}</span>
+            <span className="figure text-sm font-medium whitespace-nowrap text-muted">
+              {items.length} {items.length === 1 ? 'item' : 'items'}
+            </span>
+            {(out > 0 || low > 0) && (
+              <span className="flex flex-wrap gap-1.5 @xl/content:ml-auto">
+                {out > 0 && (
+                  <Pill tone="rose">
+                    <span className="figure">{out}</span> out
+                  </Pill>
+                )}
+                {low > 0 && (
+                  <Pill tone="amber">
+                    <span className="figure">{low}</span> running low
+                  </Pill>
+                )}
+              </span>
+            )}
+          </span>
+          <span
+            aria-hidden
+            className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors group-hover:bg-surface group-hover:text-ink"
+          >
+            <ChevronDown className={cx('size-5 transition-transform duration-200', open && 'rotate-180')} />
+          </span>
+        </button>
+      </h3>
+      <AnimatedHeight>
+        {open && (
+          <div id={bodyId} className="px-3 pb-3">
+            {children}
+          </div>
+        )}
+      </AnimatedHeight>
+    </section>
   );
 }
 
