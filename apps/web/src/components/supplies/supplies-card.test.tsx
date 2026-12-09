@@ -156,3 +156,51 @@ describe('SuppliesCard tile borders', () => {
     }
   });
 });
+
+describe('SuppliesCard areas fold away (manage)', () => {
+  const items = [
+    { ...supply('a', 'Toilet paper', 'BATHROOM', 0), state: 'OUT', levelPct: 0 },
+    { ...supply('b', 'Shampoo', 'BATHROOM', 1), state: 'LOW', levelPct: 25 },
+    supply('c', 'Dish soap', 'KITCHEN', 0),
+  ];
+
+  it('folds an area from its heading, keeping its out and low counts in view', async () => {
+    renderCard('manage', items);
+    const bathroom = await screen.findByRole('region', { name: 'Bathroom' });
+    const toggle = within(bathroom).getByRole('button', { name: /^Bathroom/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveTextContent('Bathroom2 items1 out1 running low');
+    expect(within(bathroom).getByRole('button', { name: 'Toilet paper: history' })).toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(bathroom).queryByRole('button', { name: 'Toilet paper: history' })).not.toBeInTheDocument();
+    // Other areas stay open.
+    expect(screen.getByRole('button', { name: 'Dish soap: history' })).toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(bathroom).getByRole('button', { name: 'Toilet paper: history' })).toBeInTheDocument();
+  });
+
+  it('collapses and expands every area at once', async () => {
+    renderCard('manage', items);
+    await userEvent.click(await screen.findByRole('button', { name: 'Collapse all' }));
+    for (const area of ['Bathroom', 'Kitchen']) {
+      expect(
+        within(screen.getByRole('region', { name: area })).getByRole('button', { name: new RegExp(`^${area}`) }),
+      ).toHaveAttribute('aria-expanded', 'false');
+    }
+    expect(screen.queryByRole('button', { name: 'Dish soap: history' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getByRole('button', { name: 'Dish soap: history' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeInTheDocument();
+  });
+
+  it('keeps the cleaner’s areas open, with plain headings', async () => {
+    renderCard('report');
+    const bathroom = await screen.findByRole('region', { name: 'Bathroom' });
+    expect(within(bathroom).queryByRole('button', { name: /^Bathroom/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Collapse all' })).not.toBeInTheDocument();
+  });
+});
