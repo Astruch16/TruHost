@@ -6,6 +6,7 @@ import {
   monthAgenda,
   nextEvent,
   stayLabel,
+  barLabel,
   monthGrid,
   type CalendarStay,
 } from './calendar';
@@ -95,6 +96,16 @@ describe('stayLabel', () => {
     [{ kind: 'OWNER_STAY', nights: 7, guestName: null }, 'Owner stay'],
     [{ kind: 'BLOCK', nights: 3 }, 'Blocked'],
   ] as const)('%o → %s', (stay, label) => expect(stayLabel(stay)).toBe(label));
+});
+
+describe('barLabel (calendar bars)', () => {
+  it.each([
+    [{ kind: 'GUEST', nights: 8, guestName: 'Andrew' }, 'Andrew · 8 Nights'],
+    [{ kind: 'GUEST', nights: 1, guestName: '  ' }, '1 Night'],
+    [{ kind: 'GUEST', nights: 2, guestName: null }, '2 Nights'],
+    [{ kind: 'OWNER_STAY', nights: 7, guestName: null }, 'Owner stay'],
+    [{ kind: 'BLOCK', nights: 3 }, 'Blocked'],
+  ] as const)('%o → %s', (stay, label) => expect(barLabel(stay)).toBe(label));
 });
 
 describe('monthAgenda', () => {
