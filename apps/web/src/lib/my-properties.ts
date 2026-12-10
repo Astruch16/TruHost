@@ -1,10 +1,26 @@
-import type { Me, Property } from '@truhost/shared';
+import type { Me, Property, RoomType } from '@truhost/shared';
 
 /** "16:00" → "4 PM", "10:30" → "10:30 AM" (property-local times, shown as written). */
 export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number) as [number, number];
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/**
+ * The rooms, one line each with its room icon, for a property given room of its own: "1 Bedroom" (or "Studio"),
+ * "2 Bathrooms", "1 Half Bath". Only what's been entered.
+ */
+export function layoutRows(
+  p: Pick<Property, 'bedrooms' | 'bathrooms' | 'halfBathrooms'>,
+): { type: RoomType; text: string }[] {
+  const rows: { type: RoomType; text: string }[] = [];
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  if (p.bedrooms !== null)
+    rows.push({ type: 'BEDROOM', text: p.bedrooms === 0 ? 'Studio' : count(p.bedrooms, 'Bedroom', 'Bedrooms') });
+  if (p.bathrooms) rows.push({ type: 'BATHROOM', text: count(p.bathrooms, 'Bathroom', 'Bathrooms') });
+  if (p.halfBathrooms) rows.push({ type: 'HALF_BATH', text: count(p.halfBathrooms, 'Half Bath', 'Half Baths') });
+  return rows;
 }
 
 /** Short facts for a property card, from what's been entered: "3 bedrooms", "2.5 baths", "Sleeps 6". */

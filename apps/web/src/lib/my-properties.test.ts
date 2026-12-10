@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Property } from '@truhost/shared';
-import { formatTime, myProperties, propertyFacts } from './my-properties';
+import { formatTime, layoutRows, myProperties, propertyFacts } from './my-properties';
 
 describe('my properties', () => {
   it.each([
@@ -10,6 +10,40 @@ describe('my properties', () => {
     ['00:00', '12 AM'],
     ['12:15', '12:15 PM'],
   ])('formats %s as %s', (hhmm, text) => expect(formatTime(hhmm)).toBe(text));
+
+  it.each<[string, Partial<Property>, [string, string][]]>([
+    [
+      'one of each',
+      { bedrooms: 1, bathrooms: 1, halfBathrooms: 0 },
+      [
+        ['BEDROOM', '1 Bedroom'],
+        ['BATHROOM', '1 Bathroom'],
+      ],
+    ],
+    [
+      'several, with a half bath',
+      { bedrooms: 3, bathrooms: 2, halfBathrooms: 1 },
+      [
+        ['BEDROOM', '3 Bedrooms'],
+        ['BATHROOM', '2 Bathrooms'],
+        ['HALF_BATH', '1 Half Bath'],
+      ],
+    ],
+    [
+      'a studio',
+      { bedrooms: 0, bathrooms: 1, halfBathrooms: null },
+      [
+        ['BEDROOM', 'Studio'],
+        ['BATHROOM', '1 Bathroom'],
+      ],
+    ],
+    ['half bath only', { bedrooms: null, bathrooms: 0, halfBathrooms: 2 }, [['HALF_BATH', '2 Half Baths']]],
+    ['nothing entered yet', { bedrooms: null, bathrooms: null, halfBathrooms: null }, []],
+  ])('layout rows: %s', (_case, layout, rows) =>
+    expect(layoutRows({ bedrooms: null, bathrooms: null, halfBathrooms: null, ...layout })).toEqual(
+      rows.map(([type, text]) => ({ type, text })),
+    ),
+  );
 
   it.each<[string, Partial<Property>, string[]]>([
     [
