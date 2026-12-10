@@ -34,17 +34,17 @@ export function AuthCard({
 /**
  * The TruHost logo (assets/brand/truhost-logo-day.svg: "TruHost" in navy and light blue with a soft extruded edge, the
  * U curving round a small bird), centred at the top of the sign-in page. The bird makes it tall for its width, so it
- * shows at 96px (80px on phones) to keep the wordmark about as wide as the old logo's.
+ * shows at 120px (96px on phones).
  */
 export function AuthBrand() {
   return (
     <img
       src={logoUrl}
       alt="TruHost"
-      width={227}
-      height={96}
+      width={284}
+      height={120}
       draggable={false}
-      className="lg-rise h-20 w-auto select-none sm:h-24"
+      className="lg-rise h-24 w-auto select-none sm:h-30"
     />
   );
 }
