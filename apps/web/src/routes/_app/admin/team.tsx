@@ -69,9 +69,11 @@ function Team() {
           <Table>
             <THead>
               <tr>
-                <Th>Name</Th>
-                <Th>Email</Th>
-                <Th>Status</Th>
+                <Th strong>Name</Th>
+                <Th strong>Email</Th>
+                <Th strong align="center">
+                  Status
+                </Th>
                 <Th align="right">
                   <span className="sr-only">Actions</span>
                 </Th>
@@ -95,7 +97,7 @@ function Team() {
                     )}
                   </Td>
                   <Td className="text-muted">{u.email}</Td>
-                  <Td>
+                  <Td align="center">
                     <Pill tone={statusTone[u.status] ?? 'neutral'}>{titleCase(u.status)}</Pill>
                   </Td>
                   <Td align="right">
@@ -123,8 +125,10 @@ function Team() {
           <Table>
             <THead>
               <tr>
-                <Th>Email</Th>
-                <Th>Status</Th>
+                <Th strong>Email</Th>
+                <Th strong align="center">
+                  Status
+                </Th>
                 <Th align="right">
                   <span className="sr-only">Actions</span>
                 </Th>
@@ -144,7 +148,7 @@ function Team() {
                     {i.user.email}
                     {!i.emailSent && <span className="ml-2 text-xs text-muted">(email not sent)</span>}
                   </Td>
-                  <Td>
+                  <Td align="center">
                     <Pill tone={inviteTone[i.status] ?? 'neutral'}>{titleCase(i.status)}</Pill>
                   </Td>
                   <Td align="right">
