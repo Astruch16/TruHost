@@ -50,6 +50,25 @@ describe('KPI figures', () => {
     expect(screen.getByText('+12%', { exact: false })).toHaveTextContent('+12%vs Sep');
   });
 
+  it('gives the change chip a line of its own, kept (empty) when a comparing card has no change this month', () => {
+    const change = { label: '−100%', direction: 'down', vs: 'Oct' } as const;
+    const { container, rerender } = render(
+      <KpiCard label="Gross Revenue" value="$0" support="From 0 stays" change={change} />,
+    );
+    const slot = () => container.querySelector('[data-change-slot]');
+    // A fixed height, the chip's own, so the card is the same height with or without one.
+    expect(slot()).toHaveClass('h-[22px]');
+    expect(slot()).toHaveTextContent('−100%vs Oct');
+    rerender(<KpiCard label="Gross Revenue" value="$0" support="From 0 stays" change={null} />);
+    expect(slot()).toHaveClass('h-[22px]');
+    expect(slot()).toBeEmptyDOMElement();
+  });
+
+  it('has no chip line on a card that never compares', () => {
+    const { container } = render(<KpiCard label="Expenses" value="$0" support="This month" />);
+    expect(container.querySelector('[data-change-slot]')).toBeNull();
+  });
+
   it('shows "17 of 31" with the denominator lighter', () => {
     render(<KpiOf value={17} of={31} />);
     expect(screen.getByText('of 31')).toHaveClass('text-muted');

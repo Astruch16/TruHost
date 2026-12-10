@@ -25,6 +25,11 @@ export function KpiCard({
   label: string;
   value: ReactNode;
   support: ReactNode;
+  /**
+   * The "vs. previous month" chip, on its own line. `null` for a card that compares months but has no change to show
+   * this time: the line stays (empty), so stepping between months never moves the cards or anything below them. Leave
+   * it out for a card that never compares.
+   */
   change?: KpiChange | null;
   /** One small chart along the bottom; optional where there's nothing worth charting. */
   chart?: ReactNode;
@@ -36,25 +41,32 @@ export function KpiCard({
       <p className="figure text-[1.625rem] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap text-ink @[13rem]/kpi:text-[2rem]">
         {value}
       </p>
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] text-muted">
-        <span className="min-w-0">{support}</span>
-        {change && (
-          <Pill
-            tone={change.direction === 'up' ? 'sky' : change.direction === 'down' ? 'danger' : 'neutral'}
-            icon={
-              change.direction === 'up' ? (
-                <ArrowUpRight />
-              ) : change.direction === 'down' ? (
-                <ArrowDownRight />
-              ) : undefined
-            }
-            className="figure"
-          >
-            {change.label}
-            <span className="font-normal">vs {change.vs}</span>
-          </Pill>
-        )}
-      </div>
+      <p className="text-[13px] text-muted">{support}</p>
+      {/*
+        The chip has a line of its own, always there on a card that compares months (empty when there's no change), so
+        the card is the same height in every month: beside the supporting line it would wrap below it or not depending
+        on the label's length.
+      */}
+      {change !== undefined && (
+        <div data-change-slot className="flex h-[22px] items-center">
+          {change && (
+            <Pill
+              tone={change.direction === 'up' ? 'sky' : change.direction === 'down' ? 'danger' : 'neutral'}
+              icon={
+                change.direction === 'up' ? (
+                  <ArrowUpRight />
+                ) : change.direction === 'down' ? (
+                  <ArrowDownRight />
+                ) : undefined
+              }
+              className="figure"
+            >
+              {change.label}
+              <span className="font-normal">vs {change.vs}</span>
+            </Pill>
+          )}
+        </div>
+      )}
       {chart && <div className="mt-auto pt-2.5">{chart}</div>}
     </section>
   );
