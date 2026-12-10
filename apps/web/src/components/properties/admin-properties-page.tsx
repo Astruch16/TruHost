@@ -23,6 +23,7 @@ import { DeletePropertyDialog } from '../delete-property-dialog';
 import { PropertyCard } from '../property-card';
 import { PropertyDialog } from '../property-dialog';
 import { ErrorAlert, LoadError } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
@@ -216,89 +217,96 @@ export function AdminPropertiesPage() {
           {stays.error && (
             <LoadError what="tonight’s stays" onRetry={() => void stays.refetch()} retrying={stays.isFetching} />
           )}
+          {/* One card holds the switch, the search and the properties, as on Bookings, Expenses, Damage, Time Off and
+              Statements. */}
           <Card>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* The sliding switch the dashboard, Expenses, Damage, Bookings, Time Off and Statements use. */}
-              <PillTabs label="Show" options={filters} value={filter} onChange={setFilter} />
-              <div className="relative w-full @xl/content:w-72">
-                <Search
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
-                />
-                <Input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search name, address or city"
-                  aria-label="Search properties"
-                  className="pl-10"
-                />
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {/* The sliding switch the dashboard, Expenses, Damage, Bookings, Time Off and Statements use. */}
+                <PillTabs label="Show" options={filters} value={filter} onChange={setFilter} />
+                <div className="relative w-full @xl/content:w-72">
+                  <Search
+                    aria-hidden
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
+                  />
+                  <Input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search name, address or city"
+                    aria-label="Search properties"
+                    className="pl-10"
+                  />
+                </div>
               </div>
+              {/* The card's height glides when the filter or the search changes how many properties there are. */}
+              <AnimatedHeight>
+                {shown.length === 0 ? (
+                  <div key={filter} className="flex animate-fade-in flex-col items-center gap-3 px-6 py-10 text-center">
+                    <p className="text-sm text-muted">
+                      {search.trim()
+                        ? `No ${filter === 'archived' ? 'archived ' : ''}properties match “${search.trim()}”.`
+                        : filter === 'booked'
+                          ? 'No one is staying tonight.'
+                          : filter === 'free'
+                            ? 'Every property is booked or blocked tonight.'
+                            : filter === 'archived'
+                              ? 'No archived properties.'
+                              : 'No active properties.'}
+                    </p>
+                    {(search.trim() || filter !== 'active') && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setSearch('');
+                          setFilter('active');
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <ul aria-label="Properties" className={GRID}>
+                    {shown.map((p) => {
+                      const f = figuresFor(p.id);
+                      const isArchived = p.archivedAt !== null;
+                      return (
+                        // Keyed by property, so a card that stays through a filter change stays put.
+                        <li key={p.id} className="animate-fade-in">
+                          <PropertyCard
+                            property={{
+                              id: p.id,
+                              name: p.name,
+                              location: `${p.addressLine1}, ${p.city}`,
+                              archived: isArchived,
+                              hasPlan: f && f !== 'loading' ? f.hasPlan : null,
+                              photoUrl: p.coverPhoto?.thumbUrl ?? null,
+                            }}
+                            figures={figures.error ? null : f}
+                            index={order.get(p.id) ?? 0}
+                            revenueLabel={`Gross, ${monthLabel(month).split(' ')[0]!}`}
+                            onEdit={() => setEditing(p)}
+                            onDelete={() => setDeleting({ property: p, open: true })}
+                            footer={
+                              <PropertyCardFacts
+                                layout={p}
+                                tonight={stays.error ? null : (tonight.get(p.id) ?? 'loading')}
+                                plan={planFor(p.id)}
+                                listings={listingNames(p)}
+                                archivedAt={p.archivedAt}
+                              />
+                            }
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </AnimatedHeight>
             </div>
           </Card>
-          {shown.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-card border border-line-soft bg-surface px-6 py-10 text-center">
-              <p className="text-sm text-muted">
-                {search.trim()
-                  ? `No ${filter === 'archived' ? 'archived ' : ''}properties match “${search.trim()}”.`
-                  : filter === 'booked'
-                    ? 'No one is staying tonight.'
-                    : filter === 'free'
-                      ? 'Every property is booked or blocked tonight.'
-                      : filter === 'archived'
-                        ? 'No archived properties.'
-                        : 'No active properties.'}
-              </p>
-              {(search.trim() || filter !== 'active') && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setSearch('');
-                    setFilter('active');
-                  }}
-                >
-                  Clear filters
-                </Button>
-              )}
-            </div>
-          ) : (
-            <ul aria-label="Properties" className={GRID}>
-              {shown.map((p) => {
-                const f = figuresFor(p.id);
-                const isArchived = p.archivedAt !== null;
-                return (
-                  // Keyed by property, so a card that stays through a filter change stays put.
-                  <li key={p.id} className="animate-fade-in">
-                    <PropertyCard
-                      property={{
-                        id: p.id,
-                        name: p.name,
-                        location: `${p.addressLine1}, ${p.city}`,
-                        archived: isArchived,
-                        hasPlan: f && f !== 'loading' ? f.hasPlan : null,
-                        photoUrl: p.coverPhoto?.thumbUrl ?? null,
-                      }}
-                      figures={figures.error ? null : f}
-                      index={order.get(p.id) ?? 0}
-                      revenueLabel={`Gross, ${monthLabel(month).split(' ')[0]!}`}
-                      onEdit={() => setEditing(p)}
-                      onDelete={() => setDeleting({ property: p, open: true })}
-                      footer={
-                        <PropertyCardFacts
-                          layout={p}
-                          tonight={stays.error ? null : (tonight.get(p.id) ?? 'loading')}
-                          plan={planFor(p.id)}
-                          listings={listingNames(p)}
-                          archivedAt={p.archivedAt}
-                        />
-                      }
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </div>
       )}
     </>
