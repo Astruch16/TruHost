@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
-import { Send } from 'lucide-react';
+import { Send, UserX } from 'lucide-react';
 import { ErrorAlert } from '../../../components/ui/alert';
 import { Confirmation } from '../../../components/ui/confirmation';
 import { Button } from '../../../components/ui/button';
@@ -101,12 +101,14 @@ function Team() {
                   <Td align="right">
                     {u.status !== 'DEACTIVATED' && u.id !== me.data?.id && (
                       <Button
-                        variant="quiet"
+                        variant="danger-outline"
                         size="sm"
+                        aria-label={`Deactivate ${u.firstName} ${u.lastName}`}
                         onClick={() =>
                           setPending({ kind: 'deactivate', id: u.id, label: `${u.firstName} ${u.lastName}` })
                         }
                       >
+                        <UserX aria-hidden className="size-4" />
                         Deactivate
                       </Button>
                     )}
