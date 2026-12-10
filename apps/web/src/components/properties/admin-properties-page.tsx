@@ -16,7 +16,6 @@ import {
   type PropertiesFilter,
   type Tonight,
 } from '../../lib/properties-overview';
-import { layoutSummary } from '../../lib/property-values';
 import { queries } from '../../lib/queries';
 import { ArchivePropertyDialog } from '../archive-property-dialog';
 import { KpiCard, KpiOf } from '../dashboard/kpi-card';
@@ -89,7 +88,7 @@ export function AdminPropertiesPage() {
     if (figures.isPending) return 'loading' as const;
     return figures.data?.properties.find((f) => f.id === id) ?? null;
   };
-  // "TruPlan · 22%": the name from the plans list, the rate in force from the month's figures. Undefined (the line is
+  // "TruPlan (22%)": the name from the plans list, the rate in force from the month's figures. Undefined (the line is
   // left out) when the figures couldn't be loaded, since "no plan" would then be a guess.
   const planFor = (id: string) => {
     if (figures.isPending) return 'loading' as const;
@@ -97,7 +96,7 @@ export function AdminPropertiesPage() {
     const rate = figures.data?.properties.find((f) => f.id === id)?.feeRateBps ?? null;
     if (rate === null) return null;
     const name = plans.data?.items.find((plan) => plan.properties.some((p) => p.id === id))?.name;
-    return name ? `${name} · ${formatBps(rate)}` : `${formatBps(rate)} of monthly gross`;
+    return name ? `${name} (${formatBps(rate)})` : `${formatBps(rate)} of monthly gross`;
   };
 
   const groups: Record<PropertiesFilter, Property[]> = { active, booked, free, archived };
@@ -282,12 +281,12 @@ export function AdminPropertiesPage() {
                       }}
                       figures={figures.error ? null : f}
                       index={order.get(p.id) ?? 0}
-                      revenueLabel={`Gross, ${monthLabel(month).split(' ')[0]!.slice(0, 3)}`}
+                      revenueLabel={`Gross, ${monthLabel(month).split(' ')[0]!}`}
                       onEdit={() => setEditing(p)}
                       onDelete={() => setDeleting({ property: p, open: true })}
                       footer={
                         <PropertyCardFacts
-                          layout={layoutSummary(p)}
+                          layout={p}
                           tonight={stays.error ? null : (tonight.get(p.id) ?? 'loading')}
                           plan={planFor(p.id)}
                           listings={listingNames(p)}

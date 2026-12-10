@@ -27,7 +27,7 @@ const FIGURE =
   '@[60rem]/card:grid @[60rem]/card:grid-cols-[auto_minmax(0,1fr)] @[60rem]/card:content-start @[60rem]/card:items-center @[60rem]/card:gap-x-3';
 
 /** A figure's label: small and quiet on a card in a grid. */
-const LABEL = 'text-xs text-muted';
+const LABEL = 'text-xs font-bold text-ink';
 /** On the wide card it's a heading like its details' (property-details.tsx): a size up, bold, in ink. */
 const WIDE_LABEL = '@[34rem]/card:text-sm @[34rem]/card:font-bold @[34rem]/card:text-ink';
 
