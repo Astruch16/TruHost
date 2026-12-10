@@ -168,14 +168,12 @@ export function DashboardView({
             <div className="mt-6 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <ViewSwitch value={kpiView} onChange={(v) => onKpiViewChange?.(v)} />
-                {/* Said once for all four cards, so their labels stay on one line. Nothing for the current month:
-                    "This month" already says it. */}
-                {!(kpiView === 'month' && d?.period === 'MONTH_TO_DATE') && (
+                {/* Said once for all four cards, so their labels stay on one line. No month name: the month picker
+                    above already shows it. A future month says its figures are only what's booked so far. */}
+                {(kpiView !== 'month' || d?.period === 'UPCOMING') && (
                   <p className="text-xs font-semibold tracking-wide text-muted uppercase">
                     {kpiView === 'month'
-                      ? d?.period === 'UPCOMING'
-                        ? 'Booked so far'
-                        : monthLabel(month)
+                      ? 'Booked so far'
                       : // From January, or from the month the figures start (the API's year leaves out earlier months).
                         `${year?.months[0] ? shortMonthName(year.months[0].month) : 'Jan'} – ${shortMonthName(month)} ${month.slice(0, 4)}`}
                   </p>

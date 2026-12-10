@@ -67,7 +67,7 @@ const DASHBOARD: Dashboard = {
   upcoming: { total: 0, items: [] },
 };
 
-async function renderDashboard() {
+async function renderDashboard(dashboard: Dashboard = DASHBOARD) {
   const noop = () => undefined;
   const router = createRouter({
     routeTree: createRootRoute({
@@ -79,7 +79,7 @@ async function renderDashboard() {
           onMonthChange={noop}
           scope={{ propertyId: 'p1', name: 'Fixture Suite' }}
           properties={[{ id: 'p1', name: 'Fixture Suite' }]}
-          dashboard={DASHBOARD}
+          dashboard={dashboard}
           dashboardError={null}
           onRetryDashboard={noop}
           retryingDashboard={false}
@@ -140,5 +140,12 @@ describe('dashboard layout', () => {
     await renderDashboard();
     expect(screen.getByText('Year to Date')).toBeInTheDocument();
     expect(screen.queryByText(/month to date/i)).not.toBeInTheDocument();
+  });
+
+  it('never names the month over the cards: the month picker already shows it', async () => {
+    await renderDashboard({ ...DASHBOARD, period: 'COMPLETE' });
+    // The row with the This Month / Year to Date / Trends switch holds the switch and nothing else.
+    const row = screen.getByRole('group', { name: 'Show' }).parentElement!;
+    expect(row).toHaveTextContent(/^This MonthYear to DateTrends$/);
   });
 });
