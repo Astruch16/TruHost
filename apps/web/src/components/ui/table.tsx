@@ -56,6 +56,9 @@ export function Tr({
             '*:transition-colors hover:*:bg-ground focus-within:*:bg-ground',
             'hover:*:first:rounded-l-xl hover:*:last:rounded-r-xl',
             'focus-within:*:first:rounded-l-xl focus-within:*:last:rounded-r-xl',
+            // The hairlines above and below the highlighted row fade out with it, so they don't cut across its fill.
+            'hover:*:border-transparent focus-within:*:border-transparent',
+            '[&:hover+tr>td]:border-transparent [&:focus-within+tr>td]:border-transparent',
           ),
         outline && 'row-outline',
         className,
