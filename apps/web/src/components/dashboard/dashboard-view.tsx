@@ -168,17 +168,18 @@ export function DashboardView({
             <div className="mt-6 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <ViewSwitch value={kpiView} onChange={(v) => onKpiViewChange?.(v)} />
-                {/* Said once for all four cards, so their labels stay on one line. */}
-                <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                  {kpiView === 'month'
-                    ? d?.period === 'MONTH_TO_DATE'
-                      ? 'Month to date'
-                      : d?.period === 'UPCOMING'
+                {/* Said once for all four cards, so their labels stay on one line. Nothing for the current month:
+                    "This month" already says it. */}
+                {!(kpiView === 'month' && d?.period === 'MONTH_TO_DATE') && (
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    {kpiView === 'month'
+                      ? d?.period === 'UPCOMING'
                         ? 'Booked so far'
                         : monthLabel(month)
-                    : // From January, or from the month the figures start (the API's year leaves out earlier months).
-                      `${year?.months[0] ? shortMonthName(year.months[0].month) : 'Jan'} – ${shortMonthName(month)} ${month.slice(0, 4)}`}
-                </p>
+                      : // From January, or from the month the figures start (the API's year leaves out earlier months).
+                        `${year?.months[0] ? shortMonthName(year.months[0].month) : 'Jan'} – ${shortMonthName(month)} ${month.slice(0, 4)}`}
+                  </p>
+                )}
               </div>
               {/* The height glides between views (four cards, a chart, a table) instead of the page jumping. */}
               <AnimatedHeight>
@@ -543,7 +544,7 @@ function ViewSwitch({ value, onChange }: { value: KpiView; onChange: (view: KpiV
       onChange={onChange}
       options={[
         { key: 'month', label: 'This month' },
-        { key: 'year', label: 'Year to date' },
+        { key: 'year', label: 'Year to Date' },
         { key: 'trends', label: 'Trends' },
       ]}
     />
