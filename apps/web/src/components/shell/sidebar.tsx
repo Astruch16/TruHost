@@ -32,7 +32,7 @@ export function Sidebar({
   const { style, ready } = useSlidingHighlight(nav, activeNavPath(items, pathname) ?? '');
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sidebar">
-      <div className="px-6 pt-7 pb-8">
+      <div className="px-6 pt-7 pb-4">
         <Link
           to="/"
           viewTransition
