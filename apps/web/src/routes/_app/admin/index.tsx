@@ -58,7 +58,7 @@ function Dashboard() {
         firstName={me.data?.firstName ?? ''}
         now={new Date()}
         month={month}
-        onMonthChange={(m) => void navigate({ search: { month: m } })}
+        onMonthChange={(m) => void navigate({ search: { month: m }, resetScroll: false })}
         scope={{ propertyId, name: propertyList.find((p) => p.id === propertyId)?.name ?? null }}
         properties={properties.data?.items}
         dashboard={dash.data}

@@ -17,7 +17,7 @@ function OwnerCalendar() {
   return (
     <OwnerCalendarPage
       month={month}
-      onMonthChange={(m) => void navigate({ search: { month: m } })}
+      onMonthChange={(m) => void navigate({ search: { month: m }, resetScroll: false })}
       propertyId={propertyId}
       today={todayIso()}
     />
