@@ -76,7 +76,7 @@ export function PortalLoading({ onRetry }: { onRetry?: () => void }) {
 function SidebarPlaceholder() {
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sidebar">
-      <div className="px-6 pt-7 pb-8">
+      <div className="px-6 pt-7 pb-4">
         <Logo />
       </div>
       <div className="flex flex-col gap-1 px-3">
