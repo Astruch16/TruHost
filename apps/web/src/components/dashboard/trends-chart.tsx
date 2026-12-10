@@ -10,6 +10,8 @@ import {
   hasFigures,
   monthInitial,
   monthShort,
+  monthBand,
+  monthX,
   niceScale,
   periodNote,
   TREND_METRICS,
@@ -397,7 +399,7 @@ function LineChart({
   const scale = niceScale(slots.map((s) => s.value ?? 0));
   const range = scale.max - scale.min;
   const y = (v: number) => ((scale.max - v) / range) * 100; // % from the top
-  const x = (i: number) => ((i + 0.5) / slots.length) * 100; // % from the left, the column's middle
+  const x = (i: number) => monthX(i, slots.length); // % from the left: the first month on the y-axis
   const ticks = Array.from({ length: Math.round(range / scale.step) + 1 }, (_, i) => scale.max - i * scale.step);
   const zero = y(0);
   // Each month's height (% from the top), gliding from where it was whenever the figure, year or scale changes.
@@ -470,7 +472,8 @@ function LineChart({
         {m.label} by month, {year.year}
         {hasUpcoming && '. Paler months are booked so far.'}
       </figcaption>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+      {/* Room on the right for the last month's name and dot, centred on the chart's right edge. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 pr-3">
         <div key={gridKey} className="relative h-60 w-12 animate-rise-in" aria-hidden>
           {ticks.map((v) => (
             <span
@@ -577,9 +580,9 @@ function LineChart({
                 : `No stays in ${year.year}`}
             </p>
           )}
-          {/* One column per month: the hit target, the whole height of the chart */}
-          <div role="group" aria-label={`${m.label} by month`} className="absolute inset-0 flex">
-            {slots.map((s) =>
+          {/* One band per month, halfway to each neighbour: the hit target, the whole height of the chart */}
+          <div role="group" aria-label={`${m.label} by month`} className="absolute inset-0">
+            {slots.map((s, i) =>
               s.row ? (
                 <button
                   key={s.month}
@@ -598,21 +601,22 @@ function LineChart({
                   onBlur={() => setHover(null)}
                   onClick={() => onPick(s.month)}
                   onKeyDown={(e) => onKey(e, s.month)}
-                  className="flex-1 cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep"
+                  className="absolute inset-y-0 cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-deep"
+                  style={{ left: `${monthBand(i, slots.length)[0]}%`, width: `${monthBand(i, slots.length)[1]}%` }}
                 />
-              ) : (
-                <span key={s.month} aria-hidden className="flex-1" />
-              ),
+              ) : null,
             )}
           </div>
         </div>
         <span />
-        <div aria-hidden className="mt-1.5 flex">
-          {slots.map((s) => (
+        {/* Each month's name under its point (the first under the y-axis). */}
+        <div aria-hidden className="relative mt-1.5 h-4">
+          {slots.map((s, i) => (
             <span
               key={s.month}
+              style={{ left: `${x(i)}%` }}
               className={cx(
-                'flex-1 text-center text-[11px]',
+                'absolute top-0 -translate-x-1/2 text-center text-[11px] leading-4 whitespace-nowrap',
                 s.month === selected ? 'font-bold text-ink' : s.row ? 'font-medium text-muted' : 'text-muted/50',
               )}
             >

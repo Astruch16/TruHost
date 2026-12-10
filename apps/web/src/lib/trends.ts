@@ -96,6 +96,21 @@ export function niceScale(values: readonly number[], ticks = 4): { min: number; 
 
 export const trendMetric = (key: TrendMetric) => TREND_METRICS.find((x) => x.key === key)!;
 
+/**
+ * Where month `i` of `n` sits across the trend chart, in % from the left: the first month (January, or the month the
+ * figures start) on the y-axis and the last at the right edge. A lone month sits on the axis.
+ */
+export const monthX = (i: number, n: number) => (n <= 1 ? 0 : (i / (n - 1)) * 100);
+
+/** Month `i`'s hover and click area, `[left, width]` in %: halfway to each neighbour, kept inside the chart. */
+export function monthBand(i: number, n: number): [number, number] {
+  if (n <= 1) return [0, 100];
+  const half = 50 / (n - 1);
+  const left = Math.max(0, monthX(i, n) - half);
+  const right = Math.min(100, monthX(i, n) + half);
+  return [left, right - left];
+}
+
 /** "J", "F"… from "2026-01": the month's initial, for a small chart's axis. */
 export const monthInitial = (month: string) => monthShort(month).charAt(0);
 
