@@ -42,7 +42,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
       className="grid gap-4 border-t border-line-soft pt-5 first:border-t-0 first:pt-0 @lg/form:grid-cols-[11rem_minmax(0,1fr)] @lg/form:gap-6"
     >
       <div className="@lg/form:pt-1">
-        <h3 id={id} className="text-sm font-semibold text-ink">
+        <h3 id={id} className="text-base leading-snug font-semibold text-ink">
           {title}
         </h3>
         {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
@@ -147,7 +147,7 @@ export function PropertyForm({
   const hasFieldErrors = Object.keys(server).length > 0 || Object.keys(local).length > 0;
 
   return (
-    <form onSubmit={submit} noValidate className="@container/form flex flex-col gap-5">
+    <form onSubmit={submit} noValidate className="@container/form flex flex-col gap-5 pt-4">
       <Section title="Basics" hint="How the team refers to it.">
         <Field label="Name" error={errorFor('name')} hint="Internal nickname, e.g. “Cedar Suite”" required>
           <Input value={v.name} onChange={set('name')} autoComplete="off" />
