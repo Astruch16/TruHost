@@ -84,7 +84,7 @@ export function DamagePanel({
             </span>
             <p className="font-bold text-ink">No open damage</p>
             <p className="damage-empty-note max-w-[260px] text-sm text-muted">
-              Damage a cleaner or TruHost reports shows up here, with how long is left to claim.
+              A cleaner or TruHost Admin reports appear here, along with the time remaining to claim.
             </p>
           </div>
         ) : (
