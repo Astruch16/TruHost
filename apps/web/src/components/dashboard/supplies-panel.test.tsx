@@ -46,7 +46,7 @@ describe('dashboard supplies card', () => {
     expect(rows[0]).toHaveTextContent('Coffee pods: OutSeaside LoftEmpty');
     expect(within(rows[1]!).getByRole('meter', { name: 'Toilet paper level' })).toHaveAttribute('aria-valuenow', '25');
     expect(screen.getByText(/\+2 more on/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/admin/supplies');
+    expect(screen.getByRole('link', { name: 'See All' })).toHaveAttribute('href', '/admin/supplies');
   });
 
   it('leaves the property out when the dashboard shows one property', async () => {

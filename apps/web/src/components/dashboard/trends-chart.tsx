@@ -97,7 +97,7 @@ export function TrendsChart({
           onClick={() => setTable((v) => !v)}
           className="text-sm font-semibold text-primary link-underline"
         >
-          {table ? 'View as chart' : 'View as table'}
+          {table ? 'View as Chart' : 'View as Table'}
         </button>
       </div>
 
@@ -136,7 +136,7 @@ export function TrendsChart({
                 className="font-semibold text-primary link-underline"
                 onClick={() => void other.refetch()}
               >
-                Try again
+                Try Again
               </button>
             </span>
           </p>

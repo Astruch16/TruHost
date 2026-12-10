@@ -76,7 +76,7 @@ function PropertySupplies({ group, showName }: { group: OwnerSupplies['propertie
           onClick={() => setAll(!all)}
           className="mt-4 text-sm font-semibold text-primary link-underline"
         >
-          {all ? 'Show fewer' : `Show all ${group.items.length} items`}
+          {all ? 'Show Fewer' : `Show All ${group.items.length} Items`}
         </button>
       )}
     </section>

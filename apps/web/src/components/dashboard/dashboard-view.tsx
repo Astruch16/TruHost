@@ -543,7 +543,7 @@ function ViewSwitch({ value, onChange }: { value: KpiView; onChange: (view: KpiV
       value={value}
       onChange={onChange}
       options={[
-        { key: 'month', label: 'This month' },
+        { key: 'month', label: 'This Month' },
         { key: 'year', label: 'Year to Date' },
         { key: 'trends', label: 'Trends' },
       ]}

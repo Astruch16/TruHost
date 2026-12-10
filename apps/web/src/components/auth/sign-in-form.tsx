@@ -219,7 +219,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           </AuthButton>
         </form>
         <div className="text-center">
-          <AuthLink onClick={backToSignIn}>Back to sign in</AuthLink>
+          <AuthLink onClick={backToSignIn}>Back to Sign In</AuthLink>
         </div>
       </AuthCard>
     );
@@ -266,9 +266,9 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           </AuthButton>
         </form>
         <div className="flex items-center justify-between">
-          <AuthLink onClick={backToSignIn}>Back to sign in</AuthLink>
+          <AuthLink onClick={backToSignIn}>Back to Sign In</AuthLink>
           <AuthLink onClick={() => void (reset ? resendResetCode() : resendDeviceCode())}>
-            {pending === 'resend' ? 'Sending…' : 'Send a new code'}
+            {pending === 'resend' ? 'Sending…' : 'Send a New Code'}
           </AuthLink>
         </div>
       </AuthCard>
@@ -306,10 +306,10 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           </AuthButton>
         </form>
         <div className="flex items-center justify-between">
-          <AuthLink onClick={backToSignIn}>Back to sign in</AuthLink>
+          <AuthLink onClick={backToSignIn}>Back to Sign In</AuthLink>
           {canSwitch && (
             <AuthLink onClick={() => go({ kind: app ? 'backup-code' : 'totp' })}>
-              {app ? 'Use a backup code' : 'Use your authenticator app'}
+              {app ? 'Use a Backup Code' : 'Use Your Authenticator App'}
             </AuthLink>
           )}
         </div>
@@ -342,7 +342,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           </AuthButton>
         </form>
         <div className="text-center">
-          <AuthLink onClick={backToSignIn}>Back to sign in</AuthLink>
+          <AuthLink onClick={backToSignIn}>Back to Sign In</AuthLink>
         </div>
       </AuthCard>
     );
@@ -367,7 +367,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           invalid={Boolean(error)}
-          aside={<AuthLink onClick={() => go({ kind: 'reset-request' })}>Forgot password?</AuthLink>}
+          aside={<AuthLink onClick={() => go({ kind: 'reset-request' })}>Forgot Password?</AuthLink>}
         />
         <AuthError>{error}</AuthError>
         <AuthButton loading={pending === 'submit' || leaving} disabled={notReady || pending === 'google'}>

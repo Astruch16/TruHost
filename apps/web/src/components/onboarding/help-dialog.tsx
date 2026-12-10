@@ -62,7 +62,7 @@ export function HelpDialog({
               onClick={() => onOpenChange(false)}
               className="font-semibold text-primary link-underline"
             >
-              Change your guide
+              Change Your Guide
             </Link>
           </p>
         </section>

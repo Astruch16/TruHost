@@ -121,7 +121,7 @@ describe('supplies page', () => {
     expect(toggle).toHaveTextContent('1 out1 running low1 low soon');
     const card = card1();
     expect(within(card).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(card).getByRole('link', { name: /All supplies at Petersburg Retreat/ })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: /All Supplies at Petersburg Retreat/ })).toHaveAttribute(
       'href',
       '/admin/properties/p1',
     );
@@ -153,7 +153,7 @@ describe('supplies page', () => {
   it('narrows the list to what’s out, running low or low soon', async () => {
     await renderPage();
     const show = screen.getByRole('group', { name: 'Show' });
-    await userEvent.click(within(show).getByRole('button', { name: /^Running low/ }));
+    await userEvent.click(within(show).getByRole('button', { name: /^Running Low/ }));
     // Only Petersburg Retreat has an item running low, so Cedar Cabin's card goes.
     expect(screen.queryByRole('button', { name: /Cedar Cabin/ })).not.toBeInTheDocument();
     expect(

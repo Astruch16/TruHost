@@ -399,9 +399,9 @@ describe('owner supplies', () => {
     ]);
     expect(screen.getByText('Out')).toBeInTheDocument();
     expect(screen.getByText('Low soon')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Show all 8 items' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show All 8 Items' }));
     expect(screen.getAllByRole('meter')).toHaveLength(8);
-    expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Show Fewer' })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('says so when no supplies are tracked yet', async () => {

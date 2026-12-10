@@ -68,7 +68,7 @@ describe('SignInForm', () => {
     expect(signIn.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('or')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Forgot Password?' })).toBeInTheDocument();
     expect(screen.getByText(/TruHost is invite only/)).toBeInTheDocument();
     expect(screen.queryByText(/sign up/i)).toBeNull();
     expect(screen.queryByText(/clerk/i)).toBeNull();
@@ -150,7 +150,7 @@ describe('SignInForm', () => {
     });
     render(<SignInForm />);
     await user.type(screen.getByLabelText('Email'), 'owner@example.com');
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
+    await user.click(screen.getByRole('button', { name: 'Forgot Password?' }));
 
     expect(screen.getByRole('heading', { name: 'Reset Your Password' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('owner@example.com');
@@ -182,13 +182,13 @@ describe('SignInForm', () => {
   it('shows a wrong reset code and lets the user ask for a new one', async () => {
     signIn.resetPasswordEmailCode.verifyCode.mockResolvedValue(fail('form_code_incorrect'));
     render(<SignInForm />);
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
+    await user.click(screen.getByRole('button', { name: 'Forgot Password?' }));
     await user.type(screen.getByLabelText('Email'), 'owner@example.com');
     await user.click(screen.getByRole('button', { name: 'Send code' }));
     await user.type(await screen.findByLabelText('Code'), '000000');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/code isn’t right/);
-    await user.click(screen.getByRole('button', { name: 'Send a new code' }));
+    await user.click(screen.getByRole('button', { name: 'Send a New Code' }));
     expect(await screen.findByRole('status')).toHaveTextContent('We sent a new code to owner@example.com.');
   });
 

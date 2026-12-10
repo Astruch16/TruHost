@@ -127,7 +127,7 @@ export function NotificationsBell({
                 disabled={markingAll}
                 className="text-sm font-medium text-blue-deep link-underline disabled:opacity-60"
               >
-                Mark all read
+                Mark All Read
               </button>
             )}
           </div>

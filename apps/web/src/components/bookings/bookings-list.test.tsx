@@ -139,10 +139,10 @@ describe('bookings list', () => {
     renderList({ items: ITEMS.slice(0, 2) });
     const filters = screen.getByRole('group', { name: 'Show' });
     // Filters with nothing in them are left out.
-    expect(within(filters).queryByRole('button', { name: /Waiting on payout/ })).not.toBeInTheDocument();
+    expect(within(filters).queryByRole('button', { name: /Waiting on Payout/ })).not.toBeInTheDocument();
     expect(within(filters).getByRole('button', { name: 'All 2' })).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.click(within(filters).getByRole('button', { name: 'In house 1' }));
-    expect(within(filters).getByRole('button', { name: 'In house 1' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(filters).getByRole('button', { name: 'In House 1' }));
+    expect(within(filters).getByRole('button', { name: 'In House 1' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Andrew')).toBeInTheDocument();
     expect(screen.queryByText('Maya')).not.toBeInTheDocument();
   });

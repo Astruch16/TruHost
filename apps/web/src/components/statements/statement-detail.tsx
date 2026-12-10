@@ -244,7 +244,7 @@ function DraftNotes({ statement: s }: { statement: Statement }) {
                     params={{ statementId: b.statementId }}
                     className="font-semibold text-primary link-underline"
                   >
-                    Open it
+                    Open It
                   </Link>
                 )}
                 {b.code === 'MISSING_RECEIPTS' && (
@@ -253,7 +253,7 @@ function DraftNotes({ statement: s }: { statement: Statement }) {
                     search={{ month: s.month }}
                     className="font-semibold text-primary link-underline"
                   >
-                    Add receipts
+                    Add Receipts
                   </Link>
                 )}
                 {b.code === 'NO_PLAN' && (
@@ -262,7 +262,7 @@ function DraftNotes({ statement: s }: { statement: Statement }) {
                     params={{ propertyId: s.property.id }}
                     className="font-semibold text-primary link-underline"
                   >
-                    Assign a plan
+                    Assign a Plan
                   </Link>
                 )}
               </li>

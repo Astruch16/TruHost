@@ -22,7 +22,7 @@ export function PropertyCleansCard({ propertyId }: { propertyId: string }) {
       tour="cleaner-cleans"
       actions={
         <Link to="/cleaner" className="text-sm font-semibold text-primary link-underline">
-          Your schedule
+          Your Schedule
         </Link>
       }
     >

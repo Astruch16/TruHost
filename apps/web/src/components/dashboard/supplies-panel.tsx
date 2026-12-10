@@ -26,7 +26,7 @@ export function SuppliesPanel({ items, showProperty }: { items: RestockItem[]; s
   const more = items.length - shown.length;
   const link = (
     <Link to="/admin/supplies" className="text-sm font-semibold text-primary link-underline">
-      See all
+      See All
     </Link>
   );
   return (

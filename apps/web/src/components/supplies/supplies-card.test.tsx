@@ -83,20 +83,20 @@ describe('SuppliesCard for admins (manage)', () => {
     const filter = await screen.findByRole('group', { name: 'Show supplies' });
     const option = (name: RegExp) => within(filter).getByRole('button', { name });
     expect(option(/^All/)).toHaveTextContent('All 4');
-    expect(option(/^To restock/)).toHaveTextContent('To restock 2');
+    expect(option(/^To Restock/)).toHaveTextContent('To Restock 2');
     expect(option(/^Stocked/)).toHaveTextContent('Stocked 1');
-    expect(option(/^Not checked/)).toHaveTextContent('Not checked 1');
+    expect(option(/^Not Checked/)).toHaveTextContent('Not Checked 1');
     expect(option(/^All/)).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('region', { name: 'Bathroom' })).toHaveClass('rounded-inner', 'ring-1');
 
-    await userEvent.click(option(/^To restock/));
+    await userEvent.click(option(/^To Restock/));
     expect(screen.getByRole('button', { name: 'Toilet paper: history' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Shampoo: history' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Dish soap: history' })).not.toBeInTheDocument();
     // An area with nothing to show is left out.
     expect(screen.queryByRole('region', { name: 'Kitchen' })).not.toBeInTheDocument();
 
-    await userEvent.click(option(/^Not checked/));
+    await userEvent.click(option(/^Not Checked/));
     expect(screen.getByRole('button', { name: 'Sponges: history' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Bathroom' })).not.toBeInTheDocument();
   });
@@ -104,7 +104,7 @@ describe('SuppliesCard for admins (manage)', () => {
   it('says so when a filter matches nothing', async () => {
     renderCard('manage', [supply('c', 'Dish soap', 'KITCHEN', 0)]);
     await userEvent.click(
-      within(await screen.findByRole('group', { name: 'Show supplies' })).getByRole('button', { name: /^To restock/ }),
+      within(await screen.findByRole('group', { name: 'Show supplies' })).getByRole('button', { name: /^To Restock/ }),
     );
     expect(screen.getByText('Nothing needs restocking.')).toBeInTheDocument();
   });
