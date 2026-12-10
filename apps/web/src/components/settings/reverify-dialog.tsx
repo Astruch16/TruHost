@@ -166,7 +166,7 @@ export function ReverifyDialog({ request, onClose }: { request: ReverifyRequest;
               }}
               className="self-start text-sm font-semibold text-sky-deep link-underline"
             >
-              Use a backup code instead
+              Use a Backup Code Instead
             </button>
           )}
           <div className="flex justify-end gap-2">

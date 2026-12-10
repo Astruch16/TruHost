@@ -41,15 +41,15 @@ describe('PropertyDetailsPanel (owner)', () => {
     expect(icon('Check-in / out')).toHaveAttribute('data-toy-icon', 'details/check-in-out');
     expect(screen.queryByText('Layout')).not.toBeInTheDocument();
     expect(screen.queryByText('Ground-floor suite.')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Show all details/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: /Show All Details/ })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('opens every detail, grouped, and closes again', async () => {
     const user = userEvent.setup();
     render(<PropertyDetailsPanel property={property} />);
-    await user.click(screen.getByRole('button', { name: /Show all details/ }));
+    await user.click(screen.getByRole('button', { name: /Show All Details/ }));
 
-    expect(screen.getByRole('button', { name: /Show fewer details/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Show Fewer Details/ })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Ground-floor suite.')).toBeInTheDocument();
     expect(value('Layout')).toHaveTextContent('2 bedrooms · 1.5 baths · sleeps 4');
     const licences = screen.getByRole('region', { name: 'Listings & Licences' });
@@ -63,7 +63,7 @@ describe('PropertyDetailsPanel (owner)', () => {
     // Owners get no admin fields, so no Cleaning group.
     expect(screen.queryByRole('region', { name: 'Cleaning' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Show fewer details/ }));
+    await user.click(screen.getByRole('button', { name: /Show Fewer Details/ }));
     expect(screen.queryByText('Layout')).not.toBeInTheDocument();
   });
 
@@ -74,7 +74,7 @@ describe('PropertyDetailsPanel (owner)', () => {
         property={{ ...property, standardCleaningFeeCents: 9500, defaultCleanerPayCents: 7000 } as Property}
       />,
     );
-    await user.click(screen.getByRole('button', { name: /Show all details/ }));
+    await user.click(screen.getByRole('button', { name: /Show All Details/ }));
     expect(value('Cleaning fee')).toHaveTextContent('$95.00 charged to guests');
     expect(value('Cleaner pay')).toHaveTextContent('$70.00 per clean');
   });

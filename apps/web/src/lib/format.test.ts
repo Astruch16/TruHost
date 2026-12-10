@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBps, percentToBps } from './format';
+import { formatBps, headlineCase, percentToBps } from './format';
 
 describe('percentToBps', () => {
   it.each([
@@ -26,5 +26,21 @@ describe('formatOccupancy', () => {
     expect(formatOccupancy(968)).toBe('10%'); // 9.68% rounds, not truncates
     expect(formatOccupancy(2333)).toBe('23%');
     expect(formatOccupancy(null)).toBe('—');
+  });
+});
+
+describe('headlineCase', () => {
+  it.each([
+    ['This month', 'This Month'],
+    ['Year to Date', 'Year to Date'],
+    ['Approved, coming up', 'Approved, Coming Up'],
+    ['Owner stays & blocks', 'Owner Stays & Blocks'],
+    ['Waiting on payout', 'Waiting on Payout'],
+    ['Owner-borne', 'Owner-borne'],
+    ['TruHost cost', 'TruHost Cost'],
+    ['Avg. nightly', 'Avg. Nightly'],
+    ['All', 'All'],
+  ])('%s → %s', (input, expected) => {
+    expect(headlineCase(input)).toBe(expected);
   });
 });

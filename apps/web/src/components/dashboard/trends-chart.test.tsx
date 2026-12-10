@@ -214,7 +214,7 @@ describe('the trend', () => {
   it('shows the same numbers as a table', async () => {
     showTrend();
     await userEvent.click(screen.getByRole('button', { name: 'Occupancy' }));
-    await userEvent.click(screen.getByRole('button', { name: 'View as table' }));
+    await userEvent.click(screen.getByRole('button', { name: 'View as Table' }));
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows[1]).toHaveTextContent('January 202610%');
     expect(rows[3]).toHaveTextContent('March 2026booked so far0%');

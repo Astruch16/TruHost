@@ -141,7 +141,7 @@ describe('Statements page', () => {
       within(show)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['All 4', 'Not started 1', 'Draft 1', 'Finalized 1', 'Released 1']);
+    ).toEqual(['All 4', 'Not Started 1', 'Draft 1', 'Finalized 1', 'Released 1']);
     await userEvent.click(within(show).getByRole('button', { name: /^Draft/ }));
     expect(names()).toEqual(['Seaside Loft']);
     await userEvent.click(within(show).getByRole('button', { name: /^All/ }));
@@ -200,7 +200,7 @@ describe('Statements page', () => {
 
     // Nine not started: still two pages, back on the first.
     const show = screen.getByRole('group', { name: 'Show' });
-    await userEvent.click(within(show).getByRole('button', { name: /^Not started/ }));
+    await userEvent.click(within(show).getByRole('button', { name: /^Not Started/ }));
     expect(rows()).toHaveLength(8);
     expect(within(pager).getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
     // Two drafts: one page, no pager.

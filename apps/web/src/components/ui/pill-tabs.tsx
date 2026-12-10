@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cx } from '../../lib/cx';
+import { headlineCase } from '../../lib/format';
 import { useSlidingHighlight } from '../../lib/motion';
 
 /**
@@ -70,7 +71,7 @@ export function PillTabs<K extends string>({
             value === o.key ? 'text-primary' : 'text-muted hover:text-ink',
           )}
         >
-          {o.label}
+          {headlineCase(o.label)}
           {/* A space, so the count is read as "All 7" (flex drops it from the layout). */}
           {o.count !== undefined && ' '}
           {o.count !== undefined && (

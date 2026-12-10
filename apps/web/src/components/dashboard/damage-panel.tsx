@@ -69,7 +69,7 @@ export function DamagePanel({
             <TriangleAlert aria-hidden className="size-4" /> Report damage
           </Button>
           <Link to="/admin/damage" className="text-sm font-semibold text-primary link-underline">
-            See all
+            See All
           </Link>
         </div>
       }

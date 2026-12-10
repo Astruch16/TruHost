@@ -84,7 +84,7 @@ function SignedInShell() {
                 Try again
               </AuthButton>
               <div className="flex justify-center">
-                <AuthLink onClick={handleSignOut}>Sign out</AuthLink>
+                <AuthLink onClick={handleSignOut}>Sign Out</AuthLink>
               </div>
             </>
           )}

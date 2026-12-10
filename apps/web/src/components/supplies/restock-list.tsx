@@ -278,7 +278,7 @@ function PropertySupplies({
                 params={{ propertyId: property.id }}
                 className="inline-flex items-center gap-1 text-sm font-semibold text-primary link-underline"
               >
-                All supplies at {property.name} <ArrowRight aria-hidden className="size-3.5" />
+                All Supplies at {property.name} <ArrowRight aria-hidden className="size-3.5" />
               </Link>
             </div>
           </div>

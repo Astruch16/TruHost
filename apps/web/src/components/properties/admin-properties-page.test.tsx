@@ -172,11 +172,11 @@ describe('the admin Properties page', () => {
       within(show)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Active 2', 'Booked tonight 1', 'Free tonight 1', 'Archived 1']);
+    ).toEqual(['Active 2', 'Booked Tonight 1', 'Free Tonight 1', 'Archived 1']);
 
-    await user.click(within(show).getByRole('button', { name: /^Booked tonight/ }));
+    await user.click(within(show).getByRole('button', { name: /^Booked Tonight/ }));
     expect(names()).toEqual(['Cedar Cabin']);
-    await user.click(within(show).getByRole('button', { name: /^Free tonight/ }));
+    await user.click(within(show).getByRole('button', { name: /^Free Tonight/ }));
     expect(names()).toEqual(['Seaside Loft']);
 
     await user.click(within(show).getByRole('button', { name: /^Archived/ }));

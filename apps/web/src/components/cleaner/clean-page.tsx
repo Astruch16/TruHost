@@ -83,7 +83,7 @@ export function CleanPage({ cleanId }: { cleanId: string }) {
         to="/cleaner"
         className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary link-underline"
       >
-        <ArrowLeft aria-hidden className="size-4" /> Your schedule
+        <ArrowLeft aria-hidden className="size-4" /> Your Schedule
       </Link>
 
       {justCompleted && c.status === 'COMPLETE' && (

@@ -5,6 +5,19 @@ export function formatBps(bps: number): string {
 
 export const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ');
 
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to']);
+
+/**
+ * Title Case for a button's words ("This month" → "This Month", "Approved, coming up" → "Approved, Coming Up"): each
+ * word's first letter up, except small words ("to", "of", "a") after the first. Hyphenated words keep their tail
+ * ("Owner-borne", "Check-in") and the rest of each word is left as written ("TruHost", "Avg.").
+ */
+export const headlineCase = (s: string) =>
+  s
+    .split(' ')
+    .map((w, i) => (i > 0 && SMALL_WORDS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+
 /** "22" or "12.5" (percent) → basis points, without floating point. Null if invalid or over 100%. */
 export function percentToBps(input: string): number | null {
   const m = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(input.trim());

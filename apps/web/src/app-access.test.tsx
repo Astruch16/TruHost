@@ -494,7 +494,7 @@ describe('when the account can’t load', () => {
     renderAt('/properties', owner, [{ status: 503, code: 'AUTH_UNAVAILABLE' }]);
     expect(await screen.findByRole('heading', { name: 'We couldn’t check your sign-in' })).toBeInTheDocument();
     expect(screen.getByText(/Your account is fine/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign Out' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { name: 'My Properties' })).toBeInTheDocument();
   });

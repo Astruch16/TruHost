@@ -123,7 +123,7 @@ export function PropertyDetailsPanel({ property: p }: { property: Property }) {
           onClick={() => setAll(!all)}
           className="mt-4 inline-flex items-center gap-1 self-start text-sm font-semibold text-primary link-underline"
         >
-          {all ? 'Show fewer details' : 'Show all details'}
+          {all ? 'Show Fewer Details' : 'Show All Details'}
           <ChevronDown
             aria-hidden
             className={cx(
