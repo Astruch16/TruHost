@@ -144,10 +144,10 @@ describe('the admin Properties page', () => {
     expect(tile('Properties').textContent).toContain('In 2 cities · 1 archived');
     expect(tile('Booked Tonight').textContent).toContain('1 of 2');
     expect(tile('Booked Tonight').textContent).toContain('1 free tonight');
-    expect(tile('Check-Ins, Next 7 Days').textContent).toContain(
+    expect(tile('Check-Ins (Next 7 Days)').textContent).toContain(
       `1Next: Seaside Loft, ${shortDate(addDays(TODAY, 4))}`,
     );
-    expect(tile('Check-Outs, Next 7 Days').textContent).toContain(
+    expect(tile('Checkouts (Next 7 Days)').textContent).toContain(
       `2Next: Cedar Cabin, ${shortDate(addDays(TODAY, 2))}`,
     );
 

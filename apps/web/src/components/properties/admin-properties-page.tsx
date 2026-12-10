@@ -197,12 +197,12 @@ export function AdminPropertiesPage() {
               support={!bookings ? 'Loading…' : `${free.length} free tonight`}
             />
             <KpiCard
-              label="Check-Ins, Next 7 Days"
+              label="Check-Ins (Next 7 Days)"
               value={weekValue(week?.checkIns.length)}
               support={nextLine(week?.checkIns[0], (b) => b.checkInDate)}
             />
             <KpiCard
-              label="Check-Outs, Next 7 Days"
+              label="Checkouts (Next 7 Days)"
               value={weekValue(week?.checkOuts.length)}
               support={nextLine(week?.checkOuts[0], (b) => b.checkOutDate)}
             />
