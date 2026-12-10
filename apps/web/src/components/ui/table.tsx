@@ -67,14 +67,20 @@ export function Tr({
 export function Th({
   className,
   align,
+  strong = false,
   ...props
-}: ThHTMLAttributes<HTMLTableCellElement> & { align?: 'right' | 'center' }) {
+}: ThHTMLAttributes<HTMLTableCellElement> & {
+  align?: 'right' | 'center';
+  /** A size up (14px), bold and in ink, instead of the small grey heading. */
+  strong?: boolean;
+}) {
   return (
     <th
       scope="col"
       {...props}
       className={cx(
-        'border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap',
+        'border-b border-line px-3 py-2.5 whitespace-nowrap',
+        strong ? 'text-sm font-bold text-ink' : 'font-semibold',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',
         className,

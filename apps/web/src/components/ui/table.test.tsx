@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { Table, TBody, Td, Th, THead } from './table';
+
+describe('Th', () => {
+  it('is the small grey heading by default, and a size up, bold and in ink when strong', () => {
+    render(
+      <Table>
+        <THead>
+          <tr>
+            <Th>Plain</Th>
+            <Th strong align="center">
+              Strong
+            </Th>
+          </tr>
+        </THead>
+        <TBody>
+          <tr>
+            <Td>a</Td>
+            <Td align="center">b</Td>
+          </tr>
+        </TBody>
+      </Table>,
+    );
+    expect(screen.getByRole('columnheader', { name: 'Plain' })).toHaveClass('font-semibold');
+    expect(screen.getByRole('columnheader', { name: 'Plain' })).not.toHaveClass('font-bold');
+    const strong = screen.getByRole('columnheader', { name: 'Strong' });
+    expect(strong).toHaveClass('text-sm', 'font-bold', 'text-ink', 'text-center');
+    expect(strong).not.toHaveClass('font-semibold');
+    expect(screen.getByRole('cell', { name: 'b' })).toHaveClass('text-center');
+  });
+});
