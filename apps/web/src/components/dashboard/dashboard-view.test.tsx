@@ -135,4 +135,10 @@ describe('dashboard layout', () => {
     expect(attention.parentElement).toHaveClass('@[68.75rem]/content:flex-1');
     expect(rail.lastElementChild).toHaveClass('@[68.75rem]/content:flex-1');
   });
+
+  it('offers Year to Date, and says nothing over the cards for the current month', async () => {
+    await renderDashboard();
+    expect(screen.getByText('Year to Date')).toBeInTheDocument();
+    expect(screen.queryByText(/month to date/i)).not.toBeInTheDocument();
+  });
 });
