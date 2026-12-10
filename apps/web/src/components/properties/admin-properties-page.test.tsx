@@ -152,15 +152,19 @@ describe('the admin Properties page', () => {
     );
 
     const cabin = screen.getByRole('link', { name: /Cedar Cabin/ });
-    expect(within(cabin).getByText('3 bedrooms · 2.5 baths · sleeps 6')).toBeInTheDocument();
-    expect(within(cabin).getByText('TruPlan · 22%')).toBeInTheDocument();
+    expect(within(cabin).getByText('3 Bedrooms')).toBeInTheDocument();
+    expect(within(cabin).getByText('2 Bathrooms · 1 Half Bath')).toBeInTheDocument();
+    expect(within(cabin).getByText('TruPlan (22%)')).toBeInTheDocument();
     expect(within(cabin).getByText('Listed on Airbnb')).toBeInTheDocument();
 
     const loft = screen.getByRole('link', { name: /Seaside Loft/ });
-    expect(within(loft).getByText('Studio · 1 bath · sleeps 2')).toBeInTheDocument();
-    expect(within(loft).getByText(`Free tonight · next check-in ${shortDate(addDays(TODAY, 4))}`)).toBeInTheDocument();
+    expect(within(loft).getByText('Studio')).toBeInTheDocument();
+    expect(within(loft).getByText('1 Bathroom')).toBeInTheDocument();
+    expect(
+      within(loft).getByText(`No Bookings Tonight · next check-in ${shortDate(addDays(TODAY, 4))}`),
+    ).toBeInTheDocument();
     expect(within(loft).getByText('No plan assigned')).toBeInTheDocument();
-    expect(within(loft).getByText('No listings added')).toBeInTheDocument();
+    expect(within(loft).getByText('Listing Not Synced')).toBeInTheDocument();
   });
 
   it('filters by who is in tonight and by archived, and searches by name, address or city', async () => {

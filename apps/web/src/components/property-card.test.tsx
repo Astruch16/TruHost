@@ -80,7 +80,8 @@ describe('property card', () => {
     expect(screen.queryByText('Nights booked')).not.toBeInTheDocument();
     // A card in a grid has no room for icons on its figures.
     expect(document.querySelector('[data-toy-icon]')).not.toBeInTheDocument();
-    expect(screen.getByText('Occupancy')).toHaveClass('text-xs', 'text-muted');
+    // Its labels are bold, in ink.
+    expect(screen.getByText('Occupancy')).toHaveClass('text-xs', 'font-bold', 'text-ink');
     expect(screen.getByText('Occupancy')).not.toHaveClass('@[34rem]/card:font-bold');
   });
 
