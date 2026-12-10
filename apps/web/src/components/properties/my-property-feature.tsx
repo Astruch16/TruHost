@@ -1,17 +1,17 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, BedDouble, ExternalLink, MapPin, Pencil, Sparkles } from 'lucide-react';
+import { ArrowRight, ExternalLink, MapPin, Pencil, Sparkles } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { usePrefetchProperty } from '../../lib/property-query';
 import { TINTS } from '../../lib/dashboard-format';
-import { formatTime, propertyFacts, type MyProperty } from '../../lib/my-properties';
+import { formatTime, layoutRows, type MyProperty } from '../../lib/my-properties';
 import { buttonStyles } from '../../lib/styles';
 import { CoverImage } from '../cover-image';
 import { PropertyScene } from '../illustrations/property-scene';
+import { RoomIcon } from '../illustrations/room-icons';
 import { Pill } from '../ui/pill';
 
 /** The photo (or drawn scene) fills its side and zooms in a touch when hovered. */
 const COVER = 'absolute inset-0 size-full transition-transform duration-700 group-hover/photo:scale-[1.03]';
-const LABEL = 'text-[11px] font-bold tracking-[0.1em] text-muted uppercase';
 
 /**
  * A property given room of its own, for someone with one or two (My properties): a large photo beside its address and
@@ -24,12 +24,12 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
   const tint = TINTS[index % TINTS.length]!;
   // Its page opens with a cross-fade, its data already on the way from when the pointer or focus arrived.
   const prefetch = usePrefetchProperty(p.id);
-  // Sleeps is one of the figures, so the layout pills are just rooms.
-  const layout = propertyFacts({ ...p, maxGuests: null });
+  const layout = layoutRows(p);
+  // White tiles, each outlined in its own colour.
   const figures = [
-    { label: 'Check-in', value: formatTime(p.checkInTime) },
-    { label: 'Check-out', value: formatTime(p.checkOutTime) },
-    ...(p.maxGuests !== null ? [{ label: 'Sleeps', value: String(p.maxGuests) }] : []),
+    { label: 'Check-in', value: formatTime(p.checkInTime), border: 'border-sky-mid' },
+    { label: 'Check-out', value: formatTime(p.checkOutTime), border: 'border-lavender-mid' },
+    ...(p.maxGuests !== null ? [{ label: 'Sleeps', value: String(p.maxGuests), border: 'border-amber-mid' }] : []),
   ];
   const listings = [
     { name: 'Airbnb', url: p.airbnbUrl },
@@ -86,10 +86,15 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
         </div>
 
         <dl className="grid grid-cols-3 gap-2">
-          {figures.map(({ label, value }) => (
-            <div key={label} className="min-w-0 rounded-inner bg-ground px-2.5 py-3 @md/content:px-3">
+          {figures.map(({ label, value, border }) => (
+            <div
+              key={label}
+              className={cx('min-w-0 rounded-inner border bg-surface px-2.5 py-3 @md/content:px-3', border)}
+            >
               {/* Tighter on a phone, so "Check-out" fits its tile. */}
-              <dt className={cx(LABEL, 'truncate tracking-[0.04em] @md/content:tracking-[0.1em]')}>{label}</dt>
+              <dt className="truncate text-[11px] font-bold tracking-[0.04em] text-ink uppercase @md/content:tracking-[0.1em]">
+                {label}
+              </dt>
               <dd className="figure mt-1 text-lg font-semibold whitespace-nowrap text-ink @2xl/content:text-xl">
                 {value}
               </dd>
@@ -98,18 +103,18 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
         </dl>
 
         {layout.length > 0 && (
-          <ul aria-label="Layout" className="flex flex-wrap items-center gap-1.5">
-            <BedDouble aria-hidden className="mr-0.5 size-4 text-muted" />
-            {layout.map((f) => (
-              <li key={f}>
-                <Pill plain>{f}</Pill>
+          <ul aria-label="Layout" className="flex flex-col gap-2">
+            {layout.map((r) => (
+              <li key={r.type} className="flex items-center gap-2.5 text-sm font-medium text-ink">
+                <RoomIcon type={r.type} size={20} className="shrink-0 text-sky-deep" />
+                {r.text}
               </li>
             ))}
           </ul>
         )}
 
         <div className="text-sm">
-          <p className={LABEL}>Listed on</p>
+          <p className="text-[13px] font-extrabold tracking-[0.08em] text-ink uppercase">Listed on</p>
           {listings.length > 0 ? (
             <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
               {listings.map((l) => (
