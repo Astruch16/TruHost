@@ -25,7 +25,7 @@ function OwnerHome() {
       propertyId={propertyId}
       propertyName={name}
       month={month ?? null}
-      onMonthChange={(m) => void navigate({ search: { month: m }, replace: true })}
+      onMonthChange={(m) => void navigate({ search: { month: m }, replace: true, resetScroll: false })}
     />
   );
 }

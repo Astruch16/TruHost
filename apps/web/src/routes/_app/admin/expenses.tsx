@@ -41,7 +41,7 @@ function Expenses() {
   const api = useApi();
   const navigate = Route.useNavigate();
   const month = Route.useSearch().month ?? monthKey();
-  const setMonth = (m: string) => void navigate({ search: { month: m } });
+  const setMonth = (m: string) => void navigate({ search: { month: m }, resetScroll: false });
   const { propertyId: scopedId } = useScope();
   const propertyId = scopedId ?? '';
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
