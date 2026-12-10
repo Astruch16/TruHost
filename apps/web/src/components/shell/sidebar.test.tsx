@@ -28,6 +28,13 @@ describe('sidebar', () => {
     expect(screen.getByText(new RegExp(`TruHost v${__APP_VERSION__}`))).toHaveTextContent(__APP_COMMIT__);
   });
 
+  it('shows the TruHost logo alone, without a tagline under it, linking home', async () => {
+    await renderSidebar();
+    const logo = screen.getByRole('img', { name: 'TruHost' });
+    expect(logo.closest('a')).toHaveAttribute('href', '/');
+    expect(screen.queryByText(/vacation rental management/i)).not.toBeInTheDocument();
+  });
+
   it('groups the admin’s pages under Money, Operations and People', async () => {
     await renderSidebar();
     const group = (name: string) =>
