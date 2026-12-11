@@ -87,12 +87,12 @@ function GoodToKnowItem({
         <div className="mt-1.5 flex flex-wrap gap-x-4 pl-[52px]">
           {g.receiptFileId && (
             <button type="button" onClick={() => onViewReceipt(g.receiptFileId!)} className={action}>
-              <FileText aria-hidden className="size-3.5" /> View receipt
+              <FileText aria-hidden className="size-3.5" /> View Receipt
             </button>
           )}
           {g.statementId && (
             <Link to="/owner/statements/$statementId" params={{ statementId: g.statementId }} className={action}>
-              <FileText aria-hidden className="size-3.5" /> View statement
+              <FileText aria-hidden className="size-3.5" /> View Statement
             </Link>
           )}
         </div>

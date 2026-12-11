@@ -35,7 +35,7 @@ export function ArchivePropertyDialog({
       }}
       title={`Archive ${property.name}?`}
       description="It will be hidden from lists. Owners keep access to its history."
-      confirmLabel="Archive property"
+      confirmLabel="Archive Property"
       destructive
       pending={archive.isPending}
       error={archive.error}

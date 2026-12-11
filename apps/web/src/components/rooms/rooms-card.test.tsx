@@ -82,7 +82,7 @@ describe('RoomsCard', () => {
     await user.click(screen.getByRole('button', { name: 'One more hot tub' }));
     await user.click(screen.getByRole('button', { name: 'One fewer bedroom' }));
     expect(screen.getByText('5 rooms will be created.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Create rooms' }));
+    await user.click(screen.getByRole('button', { name: 'Create Rooms' }));
     expect(api.POST).toHaveBeenCalledWith('/v1/properties/{id}/rooms/bulk', {
       params: { path: { id: 'p1' } },
       body: {
@@ -101,7 +101,7 @@ describe('RoomsCard', () => {
   it('adds one room with a type chip and a label, previewing its name and refusing a clash', async () => {
     const api = setup(named([{ id: 'a', type: 'BEDROOM', label: 'Primary', number: 1, position: 0 }]));
     const user = u();
-    await user.click(await screen.findByRole('button', { name: 'Add a room' }));
+    await user.click(await screen.findByRole('button', { name: 'Add a Room' }));
     expect(screen.getByRole('textbox', { name: 'Label' })).toHaveAttribute(
       'placeholder',
       'Optional, e.g. Primary, Ensuite, Loft',
@@ -110,14 +110,14 @@ describe('RoomsCard', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Label' }), 'primary');
     expect(screen.getByText(/There’s already a room called “Bedroom · primary”/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add room' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add Room' })).toBeDisabled();
 
     await user.click(screen.getByRole('radio', { name: 'Other' }));
     await user.clear(screen.getByRole('textbox', { name: 'Label' }));
-    expect(screen.getByRole('button', { name: 'Add room' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add Room' })).toBeDisabled();
     await user.type(screen.getByRole('textbox', { name: 'Label' }), 'Wine cellar');
     expect(screen.getByText('Other · Wine cellar')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Add room' }));
+    await user.click(screen.getByRole('button', { name: 'Add Room' }));
     expect(api.POST).toHaveBeenCalledWith('/v1/properties/{id}/rooms', {
       params: { path: { id: 'p1' } },
       body: { type: 'OTHER', label: 'Wine cellar' },
@@ -145,7 +145,7 @@ describe('RoomsCard', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete Bedroom 2' }));
     expect(screen.getByRole('dialog', { name: 'Delete Bedroom 2?' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Delete room' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Room' }));
     expect(api.POST).toHaveBeenCalledWith('/v1/rooms/{id}/archive', { params: { path: { id: 'b' } } });
   });
 

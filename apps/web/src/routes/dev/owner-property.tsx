@@ -258,7 +258,7 @@ function Preview() {
               role="OWNER"
               actions={
                 <Button variant="secondary" size="sm" className="bg-white/90 backdrop-blur">
-                  <Pencil aria-hidden className="size-4" /> Edit details
+                  <Pencil aria-hidden className="size-4" /> Edit Details
                 </Button>
               }
             />

@@ -72,7 +72,7 @@ describe('PropertyCalendarDialog', () => {
   it('adds a booking at this property', async () => {
     renderDialog();
     await screen.findAllByRole('button', { name: /^Maya/ });
-    await userEvent.click(screen.getByRole('button', { name: 'Add booking' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add Booking' }));
     expect(await screen.findByRole('dialog', { name: 'Add Booking' })).toBeInTheDocument();
   });
 

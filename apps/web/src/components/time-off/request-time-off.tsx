@@ -136,7 +136,7 @@ export function RequestTimeOff() {
         <ErrorAlert error={send.error} />
         <div>
           <Button type="submit" loading={send.isPending}>
-            Send request
+            Send Request
           </Button>
         </div>
       </form>

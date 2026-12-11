@@ -76,7 +76,7 @@ function Calendar() {
           <>
             <MonthStepper month={month} onChange={(m) => void navigate({ search: { month: m }, resetScroll: false })} />
             <Button onClick={() => setAdding({})} disabled={list.length === 0}>
-              <CalendarPlus aria-hidden className="size-4" /> Add booking
+              <CalendarPlus aria-hidden className="size-4" /> Add Booking
             </Button>
           </>
         }

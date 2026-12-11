@@ -200,7 +200,7 @@ describe('the admin Properties page', () => {
     await user.clear(search);
     await user.type(search, 'nowhere');
     expect(screen.getByText('No properties match “nowhere”.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await user.click(screen.getByRole('button', { name: 'Clear Filters' }));
     expect(names()).toEqual(['Cedar Cabin', 'Seaside Loft']);
   });
 
@@ -211,7 +211,7 @@ describe('the admin Properties page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete Seaside Loft' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete Seaside Loft?' });
-    const confirm = within(dialog).getByRole('button', { name: 'Delete property' });
+    const confirm = within(dialog).getByRole('button', { name: 'Delete Property' });
     await user.type(await within(dialog).findByRole('textbox'), 'Seaside');
     expect(confirm).toBeDisabled();
     await user.type(within(dialog).getByRole('textbox'), ' Loft');
@@ -231,11 +231,11 @@ describe('the admin Properties page', () => {
     await user.click(screen.getByRole('button', { name: 'Delete Cedar Cabin' }));
     const blocked = await screen.findByRole('dialog', { name: 'Cedar Cabin Can’t Be Deleted' });
     expect(within(blocked).getByText(/It has 1 booking\./)).toBeInTheDocument();
-    expect(within(blocked).queryByRole('button', { name: 'Delete property' })).not.toBeInTheDocument();
-    await user.click(within(blocked).getByRole('button', { name: 'Archive instead' }));
+    expect(within(blocked).queryByRole('button', { name: 'Delete Property' })).not.toBeInTheDocument();
+    await user.click(within(blocked).getByRole('button', { name: 'Archive Instead' }));
 
     const archive = await screen.findByRole('dialog', { name: 'Archive Cedar Cabin?' });
-    await user.click(within(archive).getByRole('button', { name: 'Archive property' }));
+    await user.click(within(archive).getByRole('button', { name: 'Archive Property' }));
     expect(POST).toHaveBeenCalledWith('/v1/properties/{id}/archive', { params: { path: { id: 'p1' } } });
     expect(DELETE).not.toHaveBeenCalled();
     await waitFor(() => expect(names()).toEqual(['Seaside Loft']));

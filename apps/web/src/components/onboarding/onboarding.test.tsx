@@ -128,7 +128,7 @@ describe('onboarding', () => {
     expect(within(welcome).getByText(/show you around your owner portal/)).toBeInTheDocument();
     expect(within(welcome).getByText('Statements')).toBeInTheDocument();
 
-    await userEvent.click(within(welcome).getByRole('button', { name: 'Start the tour' }));
+    await userEvent.click(within(welcome).getByRole('button', { name: 'Start the Tour' }));
     const step = await screen.findByRole('dialog', { name: 'Your Month at a Glance' });
     expect(within(step).getByText('Sage · Step 1 of 15')).toBeInTheDocument();
     expect(posts).toEqual([{ role: 'OWNER', body: { action: 'START', step: 0 } }]);
@@ -144,7 +144,7 @@ describe('onboarding', () => {
 
   it('records a skip from the welcome, and from the tour with Escape', async () => {
     const { posts } = renderHost(fresh);
-    await userEvent.click(await screen.findByRole('button', { name: 'Skip for now' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Skip for Now' }));
     expect(posts).toEqual([{ role: 'OWNER', body: { action: 'SKIP' } }]);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -163,7 +163,7 @@ describe('onboarding', () => {
     const { posts } = renderHost({ tours: [{ role: 'OWNER', status: 'IN_PROGRESS', step: 14, offer: true }] });
     const welcome = await screen.findByRole('dialog', { name: 'Welcome to TruHost' });
     expect(within(welcome).getByText(/pick up the tour where we left off/)).toBeInTheDocument();
-    await userEvent.click(within(welcome).getByRole('button', { name: 'Continue the tour' }));
+    await userEvent.click(within(welcome).getByRole('button', { name: 'Continue the Tour' }));
     const last = await screen.findByRole('dialog', { name: 'Help Is Always Here' });
     expect(within(last).getByText('Sage · Step 15 of 15')).toBeInTheDocument();
     // Finishing fades the tour out, then records it and closes.
@@ -174,7 +174,7 @@ describe('onboarding', () => {
 
   it('shows each page’s content, not its header: the calendar, then the month at a glance', async () => {
     const { router } = renderHost({ tours: [{ role: 'OWNER', status: 'IN_PROGRESS', step: 8, offer: true }] });
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue the tour' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Continue the Tour' }));
     expect(await screen.findByRole('dialog', { name: 'Questions?' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
     expect(await screen.findByRole('dialog', { name: 'Your Calendar' })).toBeInTheDocument();

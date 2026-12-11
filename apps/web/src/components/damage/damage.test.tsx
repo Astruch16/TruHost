@@ -103,7 +103,7 @@ describe('report damage', () => {
   it('needs what’s damaged, a description and a photo', async () => {
     const { api, posts } = fakeApi();
     renderWith(api, <ReportDamageDialog open onOpenChange={() => undefined} properties={[{ id: 'p1', name: 'A' }]} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Send report' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Send Report' }));
     expect(screen.getByText('Say what’s damaged')).toBeInTheDocument();
     expect(screen.getByText('Describe the damage')).toBeInTheDocument();
     expect(screen.getByText('Add at least one photo of the damage')).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe('report damage', () => {
         'Jordan Guest · Oct 1 → Oct 4 · Airbnb',
       ),
     );
-    await user.click(screen.getByRole('button', { name: 'Send report' }));
+    await user.click(screen.getByRole('button', { name: 'Send Report' }));
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(posts[0]).toMatchObject({
@@ -155,7 +155,7 @@ describe('report damage', () => {
     await user.type(await screen.findByLabelText(/What’s damaged/), 'Cracked mirror');
     await user.type(screen.getByLabelText(/What happened/), 'A crack across the bathroom mirror.');
     await user.upload(screen.getByLabelText('Add photos'), [photo()]);
-    await user.click(screen.getByRole('button', { name: 'Send report' }));
+    await user.click(screen.getByRole('button', { name: 'Send Report' }));
     await waitFor(() => expect(posts.at(-1)?.path).toBe('/v1/damage-reports/{id}/submit'));
     expect(posts[0]).toMatchObject({ path: '/v1/properties/{id}/damage-reports', body: { cleanId: 'c1' } });
   });
@@ -169,11 +169,11 @@ describe('report damage', () => {
     await user.type(await screen.findByLabelText(/What’s damaged/), 'Broken lamp');
     await user.type(screen.getByLabelText(/What happened/), 'Cracked base.');
     await user.upload(screen.getByLabelText('Add photos'), [photo(), photo()]);
-    await user.click(screen.getByRole('button', { name: 'Send report' }));
+    await user.click(screen.getByRole('button', { name: 'Send Report' }));
     expect(await screen.findByText('The upload failed.')).toBeInTheDocument();
 
     addDamagePhoto.mockResolvedValue(REPORT);
-    await user.click(screen.getByRole('button', { name: 'Try sending again' }));
+    await user.click(screen.getByRole('button', { name: 'Try Sending Again' }));
     await waitFor(() => expect(posts.at(-1)?.path).toBe('/v1/damage-reports/{id}/submit'));
     expect(posts.filter((p) => p.path === '/v1/properties/{id}/damage-reports')).toHaveLength(1);
     expect(addDamagePhoto).toHaveBeenCalledTimes(3); // the first photo once, the second twice
@@ -202,7 +202,7 @@ describe('a damage report', () => {
     expect(screen.getByText('Description').nextElementSibling).toHaveTextContent('A pot burn mark.');
     const next = screen.getByRole('region', { name: 'Next Step' });
     await userEvent.type(within(next).getByLabelText(/Claim Reference/), 'HMX123');
-    await userEvent.click(within(next).getByRole('button', { name: 'Mark claim filed' }));
+    await userEvent.click(within(next).getByRole('button', { name: 'Mark Claim Filed' }));
     expect(POST).toHaveBeenCalledWith('/v1/damage-reports/{id}/status', {
       params: { path: { id: 'd1' } },
       body: { status: 'CLAIM_FILED', claimReference: 'HMX123' },
@@ -222,17 +222,17 @@ describe('a damage report', () => {
       { GET: vi.fn(() => ok(draft)), DELETE } as unknown as ApiClient,
       <DamageReportDialog reportId="d1" open onOpenChange={onOpenChange} />,
     );
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Draft' }));
     // Asked first: keeping it changes nothing.
     await userEvent.click(
-      within(screen.getByRole('group', { name: 'Delete this draft?' })).getByRole('button', { name: 'Keep draft' }),
+      within(screen.getByRole('group', { name: 'Delete this draft?' })).getByRole('button', { name: 'Keep Draft' }),
     );
     expect(DELETE).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Send report' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send Report' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete draft' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Draft' }));
     await userEvent.click(
-      within(screen.getByRole('group', { name: 'Delete this draft?' })).getByRole('button', { name: 'Delete draft' }),
+      within(screen.getByRole('group', { name: 'Delete this draft?' })).getByRole('button', { name: 'Delete Draft' }),
     );
     expect(DELETE).toHaveBeenCalledWith('/v1/damage-reports/{id}', { params: { path: { id: 'd1' } } });
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
@@ -251,17 +251,17 @@ describe('a damage report', () => {
       { GET: vi.fn(() => ok(resolved)), DELETE } as unknown as ApiClient,
       <DamageReportDialog reportId="d1" open onOpenChange={onOpenChange} />,
     );
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete report' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Report' }));
     const ask = screen.getByRole('group', { name: 'Delete this report?' });
     expect(within(ask).getByText(/for the owner and the cleaner too/)).toBeInTheDocument();
     expect(DELETE).not.toHaveBeenCalled();
-    await userEvent.click(within(ask).getByRole('button', { name: 'Keep report' }));
+    await userEvent.click(within(ask).getByRole('button', { name: 'Keep Report' }));
     expect(screen.queryByRole('group', { name: 'Delete this report?' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete report' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Report' }));
     await userEvent.click(
       within(screen.getByRole('group', { name: 'Delete this report?' })).getByRole('button', {
-        name: 'Delete report',
+        name: 'Delete Report',
       }),
     );
     expect(DELETE).toHaveBeenCalledWith('/v1/damage-reports/{id}', { params: { path: { id: 'd1' } } });
@@ -296,7 +296,7 @@ describe('a damage report', () => {
     );
     await screen.findByRole('link', { name: 'Open photo 1 full size' });
     // A sent report is kept: nobody is offered Delete.
-    expect(screen.queryByRole('button', { name: 'Delete draft' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete Draft' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Next Step' })).not.toBeInTheDocument();
     expect(screen.queryByText('Add photos')).not.toBeInTheDocument();
   });

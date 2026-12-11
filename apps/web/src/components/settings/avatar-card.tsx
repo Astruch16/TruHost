@@ -92,7 +92,7 @@ export function AvatarCard({ me }: { me: Me }) {
         </div>
         <div className="flex flex-wrap items-center gap-2 @xl/content:pb-1">
           <Button variant="secondary" size="sm" onClick={() => input.current?.click()} loading={upload.isPending}>
-            <Camera aria-hidden className="size-4" /> {me.avatar ? 'Change photo' : 'Add photo'}
+            <Camera aria-hidden className="size-4" /> {me.avatar ? 'Change Photo' : 'Add Photo'}
           </Button>
           {me.avatar && (
             <Button

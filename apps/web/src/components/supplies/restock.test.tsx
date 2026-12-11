@@ -140,11 +140,11 @@ describe('supplies page', () => {
 
   it('collapses and expands every card at once', async () => {
     await renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse All' }));
     for (const name of [/Petersburg Retreat/, /Cedar Cabin/]) {
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'false');
     }
-    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Expand All' }));
     for (const name of [/Petersburg Retreat/, /Cedar Cabin/]) {
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'true');
     }

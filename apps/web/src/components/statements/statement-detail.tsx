@@ -123,7 +123,7 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
             )}
             {s.status === 'DRAFT' && (
               <Button variant="danger" onClick={() => setOpen('delete')}>
-                <Trash2 aria-hidden className="size-4" /> Delete draft
+                <Trash2 aria-hidden className="size-4" /> Delete Draft
               </Button>
             )}
             {s.status === 'DRAFT' && (
@@ -133,7 +133,7 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
             )}
             {s.status === 'FINALIZED' && (
               <Button onClick={() => setOpen('release')} disabled={!s.can.release}>
-                <Send aria-hidden className="size-4" /> Release payout
+                <Send aria-hidden className="size-4" /> Release Payout
               </Button>
             )}
             {s.pdf && (

@@ -43,7 +43,7 @@ export function RemoveReceiptDialog({
       footer={
         <>
           <Button variant="secondary" disabled={remove.isPending} onClick={onClose}>
-            Keep receipt
+            Keep Receipt
           </Button>
           <Button
             variant="danger-solid"
@@ -51,7 +51,7 @@ export function RemoveReceiptDialog({
             disabled={!reason.trim()}
             onClick={() => remove.mutate()}
           >
-            Remove receipt
+            Remove Receipt
           </Button>
         </>
       }

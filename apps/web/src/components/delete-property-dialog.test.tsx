@@ -40,8 +40,8 @@ describe('DeletePropertyDialog', () => {
     });
     expect(screen.getByRole('heading', { name: 'Spare Cabin Can’t Be Deleted' })).toBeInTheDocument();
     expect(screen.getByText(/It has 14 bookings and 1 expense\./)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete property' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Archive instead' }));
+    expect(screen.queryByRole('button', { name: 'Delete Property' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Archive Instead' }));
     expect(onArchive).toHaveBeenCalled();
   });
 
@@ -50,7 +50,7 @@ describe('DeletePropertyDialog', () => {
       { allowed: false, bookings: 1, expenses: 0, receipts: 0, damageReports: 0, statements: 0 },
       { archivedAt: '2026-10-01T00:00:00Z' },
     );
-    expect(screen.queryByRole('button', { name: 'Archive instead' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Archive Instead' })).toBeNull();
     expect(screen.getByText(/already archived/)).toBeInTheDocument();
   });
 
@@ -64,7 +64,7 @@ describe('DeletePropertyDialog', () => {
       statements: 0,
     });
     expect(screen.getByText(/permanently deletes the property/)).toBeInTheDocument();
-    const button = screen.getByRole('button', { name: 'Delete property' });
+    const button = screen.getByRole('button', { name: 'Delete Property' });
     expect(button).toBeDisabled();
     await user.type(screen.getByLabelText('Type “Spare Cabin” to confirm'), 'Spare cabin');
     expect(button).toBeDisabled();

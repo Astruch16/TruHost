@@ -18,7 +18,7 @@ function Picker() {
 describe('FilePicker', () => {
   it('shows a separate button and "No file chosen", and is labelled by its field', () => {
     render(<Picker />);
-    expect(screen.getByText('Choose file')).toBeInTheDocument();
+    expect(screen.getByText('Choose File')).toBeInTheDocument();
     expect(screen.getByText('No file chosen')).toBeInTheDocument();
     const input = screen.getByLabelText('Receipt');
     expect(input).toHaveAttribute('type', 'file');

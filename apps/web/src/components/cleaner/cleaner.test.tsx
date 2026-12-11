@@ -185,7 +185,7 @@ describe('cleaner schedule', () => {
     const todayCard = (await screen.findByRole('link', { name: 'Cedar Cabin' })).closest('li')!;
     expect(todayCard).toHaveTextContent('Free from 11 AM');
     expect(todayCard).toHaveTextContent('Ready by 4 PM');
-    expect(todayCard).toHaveTextContent('Start the clean');
+    expect(todayCard).toHaveTextContent('Start the Clean');
     const board = screen.getByRole('region', { name: 'This Week' });
     expect(
       within(board)
@@ -365,7 +365,7 @@ describe('cleaner schedule', () => {
     const POST = vi.fn(() => ok(detail({ status: 'IN_PROGRESS', can: { ...CAN_NONE, addPhotos: true } })));
     renderWith({ GET, POST } as unknown as ApiClient, <CleanerSchedulePage />);
     const card = (await screen.findByRole('link', { name: 'Cedar Cabin' })).closest('li')!;
-    await userEvent.click(within(card).getByRole('button', { name: /Start the clean/ }));
+    await userEvent.click(within(card).getByRole('button', { name: /Start the Clean/ }));
     expect(POST).toHaveBeenCalledWith('/v1/cleans/{id}/start', { params: { path: { id: 'c1' } } });
     expect(await screen.findByText('Elsewhere')).toBeInTheDocument(); // the clean's page
   });
@@ -402,11 +402,11 @@ describe('cleaner schedule', () => {
     const first = within(open).getByRole('listitem', { name: /^Seaside Loft/ });
     expect(first).toHaveTextContent('$85.00');
     expect(first).toHaveTextContent('Free from 11 AM');
-    await userEvent.click(within(first).getByRole('button', { name: 'Book this clean' }));
+    await userEvent.click(within(first).getByRole('button', { name: 'Book This Clean' }));
     expect(POST).toHaveBeenCalledWith('/v1/cleans/{id}/book', { params: { path: { id: 'o1' } } });
     expect(await within(open).findByRole('status')).toHaveTextContent('Booked: Seaside Loft');
     const second = within(open).getByRole('listitem', { name: /^Cedar Cabin/ });
-    await userEvent.click(within(second).getByRole('button', { name: 'Book this clean' }));
+    await userEvent.click(within(second).getByRole('button', { name: 'Book This Clean' }));
     expect(await within(second).findByRole('alert')).toHaveTextContent('Another cleaner has just booked this one.');
   });
 
@@ -472,7 +472,7 @@ describe('a clean’s walkthrough', () => {
       'Step 5Clean FinishedTruHost and the owner are told',
     ]);
     expect(screen.queryByRole('img', { name: /steps done/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Start the clean/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Start the Clean/ }));
     expect(POST).toHaveBeenCalledWith('/v1/cleans/{id}/start', { params: { path: { id: 'c1' } } });
 
     expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
@@ -485,7 +485,7 @@ describe('a clean’s walkthrough', () => {
     expect(within(before).getByText(/TruHost and the owner can see these/)).toBeInTheDocument();
     expect(step(4, 'After Photos')).toHaveTextContent('Opens after “Stock Count”');
     expect(screen.queryByLabelText(/Take photo \(after/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Clean finished/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Clean Finished/ })).not.toBeInTheDocument();
   });
 
   it('pins the notes beside the clean, and counts the steps done in the hero', async () => {
@@ -519,7 +519,7 @@ describe('a clean’s walkthrough', () => {
     renderWith({ GET: getFor(open), POST } as unknown as ApiClient, <CleanPage cleanId="c1" />);
     expect(await screen.findByText('This clean is open.')).toBeInTheDocument();
     expect(screen.queryByText('No one is assigned to this clean yet.')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Book this clean' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Book This Clean' }));
     expect(POST).toHaveBeenCalledWith('/v1/cleans/{id}/book', { params: { path: { id: 'c1' } } });
   });
 
@@ -530,7 +530,7 @@ describe('a clean’s walkthrough', () => {
       <CleanPage cleanId="c1" />,
     );
     expect(await screen.findByText(/You can start this clean on/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Start the clean/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Start the Clean/ })).not.toBeInTheDocument();
   });
 
   it('asks about damage: no moves on, yes asks for a report linked to the clean', async () => {
@@ -585,7 +585,7 @@ describe('a clean’s walkthrough', () => {
     });
     const POST = vi.fn(() => ok(counted));
     renderWith({ GET, POST } as unknown as ApiClient, <CleanPage cleanId="c1" />);
-    const save = await screen.findByRole('button', { name: 'Save the stock count' });
+    const save = await screen.findByRole('button', { name: 'Save the Stock Count' });
     await userEvent.click(
       within(screen.getByRole('radiogroup', { name: 'Toilet paper level' })).getByRole('radio', { name: 'Half' }),
     );
@@ -625,14 +625,14 @@ describe('a clean’s walkthrough', () => {
         ok({ ...ready, status: 'COMPLETE', checklist: { ...ready.checklist, current: null }, can: CAN_NONE }),
       );
     renderWith({ GET: getFor(ready), POST } as unknown as ApiClient, <CleanPage cleanId="c1" />);
-    await userEvent.click(await screen.findByRole('button', { name: /Clean finished/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Clean Finished/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Finish “Stock Count” first.');
-    await userEvent.click(screen.getByRole('button', { name: /Clean finished/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Clean Finished/ }));
     expect(await screen.findByText('Clean finished. Nice work.')).toBeInTheDocument();
     expect(screen.getByText(/have been told Cedar Cabin is ready for guests/)).toBeInTheDocument();
     const done = screen.getByRole('region', { name: 'What Was Done' });
     expect(within(done).getByRole('link', { name: 'Bedroom, before photo (opens full size)' })).toBeInTheDocument();
     expect(within(done).getByRole('link', { name: 'Bedroom, after photo (opens full size)' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Clean finished/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Clean Finished/ })).not.toBeInTheDocument();
   });
 });

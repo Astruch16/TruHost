@@ -157,7 +157,7 @@ export function MembersCard({ propertyId, defaultCleanerId }: { propertyId: stri
         onOpenChange={(open) => !open && setRemoving(null)}
         title="Remove Access?"
         description={`This removes ${removing?.label ?? 'their access'} immediately. Their history is kept. If they are the default cleaner, the default is cleared.`}
-        confirmLabel="Remove access"
+        confirmLabel="Remove Access"
         destructive
         pending={revoke.isPending}
         error={revoke.error}

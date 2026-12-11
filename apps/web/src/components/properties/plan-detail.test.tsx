@@ -65,7 +65,7 @@ describe('PlanDetail', () => {
 
     await userEvent.click(within(form).getByRole('combobox', { name: 'Plan' }));
     await userEvent.click(await screen.findByRole('option', { name: 'Lite (15%)' }));
-    await userEvent.click(within(form).getByRole('button', { name: 'Assign plan' }));
+    await userEvent.click(within(form).getByRole('button', { name: 'Assign Plan' }));
 
     expect(post).toHaveBeenCalledWith('/v1/properties/{id}/plan', {
       params: { path: { id: 'p1' } },

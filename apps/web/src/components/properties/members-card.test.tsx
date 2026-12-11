@@ -75,7 +75,7 @@ describe('MembersCard', () => {
     await userEvent.click(remove);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('Olive’s owner access');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove access' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove Access' }));
     expect(post).toHaveBeenCalledWith('/v1/memberships/{id}/revoke', { params: { path: { id: 'm1' } } });
   });
 

@@ -76,11 +76,11 @@ export function TwoStepCard() {
         >
           {on ? (
             <Button variant="danger" size="sm" onClick={() => setDialog('disable')}>
-              Turn off
+              Turn Off
             </Button>
           ) : (
             <Button size="sm" onClick={() => setDialog('setup')}>
-              Set up
+              Set Up
             </Button>
           )}
         </SettingRow>
@@ -92,7 +92,7 @@ export function TwoStepCard() {
             description="One-time codes for when you don’t have your phone. Making new ones stops the old ones working."
           >
             <Button variant="secondary" size="sm" onClick={() => void makeCodes()} loading={pending && !dialog}>
-              Make new codes
+              Make New Codes
             </Button>
           </SettingRow>
         )}
@@ -122,7 +122,7 @@ export function TwoStepCard() {
         }}
         title="Turn Off Two-Step Verification?"
         description="You’ll sign in with your password alone. Your backup codes stop working too."
-        confirmLabel="Turn off"
+        confirmLabel="Turn Off"
         destructive
         pending={pending}
         error={error ? new Error(error) : null}
@@ -253,7 +253,7 @@ function SetupDialog({
                   disabled={!totp}
                 >
                   {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-                  {copied ? 'Copied' : 'Copy key'}
+                  {copied ? 'Copied' : 'Copy Key'}
                 </Button>
               </div>
             </div>
@@ -281,7 +281,7 @@ function SetupDialog({
             Cancel
           </Button>
           <Button type="submit" loading={pending} disabled={!totp}>
-            Turn on
+            Turn On
           </Button>
         </div>
       </form>
@@ -316,7 +316,7 @@ function BackupCodesDialog({ codes, email, onClose }: { codes: string[]; email: 
       size="md"
       title="Save Your Backup Codes"
       description="If you lose your phone, each code gets you in once. This is the only time we’ll show them."
-      footer={<Button onClick={onClose}>I’ve saved them</Button>}
+      footer={<Button onClick={onClose}>I’ve Saved Them</Button>}
     >
       <ul
         aria-label="Backup codes"
@@ -338,7 +338,7 @@ function BackupCodesDialog({ codes, email, onClose }: { codes: string[]; email: 
           onClick={() => void navigator.clipboard?.writeText(codes.join('\n')).then(() => setCopied(true))}
         >
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-          {copied ? 'Copied' : 'Copy all'}
+          {copied ? 'Copied' : 'Copy All'}
         </Button>
         <Button variant="secondary" size="sm" onClick={download}>
           <Download aria-hidden className="size-4" /> Download

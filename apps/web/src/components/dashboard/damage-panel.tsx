@@ -66,7 +66,7 @@ export function DamagePanel({
       actions={
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm" onClick={onReport}>
-            <TriangleAlert aria-hidden className="size-4" /> Report damage
+            <TriangleAlert aria-hidden className="size-4" /> Report Damage
           </Button>
           <Link to="/admin/damage" className="text-sm font-semibold text-primary link-underline">
             See All

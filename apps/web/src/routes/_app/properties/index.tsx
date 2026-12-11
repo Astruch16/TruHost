@@ -45,7 +45,7 @@ function MyProperties() {
   const canAdd = me.data ? isAdmin(me.data) : false;
   const addButton = canAdd ? (
     <Button onClick={() => setAdding(true)}>
-      <Plus aria-hidden className="size-4" /> Add property
+      <Plus aria-hidden className="size-4" /> Add Property
     </Button>
   ) : null;
 

@@ -261,21 +261,18 @@ describe('owner home', () => {
     expect(hero.textContent).toContain('+13%vs Aug');
     expect(hero.textContent).toContain('+3.3 ptsvs Aug');
     expect(hero.textContent).toContain('Includes +$42.50 in adjustments');
-    // The admin's main button, with our 3D statement icon.
-    expect(within(hero).getByRole('link', { name: /View statement/ }).className).toContain('btn-primary');
-    expect(
-      within(hero)
-        .getByRole('link', { name: /View statement/ })
-        .querySelector('[data-toy-icon]'),
-    ).toHaveAttribute('data-toy-icon', 'notices/monthly-statement');
-    expect(within(hero).getByRole('link', { name: /View statement/ })).toHaveAttribute('href', '/owner/statements/s1');
+    // The admin's main button: words only, in Title Case.
+    const view = within(hero).getByRole('link', { name: 'View Statement' });
+    expect(view.className).toContain('btn-primary');
+    expect(view.querySelector('img, svg')).toBeNull();
+    expect(within(hero).getByRole('link', { name: /View Statement/ })).toHaveAttribute('href', '/owner/statements/s1');
 
     await userEvent.click(within(hero).getByRole('button', { name: 'Next month' }));
     const october = (await screen.findByRole('heading', { name: 'October 2026 earnings' })).closest('section')!;
     await waitFor(() => expect(october.textContent).toContain('$1,800.50'));
     expect(october.textContent).toContain('In progress · estimated');
     expect(october.textContent).toContain('Estimated net to you');
-    expect(within(october).getByRole('link', { name: /See the stays/ })).toHaveAttribute(
+    expect(within(october).getByRole('link', { name: /See the Stays/ })).toHaveAttribute(
       'href',
       '/owner/calendar?month=2026-10',
     );
@@ -364,7 +361,7 @@ describe('owner statements', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Month' }));
     await userEvent.click(await screen.findByRole('option', { name: 'August' }));
     expect(screen.getByText('No statements match')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Show all statements' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show All Statements' }));
     expect(titles()).toHaveLength(3);
   });
 
@@ -588,14 +585,14 @@ describe('good to know', () => {
     expect(within(expense!).getByText('Seaside Loft')).toBeInTheDocument();
     expect(expense!.textContent).toContain('−$18.99');
     expect(expense!.textContent).toContain('Oct 15');
-    await userEvent.click(within(expense!).getByRole('button', { name: /View receipt/ }));
+    await userEvent.click(within(expense!).getByRole('button', { name: /View Receipt/ }));
     expect(onViewReceipt).toHaveBeenCalledWith('f1');
 
     expect(adjustment!.textContent).toContain('Credit');
     expect(adjustment!.textContent).toContain('Credit · September statement');
     expect(within(adjustment!).getByText('Cedar Cabin')).toBeInTheDocument();
     expect(adjustment!.textContent).toContain('+$42.50');
-    expect(within(adjustment!).getByRole('link', { name: /View statement/ })).toHaveAttribute(
+    expect(within(adjustment!).getByRole('link', { name: /View Statement/ })).toHaveAttribute(
       'href',
       '/owner/statements/s1',
     );

@@ -84,7 +84,7 @@ export function DeletePropertyDialog({
                   onArchive();
                 }}
               >
-                Archive instead
+                Archive Instead
               </Button>
             )}
           </>
@@ -99,7 +99,7 @@ export function DeletePropertyDialog({
               disabled={!d || !matches}
               onClick={() => remove.mutate()}
             >
-              Delete property
+              Delete Property
             </Button>
           </>
         )

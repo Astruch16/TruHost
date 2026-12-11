@@ -68,7 +68,7 @@ export function FinalizeDialog({
             disabled={pending.length > 0 && !confirmed}
             onClick={() => finalize.mutate()}
           >
-            Finalize statement
+            Finalize Statement
           </Button>
         </>
       }
@@ -171,7 +171,7 @@ export function ReleaseDialog({
             Cancel
           </Button>
           <Button type="submit" loading={release.isPending} disabled={!releasedOn}>
-            Release payout
+            Release Payout
           </Button>
         </div>
       </form>
@@ -276,7 +276,7 @@ export function AdjustmentDialog({
             Cancel
           </Button>
           <Button type="submit" loading={add.isPending} disabled={!amount.trim() || !reason.trim()}>
-            Add adjustment
+            Add Adjustment
           </Button>
         </div>
       </form>
@@ -326,7 +326,7 @@ export function VoidAdjustmentDialog({
             disabled={!reason.trim()}
             onClick={() => voidIt.mutate()}
           >
-            Void adjustment
+            Void Adjustment
           </Button>
         </>
       }

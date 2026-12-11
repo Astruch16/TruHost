@@ -494,7 +494,7 @@ function DamageStep({ clean: c, onUpdated }: { clean: Clean; onUpdated: (c: Clea
           )}
           <div>
             <Button variant={sent ? 'secondary' : 'primary'} onClick={() => setReporting(true)}>
-              <Camera aria-hidden className="size-4" /> {reports.length ? 'Report more damage' : 'Report the damage'}
+              <Camera aria-hidden className="size-4" /> {reports.length ? 'Report More Damage' : 'Report the Damage'}
             </Button>
           </div>
         </div>
@@ -602,7 +602,7 @@ function StockStep({ clean: c, onUpdated }: { clean: Clean; onUpdated: (c: Clean
           loading={save.isPending}
           disabled={!c.can.countStock || chosen < items.length || (counted && Object.keys(levels).length === 0)}
         >
-          {counted ? 'Save the new count' : 'Save the stock count'}
+          {counted ? 'Save the New Count' : 'Save the Stock Count'}
         </Button>
         <span className="figure text-sm text-muted">
           {chosen} of {items.length} counted
@@ -657,7 +657,7 @@ function FinishStep({
       </ul>
       {showError && <ErrorAlert error={error} />}
       <Button onClick={onFinish} loading={finishing} disabled={!c.can.complete} className="min-h-12 w-full sm:w-auto">
-        <Check aria-hidden className="size-4" /> Clean finished
+        <Check aria-hidden className="size-4" /> Clean Finished
       </Button>
       <p className="text-xs text-muted">TruHost and the owner will be told {c.property.name} is ready for guests.</p>
     </div>

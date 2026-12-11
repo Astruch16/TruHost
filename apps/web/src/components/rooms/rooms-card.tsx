@@ -147,7 +147,7 @@ export function RoomsEditor({
         onOpenChange={(open) => !open && setDeleting(null)}
         title={`Delete ${deleting?.displayName ?? 'Room'}?`}
         description="It leaves the walkthrough, and the rooms after it move up. Photos already taken in it are kept."
-        confirmLabel="Delete room"
+        confirmLabel="Delete Room"
         destructive
         pending={remove.isPending}
         error={remove.error}
@@ -205,7 +205,7 @@ function QuickSetup({
             : `${planned.length} room${planned.length === 1 ? '' : 's'} will be created.`}
         </p>
         <Button onClick={() => create.mutate()} loading={create.isPending} disabled={planned.length === 0}>
-          Create rooms
+          Create Rooms
         </Button>
       </div>
       {create.error ? (
@@ -305,7 +305,7 @@ function AddRoom({
     return (
       <div>
         <Button variant="secondary" onClick={() => setOpen(true)}>
-          <Plus aria-hidden className="size-4" /> {first ? 'Or add one room' : 'Add a room'}
+          <Plus aria-hidden className="size-4" /> {first ? 'Or Add One Room' : 'Add a Room'}
         </Button>
       </div>
     );
@@ -341,7 +341,7 @@ function AddRoom({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <NamePreview preview={preview} verb="Adds" />
         <Button type="submit" loading={add.isPending} disabled={blocked}>
-          <Plus aria-hidden className="size-4" /> Add room
+          <Plus aria-hidden className="size-4" /> Add Room
         </Button>
       </div>
       <ErrorAlert error={add.error} />

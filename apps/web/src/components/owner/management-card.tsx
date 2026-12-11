@@ -80,7 +80,7 @@ export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string;
           </div>
           {canMarkOwn && (
             <Button variant="secondary" size="sm" className="self-start" onClick={() => setConfirming(true)}>
-              <House aria-hidden className="size-4" /> No fee: it’s my own property
+              <House aria-hidden className="size-4" /> No Fee: It’s My Own Property
             </Button>
           )}
         </div>
@@ -90,7 +90,7 @@ export function ManagementCard({ propertyId, canMarkOwn }: { propertyId: string;
         onOpenChange={setConfirming}
         title="Stop Charging a Fee on Your Own Property?"
         description="Every month so far switches to the Own property plan (0%), so the management fee comes off this property’s figures. The change is recorded in the audit log."
-        confirmLabel="Switch to no fee"
+        confirmLabel="Switch to No Fee"
         pending={correct.isPending}
         error={correct.error}
         onConfirm={() => correct.mutate()}

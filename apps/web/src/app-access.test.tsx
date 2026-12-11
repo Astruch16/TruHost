@@ -249,14 +249,14 @@ describe('cleaners', () => {
       }),
     );
     // Cleaners can't manage the list or see who reported what.
-    expect(screen.queryByRole('button', { name: 'Add a supply' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add a Supply' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Coffee pods: history' })).not.toBeInTheDocument();
   });
 
   it('can report damage at a property they clean', async () => {
     renderAt(`/cleaner/properties/${CEDAR}`, cleaner);
     expect(await screen.findByRole('heading', { name: 'Damage Reports' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Report damage' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Report Damage' })).toBeInTheDocument();
   });
 
   it('opening the owner page for a property they clean takes them to the cleaner page instead', async () => {
@@ -314,32 +314,32 @@ describe('owners', () => {
     expect(await screen.findByRole('meter', { name: 'Coffee pods level' })).toBeInTheDocument();
     expect(screen.getByText('1 to restock')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Coffee pods: (Full|Empty)/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Manage supplies' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Manage Supplies' })).not.toBeInTheDocument();
   });
 
   it('see damage reports, but don’t report damage themselves', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
     expect(await screen.findByRole('heading', { name: 'Damage Reports' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Report damage' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Report Damage' })).not.toBeInTheDocument();
   });
 
   it('can’t edit rooms unless they’re TruHost admins', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
     expect(await screen.findByRole('heading', { name: 'Rooms' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit rooms' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit Rooms' })).not.toBeInTheDocument();
   });
 
   it('who are admins edit the property’s rooms from its page (the same rooms as everywhere)', async () => {
     const user = userEvent.setup();
     const adminOwner = person([{ id: 'm1', role: 'OWNER', property: { id: CEDAR, name: 'Cedar Cabin' } }], 'ADMIN');
     const { paths } = renderAt(`/properties/${CEDAR}`, adminOwner);
-    await user.click(await screen.findByRole('button', { name: 'Edit rooms' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit Rooms' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit Rooms' });
     expect(await within(dialog).findByRole('list', { name: 'Rooms in walkthrough order' })).toHaveTextContent(
       'Kitchen',
     );
     expect(within(dialog).getByRole('button', { name: 'Reorder Kitchen' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Add a room' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Add a Room' })).toBeInTheDocument();
     expect(paths.filter((p) => p === '/v1/properties/{id}/rooms').length).toBeGreaterThan(0);
   });
 
@@ -373,7 +373,7 @@ describe('admin pages by URL', () => {
   )('%s opening %s sees "not available" and no admin data is fetched', async (who, url) => {
     const { paths } = renderAt(url, who === 'owner' ? owner : cleaner);
     expect(await screen.findByRole('heading', { name: 'This page isn’t available' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to your home page' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Go to Your Home Page' })).toHaveAttribute('href', '/');
     const adminOnly = ['/v1/dashboard', '/v1/users', '/v1/invites', '/v1/plans', '/v1/bookings', '/v1/expenses'];
     expect(paths.filter((p) => adminOnly.includes(p))).toEqual([]);
   });
@@ -398,14 +398,14 @@ describe('adding your own property (My properties)', () => {
   it('lets an admin add a property they own, then opens it', async () => {
     const user = userEvent.setup();
     const { router, posts } = renderAt('/properties', admin);
-    await user.click(await screen.findByRole('button', { name: 'Add property' }));
+    await user.click(await screen.findByRole('button', { name: 'Add Property' }));
     const dialog = await screen.findByRole('dialog', { name: 'New Property' });
     expect(dialog).toHaveTextContent('you’ll be its owner');
     await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Lake House');
     await user.type(within(dialog).getByRole('textbox', { name: /Street address/ }), '9 Shore Rd');
     await user.type(within(dialog).getByRole('textbox', { name: /City/ }), 'Harrison');
     await user.type(within(dialog).getByRole('textbox', { name: /Postal code/ }), 'V0M 1K0');
-    await user.click(within(dialog).getByRole('button', { name: 'Create property' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Create Property' }));
     expect(posts).toEqual([
       { path: '/v1/properties', body: expect.objectContaining({ name: 'Lake House', ownedByMe: true }) },
     ]);
@@ -416,7 +416,7 @@ describe('adding your own property (My properties)', () => {
   it('lets an admin edit their properties from the cards; owners can’t', async () => {
     renderAt('/properties', admin);
     // A grid card says "Edit Cedar Cabin"; a feature card (one or two properties) "Edit details for Cedar Cabin".
-    expect(await screen.findByRole('button', { name: /^Edit (details for )?Cedar Cabin$/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Edit (Details for )?Cedar Cabin$/ })).toBeInTheDocument();
     cleanup();
     renderAt('/properties', owner);
     await screen.findByRole('link', { name: /Cedar Cabin/ });
@@ -426,7 +426,7 @@ describe('adding your own property (My properties)', () => {
   it('offers it in the empty state to an admin with no properties of their own', async () => {
     renderAt('/properties', person([], 'ADMIN'));
     expect(await screen.findByText('None of your own properties yet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add property' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add Property' })).toBeInTheDocument();
   });
 
   it('isn’t offered to owners or cleaners (only TruHost adds properties)', async () => {
@@ -434,7 +434,7 @@ describe('adding your own property (My properties)', () => {
       renderAt('/properties', me);
       await screen.findByRole('heading', { name: 'My Properties' });
       await waitFor(() => expect(screen.queryByRole('status', { name: /Loading/ })).not.toBeInTheDocument());
-      expect(screen.queryByRole('button', { name: 'Add property' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Add Property' })).not.toBeInTheDocument();
       cleanup();
     }
   });
@@ -495,21 +495,21 @@ describe('when the account can’t load', () => {
     expect(await screen.findByRole('heading', { name: 'We couldn’t check your sign-in' })).toBeInTheDocument();
     expect(screen.getByText(/Your account is fine/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign Out' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await screen.findByRole('heading', { name: 'My Properties' })).toBeInTheDocument();
   });
 
   it('an ended session asks to sign in again, with no retry', async () => {
     renderAt('/properties', owner, [{ status: 401, code: 'UNAUTHORIZED' }]);
     expect(await screen.findByRole('heading', { name: 'Your session has ended' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in again' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign In Again' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try Again' })).not.toBeInTheDocument();
   });
 
   it('someone who was never invited is told so, and can only sign out', async () => {
     renderAt('/properties', owner, [{ status: 403, code: 'NOT_INVITED' }]);
     expect(await screen.findByRole('heading', { name: 'No access yet' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign Out' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try Again' })).not.toBeInTheDocument();
   });
 });

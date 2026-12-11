@@ -60,7 +60,7 @@ export function PortalLoading({ onRetry }: { onRetry?: () => void }) {
             <span>{message}</span>
             {stage === 'stuck' && (
               <Button variant="secondary" size="sm" onClick={onRetry ?? (() => window.location.reload())}>
-                Try again
+                Try Again
               </Button>
             )}
           </div>

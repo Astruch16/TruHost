@@ -122,7 +122,7 @@ function OpenClean({
           ))}
         <div className="mt-auto">
           <Button onClick={() => book.mutate()} loading={book.isPending} disabled={taken} className="w-full sm:w-auto">
-            Book this clean
+            Book This Clean
           </Button>
         </div>
       </div>

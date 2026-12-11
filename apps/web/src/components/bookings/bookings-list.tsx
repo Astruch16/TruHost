@@ -199,7 +199,7 @@ export function BookingsList({
                         // Under its heading: the thing to do, and why.
                         <span className="flex flex-col items-center gap-1">
                           <Button size="sm" onClick={() => onEdit(b)}>
-                            <Plus aria-hidden className="size-3.5" /> Add payout
+                            <Plus aria-hidden className="size-3.5" /> Add Payout
                           </Button>
                           <span className="text-[11px] leading-none font-semibold text-amber-deep">
                             Waiting on payout

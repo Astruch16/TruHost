@@ -85,7 +85,7 @@ export function SuppliesCard({
       actions={
         onManage ? (
           <Button variant="secondary" size="sm" onClick={onManage}>
-            <Settings2 aria-hidden className="size-4" /> Manage supplies
+            <Settings2 aria-hidden className="size-4" /> Manage Supplies
           </Button>
         ) : undefined
       }
@@ -226,18 +226,18 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
               >
                 {anyOpen ? (
                   <>
-                    <ChevronsDownUp aria-hidden className="size-4" /> Collapse all
+                    <ChevronsDownUp aria-hidden className="size-4" /> Collapse All
                   </>
                 ) : (
                   <>
-                    <ChevronsUpDown aria-hidden className="size-4" /> Expand all
+                    <ChevronsUpDown aria-hidden className="size-4" /> Expand All
                   </>
                 )}
               </Button>
             )}
             {!adding && (
               <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
-                <Plus aria-hidden className="size-4" /> Add a supply
+                <Plus aria-hidden className="size-4" /> Add a Supply
               </Button>
             )}
           </div>
@@ -707,7 +707,7 @@ function EditSupply({ item, existing, onDone }: { item: SupplyItem; existing: Su
       <ErrorAlert error={save.error} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="danger" size="sm" onClick={() => setConfirmRemove(true)}>
-          Stop tracking
+          Stop Tracking
         </Button>
         <span className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={onDone}>
@@ -723,7 +723,7 @@ function EditSupply({ item, existing, onDone }: { item: SupplyItem; existing: Su
         onOpenChange={setConfirmRemove}
         title={`Stop Tracking ${item.name}?`}
         description="It leaves the list for everyone. Its past readings are kept."
-        confirmLabel="Stop tracking"
+        confirmLabel="Stop Tracking"
         destructive
         pending={remove.isPending}
         error={remove.error}
@@ -794,7 +794,7 @@ function StarterSetup({ propertyId }: { propertyId: string }) {
       <ErrorAlert error={create.error} />
       <div>
         <Button onClick={() => create.mutate()} loading={create.isPending} disabled={picked.size === 0}>
-          Add {picked.size} {picked.size === 1 ? 'supply' : 'supplies'}
+          Add {picked.size} {picked.size === 1 ? 'Supply' : 'Supplies'}
         </Button>
       </div>
     </div>

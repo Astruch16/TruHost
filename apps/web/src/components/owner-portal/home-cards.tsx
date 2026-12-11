@@ -16,7 +16,6 @@ import { RevenueIllustration } from '../illustrations/revenue';
 import { Card } from '../ui/card';
 import { KpiCard, KpiMoney, KpiOf, type KpiChange } from '../dashboard/kpi-card';
 import { NightsStrip, ShareBar, StaysBar } from '../dashboard/kpi-charts';
-import { ToyIcon } from '../ui/toy-icon';
 import { EmptyState } from '../ui/empty-state';
 import { MonthStepper } from '../ui/month-stepper';
 import { Pill } from '../ui/pill';
@@ -100,13 +99,11 @@ export function MonthEarningsHero({
               params={single ? { statementId: m.statementIds[0]! } : undefined}
               className={buttonStyles()}
             >
-              <ToyIcon name="notices/monthly-statement" size={22} tile={false} className="[&>img]:mix-blend-multiply" />{' '}
-              View statement
+              View Statement
             </Link>
           ) : (
             <Link to="/owner/calendar" search={{ month }} className={buttonStyles()}>
-              <ToyIcon name="details/check-in-out" size={22} tile={false} className="[&>img]:mix-blend-multiply" /> See
-              the stays
+              See the Stays
             </Link>
           )}
           {m && !released && (

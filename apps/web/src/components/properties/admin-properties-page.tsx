@@ -121,7 +121,7 @@ export function AdminPropertiesPage() {
         description="Every property TruHost manages."
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden className="size-4" /> New property
+            <Plus aria-hidden className="size-4" /> New Property
           </Button>
         }
       />
@@ -170,7 +170,7 @@ export function AdminPropertiesPage() {
           title="No properties yet"
           action={
             <Button onClick={() => setCreating(true)}>
-              <Plus aria-hidden className="size-4" /> New property
+              <Plus aria-hidden className="size-4" /> New Property
             </Button>
           }
         >
@@ -263,7 +263,7 @@ export function AdminPropertiesPage() {
                           setFilter('active');
                         }}
                       >
-                        Clear filters
+                        Clear Filters
                       </Button>
                     )}
                   </div>

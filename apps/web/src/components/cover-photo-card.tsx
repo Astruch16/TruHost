@@ -60,7 +60,7 @@ export function CoverPhotoCard({ property, sceneIndex }: { property: Property; s
             </Button>
           )}
           <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => input.current?.click()}>
-            <ImagePlus aria-hidden className="size-4" /> {photo ? 'Replace photo' : 'Upload photo'}
+            <ImagePlus aria-hidden className="size-4" /> {photo ? 'Replace Photo' : 'Upload Photo'}
           </Button>
         </div>
       }
@@ -118,7 +118,7 @@ export function CoverPhotoCard({ property, sceneIndex }: { property: Property; s
         onOpenChange={setConfirmRemove}
         title="Remove the Cover Photo?"
         description="Cards will show an illustrated scene instead. You can upload a new photo at any time."
-        confirmLabel="Remove photo"
+        confirmLabel="Remove Photo"
         destructive
         pending={remove.isPending}
         error={remove.error}

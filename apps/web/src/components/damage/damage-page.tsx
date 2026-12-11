@@ -69,7 +69,7 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
         description="Guest damage reported by cleaners and TruHost, with photos, for claims with the booking sites."
         actions={
           <Button onClick={() => setReporting(true)} disabled={list.length === 0}>
-            <TriangleAlert aria-hidden className="size-4" /> Report damage
+            <TriangleAlert aria-hidden className="size-4" /> Report Damage
           </Button>
         }
       />
