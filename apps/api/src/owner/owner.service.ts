@@ -13,6 +13,8 @@ import { ownerGrossCents } from '../reporting/booking-money.js';
 import { categoryName } from '../reporting/format.js';
 import { computeMonth, divideHalfUp, monthBounds } from '../reporting/monthly.js';
 import { ReportsService } from '../reporting/reports.service.js';
+import { grossByStay, nightsByDay } from '../reporting/series.js';
+import { pointChangeBps, relativeChangeBps } from '../dashboard/comparison.js';
 import { monthName } from '../reporting/statement.js';
 import { restockUrgency } from '../supplies/alerts.js';
 import { SUPPLY_ORDER, toItem, WITH_LATEST } from '../supplies/supplies.service.js';
@@ -498,19 +500,40 @@ export class OwnerService {
         netCents: previous.netCents,
         changeCents: current.netCents - previous.netCents,
       },
+      changes: {
+        grossBps: relativeChangeBps(current.grossCents, previous.grossCents),
+        managementFeeBps: relativeChangeBps(current.managementFeeCents, previous.managementFeeCents),
+        expensesBps: relativeChangeBps(current.expensesCents, previous.expensesCents),
+        occupancyPoints: pointChangeBps(current.occupancyBps, previous.occupancyBps),
+      },
       timing: month < thisMonth ? 'PAST' : month === thisMonth ? 'CURRENT' : 'FUTURE',
     };
   }
 
-  /** Released statements for the month, plus the reporting functions' figures for properties not released yet. */
+  /**
+   * Released statements for the month, plus the reporting functions' figures for properties not released yet. The
+   * cards' charts (stays, nights by day) come from the reporting functions for every property: a released month's
+   * bookings are locked, so they match its statement.
+   */
   private async monthFigures(ids: string[], month: string) {
-    const released = await this.prisma.ownerStatement.findMany({
-      where: { propertyId: { in: ids }, status: 'RELEASED', periodMonth: fromIsoDate(`${month}-01`) },
-    });
+    const [released, all] = await Promise.all([
+      this.prisma.ownerStatement.findMany({
+        where: { propertyId: { in: ids }, status: 'RELEASED', periodMonth: fromIsoDate(`${month}-01`) },
+      }),
+      ids.length > 0 ? this.reports.compute(ids, month) : Promise.resolve([]),
+    ]);
     const releasedIds = new Set(released.map((r) => r.propertyId));
     const rest = ids.filter((id) => !releasedIds.has(id));
-    const estimated = rest.length > 0 ? await this.reports.compute(rest, month) : [];
+    const estimated = all.filter((f) => !releasedIds.has(f.propertyId));
     const sum = <T>(rows: T[], f: (r: T) => number) => rows.reduce((acc, r) => acc + f(r), 0);
+    const grossCents = sum(released, (r) => r.grossCents!) + sum(estimated, (f) => f.grossCents);
+    const managementFeeCents =
+      sum(released, (r) => r.managementFeeCents!) + sum(estimated, (f) => f.managementFeeCents);
+    const expensesCents =
+      sum(released, (r) => r.expensesCents! + r.ownerStayCleaningCents!) + sum(estimated, (f) => f.ownerExpensesCents);
+    const nightsBooked = sum(released, (r) => r.nightsBooked!) + sum(estimated, (f) => f.nightsBooked);
+    const availableNights = sum(all, (f) => f.availableNights);
+    const shareOfGross = (part: number) => (grossCents > 0 ? divideHalfUp(part * 10_000, grossCents) : null);
     return {
       month,
       basis: (rest.length === 0 ? 'RELEASED' : released.length === 0 ? 'ESTIMATE' : 'MIXED') as OwnerMonth['basis'],
@@ -522,14 +545,20 @@ export class OwnerService {
             .at(-1)!
         : null,
       netCents: sum(released, (r) => r.netCents!) + sum(estimated, (f) => f.netCents),
-      grossCents: sum(released, (r) => r.grossCents!) + sum(estimated, (f) => f.grossCents),
-      managementFeeCents: sum(released, (r) => r.managementFeeCents!) + sum(estimated, (f) => f.managementFeeCents),
-      expensesCents:
-        sum(released, (r) => r.expensesCents! + r.ownerStayCleaningCents!) +
-        sum(estimated, (f) => f.ownerExpensesCents),
+      grossCents,
+      managementFeeCents,
+      expensesCents,
       adjustmentsCents: sum(released, (r) => r.adjustmentsCents!),
-      nightsBooked: sum(released, (r) => r.nightsBooked!) + sum(estimated, (f) => f.nightsBooked),
+      nightsBooked,
       estimatedProperties: rest.length,
+      stays: sum(all, (f) => f.stays),
+      grossByStay: grossByStay(all),
+      feeRatesBps: [...new Set(all.map((f) => f.managementFeeBps).filter((r): r is number => r !== null))].sort(),
+      feeShareBps: shareOfGross(managementFeeCents),
+      expensesShareBps: shareOfGross(expensesCents),
+      availableNights,
+      occupancyBps: availableNights > 0 ? divideHalfUp(nightsBooked * 10_000, availableNights) : null,
+      nightsByDay: nightsByDay(all),
     };
   }
 }

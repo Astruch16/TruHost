@@ -208,6 +208,35 @@ export const ownerMonth = z.object({
   estimatedProperties: z.number().int(),
   /** Against the month before, on the same terms. */
   change: z.object({ month, netCents: cents, changeCents: cents }),
+  /**
+   * The same figures' change on the month before, for the cards' chips: relative, in bps of the month before's value
+   * (1250 = +12.5%), except occupancy, in points (bps). Null when the month before had none to compare with.
+   */
+  changes: z.object({
+    grossBps: z.number().int().nullable(),
+    managementFeeBps: z.number().int().nullable(),
+    expensesBps: z.number().int().nullable(),
+    occupancyPoints: z.number().int().nullable(),
+  }),
+  /** Guest stays that make up the gross. */
+  stays: z.number().int(),
+  /**
+   * Each stay that makes up the gross, in check-in order: its property, dates and gross in the month. For the Gross
+   * Revenue card's bar.
+   */
+  grossByStay: z.array(
+    z.object({ propertyId: id, checkInDate: isoDate, checkOutDate: isoDate, grossCents: nonNegativeCents }),
+  ),
+  /** Distinct plan rates in force (one entry when every property shares a rate). */
+  feeRatesBps: z.array(bps),
+  /** The fee and the expenses as shares of gross, in bps, half up. Null when there is no gross. */
+  feeShareBps: bps.nullable(),
+  expensesShareBps: z.number().int().nonnegative().nullable(),
+  /** Nights that could be sold (not owner stays or blocks), and the share of them booked. */
+  availableNights: z.number().int(),
+  occupancyBps: bps.nullable(),
+  /** One entry per day of the month: properties with that night booked, and at how many it could be sold. */
+  nightsByDay: z.array(z.object({ booked: z.number().int(), available: z.number().int() })),
   /** Where the month stands against today: before it, during it, or after it. */
   timing: z.enum(['PAST', 'CURRENT', 'FUTURE']),
 });

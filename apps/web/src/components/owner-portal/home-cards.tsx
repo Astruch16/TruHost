@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { OwnerHome, OwnerMonth } from '@truhost/shared';
-import { ArrowRight, CalendarRange, FileText, Moon, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Moon, Sparkles } from 'lucide-react';
 import { cx } from '../../lib/cx';
-import { channelLabel } from '../../lib/format';
 import { formatCents, splitCents } from '../../lib/money';
+import { formatChange, formatPoints } from '../../lib/dashboard-format';
+import { channelLabel, formatBps, formatOccupancy } from '../../lib/format';
+import { buttonStyles } from '../../lib/styles';
 import { monthLabel, shortDate } from '../../lib/months';
 import { barHeights, changeAmount, monthOnly, monthShort, widthOf } from '../../lib/owner';
 import { useMyGuide } from '../../lib/guide-context';
@@ -13,13 +14,18 @@ import { Guide } from '../guide/guide';
 import { ComingUpIllustration } from '../illustrations/coming-up';
 import { RevenueIllustration } from '../illustrations/revenue';
 import { Card } from '../ui/card';
+import { KpiCard, KpiMoney, KpiOf, type KpiChange } from '../dashboard/kpi-card';
+import { NightsStrip, ShareBar, StaysBar } from '../dashboard/kpi-charts';
+import { ToyIcon } from '../ui/toy-icon';
 import { EmptyState } from '../ui/empty-state';
 import { MonthStepper } from '../ui/month-stepper';
 import { Pill } from '../ui/pill';
 
 /**
  * Earnings for the month the owner picks (the stepper): the released statement's figures when it's out, otherwise an
- * estimate from the stays booked, clearly marked. Before the first statement, it says when that arrives.
+ * estimate from the stays booked, clearly marked. Before the first statement, it says when that arrives. A light,
+ * see-through blue panel edged in the sidebar's navy, holding the admin dashboard's KPI cards (with their small
+ * charts and "vs" chips) for gross, the TruPlan fee, expenses and nights.
  */
 export function MonthEarningsHero({
   month,
@@ -55,70 +61,61 @@ export function MonthEarningsHero({
     <section
       aria-labelledby="month-earnings"
       data-tour="owner-month"
-      className="relative overflow-hidden rounded-card bg-primary px-6 py-6 text-primary-ink @2xl/content:px-8 @2xl/content:py-7"
+      className="relative overflow-hidden rounded-card border-2 border-sidebar bg-sky-light/15 px-5 py-6 text-ink @2xl/content:px-8 @2xl/content:py-7"
     >
-      <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/5" />
+      <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/40" />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-24 bottom-[-6rem] size-64 rounded-full bg-white/5"
+        className="pointer-events-none absolute -right-24 bottom-[-6rem] size-64 rounded-full bg-white/30"
       />
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="month-earnings" className="text-sm font-semibold tracking-[0.12em] text-primary-ink-muted uppercase">
+          <h2 id="month-earnings" className="text-sm font-bold tracking-[0.12em] text-sky-deep uppercase">
             {monthLabel(month)} {released ? 'statement' : 'earnings'}
           </h2>
-          {chip && (
-            <Pill tone={released ? 'sky' : 'amber'} glass>
-              {chip}
-            </Pill>
-          )}
+          {chip && <Pill tone={released ? 'sky' : 'amber'}>{chip}</Pill>}
         </div>
         <MonthStepper month={month} onChange={onMonthChange} />
       </div>
       <div className={cx('relative transition-opacity', loading && 'opacity-60')} aria-busy={loading || undefined}>
-        <p className="mt-4 text-sm text-primary-ink-muted">{released ? 'Net to you' : 'Estimated net to you'}</p>
-        <p className="figure text-[2.75rem] leading-none font-bold tracking-[-0.03em] @2xl/content:text-[3.5rem]">
-          {m ? (
-            <>
-              {whole}
-              <span className="text-[0.5em] text-primary-ink-muted">{cents}</span>
-            </>
-          ) : (
-            <span className="inline-block h-12 w-56 animate-pulse rounded-lg bg-white/10" />
-          )}
-        </p>
-        {m && (
-          <dl data-tour="owner-figures" className="@container/stats mt-6 flex flex-wrap gap-2.5">
-            <StatTile label="Gross Revenue" value={<Money cents={m.grossCents} />} />
-            <StatTile label="TruPlan Fee" value={<Money cents={-m.managementFeeCents} />} />
-            <StatTile label="Expenses" value={<Money cents={-m.expensesCents} />} />
-            {m.adjustmentsCents !== 0 && (
-              <StatTile label="Adjustments" value={<Money cents={m.adjustmentsCents} signed />} />
+        <p className="mt-4 text-sm font-semibold text-muted">{released ? 'Net to you' : 'Estimated net to you'}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="figure text-[2.75rem] leading-none font-bold tracking-[-0.03em] text-ink @2xl/content:text-[3.5rem]">
+            {m ? (
+              <>
+                {whole}
+                <span className="text-[0.5em] text-muted">{cents}</span>
+              </>
+            ) : (
+              <span className="inline-block h-12 w-56 animate-pulse rounded-lg bg-ink/5" />
             )}
-            <StatTile label="Nights Booked" value={m.nightsBooked} />
-            <StatTile label={`vs ${monthOnly(m.change.month)}`} value={<Change cents={m.change.changeCents} />} />
-          </dl>
+          </p>
+          {m && <NetChange cents={m.change.changeCents} vs={monthShort(m.change.month)} />}
+        </div>
+        {m && m.adjustmentsCents !== 0 && (
+          <p className="mt-2 text-sm text-muted">
+            Includes <strong className="figure text-ink">{changeAmount(m.adjustmentsCents)}</strong> in adjustments
+          </p>
         )}
+        {m && <MonthKpis m={m} />}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {m && m.statementIds.length > 0 ? (
             <Link
               to={single ? '/owner/statements/$statementId' : '/owner/statements'}
               params={single ? { statementId: m.statementIds[0]! } : undefined}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary-ink-muted"
+              className={buttonStyles()}
             >
-              <FileText aria-hidden className="size-4" /> View statement
+              <ToyIcon name="notices/monthly-statement" size={22} tile={false} className="[&>img]:mix-blend-multiply" />{' '}
+              View statement
             </Link>
           ) : (
-            <Link
-              to="/owner/calendar"
-              search={{ month }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary-ink-muted"
-            >
-              <CalendarRange aria-hidden className="size-4" /> See the stays
+            <Link to="/owner/calendar" search={{ month }} className={buttonStyles()}>
+              <ToyIcon name="details/check-in-out" size={22} tile={false} className="[&>img]:mix-blend-multiply" /> See
+              the stays
             </Link>
           )}
           {m && !released && (
-            <p className="text-sm text-primary-ink-muted">
+            <p className="text-sm text-muted">
               {firstStatementExpected && m.timing !== 'FUTURE'
                 ? `Your first statement arrives in early ${monthOnly(firstStatementExpected)}.`
                 : m.timing === 'PAST'
@@ -126,63 +123,108 @@ export function MonthEarningsHero({
                   : 'Figures change as stays are booked and paid.'}
             </p>
           )}
+          {/* The guide waves from the end of this row (clear of the cards above) until the first statement is out. */}
+          {firstStatementExpected && (
+            <span
+              aria-hidden
+              className="pointer-events-none ml-auto hidden size-16 place-items-center rounded-full @3xl/content:grid"
+              style={{ backgroundColor: GUIDES[guide].tint }}
+            >
+              <Guide character={guide} size={58} />
+            </span>
+          )}
         </div>
       </div>
-      {firstStatementExpected && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute right-6 bottom-5 hidden size-20 place-items-center rounded-full @3xl/content:grid"
-          style={{ backgroundColor: GUIDES[guide].tint }}
-        >
-          <Guide character={guide} size={72} />
-        </span>
-      )}
     </section>
   );
 }
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 /**
- * One figure on the earnings card: a translucent tile with a plain header over the amount. Tiles share a
- * wrapping row, and any left over on the last row stretch to fill it.
+ * The month's figures as the admin dashboard's KPI cards: two by two on narrow content, four across from medium up.
+ * Each "vs" chip compares with the month before (blank when that month had nothing to compare with). Expenses' chip
+ * is neutral: more expenses isn't good news, less isn't bad.
  */
-function StatTile({ label, value }: { label: string; value: ReactNode }) {
-  // One tile to a row (phones): a compact line, label left and figure right. Wider: the header over the figure.
+function MonthKpis({ m }: { m: OwnerMonth }) {
+  const vs = monthShort(m.change.month);
+  const rel = (bps: number | null, tone = true): KpiChange | null =>
+    bps === null
+      ? null
+      : { label: formatChange(bps), direction: !tone || bps === 0 ? 'flat' : bps > 0 ? 'up' : 'down', vs };
   return (
-    <div className="flex min-w-0 flex-1 basis-[9rem] items-center justify-between gap-3 rounded-xl bg-white/[0.08] px-4 py-3 ring-1 ring-white/12 ring-inset @[19rem]/stats:flex-col @[19rem]/stats:items-stretch @[19rem]/stats:justify-start @[19rem]/stats:gap-0 @[19rem]/stats:pb-3.5">
-      <dt className="truncate text-xs font-semibold tracking-[0.08em] text-white uppercase @[19rem]/stats:border-b @[19rem]/stats:border-white/15 @[19rem]/stats:pb-2">
-        {label}
-      </dt>
-      <dd className="figure shrink-0 text-[1.25rem] leading-none font-bold tracking-[-0.01em] whitespace-nowrap text-white @[19rem]/stats:mt-2.5 @[19rem]/stats:text-[1.5rem]">
-        {value}
-      </dd>
+    <div data-tour="owner-figures" className="mt-6 grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
+      <KpiCard
+        label="Gross Revenue"
+        value={<KpiMoney cents={m.grossCents} />}
+        support={
+          <>
+            From <strong className="text-ink">{plural(m.stays, 'stay', 'stays')}</strong>
+          </>
+        }
+        change={rel(m.changes.grossBps)}
+        chart={<StaysBar stays={m.grossByStay} />}
+      />
+      <KpiCard
+        label="TruPlan Fee"
+        value={<KpiMoney cents={m.managementFeeCents} />}
+        support={
+          m.feeRatesBps.length === 0
+            ? 'No plan in force'
+            : m.feeRatesBps.length === 1
+              ? `${formatBps(m.feeRatesBps[0]!)} of gross`
+              : 'Across your plans'
+        }
+        change={rel(m.changes.managementFeeBps)}
+        chart={<ShareBar shareBps={m.feeShareBps} />}
+      />
+      <KpiCard
+        label="Expenses"
+        value={<KpiMoney cents={m.expensesCents} />}
+        support={
+          m.expensesShareBps === null ? 'No gross to compare' : `${formatOccupancy(m.expensesShareBps)} of gross`
+        }
+        change={rel(m.changes.expensesBps, false)}
+        chart={<ShareBar shareBps={m.expensesShareBps} tone="rose" />}
+      />
+      <KpiCard
+        label="Nights Booked"
+        value={<KpiOf value={m.nightsBooked} of={m.availableNights} />}
+        support={
+          m.occupancyBps === null ? (
+            'No nights available'
+          ) : (
+            <>
+              <strong className="text-ink">{formatOccupancy(m.occupancyBps)}</strong> occupancy
+            </>
+          )
+        }
+        change={
+          m.changes.occupancyPoints === null
+            ? null
+            : {
+                label: formatPoints(m.changes.occupancyPoints),
+                direction: m.changes.occupancyPoints > 0 ? 'up' : m.changes.occupancyPoints < 0 ? 'down' : 'flat',
+                vs,
+              }
+        }
+        chart={<NightsStrip month={m.month} nightsByDay={m.nightsByDay} />}
+      />
     </div>
   );
 }
 
-/** An amount with its cents a touch smaller, in the same colour (so a tinted figure stays one colour). */
-function Money({ cents, signed = false }: { cents: number; signed?: boolean }) {
-  const { whole, cents: fraction } = splitCents(Math.abs(cents));
-  const sign = cents < 0 ? '−' : signed && cents > 0 ? '+' : '';
+/** The net's change on the month before, as a chip beside it: blue and rising, red and falling, or "No change". */
+function NetChange({ cents, vs }: { cents: number; vs: string }) {
   return (
-    <>
-      {sign}
-      {whole}
-      <span className="text-[0.68em] opacity-80">{fraction}</span>
-    </>
-  );
-}
-
-/** The change on the month before: blue and rising, rose and falling, or a quiet "No change". */
-function Change({ cents }: { cents: number }) {
-  if (cents === 0) return <span className="text-lg font-semibold text-primary-ink-muted">{changeAmount(0)}</span>;
-  const Arrow = cents > 0 ? TrendingUp : TrendingDown;
-  return (
-    <span className={cx('inline-flex items-center gap-1.5', cents > 0 ? 'text-[#bfe3ff]' : 'text-[#f6c3bc]')}>
-      <Arrow aria-hidden className="size-5 shrink-0" strokeWidth={2.5} />
-      <span>
-        <Money cents={cents} signed />
-      </span>
-    </span>
+    <Pill
+      tone={cents > 0 ? 'sky' : cents < 0 ? 'danger' : 'neutral'}
+      icon={cents > 0 ? <ArrowUpRight /> : cents < 0 ? <ArrowDownRight /> : undefined}
+      className="figure"
+    >
+      {changeAmount(cents)}
+      <span className="font-normal">vs {vs}</span>
+    </Pill>
   );
 }
 

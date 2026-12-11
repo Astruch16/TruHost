@@ -65,28 +65,48 @@ const NEW_OWNER: OwnerHome = {
   goodToKnow: [],
 };
 
+/** A month in progress with stays booked, so the earnings card's KPI cards have charts to draw. */
+const SAMPLE_MONTH = {
+  month: '2026-10',
+  basis: 'ESTIMATE',
+  statementIds: [],
+  releasedOn: null,
+  netCents: 280_545,
+  grossCents: 409_000,
+  managementFeeCents: 89_980,
+  expensesCents: 38_475,
+  adjustmentsCents: 0,
+  nightsBooked: 13,
+  estimatedProperties: 1,
+  change: { month: '2026-09', netCents: 262_100, changeCents: 18_445 },
+  changes: { grossBps: 840, managementFeeBps: 840, expensesBps: -1210, occupancyPoints: 320 },
+  stays: 4,
+  grossByStay: [
+    { propertyId: 'p1', checkInDate: '2026-10-02', checkOutDate: '2026-10-05', grossCents: 96_000 },
+    { propertyId: 'p1', checkInDate: '2026-10-09', checkOutDate: '2026-10-13', grossCents: 128_500 },
+    { propertyId: 'p1', checkInDate: '2026-10-17', checkOutDate: '2026-10-19', grossCents: 64_500 },
+    { propertyId: 'p1', checkInDate: '2026-10-24', checkOutDate: '2026-10-28', grossCents: 120_000 },
+  ],
+  feeRatesBps: [2200],
+  feeShareBps: 2200,
+  expensesShareBps: 941,
+  availableNights: 29,
+  occupancyBps: 4483,
+  nightsByDay: Array.from({ length: 31 }, (_, d) => ({
+    booked: [1, 2, 3, 8, 9, 10, 11, 16, 17, 23, 24, 25, 26].includes(d) ? 1 : 0,
+    available: d === 20 || d === 21 ? 0 : 1,
+  })),
+  timing: 'CURRENT',
+};
+
 function fakeApi(): ApiClient {
   const respond = (data: unknown) => Promise.resolve({ data, error: undefined, response: new Response(null) });
   return {
     GET: (path: string) => {
       if (path === '/v1/owner/home') return respond(NEW_OWNER);
       if (path === '/v1/owner/calendar') return respond({ month: '2026-10', items: [] });
-      if (path === '/v1/owner/month')
-        return respond({
-          month: '2026-10',
-          basis: 'ESTIMATE',
-          statementIds: [],
-          releasedOn: null,
-          netCents: 0,
-          grossCents: 0,
-          managementFeeCents: 0,
-          expensesCents: 0,
-          adjustmentsCents: 0,
-          nightsBooked: 0,
-          estimatedProperties: 1,
-          change: { month: '2026-09', netCents: 0, changeCents: 0 },
-          timing: 'CURRENT',
-        });
+      if (path === '/v1/owner/month') return respond(SAMPLE_MONTH);
+      if (path === '/v1/owner/supplies') return respond({ properties: [] });
       // As the owner API shapes them: sent reports only, no guest names, nothing to act on.
       const owned = DEV_DAMAGE.filter((r) => r.status !== 'DRAFT').map((r) => ({
         ...r,
