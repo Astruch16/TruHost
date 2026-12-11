@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import type { OwnerHome } from '@truhost/shared';
+import { cx } from '../../lib/cx';
 import { formatOccupancy } from '../../lib/format';
 import { KpiMoney } from '../dashboard/kpi-card';
 import { Pill } from '../ui/pill';
 
 /**
  * The year so far, from the owner's released statements: net revenue (what they were paid), nights booked, occupancy
- * and average nightly earnings, each on a white tile edged in blue under its own header, beneath a card header that
- * says how much of the year it covers.
+ * and average nightly earnings, each on a white tile edged in its own colour (so the four read as four kinds of
+ * figure) under its own header, beneath a card header that says how much of the year it covers.
  */
 export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; month: string }) {
   const monthsSoFar = Number(month.slice(5, 7));
@@ -37,11 +38,22 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
         </Pill>
       </header>
       <dl className="grid grid-cols-2 gap-3 @3xl/content:grid-cols-4">
-        <YearStat label="Net Revenue" value={<KpiMoney cents={ytd.netCents} />} support="Paid out this year" />
-        <YearStat label="Nights Booked" value={ytd.nightsBooked} support="By guests" />
-        <YearStat label="Occupancy" value={formatOccupancy(ytd.occupancyBps)} support="Of the nights you didn’t use" />
+        <YearStat
+          label="Net Revenue"
+          edge="border-[#2e9e6a]"
+          value={<KpiMoney cents={ytd.netCents} />}
+          support="Paid out this year"
+        />
+        <YearStat label="Nights Booked" edge="border-sky-mid" value={ytd.nightsBooked} support="By guests" />
+        <YearStat
+          label="Occupancy"
+          edge="border-lavender-mid"
+          value={formatOccupancy(ytd.occupancyBps)}
+          support="Of the nights you didn’t use"
+        />
         <YearStat
           label="Avg. Nightly Earnings"
+          edge="border-amber-mid"
           value={ytd.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={ytd.avgNightlyEarningsCents} />}
           support="After the cleaning fee"
         />
@@ -50,10 +62,13 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
   );
 }
 
-/** One figure: a small header ruled off from the figure below it, then a short note. */
-function YearStat({ label, value, support }: { label: string; value: ReactNode; support: string }) {
+/**
+ * One figure: a small header ruled off from the figure below it, then a short note, on a white tile edged in the
+ * figure's colour (`edge`, a literal border class: green money in, blue nights, lavender occupancy, gold nightly).
+ */
+function YearStat({ label, value, support, edge }: { label: string; value: ReactNode; support: string; edge: string }) {
   return (
-    <div className="@container/stat flex min-w-0 flex-col rounded-inner border border-primary bg-surface px-4 pt-3.5 pb-4">
+    <div className={cx('@container/stat flex min-w-0 flex-col rounded-inner border bg-surface px-4 pt-3.5 pb-4', edge)}>
       {/* Room for two lines, label at the bottom: the rule and the figure line up across tiles even when a label
           (e.g. "Avg. nightly earnings") wraps. */}
       <dt className="flex min-h-[calc(2lh+0.5rem+1px)] items-end border-b border-line pb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">
