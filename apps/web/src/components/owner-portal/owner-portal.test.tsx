@@ -282,7 +282,8 @@ describe('owner home', () => {
       params: { query: { month: '2026-10', propertyId: 'p1' } },
     });
 
-    expect(screen.getByText(/Statement ready in early November/)).toBeInTheDocument();
+    const ready = screen.getByText(/Your statement will be ready in early November!/);
+    expect(ready.querySelector('svg')).toBeNull();
     expect(screen.getByRole('img', { name: /9 nights stayed and 5 still to come/ })).toBeInTheDocument();
     expect(screen.getByText('Owner stay')).toBeInTheDocument();
     expect(screen.queryByText('Good to Know')).not.toBeInTheDocument();
