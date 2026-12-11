@@ -6691,6 +6691,31 @@ export interface operations {
               netCents: number;
               changeCents: number;
             };
+            changes: {
+              grossBps: number | null;
+              managementFeeBps: number | null;
+              expensesBps: number | null;
+              occupancyPoints: number | null;
+            };
+            stays: number;
+            grossByStay: {
+              /** Format: uuid */
+              propertyId: string;
+              /** Format: date */
+              checkInDate: string;
+              /** Format: date */
+              checkOutDate: string;
+              grossCents: number;
+            }[];
+            feeRatesBps: number[];
+            feeShareBps: number | null;
+            expensesShareBps: number | null;
+            availableNights: number;
+            occupancyBps: number | null;
+            nightsByDay: {
+              booked: number;
+              available: number;
+            }[];
             /** @enum {string} */
             timing: 'PAST' | 'CURRENT' | 'FUTURE';
           };

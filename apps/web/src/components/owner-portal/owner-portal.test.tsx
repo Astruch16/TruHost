@@ -192,6 +192,19 @@ const SEPTEMBER: OwnerMonth = {
   nightsBooked: 12,
   estimatedProperties: 0,
   change: { month: '2026-08', netCents: 250_000, changeCents: 26_215 },
+  changes: { grossBps: 1250, managementFeeBps: 1250, expensesBps: -400, occupancyPoints: 330 },
+  stays: 3,
+  grossByStay: [
+    { propertyId: 'p1', checkInDate: '2026-09-04', checkOutDate: '2026-09-08', grossCents: 150_000 },
+    { propertyId: 'p1', checkInDate: '2026-09-12', checkOutDate: '2026-09-16', grossCents: 128_000 },
+    { propertyId: 'p1', checkInDate: '2026-09-20', checkOutDate: '2026-09-24', grossCents: 120_000 },
+  ],
+  feeRatesBps: [2200],
+  feeShareBps: 2200,
+  expensesShareBps: 967,
+  availableNights: 30,
+  occupancyBps: 4000,
+  nightsByDay: Array.from({ length: 30 }, (_, i) => ({ booked: i < 12 ? 1 : 0, available: 1 })),
   timing: 'PAST',
 };
 const OCTOBER: OwnerMonth = {
@@ -235,7 +248,26 @@ describe('owner home', () => {
     await waitFor(() => expect(hero.textContent).toContain('$2,762.15'));
     expect(hero.textContent).toContain('Released Oct 5');
     expect(hero.textContent).toContain('+$262.15');
-    expect(hero.textContent).toContain('−$875.60');
+    // The admin dashboard's KPI cards, with their charts' supporting lines and "vs" chips.
+    for (const label of ['Gross Revenue', 'TruPlan Fee', 'Expenses', 'Nights Booked']) {
+      expect(within(hero).getByRole('heading', { name: label })).toBeInTheDocument();
+    }
+    expect(hero.textContent).toContain('$875.60');
+    expect(hero.textContent).toContain('22% of gross');
+    expect(hero.textContent).toContain('10% of gross');
+    expect(hero.textContent).toContain('From 3 stays');
+    expect(hero.textContent).toContain('12 of 30');
+    expect(hero.textContent).toContain('40% occupancy');
+    expect(hero.textContent).toContain('+13%vs Aug');
+    expect(hero.textContent).toContain('+3.3 ptsvs Aug');
+    expect(hero.textContent).toContain('Includes +$42.50 in adjustments');
+    // The admin's main button, with our 3D statement icon.
+    expect(within(hero).getByRole('link', { name: /View statement/ }).className).toContain('btn-primary');
+    expect(
+      within(hero)
+        .getByRole('link', { name: /View statement/ })
+        .querySelector('[data-toy-icon]'),
+    ).toHaveAttribute('data-toy-icon', 'notices/monthly-statement');
     expect(within(hero).getByRole('link', { name: /View statement/ })).toHaveAttribute('href', '/owner/statements/s1');
 
     await userEvent.click(within(hero).getByRole('button', { name: 'Next month' }));

@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { nightsBetween } from '../reporting/booking-money.js';
 import { divideHalfUp } from '../reporting/monthly.js';
 import { ReportsService } from '../reporting/reports.service.js';
+import { grossByStay, nightsByDay } from '../reporting/series.js';
 import { comparisonBlocker, periodOf, pointChangeBps, relativeChangeBps } from './comparison.js';
 
 const DEFAULT_TZ = 'America/Vancouver';
@@ -117,15 +118,7 @@ export class DashboardService {
         occupancyBps: occupancy(),
         avgNightlyEarningsCents: avgNightly(),
         completeNights: sum('completeNights'),
-        grossByStay: figures
-          .flatMap((f) => f.grossByStay.map((s) => ({ ...s, propertyId: f.propertyId })))
-          .sort((a, b) => (a.checkIn < b.checkIn ? -1 : a.checkIn > b.checkIn ? 1 : 0))
-          .map((s) => ({
-            propertyId: s.propertyId,
-            checkInDate: s.checkIn,
-            checkOutDate: s.checkOut,
-            grossCents: s.grossCents,
-          })),
+        grossByStay: grossByStay(figures),
         feeShareBps: sum('grossCents') > 0 ? divideHalfUp(sum('managementFeeCents') * 10_000, sum('grossCents')) : null,
         nightsByDay: nightsByDay(figures),
         nightlyLowCents: extreme(
@@ -405,15 +398,6 @@ export class DashboardService {
     );
     return { total: events.length, items: events.slice(0, UPCOMING_LIMIT) };
   }
-}
-
-/** Per day: properties with the night booked, and properties where it could be sold. */
-function nightsByDay(figures: { bookedByDay: number[]; unavailableByDay: number[] }[]) {
-  const days = figures[0]?.bookedByDay.length ?? 0;
-  return Array.from({ length: days }, (_, d) => ({
-    booked: figures.reduce((n, f) => n + f.bookedByDay[d]!, 0),
-    available: figures.reduce((n, f) => n + 1 - f.unavailableByDay[d]!, 0),
-  }));
 }
 
 /** The lowest or highest of the per-property values, ignoring properties that have none. */

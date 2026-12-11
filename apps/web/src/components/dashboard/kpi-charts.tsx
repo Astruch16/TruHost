@@ -98,13 +98,16 @@ export function StaysBar({ stays, propertyNames }: { stays: StayGross[]; propert
   );
 }
 
-/** TruPlan fees: a bar filled to the fee's share of gross. */
-export function ShareBar({ shareBps }: { shareBps: number | null }) {
+/** TruPlan fees (lavender), or an owner's expenses (rose): a bar filled to its share of gross (capped at full). */
+export function ShareBar({ shareBps, tone = 'lavender' }: { shareBps: number | null; tone?: 'lavender' | 'rose' }) {
   return (
-    <span aria-hidden className="flex h-1.5 overflow-hidden rounded-[3px] bg-lavender-tint">
+    <span
+      aria-hidden
+      className={cx('flex h-1.5 overflow-hidden rounded-[3px]', tone === 'rose' ? 'bg-rose-tint' : 'bg-lavender-tint')}
+    >
       <span
-        className="bg-[#6A5FB8] transition-[width] duration-500 ease-out"
-        style={{ width: `${(shareBps ?? 0) / 100}%` }}
+        className={cx('transition-[width] duration-500 ease-out', tone === 'rose' ? 'bg-rose-mid' : 'bg-[#6A5FB8]')}
+        style={{ width: `${Math.min(shareBps ?? 0, 10_000) / 100}%` }}
       />
     </span>
   );

@@ -290,6 +290,24 @@ describe('owner portal', () => {
         netCents: aug.body.netCents,
         changeCents: 50_340 - aug.body.netCents,
       });
+      // The cards' charts and chips: the same figures the admin dashboard's cards draw.
+      const body = res.body;
+      expect(body).toMatchObject({ feeRatesBps: [2200], feeShareBps: 2200, expensesShareBps: 2328 });
+      expect(body.grossByStay.reduce((n: number, s: { grossCents: number }) => n + s.grossCents, 0)).toBe(92_000);
+      expect(body.grossByStay.every((s: { propertyId: string }) => s.propertyId === A)).toBe(true);
+      expect(body.stays).toBeGreaterThan(0);
+      expect(body.nightsByDay).toHaveLength(30);
+      expect(body.nightsByDay.reduce((n: number, d: { booked: number }) => n + d.booked, 0)).toBe(5);
+      expect(body.availableNights).toBe(
+        body.nightsByDay.reduce((n: number, d: { available: number }) => n + d.available, 0),
+      );
+      expect(body.occupancyBps).toBe(Math.round((5 * 10_000) / body.availableNights));
+      const rel = (now: number, before: number) =>
+        before === 0 ? null : Math.round(((now - before) * 10_000) / before);
+      expect(body.changes).toMatchObject({
+        grossBps: rel(92_000, aug.body.grossCents),
+        managementFeeBps: rel(20_240, aug.body.managementFeeCents),
+      });
 
       const nov = await t.as('ownerA').get(`/v1/owner/month?month=2026-11&propertyId=${A}`).expect(200);
       const summary = await t.as('ownerA').get(`/v1/properties/${A}/summary?month=2026-11`).expect(200);
