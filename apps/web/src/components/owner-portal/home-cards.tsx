@@ -23,8 +23,8 @@ import { Pill } from '../ui/pill';
 
 /**
  * Earnings for the month the owner picks (the stepper): the released statement's figures when it's out, otherwise an
- * estimate from the stays booked, clearly marked. Before the first statement, it says when that arrives. A light,
- * see-through blue panel edged in the sidebar's navy, holding the admin dashboard's KPI cards (with their small
+ * estimate from the stays booked, clearly marked. Before the first statement, it says when that arrives. A white card
+ * like the rest of the portal's, holding the admin dashboard's KPI cards (with their small
  * charts and "vs" chips) for gross, the TruPlan fee, expenses and nights.
  */
 export function MonthEarningsHero({
@@ -61,23 +61,18 @@ export function MonthEarningsHero({
     <section
       aria-labelledby="month-earnings"
       data-tour="owner-month"
-      className="relative overflow-hidden rounded-card border-2 border-sidebar bg-sky-light/15 px-5 py-6 text-ink @2xl/content:px-8 @2xl/content:py-7"
+      className="rounded-card border border-line-soft bg-surface p-5 text-ink @2xl/content:p-6 @[100rem]/content:p-7"
     >
-      <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/40" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-24 bottom-[-6rem] size-64 rounded-full bg-white/30"
-      />
-      <div className="relative flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="month-earnings" className="text-sm font-bold tracking-[0.12em] text-sky-deep uppercase">
+          <h2 id="month-earnings" className="text-sm font-bold tracking-[0.12em] text-muted uppercase">
             {monthLabel(month)} {released ? 'statement' : 'earnings'}
           </h2>
           {chip && <Pill tone={released ? 'sky' : 'amber'}>{chip}</Pill>}
         </div>
         <MonthStepper month={month} onChange={onMonthChange} />
       </div>
-      <div className={cx('relative transition-opacity', loading && 'opacity-60')} aria-busy={loading || undefined}>
+      <div className={cx('transition-opacity', loading && 'opacity-60')} aria-busy={loading || undefined}>
         <p className="mt-4 text-sm font-semibold text-muted">{released ? 'Net to you' : 'Estimated net to you'}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="figure text-[2.75rem] leading-none font-bold tracking-[-0.03em] text-ink @2xl/content:text-[3.5rem]">
