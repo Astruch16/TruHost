@@ -603,10 +603,10 @@ describe('good to know', () => {
 describe('year to date', () => {
   it('says how much of the year is covered, with each figure labelled', async () => {
     renderWith(() => ({}), <YearToDateCard ytd={HOME.yearToDate} month="2026-10" />);
-    expect(await screen.findByRole('heading', { name: '2026 So Far' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '2026 at a Glance' })).toBeInTheDocument();
     expect(screen.getByText('2 of 10 months released')).toBeInTheDocument();
-    expect(screen.getByText(/so every figure is final/)).toBeInTheDocument();
-    const net = screen.getByText('Net to You').parentElement!;
+    expect(screen.getByText(/^From your released statements\. Every figure is final\.$/)).toBeInTheDocument();
+    const net = screen.getByText('Net Revenue').parentElement!;
     expect(net.textContent).toContain('$5,262.15');
     expect(screen.getByText('42%')).toBeInTheDocument();
     expect(screen.getByText('Avg. Nightly Earnings').parentElement!.textContent).toContain('$239.22');
