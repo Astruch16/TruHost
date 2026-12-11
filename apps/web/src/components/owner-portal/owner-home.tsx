@@ -97,6 +97,10 @@ export function OwnerHomePage({
               <ThisMonthCard m={h.thisMonth} />
               <YearToDateCard ytd={h.yearToDate} month={h.month} />
               <NetByMonthChart months={h.netByMonth} />
+            </div>
+            <div className="flex flex-col gap-6">
+              <ComingUpCard items={h.comingUp} showProperty={many} />
+              {/* Under Coming Up, as the admin dashboard keeps its Supplies card in the rail. */}
               {supplies.error ? (
                 <Card title="Supplies">
                   <LoadError what="supplies" onRetry={() => void supplies.refetch()} retrying={supplies.isFetching} />
@@ -106,9 +110,6 @@ export function OwnerHomePage({
               ) : (
                 <Skeleton className="h-64 rounded-card" />
               )}
-            </div>
-            <div className="flex flex-col gap-6">
-              <ComingUpCard items={h.comingUp} showProperty={many} />
               {h.goodToKnow.length > 0 && (
                 <GoodToKnowCard
                   items={h.goodToKnow}

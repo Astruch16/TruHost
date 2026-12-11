@@ -99,6 +99,40 @@ const SAMPLE_MONTH = {
   timing: 'CURRENT',
 };
 
+const sampleSupply = (id: string, name: string, levelPct: number, urgency: 'OUT' | 'LOW' | 'SOON' | null) => ({
+  id,
+  propertyId: 'p1',
+  name,
+  category: 'BATHROOM' as const,
+  thresholdPct: 25,
+  position: 0,
+  levelPct,
+  state: levelPct === 0 ? 'OUT' : levelPct <= 25 ? 'LOW' : 'OK',
+  lastCheckedAt: '2026-10-04T18:00:00.000Z',
+  archivedAt: null,
+  urgency,
+});
+
+/** The supplies at the sample property: one running low, one low soon, the rest stocked. */
+const SAMPLE_SUPPLIES = {
+  properties: [
+    {
+      property: { id: 'p1', name: 'Harbour Suite' },
+      items: [
+        sampleSupply('s1', 'Conditioner', 25, 'LOW'),
+        sampleSupply('s2', 'Paper towels', 50, 'SOON'),
+        sampleSupply('s3', 'Toilet paper', 100, null),
+        sampleSupply('s4', 'Hand soap', 75, null),
+        sampleSupply('s5', 'Condiments', 100, null),
+        sampleSupply('s6', 'Dryer sheets', 75, null),
+        sampleSupply('s7', 'Dish soap', 100, null),
+      ],
+      counts: { total: 7, out: 0, low: 1, soon: 1, unchecked: 0 },
+      lastCheckedAt: '2026-10-04T18:00:00.000Z',
+    },
+  ],
+};
+
 function fakeApi(): ApiClient {
   const respond = (data: unknown) => Promise.resolve({ data, error: undefined, response: new Response(null) });
   return {
@@ -106,7 +140,7 @@ function fakeApi(): ApiClient {
       if (path === '/v1/owner/home') return respond(NEW_OWNER);
       if (path === '/v1/owner/calendar') return respond({ month: '2026-10', items: [] });
       if (path === '/v1/owner/month') return respond(SAMPLE_MONTH);
-      if (path === '/v1/owner/supplies') return respond({ properties: [] });
+      if (path === '/v1/owner/supplies') return respond(SAMPLE_SUPPLIES);
       // As the owner API shapes them: sent reports only, no guest names, nothing to act on.
       const owned = DEV_DAMAGE.filter((r) => r.status !== 'DRAFT').map((r) => ({
         ...r,

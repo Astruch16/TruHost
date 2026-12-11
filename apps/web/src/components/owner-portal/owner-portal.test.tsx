@@ -415,21 +415,22 @@ describe('owner statements', () => {
 });
 
 describe('owner supplies', () => {
-  it('lists what to restock first with each level, and the rest on request', async () => {
+  it('lists what to restock first with each level, as the admin dashboard’s card, and the rest on request', async () => {
     renderWith(() => ({}), <OwnerSuppliesCard data={SUPPLIES} />);
-    expect(await screen.findByText(/1 out · 1 low soon · 6 stocked/)).toBeInTheDocument();
-    expect(screen.getAllByRole('meter').map((m) => m.getAttribute('aria-label'))).toEqual([
-      'Coffee pods level',
-      'Toilet paper level',
-      'Dish soap level',
-      'Shampoo level',
-      'Paper towels level',
-      'Body wash level',
-    ]);
-    expect(screen.getByText('Out')).toBeInTheDocument();
-    expect(screen.getByText('Low soon')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Show All 8 Items' }));
-    expect(screen.getAllByRole('meter')).toHaveLength(8);
+    expect(await screen.findByText('1 to restock · 1 low soon')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Supplies' });
+    expect(
+      within(list)
+        .getAllByRole('meter')
+        .map((m) => m.getAttribute('aria-label')),
+    ).toEqual(['Coffee pods level', 'Toilet paper level', 'Dish soap level', 'Shampoo level', 'Paper towels level']);
+    // Each row: the name (with where it stands, for screen readers), then its level in words over the bar.
+    const [coffee, paper] = within(list).getAllByRole('listitem');
+    expect(coffee).toHaveTextContent('Coffee pods: OutEmpty');
+    expect(paper).toHaveTextContent('Toilet paper: Low soon½ left');
+    expect(screen.getByText(/^\+3 more · Checked/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'See All' }));
+    expect(within(list).getAllByRole('meter')).toHaveLength(8);
     expect(screen.getByRole('button', { name: 'Show Fewer' })).toHaveAttribute('aria-expanded', 'true');
   });
 
