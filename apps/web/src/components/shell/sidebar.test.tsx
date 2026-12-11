@@ -5,11 +5,13 @@ import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } fr
 import { navItems } from '../../lib/nav';
 import { Sidebar } from './sidebar';
 
-async function renderSidebar() {
+async function renderSidebar(portal?: string) {
   const onSignOut = vi.fn();
   const router = createRouter({
     routeTree: createRootRoute({
-      component: () => <Sidebar items={navItems({ staffRole: 'ADMIN', memberships: [] })} onSignOut={onSignOut} />,
+      component: () => (
+        <Sidebar items={navItems({ staffRole: 'ADMIN', memberships: [] })} portal={portal} onSignOut={onSignOut} />
+      ),
     }),
     history: createMemoryHistory({ initialEntries: ['/admin'] }),
   });
@@ -33,6 +35,13 @@ describe('sidebar', () => {
     const logo = screen.getByRole('img', { name: 'TruHost' });
     expect(logo.closest('a')).toHaveAttribute('href', '/');
     expect(screen.queryByText(/vacation rental management/i)).not.toBeInTheDocument();
+  });
+
+  it('names the portal under the logo, outside the home link', async () => {
+    await renderSidebar('Admin Portal');
+    const label = screen.getByText('Admin Portal');
+    expect(label.closest('a')).toBeNull();
+    expect(label.parentElement).toContainElement(screen.getByRole('img', { name: 'TruHost' }));
   });
 
   it('groups the admin’s pages under Money, Operations and People', async () => {

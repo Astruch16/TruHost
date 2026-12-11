@@ -112,6 +112,7 @@ function OwnerPreview() {
       <QueryClientProvider client={client}>
         <AppShell
           nav={navItems({ staffRole: null, memberships: [{ role: 'OWNER' }] })}
+          portal="Owner Portal"
           user={{ name: 'Nadia Brooks', initials: 'NB', role: 'Owner', email: 'nadia@example.test' }}
           properties={[property]}
           selectedPropertyId="p1"

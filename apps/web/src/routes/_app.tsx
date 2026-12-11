@@ -14,7 +14,7 @@ import { useApi } from '../lib/api-context';
 import { GuideContext } from '../lib/guide-context';
 import { guideFromApi } from '../lib/guides';
 import { propertyPath } from '../lib/access';
-import { initials, navItems, roleLabel, usesOwnerPortal } from '../lib/nav';
+import { initials, navItems, portalLabel, roleLabel, usesOwnerPortal } from '../lib/nav';
 import { accountLoadFailure, FAILURE_TEXT } from '../lib/account-load';
 import { applyMotion, PreferencesContext } from '../lib/preferences';
 import { useLeavePortal } from '../lib/portal-entry';
@@ -127,6 +127,7 @@ function SignedInShell() {
   return (
     <AppShell
       nav={navItems(user)}
+      portal={portalLabel(user)}
       user={{
         name: `${user.firstName} ${user.lastName}`,
         initials: initials(user.firstName, user.lastName),

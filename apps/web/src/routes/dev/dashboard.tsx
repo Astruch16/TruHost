@@ -562,6 +562,7 @@ function Preview() {
   return (
     <AppShell
       nav={navItems({ staffRole: 'ADMIN', memberships: [] })}
+      portal="Admin Portal"
       user={{ name: 'Preview Admin', initials: 'PA', role: 'Admin', email: 'admin@example.test' }}
       properties={props}
       selectedPropertyId={null}
