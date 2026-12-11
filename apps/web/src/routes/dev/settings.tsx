@@ -185,6 +185,7 @@ function SettingsPreview() {
     const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
     qc.setQueryData(['me'], me);
     qc.setQueryData(['me', 'notification-settings'], { items: notificationDefaults(me) });
+    qc.setQueryData(['config'], { taxFieldsEnabled: false, contactEmail: 'hello@truhost.example' });
     return qc;
   });
   const security = useMemo(

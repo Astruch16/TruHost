@@ -155,13 +155,15 @@ function fakeApi(start: Me, meFailures: MeFailure[] = []) {
                 ? SUPPLIES
                 : path === '/v1/me/notifications'
                   ? NOTIFICATIONS
-                  : path === '/v1/me/onboarding'
-                    ? { tours: [] } // tours done: no welcome over the pages under test (onboarding.test.tsx has it)
-                    : path === '/v1/properties/{id}/summary'
-                      ? SUMMARY
-                      : path === '/v1/properties/{id}/plan'
-                        ? { current: null, history: [] }
-                        : { items: [] };
+                  : path === '/v1/config'
+                    ? { taxFieldsEnabled: false, contactEmail: 'hello@truhost.example' }
+                    : path === '/v1/me/onboarding'
+                      ? { tours: [] } // tours done: no welcome over the pages under test (onboarding.test.tsx has it)
+                      : path === '/v1/properties/{id}/summary'
+                        ? SUMMARY
+                        : path === '/v1/properties/{id}/plan'
+                          ? { current: null, history: [] }
+                          : { items: [] };
     return { data, response: new Response(null, { status: 200 }) };
   });
   // Adding a property: answers like the API, and makes the caller its owner when asked to.
@@ -223,6 +225,12 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks());
 
 describe('cleaners', () => {
+  it('have no "Questions About Your Property?" card in Settings (it is for owners)', async () => {
+    renderAt('/account', cleaner);
+    expect(await screen.findByRole('navigation', { name: 'Settings' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByText('Questions About Your Property?')).not.toBeInTheDocument();
+  });
+
   it('get their own property page: name, address and rooms, and nothing financial is rendered or fetched', async () => {
     const { paths } = renderAt(`/cleaner/properties/${CEDAR}`, cleaner);
     // The first find waits for the whole portal (shell, then the lazy route): slower on CI runners than locally.
@@ -291,6 +299,19 @@ describe('cleaners', () => {
 });
 
 describe('owners', () => {
+  it('write to TruHost from Settings, under the section menu', async () => {
+    renderAt('/account', owner);
+    const card = (
+      await screen.findByRole('heading', { name: 'Questions About Your Property?' }, { timeout: 5000 })
+    ).closest('section')!;
+    await waitFor(() =>
+      expect(within(card).getByRole('link', { name: /Message TruHost/ })).toHaveAttribute(
+        'href',
+        expect.stringContaining('mailto:hello@truhost.example'),
+      ),
+    );
+  });
+
   it('are told a property is theirs in a pill with no key, on its page and on My Properties', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
     expect((await screen.findByText('You Own This')).querySelector('svg')).not.toBeInTheDocument();

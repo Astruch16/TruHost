@@ -287,10 +287,8 @@ describe('owner home', () => {
     expect(screen.getByRole('img', { name: /9 nights stayed and 5 still to come/ })).toBeInTheDocument();
     expect(screen.getByText('Owner stay')).toBeInTheDocument();
     expect(screen.queryByText('Good to Know')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Message TruHost/ })).toHaveAttribute(
-      'href',
-      expect.stringContaining('mailto:hello@truhost.example'),
-    );
+    // Writing to TruHost lives in Settings now (app-access.test.tsx).
+    expect(screen.queryByRole('link', { name: /Message TruHost/ })).not.toBeInTheDocument();
   });
 
   it('opens on this month before the first release, saying when the first statement arrives', async () => {
