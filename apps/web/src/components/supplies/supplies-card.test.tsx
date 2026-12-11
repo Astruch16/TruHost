@@ -187,22 +187,22 @@ describe('SuppliesCard areas fold away (manage)', () => {
 
   it('collapses and expands every area at once', async () => {
     renderCard('manage', items);
-    await userEvent.click(await screen.findByRole('button', { name: 'Collapse all' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Collapse All' }));
     for (const area of ['Bathroom', 'Kitchen']) {
       expect(
         within(screen.getByRole('region', { name: area })).getByRole('button', { name: new RegExp(`^${area}`) }),
       ).toHaveAttribute('aria-expanded', 'false');
     }
     expect(screen.queryByRole('button', { name: 'Dish soap: history' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Expand All' }));
     expect(screen.getByRole('button', { name: 'Dish soap: history' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Collapse All' })).toBeInTheDocument();
   });
 
   it('keeps the cleaner’s areas open, with plain headings', async () => {
     renderCard('report');
     const bathroom = await screen.findByRole('region', { name: 'Bathroom' });
     expect(within(bathroom).queryByRole('button', { name: /^Bathroom/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Collapse all' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Collapse All' })).not.toBeInTheDocument();
   });
 });

@@ -215,7 +215,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           />
           <AuthError>{error}</AuthError>
           <AuthButton loading={pending === 'submit'} disabled={notReady}>
-            Send code
+            Send Code
           </AuthButton>
         </form>
         <div className="text-center">
@@ -262,7 +262,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
             </p>
           )}
           <AuthButton loading={pending === 'submit' || leaving} disabled={!code.trim()}>
-            {leaving ? 'Signing in…' : reset ? 'Continue' : 'Verify and sign in'}
+            {leaving ? 'Signing In…' : reset ? 'Continue' : 'Verify and Sign In'}
           </AuthButton>
         </form>
         <div className="flex items-center justify-between">
@@ -302,7 +302,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           />
           <AuthError>{error}</AuthError>
           <AuthButton loading={pending === 'submit' || leaving} disabled={!code.trim()}>
-            {leaving ? 'Signing in…' : 'Verify and sign in'}
+            {leaving ? 'Signing In…' : 'Verify and Sign In'}
           </AuthButton>
         </form>
         <div className="flex items-center justify-between">
@@ -338,7 +338,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
           />
           <AuthError>{error}</AuthError>
           <AuthButton loading={pending === 'submit' || leaving}>
-            {leaving ? 'Signing in…' : 'Save and sign in'}
+            {leaving ? 'Signing In…' : 'Save and Sign In'}
           </AuthButton>
         </form>
         <div className="text-center">
@@ -371,7 +371,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
         />
         <AuthError>{error}</AuthError>
         <AuthButton loading={pending === 'submit' || leaving} disabled={notReady || pending === 'google'}>
-          {leaving ? 'Signing in…' : 'Sign in'}
+          {leaving ? 'Signing In…' : 'Sign In'}
         </AuthButton>
       </form>
       <AuthDivider>or</AuthDivider>

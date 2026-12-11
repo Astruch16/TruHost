@@ -66,7 +66,7 @@ export function DeleteStatementDialog({
       }}
       title={`Delete the ${month} Draft?`}
       description={`${s.property.name}’s statement for ${month} goes back to not started. Its bookings and expenses aren’t touched, and the draft can be started again.`}
-      confirmLabel="Delete draft"
+      confirmLabel="Delete Draft"
       destructive
       pending={remove.isPending}
       error={remove.error}

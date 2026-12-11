@@ -18,14 +18,14 @@ describe('PortalLoading', () => {
     render(<PortalLoading onRetry={onRetry} />);
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('Loading your portal…');
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try Again' })).toBeNull();
 
     act(() => vi.advanceTimersByTime(SLOW_AFTER_MS + 10));
     expect(status).toHaveTextContent('Still loading. This can take a moment on a slower connection.');
 
     act(() => vi.advanceTimersByTime(STUCK_AFTER_MS - SLOW_AFTER_MS));
     expect(status).toHaveTextContent('This is taking longer than usual.');
-    act(() => screen.getByRole('button', { name: 'Try again' }).click());
+    act(() => screen.getByRole('button', { name: 'Try Again' }).click());
     expect(onRetry).toHaveBeenCalledOnce();
   });
 

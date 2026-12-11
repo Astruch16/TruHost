@@ -129,7 +129,7 @@ export function PlanDetail({ propertyId }: { propertyId: string }) {
               Cancel
             </Button>
             <Button size="sm" type="submit" loading={assign.isPending}>
-              Assign plan
+              Assign Plan
             </Button>
           </div>
         </form>

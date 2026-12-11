@@ -114,7 +114,7 @@ describe('Statements page', () => {
     const draftCount = screen.getByText('Draft', { selector: 'dt' }).parentElement!;
     expect(draftCount).toHaveClass('bg-surface', 'border-lavender-mid');
 
-    await userEvent.click(within(rows[2]!).getByRole('button', { name: 'Start draft' }));
+    await userEvent.click(within(rows[2]!).getByRole('button', { name: 'Start Draft' }));
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith('/v1/properties/{id}/statements', {
         params: { path: { id: 'p-kits' } },
@@ -240,7 +240,7 @@ describe('Statement page', () => {
     renderWith(api, <StatementDetail statementId="s-cedar" />);
     await userEvent.click(await screen.findByRole('button', { name: 'Finalize' }));
     const dialog = await screen.findByRole('dialog');
-    const confirm = within(dialog).getByRole('button', { name: 'Finalize statement' });
+    const confirm = within(dialog).getByRole('button', { name: 'Finalize Statement' });
     expect(confirm).toBeDisabled();
     await userEvent.click(within(dialog).getByRole('checkbox'));
     await userEvent.click(confirm);
@@ -251,18 +251,18 @@ describe('Statement page', () => {
       }),
     );
     expect(await screen.findByText('September 2026 is finalized for Cedar Cabin')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Release payout' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Release Payout' })).toBeEnabled();
   });
 
   it('deletes a draft after asking, and goes back to the month', async () => {
     const DELETE = vi.fn(() => ok(undefined));
     const { api } = detailApi(SEASIDE_DRAFT);
     renderWith({ ...api, DELETE } as unknown as Partial<ApiClient>, <StatementDetail statementId="s-seaside" />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Draft' }));
     const dialog = await screen.findByRole('dialog', { name: /^Delete the .+ Draft\?$/ });
     expect(within(dialog).getByText(/goes back to not started/)).toBeInTheDocument();
     expect(DELETE).not.toHaveBeenCalled();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete draft' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete Draft' }));
     expect(DELETE).toHaveBeenCalledWith('/v1/statements/{id}', { params: { path: { id: 's-seaside' } } });
     // Back on the month's list.
     expect(await screen.findByText('Elsewhere')).toBeInTheDocument();
@@ -272,18 +272,18 @@ describe('Statement page', () => {
     const DELETE = vi.fn();
     const { api } = detailApi(CEDAR_DRAFT);
     renderWith({ ...api, DELETE } as unknown as Partial<ApiClient>, <StatementDetail statementId="s-cedar" />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Draft' }));
     const dialog = await screen.findByRole('dialog', { name: 'This Draft Can’t Be Deleted' });
     expect(within(dialog).getByText(/Adjustments are kept on record/)).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Delete draft' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Delete Draft' })).not.toBeInTheDocument();
     expect(DELETE).not.toHaveBeenCalled();
   });
 
   it('has no Delete on a finalized statement', async () => {
     const { api } = detailApi(CEDAR_FINALIZED);
     renderWith(api, <StatementDetail statementId="s-cedar" />);
-    await screen.findByRole('button', { name: 'Release payout' });
-    expect(screen.queryByRole('button', { name: 'Delete draft' })).not.toBeInTheDocument();
+    await screen.findByRole('button', { name: 'Release Payout' });
+    expect(screen.queryByRole('button', { name: 'Delete Draft' })).not.toBeInTheDocument();
   });
 
   it('releases with the payment date and reference', async () => {
@@ -292,10 +292,10 @@ describe('Statement page', () => {
       vi.fn(() => ok(CEDAR_RELEASED)),
     );
     renderWith(api, <StatementDetail statementId="s-cedar" />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Release payout' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Release Payout' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText(/Payment reference/), 'ETF-88412');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Release payout' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Release Payout' }));
     await waitFor(() => expect(post).toHaveBeenCalled());
     expect(post.mock.calls[0]![1]).toMatchObject({ body: { paymentReference: 'ETF-88412' } });
     expect(await screen.findByText(/Released\. The PDF is stored/)).toBeInTheDocument();
@@ -305,12 +305,12 @@ describe('Statement page', () => {
   it('sends a charge to the owner as a negative adjustment, with its reason', async () => {
     const { api, post } = detailApi(CEDAR_DRAFT);
     renderWith(api, <StatementDetail statementId="s-cedar" />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Add adjustment' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Adjustment' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('radio', { name: /Charge the owner/ }));
     await userEvent.type(within(dialog).getByLabelText(/Amount/), '25.40');
     await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Missed receipt from August');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add adjustment' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add Adjustment' }));
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith('/v1/statements/{id}/adjustments', {
         params: { path: { id: 's-cedar' } },
@@ -326,7 +326,7 @@ describe('Statement page', () => {
     expect(screen.getByText('of $1,280.00 for the stay')).toBeInTheDocument();
     expect(screen.getByText('Voided: Entered twice')).toBeInTheDocument();
     // Final: no new adjustments here, only a correction on next month's statement.
-    expect(screen.queryByRole('button', { name: 'Add adjustment' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Add a correction next month/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add Adjustment' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add a Correction Next Month/ })).toBeInTheDocument();
   });
 });

@@ -153,7 +153,7 @@ export function BookingDialog({
                 <Button variant="secondary" onClick={() => onOpenChange(false)}>
                   Close
                 </Button>
-                <Button onClick={() => setView('edit')}>Edit booking</Button>
+                <Button onClick={() => setView('edit')}>Edit Booking</Button>
               </div>
             </>
           ) : (
@@ -248,7 +248,7 @@ export function BookingDialog({
                     Cancel
                   </Button>
                   <Button type="submit" loading={save.isPending}>
-                    {editing ? 'Save changes' : 'Add booking'}
+                    {editing ? 'Save Changes' : 'Add Booking'}
                   </Button>
                 </div>
               </div>

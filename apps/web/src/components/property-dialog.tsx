@@ -62,7 +62,7 @@ export function PropertyDialog({
       <PropertyForm
         key={property?.id ?? 'new'}
         initial={property ? propertyToFormValues(property) : emptyProperty}
-        submitLabel={property ? 'Save changes' : 'Create property'}
+        submitLabel={property ? 'Save Changes' : 'Create Property'}
         pending={save.isPending}
         error={save.error}
         onSubmit={(v) => save.mutate(v)}

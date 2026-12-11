@@ -73,7 +73,7 @@ export function PropertyCalendarDialog({
             <div className="flex flex-wrap items-center gap-3">
               <CalendarLegend month={calendarMonth} stays={stays} />
               <Button size="sm" variant="secondary" onClick={() => setAdding({})}>
-                <CalendarPlus aria-hidden className="size-4" /> Add booking
+                <CalendarPlus aria-hidden className="size-4" /> Add Booking
               </Button>
             </div>
           </div>

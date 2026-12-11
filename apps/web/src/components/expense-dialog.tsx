@@ -154,7 +154,7 @@ export function ExpenseDialog({
               Cancel
             </Button>
             <Button type="submit" loading={save.isPending}>
-              {editing ? 'Save changes' : 'Add expense'}
+              {editing ? 'Save Changes' : 'Add Expense'}
             </Button>
           </div>
         </div>

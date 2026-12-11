@@ -102,7 +102,7 @@ export function CleanPage({ cleanId }: { cleanId: string }) {
               error={start.error}
             >
               <HeroButton onClick={() => start.mutate()} busy={start.isPending} busyLabel="Starting…">
-                <Play aria-hidden className="size-4" /> Start the clean
+                <Play aria-hidden className="size-4" /> Start the Clean
               </HeroButton>
             </HeroAction>
           ) : (
@@ -387,7 +387,7 @@ function BookClean({ clean: c, onBooked }: { clean: Clean; onBooked: (c: Clean) 
       error={book.error}
     >
       <HeroButton onClick={() => book.mutate()} busy={book.isPending} busyLabel="Booking…">
-        Book this clean
+        Book This Clean
       </HeroButton>
     </HeroAction>
   );

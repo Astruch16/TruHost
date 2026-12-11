@@ -83,7 +83,7 @@ export function PropertyDetailsCard({
       title="Details"
       actions={
         <Button size="sm" onClick={onEdit}>
-          <Pencil aria-hidden className="size-4" /> Edit details
+          <Pencil aria-hidden className="size-4" /> Edit Details
         </Button>
       }
     >

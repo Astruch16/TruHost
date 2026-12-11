@@ -97,10 +97,10 @@ export function WelcomeDialog({
             <div className="sticky bottom-0 -mx-6 mt-4 border-t border-line-soft bg-surface px-6 pt-4 pb-6 @md/content:-mx-8 @md/content:px-8 @md/content:pb-8">
               <div className="flex flex-col gap-2 @md/content:flex-row @md/content:items-center">
                 <Button onClick={onStart} className="min-h-12 @md/content:flex-1">
-                  {resume ? 'Continue the tour' : 'Start the tour'}
+                  {resume ? 'Continue the Tour' : 'Start the Tour'}
                 </Button>
                 <Button variant="quiet" onClick={onSkip} className="min-h-12 @md/content:px-6">
-                  Skip for now
+                  Skip for Now
                 </Button>
               </div>
               <p className="mt-3 text-center text-xs text-muted">

@@ -310,11 +310,11 @@ export function DashboardView({
         <Card title="Quick Actions" tour="quick-actions">
           <div className="flex flex-col gap-2">
             <Button block disabled={noProperties} onClick={() => onAction('booking')}>
-              <CalendarPlus aria-hidden className="size-4" /> Add booking
+              <CalendarPlus aria-hidden className="size-4" /> Add Booking
             </Button>
             {/* One action for both: the expense form takes its receipt (upload → expense → receipt attached). */}
             <Button block variant="secondary" disabled={noProperties} onClick={() => onAction('expense')}>
-              <ReceiptText aria-hidden className="size-4" /> Add expense or receipt
+              <ReceiptText aria-hidden className="size-4" /> Add Expense or Receipt
             </Button>
           </div>
         </Card>

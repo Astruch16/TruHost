@@ -16,7 +16,7 @@ export const Route = createFileRoute('/dev/no-access')({
         <p className="text-center text-sm text-muted">
           Signed in as <strong className="text-ink">someone@example.com</strong>
         </p>
-        <AuthButton type="button">Sign out</AuthButton>
+        <AuthButton type="button">Sign Out</AuthButton>
       </AuthCard>
     </AuthFrame>
   ),

@@ -111,7 +111,7 @@ export function PropertyRoomsCard({
       actions={
         onEdit ? (
           <Button variant="secondary" size="sm" onClick={onEdit}>
-            <Pencil aria-hidden className="size-4" /> Edit rooms
+            <Pencil aria-hidden className="size-4" /> Edit Rooms
           </Button>
         ) : undefined
       }

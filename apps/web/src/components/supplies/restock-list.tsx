@@ -136,11 +136,11 @@ export function RestockList({ items, properties }: { items: RestockItem[]; prope
           >
             {anyOpen ? (
               <>
-                <ChevronsDownUp aria-hidden className="size-4" /> Collapse all
+                <ChevronsDownUp aria-hidden className="size-4" /> Collapse All
               </>
             ) : (
               <>
-                <ChevronsUpDown aria-hidden className="size-4" /> Expand all
+                <ChevronsUpDown aria-hidden className="size-4" /> Expand All
               </>
             )}
           </Button>

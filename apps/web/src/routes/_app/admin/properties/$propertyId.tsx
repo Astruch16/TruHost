@@ -51,7 +51,7 @@ function AdminProperty() {
               <CalendarDays aria-hidden className="size-4" /> Calendar
             </Button>
             <Button variant="secondary" onClick={() => setEditing(true)}>
-              <Pencil aria-hidden className="size-4" /> Edit details
+              <Pencil aria-hidden className="size-4" /> Edit Details
             </Button>
             {!p.archivedAt && (
               <Button variant="secondary" onClick={() => setConfirmArchive(true)}>

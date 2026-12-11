@@ -24,7 +24,7 @@ export function NotAvailable({
           <p className="mt-1.5 text-sm text-muted">{children}</p>
         </div>
         <Link to="/" className={buttonStyles()}>
-          Go to your home page
+          Go to Your Home Page
         </Link>
       </div>
     </div>

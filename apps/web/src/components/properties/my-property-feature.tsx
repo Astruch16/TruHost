@@ -138,13 +138,13 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
 
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line-soft pt-5">
           <Link {...link} className={buttonStyles()}>
-            {owner ? 'Open property' : 'Open'}
+            {owner ? 'Open Property' : 'Open'}
             <span className="sr-only">: {p.name}</span>
             <ArrowRight aria-hidden className="size-4" />
           </Link>
           {onEdit && (
             <button type="button" onClick={onEdit} className={buttonStyles({ variant: 'secondary' })}>
-              <Pencil aria-hidden className="size-4" /> Edit details <span className="sr-only">for {p.name}</span>
+              <Pencil aria-hidden className="size-4" /> Edit Details <span className="sr-only">for {p.name}</span>
             </button>
           )}
         </div>

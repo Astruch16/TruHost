@@ -100,7 +100,7 @@ function ProfileForm({ initial }: { initial: Me }) {
           <ErrorAlert error={Object.keys(errors).length ? null : save.error} />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" loading={save.isPending} disabled={!changed && !save.isPending}>
-              Save changes
+              Save Changes
             </Button>
             {save.isSuccess && !changed && <Confirmation>Saved</Confirmation>}
           </div>

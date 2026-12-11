@@ -366,11 +366,11 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
   const action =
     c.status === 'SCHEDULED'
       ? late
-        ? 'Open the clean'
-        : 'Start the clean'
+        ? 'Open the Clean'
+        : 'Start the Clean'
       : c.status === 'IN_PROGRESS'
-        ? 'Carry on'
-        : 'See the photos';
+        ? 'Carry On'
+        : 'See the Photos';
   const pct = c.progress.rooms ? Math.round((c.progress.done / c.progress.rooms) * 100) : 0;
   return (
     <li className="group relative flex flex-col rounded-card border border-line-soft bg-surface p-5 transition-[border-color,box-shadow] hover:border-line hover:shadow-[0_6px_18px_rgb(16_20_18/0.06)]">

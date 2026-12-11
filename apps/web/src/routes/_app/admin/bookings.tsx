@@ -76,7 +76,7 @@ function Bookings() {
           <>
             <MonthStepper month={month} onChange={setMonth} />
             <Button onClick={() => setEditing('new')} disabled={noProperties}>
-              <CalendarPlus aria-hidden className="size-4" /> Add booking
+              <CalendarPlus aria-hidden className="size-4" /> Add Booking
             </Button>
           </>
         }
@@ -105,7 +105,7 @@ function Bookings() {
           ) : bookings.isSuccess && !bookings.isPlaceholderData && items.length === 0 ? (
             <EmptyState
               title={`No bookings in ${monthLabel(month)}`}
-              action={<Button onClick={() => setEditing('new')}>Add booking</Button>}
+              action={<Button onClick={() => setEditing('new')}>Add Booking</Button>}
             >
               Add each stay with its dates. You can enter the payout once the channel pays out.
             </EmptyState>
@@ -168,10 +168,10 @@ function CancelDialog({ booking, onClose }: { booking: Booking; onClose: () => v
       footer={
         <>
           <Button variant="secondary" disabled={cancel.isPending} onClick={onClose}>
-            Keep booking
+            Keep Booking
           </Button>
           <Button variant="danger-solid" loading={cancel.isPending} onClick={() => cancel.mutate()}>
-            Cancel booking
+            Cancel Booking
           </Button>
         </>
       }

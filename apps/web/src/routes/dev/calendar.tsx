@@ -128,7 +128,7 @@ function CalendarPreview() {
             <PageHeader
               title="Calendar"
               description={all ? 'All properties' : 'Petersburg Retreat'}
-              actions={<Button>Add booking</Button>}
+              actions={<Button>Add Booking</Button>}
             />
             <div className="flex flex-col gap-6">
               <MonthSummary

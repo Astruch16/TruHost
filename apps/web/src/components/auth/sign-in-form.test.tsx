@@ -34,7 +34,7 @@ const user = userEvent.setup();
 const signInWith = async (email: string, password: string) => {
   await user.type(screen.getByLabelText('Email'), email);
   await user.type(screen.getByLabelText('Password'), password);
-  await user.click(screen.getByRole('button', { name: 'Sign in' }));
+  await user.click(screen.getByRole('button', { name: 'Sign In' }));
 };
 
 beforeEach(() => {
@@ -63,7 +63,7 @@ describe('SignInForm', () => {
     render(<SignInForm />);
     // No visible title (the logo and the form say enough), but still a heading for screen readers.
     expect(screen.getByRole('heading', { name: 'Sign in to TruHost' }).parentElement).toHaveClass('sr-only');
-    const signIn = screen.getByRole('button', { name: 'Sign in' });
+    const signIn = screen.getByRole('button', { name: 'Sign In' });
     const google = screen.getByRole('button', { name: 'Continue with Google' });
     expect(signIn.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('or')).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe('SignInForm', () => {
     signIn.finalize.mockResolvedValue(ok); // navigation pending: the page hasn't changed yet
     render(<SignInForm />);
     await signInWith('owner@example.com', 'correct horse');
-    const button = await screen.findByRole('button', { name: 'Signing in…' });
+    const button = await screen.findByRole('button', { name: 'Signing In…' });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
   });
@@ -114,7 +114,7 @@ describe('SignInForm', () => {
 
   it('asks for both fields before calling Clerk', async () => {
     render(<SignInForm />);
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Fill in both your email and password.');
     expect(signIn.password).not.toHaveBeenCalled();
   });
@@ -134,7 +134,7 @@ describe('SignInForm', () => {
     expect(await screen.findByRole('heading', { name: 'Check Your Email' })).toBeInTheDocument();
     expect(signIn.mfa.sendEmailCode).toHaveBeenCalled();
     await user.type(screen.getByLabelText('Code'), '123456');
-    await user.click(screen.getByRole('button', { name: 'Verify and sign in' }));
+    await user.click(screen.getByRole('button', { name: 'Verify and Sign In' }));
     expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledWith({ code: '123456' });
     await waitFor(() => expect(enterPortal).toHaveBeenCalled());
   });
@@ -154,7 +154,7 @@ describe('SignInForm', () => {
 
     expect(screen.getByRole('heading', { name: 'Reset Your Password' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('owner@example.com');
-    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    await user.click(screen.getByRole('button', { name: 'Send Code' }));
     expect(signIn.create).toHaveBeenCalledWith({ identifier: 'owner@example.com' });
     expect(signIn.resetPasswordEmailCode.sendCode).toHaveBeenCalled();
 
@@ -166,12 +166,12 @@ describe('SignInForm', () => {
     expect(await screen.findByRole('heading', { name: 'Choose a New Password' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('New password'), 'a-new-password');
     await user.type(screen.getByLabelText('Confirm new password'), 'a-different-one');
-    await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
+    await user.click(screen.getByRole('button', { name: 'Save and Sign In' }));
     expect(screen.getByRole('alert')).toHaveTextContent('The two passwords don’t match.');
 
     await user.clear(screen.getByLabelText('Confirm new password'));
     await user.type(screen.getByLabelText('Confirm new password'), 'a-new-password');
-    await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
+    await user.click(screen.getByRole('button', { name: 'Save and Sign In' }));
     expect(signIn.resetPasswordEmailCode.submitPassword).toHaveBeenCalledWith({
       password: 'a-new-password',
       signOutOfOtherSessions: true,
@@ -184,7 +184,7 @@ describe('SignInForm', () => {
     render(<SignInForm />);
     await user.click(screen.getByRole('button', { name: 'Forgot Password?' }));
     await user.type(screen.getByLabelText('Email'), 'owner@example.com');
-    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    await user.click(screen.getByRole('button', { name: 'Send Code' }));
     await user.type(await screen.findByLabelText('Code'), '000000');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/code isn’t right/);

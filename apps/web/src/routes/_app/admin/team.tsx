@@ -198,7 +198,7 @@ function Team() {
             ? 'They are signed out everywhere and can no longer sign in. Their history is kept.'
             : `The invite link for ${pending?.label ?? 'this person'} stops working.`
         }
-        confirmLabel={pending?.kind === 'deactivate' ? 'Deactivate' : 'Revoke invite'}
+        confirmLabel={pending?.kind === 'deactivate' ? 'Deactivate' : 'Revoke Invite'}
         destructive
         pending={action.isPending}
         error={action.error}
@@ -291,7 +291,7 @@ function InviteForm({ onDone }: { onDone: () => Promise<unknown> }) {
           <ErrorAlert error={Object.keys(errors).length ? null : invite.error} />
           <div className="flex items-center gap-3">
             <Button type="submit" loading={invite.isPending}>
-              <Send aria-hidden className="size-4" /> Send invite
+              <Send aria-hidden className="size-4" /> Send Invite
             </Button>
             {invite.isSuccess && (
               <Confirmation>

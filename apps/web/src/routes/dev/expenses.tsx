@@ -118,7 +118,7 @@ function ExpensesPreview() {
         <PageHeader
           title="Expenses"
           description="Purchases for each property, dated by receipt. Owner-borne ones are deducted on statements."
-          actions={<Button>Add expense</Button>}
+          actions={<Button>Add Expense</Button>}
         />
         <div className="flex flex-col gap-6">
           <ExpensesSummary ownerExpensesCents={ownerExpensesCents} items={items} />

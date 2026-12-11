@@ -267,7 +267,7 @@ export function ReportDamageDialog({
             Cancel
           </Button>
           <Button type="submit" loading={busy}>
-            {draft ? 'Try sending again' : 'Send report'}
+            {draft ? 'Try Sending Again' : 'Send Report'}
           </Button>
         </div>
       </form>

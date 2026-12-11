@@ -80,7 +80,7 @@ function OwnerPropertyView({ propertyId, admin }: { propertyId: string; admin: b
               onClick={() => setEditing(true)}
               className="bg-white/90 backdrop-blur"
             >
-              <Pencil aria-hidden className="size-4" /> Edit details
+              <Pencil aria-hidden className="size-4" /> Edit Details
             </Button>
           ) : null
         }

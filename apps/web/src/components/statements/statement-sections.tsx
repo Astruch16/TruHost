@@ -133,7 +133,7 @@ export function ExpensesSection({
                   {(l.receipts ?? []).map((r) => (
                     <Button key={r.id} variant="quiet" size="sm" onClick={() => onViewReceipt(r.fileId)}>
                       <FileText aria-hidden className="size-4" />
-                      <span className="sr-only">View receipt</span>
+                      <span className="sr-only">View Receipt</span>
                       <span className="max-w-40 truncate">{r.filename ?? 'Receipt'}</span>
                     </Button>
                   ))}
@@ -184,11 +184,11 @@ export function AdjustmentsSection({
       actions={
         draft ? (
           <Button variant="secondary" size="sm" onClick={onAdd}>
-            <Plus aria-hidden className="size-4" /> Add adjustment
+            <Plus aria-hidden className="size-4" /> Add Adjustment
           </Button>
         ) : (
           <Button variant="secondary" size="sm" loading={correcting} onClick={onCorrectNextMonth}>
-            <Plus aria-hidden className="size-4" /> Add a correction next month
+            <Plus aria-hidden className="size-4" /> Add a Correction Next Month
           </Button>
         )
       }

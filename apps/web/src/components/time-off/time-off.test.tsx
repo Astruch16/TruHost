@@ -63,7 +63,7 @@ describe('a cleaner’s time off', () => {
     renderWith({ GET: listing([]), POST } as unknown as ApiClient, <CleanerTimeOffPage />);
     expect(await screen.findByText('No time off asked for yet')).toBeInTheDocument();
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Send request' }));
+    await user.click(screen.getByRole('button', { name: 'Send Request' }));
     expect(screen.getByText('Pick the first day')).toBeInTheDocument();
     expect(screen.getByText('Say what it’s for')).toBeInTheDocument();
     expect(POST).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe('a cleaner’s time off', () => {
     await user.click(screen.getByRole('button', { name: /, today$/ }));
     await user.click(screen.getByRole('radio', { name: /Holiday/ }));
     await user.type(screen.getByLabelText(/Note for TruHost/), 'Family trip');
-    await user.click(screen.getByRole('button', { name: 'Send request' }));
+    await user.click(screen.getByRole('button', { name: 'Send Request' }));
     expect(POST).toHaveBeenCalledWith('/v1/time-off', {
       body: { startDate: today, endDate: today, reason: 'HOLIDAY', note: 'Family trip' },
     });
@@ -88,8 +88,8 @@ describe('a cleaner’s time off', () => {
     expect(card).toHaveTextContent('1 clean in these dates');
     expect(card).toHaveTextContent('Tue, Dec 22 · Cedar Cabin');
     const user = userEvent.setup();
-    await user.click(within(card).getByRole('button', { name: 'Withdraw request' }));
-    await user.click(within(card).getByRole('button', { name: 'Yes, cancel it' }));
+    await user.click(within(card).getByRole('button', { name: 'Withdraw Request' }));
+    await user.click(within(card).getByRole('button', { name: 'Yes, Cancel It' }));
     expect(POST).toHaveBeenCalledWith('/v1/time-off/{id}/cancel', { params: { path: { id: 't1' } } });
   });
 });

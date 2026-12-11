@@ -193,7 +193,7 @@ function StyleGuide() {
         description="Every core component and state, built from the design tokens."
         actions={
           <Button>
-            <Plus aria-hidden className="size-4" /> Primary action
+            <Plus aria-hidden className="size-4" /> Primary Action
           </Button>
         }
       />
@@ -334,18 +334,18 @@ function StyleGuide() {
               title="Empty state: page"
               description="The page's main content. Sleeping guide; one per screen at most."
             >
-              <EmptyState title="No properties yet" action={<Button>New property</Button>}>
+              <EmptyState title="No properties yet" action={<Button>New Property</Button>}>
                 Add the first property to start tracking bookings and cleans.
               </EmptyState>
             </Card>
             <Card title="Confirmation" description="Routine actions: saved, updated, sent.">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <Button>Save changes</Button>
+                  <Button>Save Changes</Button>
                   <Confirmation>Saved</Confirmation>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button>Send invite</Button>
+                  <Button>Send Invite</Button>
                   <Confirmation>Invite sent to sam@example.test</Confirmation>
                 </div>
               </div>
@@ -363,10 +363,10 @@ function StyleGuide() {
                 <ErrorAlert error={sampleError} />
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => setDialog(true)}>
-                    Open dialog
+                    Open Dialog
                   </Button>
                   <Button variant="danger" onClick={() => setConfirm(true)}>
-                    Confirm dialog
+                    Confirm Dialog
                   </Button>
                 </div>
               </div>
@@ -582,19 +582,19 @@ function StyleGuide() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap gap-2">
                 <Button variant="secondary" onClick={() => setPropertyDialog('new')}>
-                  New property form
+                  New Property Form
                 </Button>
                 <Button variant="secondary" onClick={() => setPropertyDialog('edit')}>
-                  Edit property form
+                  Edit Property Form
                 </Button>
                 <Button variant="danger" onClick={() => setDeleteDialog('allowed')}>
-                  Delete (no records)
+                  Delete (No Records)
                 </Button>
                 <Button variant="danger" onClick={() => setDeleteDialog('blocked')}>
-                  Delete (has records)
+                  Delete (Has Records)
                 </Button>
                 <Button variant="secondary" onClick={() => setExpenseDialog(true)}>
-                  Add expense form
+                  Add Expense Form
                 </Button>
               </div>
               <PropertyDetailsCard property={sampleProperty} onEdit={() => setPropertyDialog('edit')} />
@@ -689,7 +689,7 @@ function StyleGuide() {
         onOpenChange={setConfirm}
         title="Archive Cedar Suite?"
         description="It will be hidden from lists. Owners keep access to its history."
-        confirmLabel="Archive property"
+        confirmLabel="Archive Property"
         destructive
         pending={false}
         error={sampleError}

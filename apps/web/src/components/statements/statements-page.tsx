@@ -118,7 +118,7 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
             loading={generate.isPending}
             disabled={!counts || counts.NOT_STARTED === 0}
           >
-            <FilePlus2 aria-hidden className="size-4" /> Generate drafts for all properties
+            <FilePlus2 aria-hidden className="size-4" /> Generate Drafts for All Properties
           </Button>
         }
       />
@@ -586,7 +586,7 @@ function RowAction({ row, starting, onStart }: { row: StatementRow; starting: bo
   if (!row.statementId) {
     return (
       <Button variant="secondary" size="sm" loading={starting} onClick={onStart}>
-        Start draft
+        Start Draft
       </Button>
     );
   }

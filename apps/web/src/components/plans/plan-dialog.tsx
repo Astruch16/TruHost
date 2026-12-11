@@ -87,7 +87,7 @@ export function PlanDialog({ plan, onClose }: { plan?: Plan; onClose: () => void
               Cancel
             </Button>
             <Button type="submit" loading={save.isPending}>
-              {plan ? 'Save changes' : 'Create plan'}
+              {plan ? 'Save Changes' : 'Create Plan'}
             </Button>
           </div>
         </div>

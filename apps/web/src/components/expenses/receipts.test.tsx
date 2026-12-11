@@ -84,7 +84,7 @@ describe('receipts on the expenses list', () => {
     expect(
       within(dialog).getByText(/costco-oct-3\.pdf on Toilet paper and soap\. It stays on record/),
     ).toBeInTheDocument();
-    const confirm = within(dialog).getByRole('button', { name: 'Remove receipt' });
+    const confirm = within(dialog).getByRole('button', { name: 'Remove Receipt' });
     expect(confirm).toBeDisabled();
     await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Wrong file');
     await userEvent.click(confirm);

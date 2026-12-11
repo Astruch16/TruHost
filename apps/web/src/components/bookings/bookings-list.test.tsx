@@ -96,14 +96,14 @@ describe('bookings list', () => {
     const owed = rowOf('Priya');
     const payout = screen.getAllByRole('columnheader').findIndex((h) => h.textContent === 'Payout');
     // The button and why, centred under the Payout heading; nothing yet under the other two; no pill repeating it.
-    expect(owed.cells[payout]).toHaveTextContent('Add payoutWaiting on payout');
+    expect(owed.cells[payout]).toHaveTextContent('Add PayoutWaiting on payout');
     expect(owed.cells[payout]).toHaveClass('text-center');
     expect(screen.getByRole('columnheader', { name: 'Payout' })).toHaveClass('text-center');
     expect(within(owed).getAllByText('—')).toHaveLength(2);
     expect(within(owed).queryByText('Payout pending')).not.toBeInTheDocument();
-    await userEvent.click(within(owed).getByRole('button', { name: 'Add payout' }));
+    await userEvent.click(within(owed).getByRole('button', { name: 'Add Payout' }));
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'owed' }));
-    expect(within(rowOf('Maya')).queryByRole('button', { name: 'Add payout' })).not.toBeInTheDocument();
+    expect(within(rowOf('Maya')).queryByRole('button', { name: 'Add Payout' })).not.toBeInTheDocument();
     expect(within(rowOf('Maya')).getByText('$465.00')).toBeInTheDocument();
   });
 
@@ -128,11 +128,11 @@ describe('bookings list', () => {
     const part = rowOf('Noor');
     expect(within(part).getByText('$500.00')).toBeInTheDocument();
     expect(within(part).getByText('Payout pending')).toBeInTheDocument();
-    expect(within(part).queryByRole('button', { name: 'Add payout' })).not.toBeInTheDocument();
+    expect(within(part).queryByRole('button', { name: 'Add Payout' })).not.toBeInTheDocument();
     const own = rowOf('Owner stay');
     expect(within(own).getByText('No payout')).toBeInTheDocument();
     expect(within(own).getAllByText('—')).toHaveLength(2);
-    expect(within(own).queryByRole('button', { name: 'Add payout' })).not.toBeInTheDocument();
+    expect(within(own).queryByRole('button', { name: 'Add Payout' })).not.toBeInTheDocument();
   });
 
   it('filters with counts, and says so when a filter is empty', async () => {

@@ -61,7 +61,7 @@ export function SignInMethodsCard() {
               setOpen(true);
             }}
           >
-            {hasPassword ? 'Change password' : 'Add a password'}
+            {hasPassword ? 'Change Password' : 'Add a Password'}
           </Button>
         </SettingRow>
         <SettingRow
@@ -187,7 +187,7 @@ function PasswordDialog({
             Cancel
           </Button>
           <Button type="submit" loading={pending}>
-            Save password
+            Save Password
           </Button>
         </div>
       </form>

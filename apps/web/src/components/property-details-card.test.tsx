@@ -75,7 +75,7 @@ describe('PropertyDetailsCard', () => {
   it('opens the editor from a primary Edit details button', async () => {
     const onEdit = vi.fn();
     render(<PropertyDetailsCard property={property} onEdit={onEdit} />);
-    const edit = screen.getByRole('button', { name: 'Edit details' });
+    const edit = screen.getByRole('button', { name: 'Edit Details' });
     expect(edit).toHaveClass('btn-primary');
     await userEvent.click(edit);
     expect(onEdit).toHaveBeenCalledOnce();

@@ -310,10 +310,10 @@ function SendDraft({ report, onDeleted }: { report: DamageReportDetail; onDelete
           <p className="text-sm font-semibold text-ink">Delete this draft? It can’t be brought back.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="danger-solid" onClick={() => remove.mutate()} loading={remove.isPending}>
-              Delete draft
+              Delete Draft
             </Button>
             <Button variant="secondary" onClick={() => setConfirming(false)} disabled={remove.isPending}>
-              Keep draft
+              Keep Draft
             </Button>
           </div>
         </div>
@@ -321,12 +321,12 @@ function SendDraft({ report, onDeleted }: { report: DamageReportDetail; onDelete
         <div className="flex flex-wrap gap-2">
           {report.can.submit && (
             <Button onClick={() => send.mutate()} loading={send.isPending} disabled={report.photoCount === 0}>
-              Send report
+              Send Report
             </Button>
           )}
           {report.can.delete && (
             <Button variant="danger" onClick={() => setConfirming(true)} disabled={send.isPending}>
-              <Trash2 aria-hidden className="size-4" /> Delete draft
+              <Trash2 aria-hidden className="size-4" /> Delete Draft
             </Button>
           )}
         </div>
@@ -372,10 +372,10 @@ function DeleteResolved({ report, onDeleted }: { report: DamageReportDetail; onD
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="danger-solid" onClick={() => remove.mutate()} loading={remove.isPending}>
-              Delete report
+              Delete Report
             </Button>
             <Button variant="secondary" onClick={() => setConfirming(false)} disabled={remove.isPending}>
-              Keep report
+              Keep Report
             </Button>
           </div>
         </div>
@@ -383,7 +383,7 @@ function DeleteResolved({ report, onDeleted }: { report: DamageReportDetail; onD
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted">Resolved: nothing more to do on this report.</p>
           <Button variant="danger" size="sm" onClick={() => setConfirming(true)}>
-            <Trash2 aria-hidden className="size-4" /> Delete report
+            <Trash2 aria-hidden className="size-4" /> Delete Report
           </Button>
         </div>
       )}
@@ -439,7 +439,7 @@ function NextStep({ report }: { report: DamageReportDetail }) {
             loading={move.isPending}
             onClick={() => move.mutate({ status: 'CLAIM_FILED', claimReference: reference.trim() || null })}
           >
-            Mark claim filed
+            Mark Claim Filed
           </Button>
         </div>
       )}

@@ -42,7 +42,7 @@ export function PlansPage() {
         description="Management plans and the properties on each. Turn a plan off to stop offering it; its rate is locked once a property uses it."
         actions={
           <Button onClick={() => setEditing('new')}>
-            <Plus aria-hidden className="size-4" /> New plan
+            <Plus aria-hidden className="size-4" /> New Plan
           </Button>
         }
       />

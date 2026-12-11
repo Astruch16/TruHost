@@ -75,7 +75,7 @@ function Expenses() {
           <>
             <MonthStepper month={month} onChange={setMonth} />
             <Button onClick={() => setEditing('new')} disabled={noProperties}>
-              <ReceiptText aria-hidden className="size-4" /> Add expense
+              <ReceiptText aria-hidden className="size-4" /> Add Expense
             </Button>
           </>
         }
@@ -102,7 +102,7 @@ function Expenses() {
           ) : expenses.isSuccess && !expenses.isPlaceholderData && items.length === 0 ? (
             <EmptyState
               title={`No expenses in ${monthLabel(month)}`}
-              action={<Button onClick={() => setEditing('new')}>Add expense</Button>}
+              action={<Button onClick={() => setEditing('new')}>Add Expense</Button>}
             >
               Record each purchase with its receipt. Supply restocks are owner-borne.
             </EmptyState>
@@ -167,7 +167,7 @@ function VoidDialog({ expense, onClose }: { expense: Expense; onClose: () => voi
       footer={
         <>
           <Button variant="secondary" disabled={voidIt.isPending} onClick={onClose}>
-            Keep expense
+            Keep Expense
           </Button>
           <Button
             variant="danger-solid"
@@ -175,7 +175,7 @@ function VoidDialog({ expense, onClose }: { expense: Expense; onClose: () => voi
             disabled={!reason.trim()}
             onClick={() => voidIt.mutate()}
           >
-            Void expense
+            Void Expense
           </Button>
         </>
       }

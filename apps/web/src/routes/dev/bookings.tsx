@@ -121,7 +121,7 @@ function BookingsPreview() {
         <PageHeader
           title="Bookings"
           description="Stays overlapping the month. Enter each payout and cleaning fee as they arrive."
-          actions={<Button>Add booking</Button>}
+          actions={<Button>Add Booking</Button>}
         />
         <div className="flex flex-col gap-6">
           <BookingsSummary data={SUMMARY} />

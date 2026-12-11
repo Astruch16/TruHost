@@ -170,7 +170,7 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
                 title="No statements match"
                 action={
                   <Button variant="secondary" onClick={clear}>
-                    Show all statements
+                    Show All Statements
                   </Button>
                 }
               >

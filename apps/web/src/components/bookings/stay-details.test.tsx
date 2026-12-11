@@ -64,7 +64,7 @@ describe('the calendar’s stay dialog', () => {
     expect(revenue).toHaveTextContent('$255.00');
     // Per night: the owner gross over the nights.
     expect(revenue).toHaveTextContent('$85.00');
-    expect(within(dialog).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: 'Save Changes' })).toBeNull();
   });
 
   it('switches to the edit form and back, keeping what was typed', async () => {
@@ -73,13 +73,13 @@ describe('the calendar’s stay dialog', () => {
     // The header stays put; the switch shows the view.
     expect(within(dialog).getByRole('heading', { name: 'Maya' })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(dialog).getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
     const name = within(dialog).getByLabelText('Guest name');
     await userEvent.clear(name);
     await userEvent.type(name, 'Maya R');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Details' }));
     expect(within(dialog).queryByLabelText('Guest name')).toBeNull();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Edit booking' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Edit Booking' }));
     expect(within(dialog).getByLabelText('Guest name')).toHaveValue('Maya R');
   });
 

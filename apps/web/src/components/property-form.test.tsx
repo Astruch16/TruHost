@@ -7,7 +7,7 @@ import { PropertyForm } from './property-form';
 const renderForm = (initial = emptyProperty) => {
   const onSubmit = vi.fn();
   render(
-    <PropertyForm initial={initial} submitLabel="Create property" pending={false} error={null} onSubmit={onSubmit} />,
+    <PropertyForm initial={initial} submitLabel="Create Property" pending={false} error={null} onSubmit={onSubmit} />,
   );
   return { onSubmit, user: userEvent.setup() };
 };
@@ -30,7 +30,7 @@ describe('PropertyForm', () => {
     await user.type(screen.getByLabelText(/^Bedrooms/), '3');
     await user.type(screen.getByLabelText(/^Sleeps/), '6');
     await user.type(screen.getByLabelText(/^Airbnb/), 'https://www.airbnb.ca/rooms/1');
-    await user.click(screen.getByRole('button', { name: 'Create property' }));
+    await user.click(screen.getByRole('button', { name: 'Create Property' }));
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Spare Cabin',
@@ -60,7 +60,7 @@ describe('PropertyForm', () => {
     expect(owner).toHaveValue('Pat');
     await user.clear(owner);
     await user.type(owner, '  Pat Example ');
-    await user.click(screen.getByRole('button', { name: 'Create property' }));
+    await user.click(screen.getByRole('button', { name: 'Create Property' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ ownerName: 'Pat Example' }));
   });
 
@@ -69,7 +69,7 @@ describe('PropertyForm', () => {
     await user.type(screen.getByLabelText(/^Bedrooms/), '2.5');
     await user.clear(screen.getByLabelText(/^Cleaner pay/));
     await user.type(screen.getByLabelText(/^Cleaner pay/), 'ninety');
-    await user.click(screen.getByRole('button', { name: 'Create property' }));
+    await user.click(screen.getByRole('button', { name: 'Create Property' }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText('Enter a whole number')).toBeInTheDocument();
     expect(screen.getByText('Enter an amount like 90 or 90.50')).toBeInTheDocument();

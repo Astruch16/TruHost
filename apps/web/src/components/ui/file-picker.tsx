@@ -59,10 +59,10 @@ export function FilePicker({
         <Upload aria-hidden className="size-4" />
         {file ? (
           <span>
-            Change<span className="hidden sm:inline"> file</span>
+            Change<span className="hidden sm:inline"> File</span>
           </span>
         ) : (
-          'Choose file'
+          'Choose File'
         )}
       </label>
       {file ? (

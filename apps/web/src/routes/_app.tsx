@@ -75,13 +75,13 @@ function SignedInShell() {
           {failure === 'other' && <ErrorAlert error={me.error} />}
           {failure === 'notInvited' || failure === 'sessionEnded' ? (
             <AuthButton type="button" onClick={handleSignOut}>
-              {failure === 'sessionEnded' ? 'Sign in again' : 'Sign out'}
+              {failure === 'sessionEnded' ? 'Sign In Again' : 'Sign Out'}
             </AuthButton>
           ) : (
             // Temporary: try again first; signing out is still there.
             <>
               <AuthButton type="button" loading={me.isFetching} onClick={() => void me.refetch()}>
-                Try again
+                Try Again
               </AuthButton>
               <div className="flex justify-center">
                 <AuthLink onClick={handleSignOut}>Sign Out</AuthLink>

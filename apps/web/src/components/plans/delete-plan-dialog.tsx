@@ -60,7 +60,7 @@ export function DeletePlanDialog({
       }}
       title={`Delete ${plan.name}?`}
       description="No property has been on this plan, so nothing depends on it. Deleting it can’t be undone."
-      confirmLabel="Delete plan"
+      confirmLabel="Delete Plan"
       destructive
       pending={remove.isPending}
       error={remove.error}

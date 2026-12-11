@@ -56,7 +56,7 @@ export function DevicesCard() {
       actions={
         others.length > 1 && (
           <Button variant="secondary" size="sm" loading={pending === 'all'} onClick={() => void signOut(others, 'all')}>
-            Sign out all others
+            Sign Out All Others
           </Button>
         )
       }
@@ -92,7 +92,7 @@ export function DevicesCard() {
                     disabled={pending === 'all'}
                     onClick={() => void signOut([s], s.id)}
                   >
-                    Sign out
+                    Sign Out
                   </Button>
                 )}
               </SettingRow>

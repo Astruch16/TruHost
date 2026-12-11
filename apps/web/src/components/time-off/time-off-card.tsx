@@ -148,16 +148,16 @@ function CancelRequest({ request: r }: { request: TimeOffRequest }) {
             {r.status === 'APPROVED' ? 'Cancel this time off? You’ll be available again.' : 'Withdraw this request?'}
           </p>
           <Button variant="danger" size="sm" onClick={() => cancel.mutate()} loading={cancel.isPending}>
-            Yes, cancel it
+            Yes, Cancel It
           </Button>
           <Button variant="quiet" size="sm" onClick={() => setAsking(false)} disabled={cancel.isPending}>
-            Keep it
+            Keep It
           </Button>
         </div>
       ) : (
         <div>
           <Button variant="secondary" size="sm" onClick={() => setAsking(true)}>
-            {r.status === 'APPROVED' ? 'Cancel time off' : 'Withdraw request'}
+            {r.status === 'APPROVED' ? 'Cancel Time Off' : 'Withdraw Request'}
           </Button>
         </div>
       )}

@@ -112,17 +112,17 @@ describe('the plans page', () => {
     const POST = vi.fn(() => ok(lite, 201));
     const { GET } = renderPage([plan()], { POST });
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'New plan' }));
+    await user.click(await screen.findByRole('button', { name: 'New Plan' }));
     const dialog = screen.getByRole('dialog', { name: 'New Plan' });
     await user.type(within(dialog).getByLabelText(/Name/), 'Lite');
     await user.type(within(dialog).getByLabelText(/Fee/), 'twelve');
-    await user.click(within(dialog).getByRole('button', { name: 'Create plan' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Create Plan' }));
     expect(within(dialog).getByText('Enter a percentage like 22 or 12.5')).toBeInTheDocument();
     expect(POST).not.toHaveBeenCalled();
 
     await user.clear(within(dialog).getByLabelText(/Fee/));
     await user.type(within(dialog).getByLabelText(/Fee/), '12.5');
-    await user.click(within(dialog).getByRole('button', { name: 'Create plan' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Create Plan' }));
     expect(POST).toHaveBeenCalledWith('/v1/plans', {
       body: { name: 'Lite', description: null, managementFeeBps: 1250 },
     });
@@ -142,7 +142,7 @@ describe('the plans page', () => {
     expect(within(dialog).getByText(/The rate is locked/)).toBeInTheDocument();
     await user.clear(within(dialog).getByLabelText(/Description/));
     await user.type(within(dialog).getByLabelText(/Description/), 'Everything');
-    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }));
     expect(PATCH).toHaveBeenCalledWith('/v1/plans/{id}', {
       params: { path: { id: 'plan-1' } },
       body: { name: 'TruPlan', description: 'Everything' },
@@ -158,7 +158,7 @@ describe('the plans page', () => {
     expect(within(dialog).queryByText(/The rate is locked/)).not.toBeInTheDocument();
     await user.clear(within(dialog).getByLabelText(/Fee/));
     await user.type(within(dialog).getByLabelText(/Fee/), '15');
-    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }));
     expect(PATCH).toHaveBeenCalledWith('/v1/plans/{id}', {
       params: { path: { id: 'plan-2' } },
       body: { name: 'Lite', description: null, managementFeeBps: 1500 },
@@ -205,7 +205,7 @@ describe('the plans page', () => {
     await user.click(await screen.findByRole('button', { name: 'Delete Lite' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete Lite?' });
     expect(DELETE).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole('button', { name: 'Delete plan' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Delete Plan' }));
     expect(DELETE).toHaveBeenCalledWith('/v1/plans/{id}', { params: { path: { id: 'plan-2' } } });
     await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Lite' })).not.toBeInTheDocument());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -219,7 +219,7 @@ describe('the plans page', () => {
     const dialog = await screen.findByRole('dialog', { name: 'TruPlan Can’t Be Deleted' });
     expect(within(dialog).getByText(/part of that property’s fee history/)).toBeInTheDocument();
     expect(within(dialog).getByText(/^Turn it off instead, with the switch on its card/)).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Delete plan' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Delete Plan' })).not.toBeInTheDocument();
     expect(DELETE).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Delete Own property' })).not.toBeInTheDocument();
   });
