@@ -72,8 +72,9 @@ export function MonthEarningsHero({
         <MonthStepper month={month} onChange={onMonthChange} />
       </div>
       <div className={cx('transition-opacity', loading && 'opacity-60')} aria-busy={loading || undefined}>
-        <p className="mt-4 text-sm font-semibold text-muted">{released ? 'Net to you' : 'Estimated net to you'}</p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {/* Clear of the heading row above, and a little room before the figure so the label doesn't touch it. */}
+        <p className="mt-5 text-sm font-semibold text-muted">{released ? 'Net Revenue' : 'Estimated Net Revenue'}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="figure text-[2.75rem] leading-none font-bold tracking-[-0.03em] text-ink @2xl/content:text-[3.5rem]">
             {m ? (
               <>
