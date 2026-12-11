@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, Copy, Download, KeySquare, Smartphone } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import { accountErrorMessage } from '../../lib/account-errors';
 import { useSecureAction } from '../../lib/reverify';
 import { useSecurityUser } from '../../lib/security-user';
@@ -11,6 +11,7 @@ import { Field } from '../ui/field';
 import { Input } from '../ui/input';
 import { Pill } from '../ui/pill';
 import { Spinner } from '../ui/spinner';
+import { ToyIcon } from '../ui/toy-icon';
 import { SettingRow } from './setting-row';
 
 /**
@@ -64,7 +65,7 @@ export function TwoStepCard() {
     >
       <div>
         <SettingRow
-          icon={<Smartphone />}
+          icon={<ToyIcon name="settings/phone" size={28} tile={false} motion="none" />}
           title="Authenticator App"
           status={on ? <Pill tone="sky">On</Pill> : <Pill>Off</Pill>}
           description={
@@ -85,7 +86,7 @@ export function TwoStepCard() {
         </SettingRow>
         {on && (
           <SettingRow
-            icon={<KeySquare />}
+            icon={<ToyIcon name="settings/backup-codes" size={28} tile={false} motion="none" />}
             title="Backup Codes"
             status={user.backupCodeEnabled ? <Pill tone="sky">Ready</Pill> : undefined}
             description="One-time codes for when you don’t have your phone. Making new ones stops the old ones working."

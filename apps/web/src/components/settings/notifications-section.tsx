@@ -2,11 +2,12 @@ import { useId } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { NOTIFICATION_CATALOGUE, type NotificationSetting } from '@truhost/shared';
-import { BellRing, Mail, MonitorSmartphone } from 'lucide-react';
+import { Mail, MonitorSmartphone } from 'lucide-react';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Card } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
 import { Switch } from '../ui/switch';
+import { ToyIcon } from '../ui/toy-icon';
 import { useApi } from '../../lib/api-context';
 import { queries } from '../../lib/queries';
 import { Pill } from '../ui/pill';
@@ -66,8 +67,8 @@ export function NotificationSettings() {
     <>
       {banner && (
         <div className="flex items-start gap-3 rounded-card border border-blue-tint bg-blue-tint/40 p-4 text-sm">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-blue-deep">
-            <BellRing aria-hidden className="size-4" />
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface">
+            <ToyIcon name="settings/notifications" size={24} tile={false} motion="none" />
           </span>
           <div>
             <p className="font-semibold text-blue-deep">{banner.title}</p>

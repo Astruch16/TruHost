@@ -1,19 +1,31 @@
 import { useEffect, useRef } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Bell, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { useSlidingHighlight } from '../../lib/motion';
 import { activeNavPath } from '../../lib/nav';
+import { ToyIcon } from '../ui/toy-icon';
 
 const SECTIONS = [
-  { to: '/account', label: 'Profile', hint: 'Photo, name and contact', icon: UserRound, exact: true },
-  { to: '/account/security', label: 'Security', hint: 'Password, two-step, devices', icon: ShieldCheck, exact: false },
-  { to: '/account/notifications', label: 'Notifications', hint: 'What we tell you about', icon: Bell, exact: false },
+  { to: '/account', label: 'Profile', hint: 'Photo, name and contact', icon: 'settings/profile', exact: true },
+  {
+    to: '/account/security',
+    label: 'Security',
+    hint: 'Password, two-step, devices',
+    icon: 'settings/security',
+    exact: false,
+  },
+  {
+    to: '/account/notifications',
+    label: 'Notifications',
+    hint: 'What we tell you about',
+    icon: 'settings/notifications',
+    exact: false,
+  },
   {
     to: '/account/preferences',
     label: 'Preferences',
     hint: 'Guide, calendar and motion',
-    icon: SlidersHorizontal,
+    icon: 'settings/preferences',
     exact: false,
   },
 ] as const;
@@ -60,7 +72,7 @@ export function SettingsNav({
           )}
           style={style}
         />
-        {SECTIONS.map(({ to, label, hint, icon: Icon, exact }) => (
+        {SECTIONS.map(({ to, label, hint, icon, exact }) => (
           <li key={to} className="shrink-0">
             <Link
               to={to}
@@ -80,14 +92,15 @@ export function SettingsNav({
                 '@4xl/content:rounded-inner @4xl/content:border-0 @4xl/content:p-2.5',
               )}
             >
+              {/* The 3D picture on a white tile (its baked-in background); the open section's tile gets a sky ring. */}
               <span
                 className={cx(
-                  'grid size-7 shrink-0 place-items-center rounded-full bg-ground text-muted transition-colors',
-                  'group-data-[status=active]:bg-primary group-data-[status=active]:text-white',
+                  'grid size-7 shrink-0 place-items-center rounded-full border border-line-soft bg-surface transition-colors',
+                  'group-data-[status=active]:border-sky-mid',
                   '@4xl/content:size-9 @4xl/content:rounded-[10px]',
                 )}
               >
-                <Icon aria-hidden className="size-4" />
+                <ToyIcon name={icon} size={24} tile={false} className="[&>img]:size-5 @4xl/content:[&>img]:size-6" />
               </span>
               <span className="leading-tight">
                 <span className="block">{label}</span>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 
 /**
- * One setting inside a card: an icon tile, a title and a line of explanation on the left, its status or control
+ * One setting inside a card: an icon tile (white, to match the 3D pictures' baked-in background), a title and a line of explanation on the left, its status or control
  * on the right (below on narrow screens). Rows are separated by a hairline.
  */
 export function SettingRow({
@@ -33,7 +33,7 @@ export function SettingRow({
     >
       <div className="flex min-w-0 flex-1 items-start gap-3.5">
         {icon && (
-          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-ground text-ink [&>svg]:size-[1.15rem]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] border border-line-soft bg-surface text-ink [&>svg]:size-[1.15rem]">
             {icon}
           </span>
         )}

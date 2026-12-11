@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import type { Me } from '@truhost/shared';
-import { Building2, Mail, Sparkles } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { SettingRow } from './setting-row';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -13,6 +13,7 @@ import { Field } from '../ui/field';
 import { Input } from '../ui/input';
 import { Pill } from '../ui/pill';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 import { useApi } from '../../lib/api-context';
 import { fieldErrors } from '../../lib/errors';
 import { queries } from '../../lib/queries';
@@ -119,7 +120,7 @@ function AccessCard({ me }: { me: Me }) {
       <div>
         {isAdmin && (
           <SettingRow
-            icon={<Sparkles />}
+            icon={<ToyIcon name="settings/staff" size={28} tile={false} motion="none" />}
             title="TruHost Staff"
             status={<Pill tone="dark">Admin</Pill>}
             description="Every property, booking, expense and team member."
@@ -128,7 +129,7 @@ function AccessCard({ me }: { me: Me }) {
         {me.memberships.map((m) => (
           <SettingRow
             key={m.id}
-            icon={<Building2 />}
+            icon={<ToyIcon name="settings/property" size={28} tile={false} motion="none" />}
             title={m.property.name}
             status={<Pill tone={m.role === 'OWNER' ? 'blue' : 'lavender'}>{ROLE_LABEL[m.role]}</Pill>}
             description={

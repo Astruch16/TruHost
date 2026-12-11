@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { isClerkAPIResponseError } from '@clerk/react/errors';
-import { KeyRound } from 'lucide-react';
 import { accountErrorMessage } from '../../lib/account-errors';
 import { useSecureAction } from '../../lib/reverify';
 import { useSecurityUser } from '../../lib/security-user';
@@ -11,6 +10,7 @@ import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
 import { PasswordInput } from '../ui/input';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
 import { SettingRow } from './setting-row';
 
 function GoogleMark() {
@@ -43,7 +43,7 @@ export function SignInMethodsCard() {
     <Card title="Sign-in Methods" description="The ways you can get into TruHost.">
       <div>
         <SettingRow
-          icon={<KeyRound />}
+          icon={<ToyIcon name="settings/password" size={28} tile={false} motion="none" />}
           title="Password"
           status={hasPassword ? <Pill tone="sky">Set</Pill> : <Pill>Not set</Pill>}
           description={
