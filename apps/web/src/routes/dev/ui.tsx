@@ -150,6 +150,7 @@ function StyleGuide() {
   return (
     <AppShell
       nav={nav}
+      portal="Admin Portal"
       user={{ name: 'Sample Admin', initials: 'SA', role: 'Admin', email: 'admin@example.test' }}
       properties={sampleProperties}
       selectedPropertyId={selected}

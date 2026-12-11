@@ -99,6 +99,20 @@ export function roleLabel(me: { staffRole: string | null; memberships: { role: s
   return 'Member';
 }
 
+/**
+ * The portal this person is in, shown under the sidebar logo: admins are in the Admin Portal, owners (even ones who
+ * also clean) in the Owner Portal, and cleaners in the Cleaner Portal. Null for someone with no role yet.
+ */
+export function portalLabel(me: {
+  staffRole: string | null;
+  memberships: { role: string }[];
+}): 'Admin Portal' | 'Owner Portal' | 'Cleaner Portal' | null {
+  if (me.staffRole === 'ADMIN') return 'Admin Portal';
+  if (usesOwnerPortal(me)) return 'Owner Portal';
+  if (me.memberships.some((m) => m.role === 'CLEANER')) return 'Cleaner Portal';
+  return null;
+}
+
 /** Nav items in runs that share a section (in order), for the sidebar's labelled groups. */
 export function navGroups(items: readonly NavItem[]): { section: NavItem['section']; items: NavItem[] }[] {
   const groups: { section: NavItem['section']; items: NavItem[] }[] = [];

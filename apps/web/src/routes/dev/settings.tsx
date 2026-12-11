@@ -8,7 +8,7 @@ import { ProfileSettings } from '../../components/settings/profile-section';
 import { SecuritySettings } from '../../components/settings/security-section';
 import { SettingsShell } from '../../components/settings/settings-shell';
 import { AppShell } from '../../components/shell/app-shell';
-import { navItems } from '../../lib/nav';
+import { navItems, portalLabel } from '../../lib/nav';
 import { PreferencesContext } from '../../lib/preferences';
 import { SecurityUserContext, type SecurityUser } from '../../lib/security-user';
 
@@ -204,6 +204,7 @@ function SettingsPreview() {
         <PreferencesContext.Provider value={{ weekStartsOn: me.weekStartsOn, motion: me.motion }}>
           <AppShell
             nav={navItems(me)}
+            portal={portalLabel(me)}
             user={{
               name: `${me.firstName} ${me.lastName}`,
               initials: `${me.firstName[0]}${me.lastName[0]}`,

@@ -18,11 +18,14 @@ const itemClass = cx(
 
 export function Sidebar({
   items,
+  portal,
   onSignOut,
   onHelp,
   onNavigate,
 }: {
   items: NavItem[];
+  /** "Admin Portal", "Owner Portal" or "Cleaner Portal" (lib/nav.ts portalLabel), under the logo. */
+  portal?: string | null;
   onSignOut: () => void;
   onHelp?: () => void;
   onNavigate?: () => void;
@@ -33,14 +36,23 @@ export function Sidebar({
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-sidebar">
       <div className="px-6 pt-7 pb-4">
-        <Link
-          to="/"
-          viewTransition
-          onClick={onNavigate}
-          className="inline-block rounded-control focus-visible:outline-sidebar-ink"
-        >
-          <Logo />
-        </Link>
+        <div className="relative inline-block">
+          <Link
+            to="/"
+            viewTransition
+            onClick={onNavigate}
+            className="inline-block rounded-control focus-visible:outline-sidebar-ink"
+          >
+            <Logo />
+          </Link>
+          {/* The portal's name sits under "Host", just past where the U's curve comes back up (the logo is 80px tall,
+              "Host" ends about 48px down and its H starts about 79px in, so the label starts a little past that, clear of the curve). */}
+          {portal && (
+            <p className="pointer-events-none absolute top-[55px] left-[86px] text-[10.5px] leading-none font-bold tracking-[0.14em] whitespace-nowrap text-sidebar-accent uppercase">
+              {portal}
+            </p>
+          )}
+        </div>
       </div>
       {/* On a short screen the scene below gives way first, then the nav scrolls, so the foot stays in view. */}
       <nav

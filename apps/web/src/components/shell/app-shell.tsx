@@ -23,6 +23,7 @@ export interface ShellUser {
  */
 export function AppShell({
   nav,
+  portal,
   user,
   properties,
   selectedPropertyId,
@@ -35,6 +36,8 @@ export function AppShell({
   children,
 }: {
   nav: NavItem[];
+  /** The portal's name under the sidebar logo (lib/nav.ts portalLabel). */
+  portal?: string | null;
   user: ShellUser;
   properties: SwitcherProperty[];
   selectedPropertyId: string | null;
@@ -65,7 +68,7 @@ export function AppShell({
           page's box, and when that box ends on a fraction of a pixel, scrolling to the very bottom nudged the logo
           and icons up. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] lg:block">
-        <Sidebar items={nav} onSignOut={onSignOut} onHelp={onHelp} />
+        <Sidebar items={nav} portal={portal} onSignOut={onSignOut} onHelp={onHelp} />
       </aside>
 
       <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
@@ -78,6 +81,7 @@ export function AppShell({
             <RadixDialog.Title className="sr-only">Menu</RadixDialog.Title>
             <Sidebar
               items={nav}
+              portal={portal}
               onSignOut={onSignOut}
               onHelp={
                 onHelp &&
