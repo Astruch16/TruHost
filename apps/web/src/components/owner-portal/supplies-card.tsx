@@ -1,118 +1,88 @@
 import { useState } from 'react';
-import type { OwnerSupplies } from '@truhost/shared';
-import { suppliesLine } from '../../lib/owner';
-import { cx } from '../../lib/cx';
+import type { OwnerSupplies, RestockUrgency } from '@truhost/shared';
 import { useSpotlight, useSpotlightRequest } from '../../lib/spotlight';
-import { checkedAgo, levelText } from '../../lib/supplies';
+import { checkedAgo, restockSummary } from '../../lib/supplies';
 import { SuppliesIllustration } from '../illustrations/supplies';
-import { SupplyBar, UrgencyPill } from '../supplies/supply-bar';
+import { SupplyLevelRow } from '../supplies/supply-level-row';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 
-/** Items shown before "Show all": everything that needs restocking, then enough to fill this many rows. */
-const SHOWN = 6;
+/** Items shown before "See All": everything that needs restocking, then enough to make this many rows. */
+const SHOWN = 5;
+
+type Item = OwnerSupplies['properties'][number]['items'][number] & { propertyName: string };
+
+/** Out, running low, low soon, then everything else (each property's list is already in that order). */
+const RANK = { OUT: 0, LOW: 1, SOON: 2 } as const;
 
 /**
- * The owner's stock count: each item at their properties with its level (as the cleaners last reported it), those
- * to restock first. With several properties, one group each.
+ * The owner's supplies, laid out as the admin dashboard's Supplies card: what needs restocking under the title, then one row per item (its name, and its property across several; its level over a small bar),
+ * the ones to restock first, and when the cleaners last checked at the foot. "See All" opens the rest in place: owners
+ * have no Supplies page of their own.
  */
 export function OwnerSuppliesCard({ data }: { data: OwnerSupplies }) {
   const many = data.properties.length > 1;
-  const total = data.properties.reduce((n, p) => n + p.items.length, 0);
+  const items: Item[] = data.properties
+    .flatMap((p) => p.items.map((i) => ({ ...i, propertyName: p.property.name })))
+    .sort((a, b) => (a.urgency ? RANK[a.urgency] : 3) - (b.urgency ? RANK[b.urgency] : 3));
+  const [all, setAll] = useState(false);
+  const urgent = items.filter((i) => i.urgency !== null).length;
+  const shown = all ? items : items.slice(0, Math.max(SHOWN, urgent));
+  // A notification asked for an item tucked behind "See All": open the list so it can be shown.
+  const wanted = useSpotlightRequest();
+  if (!all && wanted !== null && !shown.some((i) => i.id === wanted) && items.some((i) => i.id === wanted))
+    setAll(true);
+  const hidden = items.length - shown.length;
+
+  const lastChecked = data.properties
+    .map((p) => p.lastCheckedAt)
+    .filter((t): t is string => t !== null)
+    .sort()
+    .at(-1);
+  // As the admin card: what needs restocking, short enough to keep "See All" beside the title.
+  const summary = restockSummary(items.filter((i) => i.urgency !== null) as { urgency: RestockUrgency }[]);
+  const foot = [hidden > 0 && `+${hidden} more`, lastChecked && checkedAgo(new Date(lastChecked))]
+    .filter(Boolean)
+    .join(' · ');
+
+  const toggle = (hidden > 0 || all) && (
+    <button
+      type="button"
+      aria-expanded={all}
+      aria-controls="owner-supplies-list"
+      onClick={() => setAll(!all)}
+      className="text-sm font-semibold text-primary link-underline"
+    >
+      {all ? 'Show Fewer' : 'See All'}
+    </button>
+  );
   return (
     <Card
       title="Supplies"
-      description="How stocked your property is, from the cleaners’ last check"
+      description={items.length === 0 ? undefined : summary || 'All stocked'}
+      actions={toggle || undefined}
       tour="owner-supplies"
     >
-      {total === 0 ? (
+      {items.length === 0 ? (
         <EmptyState size="compact" illustration={<SuppliesIllustration />} title="No supplies tracked yet">
           TruHost will list the supplies kept at your property here, with how full each one is.
         </EmptyState>
       ) : (
-        <div className="flex flex-col gap-4">
-          {data.properties
-            .filter((p) => p.items.length > 0)
-            .map((p) => (
-              <PropertySupplies key={p.property.id} group={p} showName={many} />
+        <>
+          <ul id="owner-supplies-list" aria-label="Supplies" className="flex flex-col divide-y divide-line-soft">
+            {shown.map((item) => (
+              <Row key={item.id} item={item} showProperty={many} />
             ))}
-        </div>
+          </ul>
+          {foot && <p className="mt-3 text-sm text-muted">{foot}</p>}
+        </>
       )}
     </Card>
   );
 }
 
-function PropertySupplies({ group, showName }: { group: OwnerSupplies['properties'][number]; showName: boolean }) {
-  const [all, setAll] = useState(false);
-  const urgent = group.items.filter((i) => i.urgency !== null).length;
-  const shown = all ? group.items : group.items.slice(0, Math.max(SHOWN, urgent));
-  // A notification asked for an item tucked behind "Show all": open the list so it can be shown.
-  const wanted = useSpotlightRequest();
-  const tucked = wanted !== null && !shown.some((i) => i.id === wanted) && group.items.some((i) => i.id === wanted);
-  if (tucked && !all) setAll(true);
-  const hidden = group.items.length - shown.length;
-  const listId = `supplies-${group.property.id}`;
-  return (
-    // With several properties, each sits in its own panel, evenly spaced, so it's clear where one ends.
-    <section
-      aria-label={showName ? `Supplies at ${group.property.name}` : undefined}
-      className={showName ? 'rounded-inner border border-line p-4 @2xl/content:p-5' : undefined}
-    >
-      {showName && <h3 className="text-base font-semibold text-ink">{group.property.name}</h3>}
-      <p className={showName ? 'mt-0.5 text-xs text-muted' : 'text-xs text-muted'}>
-        {suppliesLine(group.counts)}
-        {group.lastCheckedAt ? ` · ${checkedAgo(new Date(group.lastCheckedAt))}` : ''}
-      </p>
-      <ul id={listId} className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-6 gap-y-3">
-        {shown.map((item) => (
-          <SupplyRow key={item.id} item={item} />
-        ))}
-      </ul>
-      {(hidden > 0 || all) && (
-        <button
-          type="button"
-          aria-expanded={all}
-          aria-controls={listId}
-          onClick={() => setAll(!all)}
-          className="mt-4 text-sm font-semibold text-primary link-underline"
-        >
-          {all ? 'Show Fewer' : `Show All ${group.items.length} Items`}
-        </button>
-      )}
-    </section>
-  );
-}
-
-/**
- * One item: its name, its urgency (or level), and its bar. Opened from a notification about it, it glides into view
- * and lights up (a soft tint and ring around the row, which carries the same space at rest so nothing shifts).
- */
-function SupplyRow({ item }: { item: OwnerSupplies['properties'][number]['items'][number] }) {
+/** One item, lit up and brought into view when a notification about it is opened. */
+function Row({ item, showProperty }: { item: Item; showProperty: boolean }) {
   const { ref, lit } = useSpotlight<HTMLLIElement>(item.id);
-  return (
-    <li
-      ref={ref}
-      data-lit={lit || undefined}
-      className={cx(
-        '-m-2 flex flex-col gap-1.5 rounded-inner p-2 transition-[background-color,box-shadow] duration-300',
-        lit && 'animate-spotlight bg-sky-tint/45 ring-2 ring-primary',
-      )}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-sm font-medium text-ink">{item.name}</span>
-        {item.urgency ? (
-          <UrgencyPill urgency={item.urgency} />
-        ) : (
-          <span className="shrink-0 text-xs text-muted">{levelText(item.levelPct)}</span>
-        )}
-      </div>
-      <SupplyBar
-        name={item.name}
-        levelPct={item.levelPct}
-        state={item.state}
-        thresholdPct={item.thresholdPct}
-        size="sm"
-      />
-    </li>
-  );
+  return <SupplyLevelRow item={item} propertyName={showProperty ? item.propertyName : undefined} ref={ref} lit={lit} />;
 }
