@@ -136,7 +136,7 @@ describe('onboarding', () => {
 
     // The figures card isn't on this page, so it is passed over: next is the section below.
     await userEvent.click(within(step).getByRole('button', { name: /Next/ }));
-    expect(await screen.findByRole('dialog', { name: 'This Month So Far' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Month at a Glance' })).toBeInTheDocument();
     expect(posts.at(-1)).toEqual({ role: 'OWNER', body: { action: 'STEP', step: 2 } });
 
     await userEvent.click(screen.getByRole('button', { name: /Back/ }));

@@ -27,9 +27,6 @@ export function barHeights(values: (number | null)[]): (number | null)[] {
   return values.map((v) => (v === null || v <= 0 || max === 0 ? null : Math.max(4, (v / max) * 100)));
 }
 
-/** Share of a month's nights, as a width percentage for the "this month so far" bar (screen geometry only). */
-export const widthOf = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
-
 /** "+$145.00", "−$45.10" or "No change": the month-on-month difference beside its "vs August" label. */
 export function changeAmount(changeCents: number): string {
   if (changeCents === 0) return 'No change';

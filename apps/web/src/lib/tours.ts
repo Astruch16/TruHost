@@ -188,8 +188,8 @@ export const TOURS: Record<OnboardingRole, TourDefinition> = {
         id: 'this-month',
         page: at('/owner'),
         anchor: 'owner-this-month',
-        title: 'This Month So Far',
-        body: 'An estimate of this month’s net to you from the stays booked, with the nights already stayed, still to come and still open, and when the statement will be ready.',
+        title: 'Month at a Glance',
+        body: 'An estimate of this month’s net revenue from the stays booked, with a mark for each night (booked so far, future bookings and vacant), and when the statement will be ready.',
       },
       {
         id: 'year',
