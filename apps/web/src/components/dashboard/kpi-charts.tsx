@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Dashboard } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
-import { sheenStyles } from '../../lib/styles';
+import { sheenStyles, tintedBarStyle } from '../../lib/styles';
 import { formatCents, formatCentsShort } from '../../lib/money';
 import { shortDate } from '../../lib/months';
 import { monthInitial } from '../../lib/trends';
@@ -249,9 +249,7 @@ export function MonthBars({
                   className="relative w-full overflow-hidden rounded-[6px] border transition-[height,translate,box-shadow] duration-500 ease-out group-hover/bar:-translate-y-px"
                   style={{
                     height: `max(${share * 100}%, 6px)`,
-                    background: `color-mix(in srgb, ${color} 30%, var(--color-surface))`,
-                    borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
-                    boxShadow: `0 2px 6px -1px color-mix(in srgb, ${color} 40%, transparent)`,
+                    ...tintedBarStyle(color),
                     opacity: upcoming[i] ? 0.45 : 1,
                   }}
                 >
