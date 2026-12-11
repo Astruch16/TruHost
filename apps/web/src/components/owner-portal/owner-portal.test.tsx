@@ -584,12 +584,18 @@ describe('good to know', () => {
     const [expense, adjustment] = await screen.findAllByRole('listitem');
     expect(expense!.textContent).toContain('Subscriptions');
     expect(expense!.textContent).toContain('Subscriptions · Netflix');
+    // The category's 3D icon, as in the admin's expense list.
+    expect(expense!.querySelector('[data-toy-icon]')).toHaveAttribute(
+      'data-toy-icon',
+      'expense-categories/subscriptions',
+    );
     expect(within(expense!).getByText('Seaside Loft')).toBeInTheDocument();
     expect(expense!.textContent).toContain('−$18.99');
     expect(expense!.textContent).toContain('Oct 15');
     await userEvent.click(within(expense!).getByRole('button', { name: /View Receipt/ }));
     expect(onViewReceipt).toHaveBeenCalledWith('f1');
 
+    expect(adjustment!.querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'notices/monthly-statement');
     expect(adjustment!.textContent).toContain('Credit');
     expect(adjustment!.textContent).toContain('Credit · September statement');
     expect(within(adjustment!).getByText('Cedar Cabin')).toBeInTheDocument();
