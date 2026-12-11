@@ -13,7 +13,16 @@ import { Skeleton } from './skeleton';
 export function Table({ className, children, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
     <div className="scroll-area relative -mx-3 overflow-x-auto">
-      <table {...props} className={cx('w-full border-separate border-spacing-0 text-left text-sm', className)}>
+      <table
+        {...props}
+        className={cx(
+          'w-full border-separate border-spacing-0 text-left text-sm',
+          // The heading's line fades too while the first row is highlighted, as the lines between rows do.
+          '[&:has(>tbody>tr[data-interactive]:first-child:hover)>thead>tr>th]:border-transparent',
+          '[&:has(>tbody>tr[data-interactive]:first-child:focus-within)>thead>tr>th]:border-transparent',
+          className,
+        )}
+      >
         {children}
       </table>
     </div>
@@ -47,6 +56,7 @@ export function Tr({
   return (
     <tr
       {...props}
+      data-interactive={interactive ? '' : undefined}
       style={outline ? ({ ...style, '--row-outline': outline } as CSSProperties) : style}
       className={cx(
         // The highlight is painted on the cells so the row's ends can be rounded. They are rounded only while the row
@@ -82,7 +92,7 @@ export function Th({
       scope="col"
       {...props}
       className={cx(
-        'border-b border-line px-3 py-2.5 whitespace-nowrap',
+        'border-b border-line px-3 py-2.5 whitespace-nowrap transition-colors',
         strong ? 'text-sm font-bold text-ink' : 'font-semibold',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',

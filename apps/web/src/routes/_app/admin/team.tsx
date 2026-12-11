@@ -101,19 +101,22 @@ function Team() {
                     <Pill tone={statusTone[u.status] ?? 'neutral'}>{titleCase(u.status)}</Pill>
                   </Td>
                   <Td align="right">
-                    {u.status !== 'DEACTIVATED' && u.id !== me.data?.id && (
-                      <Button
-                        variant="danger-outline"
-                        size="sm"
-                        aria-label={`Deactivate ${u.firstName} ${u.lastName}`}
-                        onClick={() =>
-                          setPending({ kind: 'deactivate', id: u.id, label: `${u.firstName} ${u.lastName}` })
-                        }
-                      >
-                        <UserX aria-hidden className="size-4" />
-                        Deactivate
-                      </Button>
-                    )}
+                    {/* As tall as the button, so a row without one (you, or someone deactivated) matches the rest. */}
+                    <div className="flex min-h-9 items-center justify-end">
+                      {u.status !== 'DEACTIVATED' && u.id !== me.data?.id && (
+                        <Button
+                          variant="danger-outline"
+                          size="sm"
+                          aria-label={`Deactivate ${u.firstName} ${u.lastName}`}
+                          onClick={() =>
+                            setPending({ kind: 'deactivate', id: u.id, label: `${u.firstName} ${u.lastName}` })
+                          }
+                        >
+                          <UserX aria-hidden className="size-4" />
+                          Deactivate
+                        </Button>
+                      )}
+                    </div>
                   </Td>
                 </Tr>
               ))}
@@ -152,25 +155,28 @@ function Team() {
                     <Pill tone={inviteTone[i.status] ?? 'neutral'}>{titleCase(i.status)}</Pill>
                   </Td>
                   <Td align="right">
-                    {i.status === 'PENDING' && (
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="quiet"
-                          size="sm"
-                          loading={resend.isPending && resend.variables === i.id}
-                          onClick={() => resend.mutate(i.id)}
-                        >
-                          Resend
-                        </Button>
-                        <Button
-                          variant="quiet"
-                          size="sm"
-                          onClick={() => setPending({ kind: 'revoke', id: i.id, label: i.user.email })}
-                        >
-                          Revoke
-                        </Button>
-                      </div>
-                    )}
+                    {/* As tall as the buttons, so an accepted or revoked invite's row matches a pending one's. */}
+                    <div className="flex min-h-9 items-center justify-end gap-1">
+                      {i.status === 'PENDING' && (
+                        <>
+                          <Button
+                            variant="quiet"
+                            size="sm"
+                            loading={resend.isPending && resend.variables === i.id}
+                            onClick={() => resend.mutate(i.id)}
+                          >
+                            Resend
+                          </Button>
+                          <Button
+                            variant="quiet"
+                            size="sm"
+                            onClick={() => setPending({ kind: 'revoke', id: i.id, label: i.user.email })}
+                          >
+                            Revoke
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </Td>
                 </Tr>
               ))}
