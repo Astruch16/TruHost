@@ -195,8 +195,8 @@ export const TOURS: Record<OnboardingRole, TourDefinition> = {
         id: 'year',
         page: at('/owner'),
         anchor: 'owner-ytd',
-        title: 'The Year So Far',
-        body: 'Your year from released statements, so every figure is final: net to you, nights booked, occupancy and average nightly earnings.',
+        title: 'The Year at a Glance',
+        body: 'Your year from released statements, so every figure is final: net revenue, nights booked, occupancy and average nightly earnings.',
       },
       {
         id: 'net-by-month',

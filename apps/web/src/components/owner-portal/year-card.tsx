@@ -5,9 +5,9 @@ import { KpiMoney } from '../dashboard/kpi-card';
 import { Pill } from '../ui/pill';
 
 /**
- * The year so far, from the owner's released statements: what they were paid, nights booked, occupancy and average
- * nightly earnings, each on a soft tile under its own header, beneath a card header that says how much of the
- * year it covers.
+ * The year so far, from the owner's released statements: net revenue (what they were paid), nights booked, occupancy
+ * and average nightly earnings, each on a white tile edged in blue under its own header, beneath a card header that
+ * says how much of the year it covers.
  */
 export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; month: string }) {
   const monthsSoFar = Number(month.slice(5, 7));
@@ -24,12 +24,12 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
             id="ytd"
             className="mt-1 font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
           >
-            {ytd.year} So Far
+            {ytd.year} at a Glance
           </h2>
           <p className="mt-0.5 text-sm text-muted">
             {ytd.months === 0
               ? 'These fill in as your monthly statements are released.'
-              : `From your released statement${ytd.months === 1 ? '' : 's'}, so every figure is final.`}
+              : `From your released statement${ytd.months === 1 ? '' : 's'}. Every figure is final.`}
           </p>
         </div>
         <Pill tone="sky">
@@ -37,7 +37,7 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
         </Pill>
       </header>
       <dl className="grid grid-cols-2 gap-3 @3xl/content:grid-cols-4">
-        <YearStat label="Net to You" value={<KpiMoney cents={ytd.netCents} />} support="Paid out this year" />
+        <YearStat label="Net Revenue" value={<KpiMoney cents={ytd.netCents} />} support="Paid out this year" />
         <YearStat label="Nights Booked" value={ytd.nightsBooked} support="By guests" />
         <YearStat label="Occupancy" value={formatOccupancy(ytd.occupancyBps)} support="Of the nights you didn’t use" />
         <YearStat
@@ -53,7 +53,7 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
 /** One figure: a small header ruled off from the figure below it, then a short note. */
 function YearStat({ label, value, support }: { label: string; value: ReactNode; support: string }) {
   return (
-    <div className="@container/stat flex min-w-0 flex-col rounded-inner bg-ground/70 px-4 pt-3.5 pb-4">
+    <div className="@container/stat flex min-w-0 flex-col rounded-inner border border-primary bg-surface px-4 pt-3.5 pb-4">
       {/* Room for two lines, label at the bottom: the rule and the figure line up across tiles even when a label
           (e.g. "Avg. nightly earnings") wraps. */}
       <dt className="flex min-h-[calc(2lh+0.5rem+1px)] items-end border-b border-line pb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">
