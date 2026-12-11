@@ -4,7 +4,8 @@ import type { ExpenseCategory, RoomType } from '@truhost/shared';
  * TruHost's 3D "toy" icons (src/assets/icons/<folder>/<name>@1x|2x|3x.webp, next to the v3 line icon of the same
  * name): full-colour pictures on white, made by process_icons.py from the Flora set. They can't be tinted, so they're
  * for the friendly spots: empty states, room tiles and headers, expense category tiles, the supply areas' headings, the
- * property details tiles, the dashboard's lone property card, the facts under each Properties page card, the bell's supply alerts, and the Up Next steps of the admin Statements page.
+ * property details tiles, the dashboard's lone property card, the facts under each Properties page card, the bell's supply alerts, the Up Next steps of the admin Statements page, and Settings (its section menu and
+ * the pictures beside each setting).
  * Everything else small, inline, tinted or on navy keeps the v3 line icons (lib/icon-files.ts).
  */
 export type ToyIconName =
@@ -51,6 +52,16 @@ export type ToyIconName =
   | 'rooms/office'
   | 'rooms/other-room'
   | 'rooms/patio-deck'
+  | 'settings/backup-codes'
+  | 'settings/laptop'
+  | 'settings/notifications'
+  | 'settings/password'
+  | 'settings/phone'
+  | 'settings/preferences'
+  | 'settings/profile'
+  | 'settings/property'
+  | 'settings/security'
+  | 'settings/staff'
   | 'status/clean';
 
 const FILES = import.meta.glob<string>('../assets/icons/**/*@{1,2,3}x.webp', {

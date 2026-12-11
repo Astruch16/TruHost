@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { SessionWithActivitiesResource } from '@clerk/react/types';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Laptop, Smartphone } from 'lucide-react';
 import { accountErrorMessage } from '../../lib/account-errors';
 import { useSecureAction } from '../../lib/reverify';
 import { deviceLabel, placeLabel, timeAgo } from '../../lib/security';
@@ -11,6 +10,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Pill } from '../ui/pill';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 import { SettingRow } from './setting-row';
 
 const KEY = ['clerk', 'sessions'];
@@ -73,11 +73,11 @@ export function DevicesCard() {
           {list.map((s) => {
             const a = s.latestActivity;
             const current = s.id === sessionId;
-            const Icon = a.isMobile ? Smartphone : Laptop;
+            const icon = a.isMobile ? 'settings/phone' : 'settings/laptop';
             return (
               <SettingRow
                 key={s.id}
-                icon={<Icon />}
+                icon={<ToyIcon name={icon} size={28} tile={false} motion="none" />}
                 title={deviceLabel(a)}
                 status={current ? <Pill tone="sky">This device</Pill> : undefined}
                 description={[placeLabel(a), current ? 'Active now' : timeAgo(s.lastActiveAt)]

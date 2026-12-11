@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSession } from '@clerk/react';
 import type { SessionVerificationResource } from '@clerk/react/types';
-import { ShieldCheck } from 'lucide-react';
 import { accountErrorMessage } from '../../lib/account-errors';
 import type { ReverifyRequest } from '../../lib/reverify';
 import { cleanCode } from '../../lib/security';
@@ -11,6 +10,7 @@ import { Dialog } from '../ui/dialog';
 import { Field } from '../ui/field';
 import { Input, PasswordInput } from '../ui/input';
 import { Spinner } from '../ui/spinner';
+import { ToyIcon } from '../ui/toy-icon';
 
 type Stage = 'starting' | 'password' | 'email_code' | 'totp' | 'backup_code' | 'unsupported';
 
@@ -109,8 +109,8 @@ export function ReverifyDialog({ request, onClose }: { request: ReverifyRequest;
       size="sm"
       title={
         <span className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-full bg-sky-tint text-sky-deep">
-            <ShieldCheck aria-hidden className="size-4" />
+          <span className="grid size-8 place-items-center rounded-full border border-line-soft bg-surface">
+            <ToyIcon name="settings/security" size={22} tile={false} motion="none" />
           </span>
           Confirm It’s You
         </span>
