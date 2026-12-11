@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { OwnerHome, OwnerMonth } from '@truhost/shared';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Moon, Sparkles } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Moon } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { formatCents, splitCents } from '../../lib/money';
 import { formatChange, formatPoints } from '../../lib/dashboard-format';
@@ -271,9 +271,8 @@ export function ThisMonthCard({ m }: { m: OwnerHome['thisMonth'] }) {
           </li>
         </ul>
       </div>
-      <p className="mt-4 flex items-center gap-2 rounded-inner bg-ground px-3.5 py-2.5 text-sm text-ink">
-        <Sparkles aria-hidden className="size-4 shrink-0 text-amber-deep" />
-        Statement ready in early {monthOnly(m.statementExpected)}.
+      <p className="mt-4 rounded-inner bg-ground px-3.5 py-2.5 text-sm text-ink">
+        Your statement will be ready in early {monthOnly(m.statementExpected)}!
         {m.pendingPayouts > 0 &&
           ` ${m.pendingPayouts === 1 ? 'One payout hasn’t' : `${m.pendingPayouts} payouts haven’t`} arrived yet, so ${m.pendingPayouts === 1 ? 'it isn’t' : 'they aren’t'} counted.`}
       </p>
