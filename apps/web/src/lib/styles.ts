@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cx } from './cx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'danger-outline' | 'danger-solid';
@@ -185,3 +186,14 @@ export const menuItemStyles = cx(
  */
 export const sheenStyles =
   'pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]';
+
+/**
+ * A chart bar drawn like the calendar's stay pills, in a figure's colour: a light tint of it, outlined a shade darker,
+ * with a soft shadow in it. Give the bar a border and a sheenStyles span inside (the dashboard's month bars, the
+ * owner's net revenue by month).
+ */
+export const tintedBarStyle = (color: string): CSSProperties => ({
+  background: `color-mix(in srgb, ${color} 30%, var(--color-surface))`,
+  borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
+  boxShadow: `0 2px 6px -1px color-mix(in srgb, ${color} 40%, transparent)`,
+});

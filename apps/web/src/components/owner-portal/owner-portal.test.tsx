@@ -20,6 +20,7 @@ import { OwnerStatementPage, OwnerStatementsPage } from './owner-statements';
 import { OwnerSuppliesCard } from './supplies-card';
 import { GoodToKnowCard } from './good-to-know';
 import { YearToDateCard } from './year-card';
+import { NetByMonthChart } from './home-cards';
 import { OwnerDamagePage } from './owner-damage';
 import { OwnerCalendarPage } from './owner-calendar';
 import { DEV_DAMAGE } from '../../lib/dev-damage-fixtures';
@@ -622,6 +623,34 @@ describe('year to date', () => {
     );
     expect(await screen.findByText('0 of 10 months released')).toBeInTheDocument();
     expect(screen.getByText(/fill in as your monthly statements are released/)).toBeInTheDocument();
+  });
+});
+
+describe('net to you by month', () => {
+  it('draws released months as tinted pills, this month as a dashed estimate, months to come as a line', () => {
+    const { container } = render(
+      <NetByMonthChart
+        months={[
+          { month: '2026-07', netCents: null, state: 'PENDING' },
+          { month: '2026-08', netCents: 488012, state: 'RELEASED' },
+          { month: '2026-09', netCents: 182040, state: 'IN_PROGRESS' },
+        ]}
+      />,
+    );
+    expect(screen.getByText('Released Statements & In Progress')).toBeInTheDocument();
+    const months = within(screen.getByRole('list', { name: 'Net to you by month' })).getAllByRole('listitem');
+    expect(months.map((li) => li.querySelector('.sr-only')!.textContent)).toEqual([
+      'July 2026: not released yet',
+      'August 2026: $4,880.12',
+      'September 2026: $1,820.40 so far (estimated)',
+    ]);
+    // The released bar is a pill in net revenue's green with the sheen; the estimate's edge is dashed.
+    const pills = container.querySelectorAll('ul[aria-label="Net to you by month"] .rounded-\\[6px\\]');
+    expect(pills).toHaveLength(2);
+    expect((pills[0] as HTMLElement).style.borderColor).toContain('rgb(46, 158, 106)');
+    expect(pills[1]!.className).toContain('border-dashed');
+    // The latest month with a figure is lettered in ink.
+    expect(within(months[2]!).getByText('Sep').className).toContain('text-ink');
   });
 });
 

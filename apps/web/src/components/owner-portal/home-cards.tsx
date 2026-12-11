@@ -5,7 +5,7 @@ import { cx } from '../../lib/cx';
 import { formatCents, splitCents } from '../../lib/money';
 import { formatChange, formatPoints } from '../../lib/dashboard-format';
 import { channelLabel, formatBps, formatOccupancy } from '../../lib/format';
-import { buttonStyles } from '../../lib/styles';
+import { buttonStyles, sheenStyles, tintedBarStyle } from '../../lib/styles';
 import { monthLabel, shortDate } from '../../lib/months';
 import { barHeights, changeAmount, monthOnly, monthShort, widthOf } from '../../lib/owner';
 import { useMyGuide } from '../../lib/guide-context';
@@ -280,7 +280,14 @@ export function ThisMonthCard({ m }: { m: OwnerHome['thisMonth'] }) {
   );
 }
 
-/** Net to you by month this year: released statements, this month's estimate dashed, months still to come empty. */
+/** Net revenue's colour: the year card's Net Revenue tile is edged in it (green, as gross revenue on the dashboard). */
+const NET_COLOR = '#2e9e6a';
+
+/**
+ * Net to you by month this year, drawn like the admin dashboard's month bars: released statements as tinted pills in
+ * net revenue's green (with the figure above and on hover), this month's estimate fainter with a dashed edge, months
+ * still to come a thin grey line. Lettered in bold tracked caps, the latest month with a figure in ink.
+ */
 export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] }) {
   const heights = barHeights(months.map((m) => m.netCents));
   if (!months.some((m) => m.state === 'RELEASED')) {
@@ -292,12 +299,9 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
       </Card>
     );
   }
+  const latest = months.findLastIndex((m) => m.state !== 'PENDING');
   return (
-    <Card
-      title="Net to You by Month"
-      description="Released statements, and this month so far"
-      tour="owner-net-by-month"
-    >
+    <Card title="Net to You by Month" description="Released Statements & In Progress" tour="owner-net-by-month">
       <ul className="flex h-48 items-end gap-1.5 @2xl/content:gap-3" aria-label="Net to you by month">
         {months.map((m, i) => {
           const h = heights[i];
@@ -305,24 +309,45 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
             m.state === 'PENDING'
               ? `${monthLabel(m.month)}: not released yet`
               : `${monthLabel(m.month)}: ${formatCents(m.netCents!)}${m.state === 'IN_PROGRESS' ? ' so far (estimated)' : ''}`;
+          const estimate = m.state === 'IN_PROGRESS';
           return (
-            <li key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+            <li
+              key={m.month}
+              className="group/bar flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
+            >
               <span className="sr-only">{label}</span>
               <span aria-hidden className="figure hidden text-[11px] font-semibold text-muted @3xl/content:block">
                 {m.netCents !== null && m.state === 'RELEASED' ? formatCentsCompact(m.netCents) : ''}
               </span>
+              {m.state === 'PENDING' || (h === null && !estimate) ? (
+                <span aria-hidden className="h-[3px] w-full max-w-10 rounded-full bg-line" />
+              ) : (
+                <span
+                  aria-hidden
+                  className="relative w-full max-w-10"
+                  style={{ height: h === null ? '6px' : `max(${h}%, 6px)` }}
+                >
+                  <span
+                    className={cx(
+                      'relative block h-full w-full overflow-hidden rounded-[6px] border transition-[translate,box-shadow] duration-300 ease-out group-hover/bar:-translate-y-px',
+                      estimate && 'border-dashed',
+                    )}
+                    style={{ ...tintedBarStyle(NET_COLOR), opacity: estimate ? 0.55 : 1 }}
+                  >
+                    <span className={sheenStyles} />
+                  </span>
+                  <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white shadow-lg group-hover/bar:block">
+                    {label}
+                  </span>
+                </span>
+              )}
               <span
                 aria-hidden
-                title={label}
                 className={cx(
-                  'w-full max-w-10 rounded-t-md',
-                  m.state === 'RELEASED' && 'bg-primary',
-                  m.state === 'IN_PROGRESS' && 'border-2 border-dashed border-primary/60 bg-sky-tint',
-                  m.state === 'PENDING' && 'bg-line-soft',
+                  'text-[10px] leading-none font-bold tracking-[0.08em] uppercase',
+                  i === latest ? 'text-ink' : 'text-muted/80',
                 )}
-                style={{ height: h === null ? '4px' : `${h}%` }}
-              />
-              <span aria-hidden className="text-[11px] text-muted">
+              >
                 {monthShort(m.month)}
               </span>
             </li>
@@ -331,11 +356,22 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
       </ul>
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
         <li className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="size-2.5 rounded-sm bg-primary" /> Released
+          <span
+            aria-hidden
+            className="relative size-2.5 overflow-hidden rounded-[3px] border"
+            style={tintedBarStyle(NET_COLOR)}
+          >
+            <span className={sheenStyles} />
+          </span>
+          Released
         </li>
         <li className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="size-2.5 rounded-sm border border-dashed border-primary/60 bg-sky-tint" /> In
-          progress
+          <span
+            aria-hidden
+            className="size-2.5 rounded-[3px] border border-dashed"
+            style={{ ...tintedBarStyle(NET_COLOR), opacity: 0.55 }}
+          />
+          In progress
         </li>
       </ul>
     </Card>
