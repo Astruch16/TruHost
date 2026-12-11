@@ -286,13 +286,14 @@ const NET_COLOR = '#2e9e6a';
 /**
  * Net to you by month this year, drawn like the admin dashboard's month bars: released statements as tinted pills in
  * net revenue's green (with the figure above and on hover), this month's estimate fainter with a dashed edge, months
- * still to come a thin grey line. Lettered in bold tracked caps, the latest month with a figure in ink.
+ * still to come a thin grey line. Lettered in bold tracked caps, the latest month with a figure in ink. Given a height
+ * (the home page stretches it to the bottom of the rail), the bars grow to fill it.
  */
-export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] }) {
+export function NetByMonthChart({ months, className }: { months: OwnerHome['netByMonth']; className?: string }) {
   const heights = barHeights(months.map((m) => m.netCents));
   if (!months.some((m) => m.state === 'RELEASED')) {
     return (
-      <Card title="Net to You by Month" tour="owner-net-by-month">
+      <Card title="Net to You by Month" tour="owner-net-by-month" className={className}>
         <EmptyState size="compact" illustration={<RevenueIllustration />} title="No released months yet">
           Each month appears here once its statement is released.
         </EmptyState>
@@ -301,8 +302,15 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
   }
   const latest = months.findLastIndex((m) => m.state !== 'PENDING');
   return (
-    <Card title="Net to You by Month" description="Released Statements & In Progress" tour="owner-net-by-month">
-      <ul className="flex h-48 items-end gap-1.5 @2xl/content:gap-3" aria-label="Net to you by month">
+    <Card
+      title="Net to You by Month"
+      description="Released Statements & In Progress"
+      tour="owner-net-by-month"
+      className={cx('flex flex-col', className)}
+    >
+      {/* Each month stretches to the chart's height (12rem, or more when the card is stretched), so the bars' heights
+          (a share of it) resolve. */}
+      <ul className="flex min-h-48 flex-1 gap-1.5 @2xl/content:gap-3" aria-label="Net to you by month">
         {months.map((m, i) => {
           const h = heights[i];
           const label =
@@ -311,10 +319,7 @@ export function NetByMonthChart({ months }: { months: OwnerHome['netByMonth'] })
               : `${monthLabel(m.month)}: ${formatCents(m.netCents!)}${m.state === 'IN_PROGRESS' ? ' so far (estimated)' : ''}`;
           const estimate = m.state === 'IN_PROGRESS';
           return (
-            <li
-              key={m.month}
-              className="group/bar flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
-            >
+            <li key={m.month} className="group/bar flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
               <span className="sr-only">{label}</span>
               <span aria-hidden className="figure hidden text-[11px] font-semibold text-muted @3xl/content:block">
                 {m.netCents !== null && m.state === 'RELEASED' ? formatCentsCompact(m.netCents) : ''}

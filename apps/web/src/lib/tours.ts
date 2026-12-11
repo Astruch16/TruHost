@@ -229,13 +229,6 @@ export const TOURS: Record<OnboardingRole, TourDefinition> = {
         body: 'What was paid from your earnings lately, and any corrections on your statements, each with its receipt or statement one tap away.',
       },
       {
-        id: 'contact',
-        page: at('/owner'),
-        anchor: 'owner-contact',
-        title: 'Questions?',
-        body: 'Write to TruHost about anything at your property. Every message is read.',
-      },
-      {
         id: 'calendar',
         page: at('/owner/calendar'),
         anchor: 'owner-calendar',
@@ -269,6 +262,13 @@ export const TOURS: Record<OnboardingRole, TourDefinition> = {
         anchor: 'owner-care',
         title: 'Care',
         body: 'Before-and-after photos from every clean, room by room, once cleans are recorded in TruHost.',
+      },
+      {
+        id: 'contact',
+        page: at('/account'),
+        anchor: 'owner-contact',
+        title: 'Questions?',
+        body: 'Write to TruHost about anything at your property from here in Settings. Every message is read.',
       },
       { ...help, page: at('/owner') },
     ],

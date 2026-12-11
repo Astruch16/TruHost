@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Mail } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { greeting } from '../../lib/owner';
@@ -38,7 +37,6 @@ export function OwnerHomePage({
 }) {
   const api = useApi();
   const home = useQuery(queries.ownerHome(api, propertyId));
-  const config = useQuery(queries.config(api));
   const supplies = useQuery(queries.ownerSupplies(api, propertyId));
   const owned = useQuery(queries.ownerProperties(api));
   // Switching property: the page stays on screen, softly dimmed, until the next property's figures arrive.
@@ -92,13 +90,17 @@ export function OwnerHomePage({
             loading={earnings.isFetching}
             firstStatementExpected={h.latest ? null : h.thisMonth.statementExpected}
           />
-          <div className="grid items-start gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_24rem]">
+          {/*
+            Wide: two columns that end level. The chart, last in the main column, grows to the bottom of the rail when
+            the rail is taller; the rail's last card grows to the bottom of the main column when that is.
+          */}
+          <div className="grid items-start gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_24rem] @5xl/content:items-stretch">
             <div className="flex min-w-0 flex-col gap-6">
               <ThisMonthCard m={h.thisMonth} />
               <YearToDateCard ytd={h.yearToDate} month={h.month} />
-              <NetByMonthChart months={h.netByMonth} />
+              <NetByMonthChart months={h.netByMonth} className="@5xl/content:flex-1" />
             </div>
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6 @5xl/content:[&>:last-child]:flex-1">
               <ComingUpCard items={h.comingUp} showProperty={many} />
               {/* Under Coming Up, as the admin dashboard keeps its Supplies card in the rail. */}
               {supplies.error ? (
@@ -117,19 +119,6 @@ export function OwnerHomePage({
                   onViewReceipt={(id) => void openFile(api, id).catch(setActionError)}
                 />
               )}
-              <Card
-                title="Questions About Your Property?"
-                description="TruHost reads every message."
-                tour="owner-contact"
-              >
-                <a
-                  href={`mailto:${config.data?.contactEmail ?? ''}?subject=${encodeURIComponent(propertyName ? `About ${propertyName}` : 'About my properties')}`}
-                  className="btn-motion relative inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink hover:bg-ground active:bg-line-soft"
-                  aria-disabled={!config.data}
-                >
-                  <Mail aria-hidden className="size-4" /> Message TruHost
-                </a>
-              </Card>
             </div>
           </div>
         </div>
