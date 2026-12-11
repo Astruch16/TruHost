@@ -248,6 +248,7 @@ describe('owner home', () => {
     const hero = (await screen.findByRole('heading', { name: 'September 2026 statement' })).closest('section')!;
     await waitFor(() => expect(hero.textContent).toContain('$2,762.15'));
     expect(hero.textContent).toContain('Released Oct 5');
+    expect(within(hero).getByText('Net Revenue')).toBeInTheDocument();
     expect(hero.textContent).toContain('+$262.15');
     // The admin dashboard's KPI cards, with their charts' supporting lines and "vs" chips.
     for (const label of ['Gross Revenue', 'TruPlan Fee', 'Expenses', 'Nights Booked']) {
@@ -272,7 +273,7 @@ describe('owner home', () => {
     const october = (await screen.findByRole('heading', { name: 'October 2026 earnings' })).closest('section')!;
     await waitFor(() => expect(october.textContent).toContain('$1,800.50'));
     expect(october.textContent).toContain('In progress · estimated');
-    expect(october.textContent).toContain('Estimated net to you');
+    expect(october.textContent).toContain('Estimated Net Revenue');
     expect(within(october).getByRole('link', { name: /See the Stays/ })).toHaveAttribute(
       'href',
       '/owner/calendar?month=2026-10',
