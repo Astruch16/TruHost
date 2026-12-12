@@ -367,6 +367,11 @@ describe('owner statements', () => {
     expect(titles()).toEqual(['August 2026', 'September 2026', 'September 2025']);
     await userEvent.click(screen.getByRole('button', { name: /Oldest/ }));
     expect(titles()).toEqual(['September 2025', 'August 2026', 'September 2026']);
+    // One property: sorting by property means nothing, so it isn't offered. Month by month, each month is a heading.
+    expect(screen.queryByRole('button', { name: /By Property/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /By Month/ }));
+    expect(screen.getByRole('region', { name: 'August 2026' }).textContent).toContain('1 statement');
+    await userEvent.click(screen.getByRole('button', { name: /Oldest/ }));
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Month' }));
     await userEvent.click(await screen.findByRole('option', { name: 'September' }));
@@ -379,6 +384,31 @@ describe('owner statements', () => {
     expect(screen.getByText('No statements match')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Show All Statements' }));
     expect(titles()).toHaveLength(3);
+  });
+
+  it('sorts by property, each under its name, when there are several', async () => {
+    const st = (id: string, month: string, property: { id: string; name: string }) => ({
+      id,
+      property,
+      month,
+      netCents: 100_000,
+      grossCents: 150_000,
+      releasedOn: `${month}-28`,
+    });
+    const cedar = { id: 'p1', name: 'Cedar Cabin' };
+    const seaside = { id: 'p2', name: 'Seaside Loft' };
+    renderWith(
+      () => ({ items: [st('a', '2026-09', seaside), st('b', '2026-09', cedar), st('c', '2026-08', cedar)] }),
+      <OwnerStatementsPage propertyId={null} />,
+    );
+    await screen.findAllByRole('link', { name: 'September 2026' });
+    await userEvent.click(screen.getByRole('button', { name: /By Property/ }));
+    const cedarRuns = within(screen.getByRole('region', { name: 'Cedar Cabin' })).getAllByRole('link');
+    expect(cedarRuns.map((l) => l.textContent)).toEqual(['September 2026', 'August 2026']);
+    expect(within(screen.getByRole('region', { name: 'Seaside Loft' })).getAllByRole('link')).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole('button', { name: /By Month/ }));
+    expect(screen.getByRole('region', { name: 'September 2026' }).textContent).toContain('2 statements');
   });
 
   it('shows the summary with the plan rate, the stay split, and the payment', async () => {

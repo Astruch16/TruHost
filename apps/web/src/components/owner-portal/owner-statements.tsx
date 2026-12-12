@@ -12,7 +12,7 @@ import { monthOnly } from '../../lib/owner';
 import { queries } from '../../lib/queries';
 import {
   filterStatements,
-  groupByYear,
+  groupStatements,
   sortStatements,
   statementPeriods,
   STATEMENT_SORTS,
@@ -57,8 +57,9 @@ function usePdf(api: ApiClient) {
 
 /**
  * Released statements for the properties the owner sees in the switcher, as cards in a grid inside one card, laid out
- * like the admin's Damage page: the sliding switch sorts them (newest, oldest, highest or lowest net revenue), the
- * year and month pickers narrow them, and sorted by month they're grouped by year.
+ * like the admin's Damage page: the sliding switch sorts them (newest, oldest, highest or lowest net revenue, by
+ * property, or month by month), the year and month pickers narrow them, and each run gets a heading (the year, the
+ * property or the month).
  */
 export function OwnerStatementsPage({ propertyId }: { propertyId: string | null }) {
   const api = useApi();
@@ -73,9 +74,11 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
   // A year or month that's no longer in the list (another property chosen) stops narrowing it.
   const y = periods.years.includes(year) ? year : '';
   const m = periods.months.includes(month) ? month : '';
-  const shown = sortStatements(filterStatements(items, y, m), sort);
-  const byMonth = sort === 'newest' || sort === 'oldest';
-  const groups = byMonth && periods.years.length > 1 && !y ? groupByYear(shown) : [{ year: '', items: shown }];
+  // By property only means something across several; with one, that choice reads as newest.
+  const sorts = many ? STATEMENT_SORTS : STATEMENT_SORTS.filter((o) => o.key !== 'property');
+  const order = !many && sort === 'property' ? 'newest' : sort;
+  const shown = sortStatements(filterStatements(items, y, m), order);
+  const groups = groupStatements(shown, order, periods.years.length > 1 && !y);
   const clear = () => {
     setYear('');
     setMonth('');
@@ -108,7 +111,7 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* The sliding switch the admin's Damage, Expenses and Statements pages use. */}
-              <PillTabs label="Sort statements" options={STATEMENT_SORTS} value={sort} onChange={setSort} />
+              <PillTabs label="Sort statements" options={sorts} value={order} onChange={setSort} />
               <div className="grid w-full grid-cols-2 gap-2 empty:hidden sm:flex sm:w-auto">
                 {periods.years.length > 1 && (
                   <div className="min-w-0 sm:w-36">
@@ -159,10 +162,10 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
               ) : (
                 <div className="flex flex-col gap-6">
                   {groups.map((g) => (
-                    <section key={g.year || 'all'} aria-label={g.year || undefined}>
-                      {g.year && (
+                    <section key={g.key} aria-label={g.label || undefined}>
+                      {g.label && (
                         <h2 className="mb-3 flex items-baseline gap-2 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
-                          {g.year}
+                          {g.label}
                           <span className="font-medium tracking-normal normal-case">
                             · {g.items.length} {g.items.length === 1 ? 'statement' : 'statements'}
                           </span>
@@ -173,7 +176,8 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
                           <StatementCard
                             key={s.id}
                             statement={s}
-                            showProperty={many}
+                            // Under a property's own heading, its cards needn't name it again.
+                            showProperty={many && order !== 'property'}
                             pdfLoading={pdf.isPending && pdf.variables === s.id}
                             onPdf={() => pdf.mutate(s.id)}
                           />

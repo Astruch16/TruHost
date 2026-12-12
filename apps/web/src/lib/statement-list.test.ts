@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterStatements, groupByYear, sortStatements, statementPeriods } from './statement-list';
+import { filterStatements, groupStatements, sortStatements, statementPeriods } from './statement-list';
 
 const s = (month: string, netCents: number, name = 'Cedar Cabin') => ({ month, netCents, property: { name } });
 const ITEMS = [
@@ -38,10 +38,43 @@ describe('statement list', () => {
     expect(statementPeriods(ITEMS)).toEqual({ years: ['2026', '2025'], months: ['08', '09', '12'] });
   });
 
-  it('groups a month-sorted list by year, in its order', () => {
-    expect(groupByYear(sortStatements(ITEMS, 'newest')).map((g) => [g.year, g.items.length])).toEqual([
+  it('groups a month-sorted list by year, in its order, unless a year is chosen', () => {
+    const groups = (sort: Parameters<typeof sortStatements>[1], years = true) =>
+      groupStatements(sortStatements(ITEMS, sort), sort, years).map((g) => [g.label, g.items.length]);
+    expect(groups('newest')).toEqual([
       ['2026', 3],
       ['2025', 1],
+    ]);
+    expect(groups('oldest')[0]).toEqual(['2025', 1]);
+    expect(groups('newest', false)).toEqual([['', 4]]);
+    expect(groups('highest')).toEqual([['', 4]]);
+  });
+
+  it('sorts by property, A to Z and each newest first, under a heading each', () => {
+    expect(order(sortStatements(ITEMS, 'property'))).toEqual([
+      '2026-09 Cedar Cabin 280545',
+      '2026-08 Cedar Cabin 150000',
+      '2025-12 Cedar Cabin 90000',
+      '2026-09 Seaside Loft 213786',
+    ]);
+    expect(
+      groupStatements(sortStatements(ITEMS, 'property'), 'property', true).map((g) => [g.label, g.items.length]),
+    ).toEqual([
+      ['Cedar Cabin', 3],
+      ['Seaside Loft', 1],
+    ]);
+  });
+
+  it('sorts month by month, newest first, each month under its name with every property in it', () => {
+    expect(
+      groupStatements(sortStatements(ITEMS, 'month'), 'month', true).map((g) => [
+        g.label,
+        g.items.map((x) => x.property.name),
+      ]),
+    ).toEqual([
+      ['September 2026', ['Cedar Cabin', 'Seaside Loft']],
+      ['August 2026', ['Cedar Cabin']],
+      ['December 2025', ['Cedar Cabin']],
     ]);
   });
 });
