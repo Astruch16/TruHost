@@ -59,7 +59,7 @@ describe('NotificationsBell property line', () => {
           {
             ...note('1', 'SUPPLY_LOW', 'Condiments is running low'),
             property: { id: 'p1', name: 'Cedar Cabin' },
-            body: 'Cedar Cabin · 25% left (restocked at 25%)',
+            body: 'Cedar Cabin · 25% Left (Restocked at 25%)',
           },
         ]}
       />,
@@ -67,12 +67,41 @@ describe('NotificationsBell property line', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Notifications, 1 unread' }));
     const item = screen.getByText('Condiments is running low').closest('button')!;
     const lines = [...item.querySelectorAll('span.min-w-0.flex-1 > span')].map((s) => s.textContent);
-    expect(lines.slice(0, 3)).toEqual(['Cedar Cabin', 'Condiments is running low', '25% left (restocked at 25%)']);
+    expect(lines.slice(0, 3)).toEqual(['Cedar Cabin', 'Condiments is running low', '25% Left (Restocked at 25%)']);
     // The name alone, in bold: not a pill, and no icon beside it.
     const property = item.querySelector('[data-property]')!;
     expect(property).toHaveTextContent('Cedar Cabin');
     expect(property).toHaveClass('font-bold');
     expect(property.className).not.toMatch(/rounded-full|bg-/);
     expect(property.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('NotificationsBell tones', () => {
+  it('tints unread damage red with a red dot, and every other unread notification blue', async () => {
+    render(
+      <NotificationsBell
+        unread={2}
+        items={[
+          note('1', 'DAMAGE_REPORTED', 'Damage reported'),
+          note('2', 'SUPPLY_LOW', 'Body wash is running low'),
+          { ...note('3', 'DAMAGE_REPORTED', 'Old damage'), readAt: '2026-10-14T09:00:00.000Z' },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Notifications, 2 unread' }));
+    const row = (title: string) => screen.getByText(title).closest('button')!;
+
+    expect(row('Damage reported')).toHaveAttribute('data-tone', 'danger');
+    expect(row('Damage reported')).toHaveClass('bg-danger-tint/40');
+    expect(row('Damage reported').querySelector('[aria-label="Unread"]')).toHaveClass('bg-danger-mid');
+
+    expect(row('Body wash is running low')).not.toHaveAttribute('data-tone');
+    expect(row('Body wash is running low')).toHaveClass('bg-blue-tint/25');
+    expect(row('Body wash is running low').querySelector('[aria-label="Unread"]')).toHaveClass('bg-blue-deep');
+
+    // Read: no tint and no dot, damage or not.
+    expect(row('Old damage')).not.toHaveClass('bg-danger-tint/40');
+    expect(row('Old damage').querySelector('[aria-label="Unread"]')).toBeNull();
   });
 });

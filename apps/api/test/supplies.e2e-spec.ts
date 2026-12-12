@@ -123,9 +123,9 @@ describe('supplies: levels, restock points and alerts', () => {
       ]).expect(201);
       const own = (await notifications('ownerA')).body;
       expect(own.unread).toBe(2);
-      expect(own.items.map((n: { title: string }) => n.title).sort()).toEqual([
-        'Coffee pods is running low',
-        'Toilet paper has run out',
+      expect(own.items.map((n: { title: string; body: string }) => [n.title, n.body]).sort()).toEqual([
+        ['Coffee pods is running low', 'Property A · 25% Left (Restocked at 25%)'],
+        ['Toilet paper has run out', 'Property A · Marked Empty'],
       ]);
       expect(own.items[0]).toMatchObject({ property: { id: w.propertyA.id, name: 'Property A' }, readAt: null });
     });
