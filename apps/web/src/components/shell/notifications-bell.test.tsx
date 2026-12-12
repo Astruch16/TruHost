@@ -17,7 +17,7 @@ const note = (id: string, kind: NotificationKind, title: string): Notification =
 });
 
 describe('NotificationsBell icons', () => {
-  it('shows supply alerts as 3D icons on tiles, and every other kind with its line icon', async () => {
+  it('shows supply alerts and damage as 3D icons on tiles, and every other kind with its line icon', async () => {
     render(
       <NotificationsBell
         unread={5}
@@ -36,13 +36,14 @@ describe('NotificationsBell icons', () => {
     for (const [title, name] of [
       ['Body wash is running low', 'checklist/supply-alert-low'],
       ['Coffee pods has run out', 'checklist/supply-alert-out'],
+      ['Damage reported', 'empty-states/damage'],
     ] as const) {
       const toy = icon(title).querySelector('[data-toy-icon]');
       expect(toy).toHaveAttribute('data-toy-icon', name);
       expect(toy).toHaveClass('toy-icon--tile');
       expect(toy?.querySelector('img')).toHaveAttribute('width', '32');
     }
-    for (const title of ['Damage reported', 'Clean complete', 'Time off requested']) {
+    for (const title of ['Clean complete', 'Time off requested']) {
       expect(icon(title).querySelector('[data-toy-icon]')).toBeNull();
       expect(icon(title).querySelector('svg')).not.toBeNull();
     }
