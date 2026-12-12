@@ -42,20 +42,20 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
           label="Net Revenue"
           edge="border-[#2e9e6a]"
           value={<KpiMoney cents={ytd.netCents} />}
-          support="Paid out this year"
+          support="Paid Out This Year"
         />
-        <YearStat label="Nights Booked" edge="border-sky-mid" value={ytd.nightsBooked} support="By guests" />
+        <YearStat label="Nights Booked" edge="border-sky-mid" value={ytd.nightsBooked} support="By Guests" />
         <YearStat
           label="Occupancy"
           edge="border-lavender-mid"
           value={formatOccupancy(ytd.occupancyBps)}
-          support="Of the nights you didn’t use"
+          support="Nights Haven’t Been Booked"
         />
         <YearStat
           label="Avg. Nightly Earnings"
           edge="border-amber-mid"
           value={ytd.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={ytd.avgNightlyEarningsCents} />}
-          support="After the cleaning fee"
+          support="After Fees"
         />
       </dl>
     </section>
