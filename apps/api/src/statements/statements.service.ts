@@ -868,6 +868,7 @@ export class StatementsService {
       totals: view.totals,
       lines: view.lines,
       released,
+      contactEmail: this.env.CONTACT_EMAIL,
       generatedAt,
     };
   }
