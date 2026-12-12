@@ -662,6 +662,9 @@ describe('year to date', () => {
     expect(net.textContent).toContain('$5,262.15');
     expect(screen.getByText('42%')).toBeInTheDocument();
     expect(screen.getByText('Avg. Nightly Earnings').parentElement!.textContent).toContain('$239.22');
+    for (const note of ['Paid Out This Year', 'By Guests', 'Nights Haven’t Been Booked', 'After Fees']) {
+      expect(screen.getByText(note)).toBeInTheDocument();
+    }
   });
 
   it('explains the figures fill in before the first release', async () => {
