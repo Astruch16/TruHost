@@ -94,11 +94,11 @@ describe('NotificationsBell tones', () => {
 
     expect(row('Damage reported')).toHaveAttribute('data-tone', 'danger');
     expect(row('Damage reported')).toHaveClass('bg-danger-tint/40');
-    expect(row('Damage reported').querySelector('[aria-label="Unread"]')).toHaveClass('bg-danger-mid');
+    expect(row('Damage reported').querySelector('[aria-label="Unread"]')).toHaveAttribute('data-dot', 'danger');
 
     expect(row('Body wash is running low')).not.toHaveAttribute('data-tone');
     expect(row('Body wash is running low')).toHaveClass('bg-blue-tint/25');
-    expect(row('Body wash is running low').querySelector('[aria-label="Unread"]')).toHaveClass('bg-blue-deep');
+    expect(row('Body wash is running low').querySelector('[aria-label="Unread"]')).toHaveAttribute('data-dot', 'blue');
 
     // Read: no tint and no dot, damage or not.
     expect(row('Old damage')).not.toHaveClass('bg-danger-tint/40');
