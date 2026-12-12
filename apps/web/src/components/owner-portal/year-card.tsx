@@ -49,7 +49,7 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
           label="Occupancy"
           edge="border-lavender-mid"
           value={formatOccupancy(ytd.occupancyBps)}
-          support="Nights Haven’t Been Booked"
+          support="Nights Have Been Booked"
         />
         <YearStat
           label="Avg. Nightly Earnings"
