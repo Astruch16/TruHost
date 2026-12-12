@@ -5,9 +5,9 @@ import { cx } from '../../lib/cx';
 import { formatCents, splitCents } from '../../lib/money';
 import { formatChange, formatPoints } from '../../lib/dashboard-format';
 import { channelLabel, formatBps, formatOccupancy } from '../../lib/format';
-import { buttonStyles, sheenStyles, tintedBarStyle } from '../../lib/styles';
+import { buttonStyles, NIGHT_COLORS, sheenStyles, tintedBarStyle } from '../../lib/styles';
 import { monthLabel, shortDate } from '../../lib/months';
-import { barHeights, changeAmount, monthOnly, monthShort, widthOf } from '../../lib/owner';
+import { barHeights, changeAmount, monthOnly, monthShort } from '../../lib/owner';
 import { useMyGuide } from '../../lib/guide-context';
 import { GUIDES } from '../../lib/guides';
 import { Guide } from '../guide/guide';
@@ -221,18 +221,31 @@ function NetChange({ cents, vs }: { cents: number; vs: string }) {
   );
 }
 
-/** The month in progress, estimated from the stays booked so far. */
+/**
+ * The month at a glance, estimated: net revenue so far from the stays booked, then one mark per night of the month
+ * (in the dashboard's Nights Booked colours): nights already stayed, booked nights still to come, then the vacant
+ * ones, counted in the key below. Then when the statement will be ready, set apart in a white box edged in blue.
+ */
 export function ThisMonthCard({ m }: { m: OwnerHome['thisMonth'] }) {
   const { whole, cents } = splitCents(m.estimatedNetCents);
   const free = Math.max(m.daysInMonth - m.nightsBooked, 0);
+  // Grouped by kind (not by date): stayed, then to come, then vacant.
+  const nights = Array.from({ length: m.daysInMonth }, (_, i) =>
+    i < m.nightsStayed ? 'booked' : i < m.nightsStayed + m.nightsUpcoming ? 'upcoming' : 'open',
+  );
+  const key = [
+    { color: NIGHT_COLORS.booked, count: m.nightsStayed, label: 'Nights Booked' },
+    { color: NIGHT_COLORS.upcoming, count: m.nightsUpcoming, label: 'Future Bookings' },
+    { color: NIGHT_COLORS.open, count: free, label: 'Vacant' },
+  ];
   return (
     <Card
       tour="owner-this-month"
-      title="This Month So Far"
-      description={`${monthLabel(m.month)}, from the stays booked`}
+      title="Month at a Glance"
+      description={monthLabel(m.month)}
       actions={<Pill tone="amber">Estimated</Pill>}
     >
-      <p className="text-sm text-muted">Estimated net to you</p>
+      <p className="text-sm text-muted">Estimated Net Revenue</p>
       <p className="figure text-[2rem] leading-tight font-bold tracking-tight text-ink">
         {whole}
         <span className="text-[0.6em] text-muted">{cents}</span>
@@ -241,37 +254,27 @@ export function ThisMonthCard({ m }: { m: OwnerHome['thisMonth'] }) {
         <div
           role="img"
           aria-label={`${m.nightsStayed} nights stayed and ${m.nightsUpcoming} still to come, of ${m.daysInMonth} in the month`}
-          className="flex h-3 gap-1 overflow-hidden rounded-full bg-line-soft"
+          className="flex gap-0.5 @2xl/content:gap-1"
         >
-          {m.nightsStayed > 0 && (
+          {nights.map((kind, i) => (
             <span
-              className="h-full rounded-l-full bg-primary"
-              style={{ width: `${widthOf(m.nightsStayed, m.daysInMonth)}%` }}
+              key={i}
+              data-night={kind}
+              className="h-2.5 min-w-0 flex-1 rounded-[3px] transition-[background-color] duration-300"
+              style={{ background: NIGHT_COLORS[kind] }}
             />
-          )}
-          {m.nightsUpcoming > 0 && (
-            <span
-              className={cx('h-full bg-sky-light', m.nightsStayed === 0 && 'rounded-l-full')}
-              style={{ width: `${widthOf(m.nightsUpcoming, m.daysInMonth)}%` }}
-            />
-          )}
+          ))}
         </div>
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-          <li className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-full bg-primary" />
-            <strong className="figure text-ink">{m.nightsStayed}</strong> nights stayed
-          </li>
-          <li className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-full bg-sky-light" />
-            <strong className="figure text-ink">{m.nightsUpcoming}</strong> to come
-          </li>
-          <li className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-full bg-line" />
-            <strong className="figure text-ink">{free}</strong> open
-          </li>
+          {key.map((k) => (
+            <li key={k.label} className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="h-2.5 w-3.5 rounded-[3px]" style={{ background: k.color }} />
+              <strong className="figure text-ink">{k.count}</strong> {k.label}
+            </li>
+          ))}
         </ul>
       </div>
-      <p className="mt-4 rounded-inner bg-ground px-3.5 py-2.5 text-sm text-ink">
+      <p className="mt-4 rounded-inner border border-primary bg-surface px-3.5 py-2.5 text-sm text-ink">
         Your statement will be ready in early {monthOnly(m.statementExpected)}!
         {m.pendingPayouts > 0 &&
           ` ${m.pendingPayouts === 1 ? 'One payout hasn’t' : `${m.pendingPayouts} payouts haven’t`} arrived yet, so ${m.pendingPayouts === 1 ? 'it isn’t' : 'they aren’t'} counted.`}

@@ -284,7 +284,17 @@ describe('owner home', () => {
 
     const ready = screen.getByText(/Your statement will be ready in early November!/);
     expect(ready.querySelector('svg')).toBeNull();
-    expect(screen.getByRole('img', { name: /9 nights stayed and 5 still to come/ })).toBeInTheDocument();
+    const nights = screen.getByRole('img', { name: /9 nights stayed and 5 still to come/ });
+    const card = nights.closest('section')!;
+    expect(within(card).getByRole('heading', { name: 'Month at a Glance' })).toBeInTheDocument();
+    expect(within(card).getByText('Estimated Net Revenue')).toBeInTheDocument();
+    // One mark per night, grouped: stayed, then to come, then vacant; the key counts each.
+    const marks = [...nights.querySelectorAll('[data-night]')].map((n) => n.getAttribute('data-night'));
+    expect(marks.filter((k) => k === 'booked')).toHaveLength(9);
+    expect(marks.filter((k) => k === 'upcoming')).toHaveLength(5);
+    expect(card.textContent).toContain('9 Nights Booked');
+    expect(card.textContent).toContain('5 Future Bookings');
+    expect(card.textContent).toContain('17 Vacant');
     expect(screen.getByText('Owner stay')).toBeInTheDocument();
     expect(screen.queryByText('Good to Know')).not.toBeInTheDocument();
     // Writing to TruHost lives in Settings now (app-access.test.tsx).

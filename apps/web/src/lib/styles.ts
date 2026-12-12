@@ -197,3 +197,14 @@ export const tintedBarStyle = (color: string): CSSProperties => ({
   borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
   boxShadow: `0 2px 6px -1px color-mix(in srgb, ${color} 40%, transparent)`,
 });
+
+/**
+ * The nights strips' colours (the dashboard's Nights Booked card, the owner's Month at a Glance): booked nights blue,
+ * open ones grey, nights that couldn't be sold paler still. Nights still to come mix the blue halfway to the grey.
+ */
+export const NIGHT_COLORS = {
+  booked: '#5F8FCB',
+  upcoming: 'color-mix(in srgb, #5F8FCB 50%, #E3E4E1)',
+  open: '#E3E4E1',
+  unavailable: '#F1F2EE',
+} as const;

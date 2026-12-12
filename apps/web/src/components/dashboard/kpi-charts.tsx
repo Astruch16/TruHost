@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Dashboard } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
-import { sheenStyles, tintedBarStyle } from '../../lib/styles';
+import { NIGHT_COLORS, sheenStyles, tintedBarStyle } from '../../lib/styles';
 import { formatCents, formatCentsShort } from '../../lib/money';
 import { shortDate } from '../../lib/months';
 import { monthInitial } from '../../lib/trends';
@@ -113,8 +113,8 @@ export function ShareBar({ shareBps, tone = 'lavender' }: { shareBps: number | n
   );
 }
 
-const BOOKED = '#5F8FCB';
-const OPEN = '#E3E4E1';
+const BOOKED = NIGHT_COLORS.booked;
+const OPEN = NIGHT_COLORS.open;
 
 /**
  * Nights booked: one segment per day. Booked nights are blue; across several properties a day is as blue as the
@@ -135,7 +135,7 @@ export function NightsStrip({
         const share = d.available > 0 ? Math.min(1, d.booked / d.available) : 0;
         const background =
           d.available === 0
-            ? '#F1F2EE'
+            ? NIGHT_COLORS.unavailable
             : share === 1
               ? BOOKED
               : share === 0
