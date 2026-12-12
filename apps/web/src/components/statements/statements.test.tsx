@@ -220,6 +220,29 @@ describe('Statement page', () => {
     expect(screen.getByText('Payout not entered')).toBeInTheDocument();
   });
 
+  it('says what blocks it and which payouts it waits on, with their icons and where to go, and its progress', async () => {
+    const { api } = detailApi(SEASIDE_DRAFT);
+    renderWith(api, <StatementDetail statementId="s-seaside" />);
+    const blockers = (await screen.findByText('Before this can be finalized')).closest('[role="alert"]') as HTMLElement;
+    expect(blockers.querySelector('[data-toy-icon="expense-categories/repairs-maintenance"]')).not.toBeNull();
+    expect(within(blockers).getByText('One thing to fix first.')).toBeInTheDocument();
+    expect(within(blockers).getByRole('link', { name: 'Add Receipts' })).toHaveAttribute(
+      'href',
+      '/admin/expenses?month=2026-09',
+    );
+
+    const payouts = screen.getByText(/waiting on a payout$/).closest('div.flex-col') as HTMLElement;
+    expect(payouts.querySelector('[data-toy-icon="empty-states/nothing-coming-up"]')).not.toBeNull();
+    expect(within(payouts).getByRole('link', { name: 'Enter Payouts' })).toHaveAttribute(
+      'href',
+      '/admin/bookings?month=2026-09',
+    );
+
+    expect(screen.getByText('Owner’s Gross Revenue. Cleaning Fee Subtracted')).toBeInTheDocument();
+    expect(screen.getByText('1 of 3 steps done')).toBeInTheDocument();
+    expect(screen.getByText('Next: Finalized')).toBeInTheDocument();
+  });
+
   it('asks for confirmation before finalizing with a payout still pending, then celebrates', async () => {
     const pending: Statement = {
       ...CEDAR_DRAFT,

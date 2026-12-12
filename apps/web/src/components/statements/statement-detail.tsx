@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
-import { ArrowLeft, CircleAlert, Clock3, Download, Eye, Lock, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Download, Eye, Lock, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import type { Statement } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
-import { channelLabel } from '../../lib/format';
 import { addMonths, monthLabel } from '../../lib/months';
 import { queries } from '../../lib/queries';
 import { STATE_LABEL, STATE_TONE, shortDay, stayDates } from '../../lib/statements';
+import { buttonStyles } from '../../lib/styles';
+import type { ToyIconName } from '../../lib/toy-icons';
 import { openFile } from '../../lib/upload';
+import { ChannelPill } from '../bookings/booking-parts';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -19,6 +21,7 @@ import { PageHeader } from '../ui/page-header';
 import { Pill } from '../ui/pill';
 import { Skeleton } from '../ui/skeleton';
 import { SuccessNotice } from '../ui/success-notice';
+import { ToyIcon } from '../ui/toy-icon';
 import {
   AdjustmentDialog,
   FinalizeDialog,
@@ -174,7 +177,7 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
             <Card title="Summary">
               <StatementSummary statement={s} />
             </Card>
-            <Card title="Progress">
+            <Card title="Progress" icon={<ToyIcon name="details/check-in-out" size={40} tile={false} />}>
               <Progress statement={s} />
             </Card>
           </div>
@@ -221,79 +224,150 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
 function DraftNotes({ statement: s }: { statement: Statement }) {
   if (s.blockers.length === 0 && s.pendingPayouts.length === 0) {
     return (
-      <p className="flex items-center gap-2 rounded-inner bg-sky-tint px-4 py-3 text-sm text-sky-deep">
-        <Lock aria-hidden className="size-4 shrink-0" />
-        Ready to finalize. Figures follow the month’s records until you do.
-      </p>
+      <Notice
+        tone="sky"
+        icon="expense-categories/licensing-permits"
+        title="Ready to finalize"
+        note="Figures follow the month’s records until you do."
+      />
     );
   }
+  const n = s.pendingPayouts.length;
   return (
-    <div className="grid gap-3 @3xl/content:grid-cols-2">
+    <div className="grid gap-4 @3xl/content:grid-cols-2">
       {s.blockers.length > 0 && (
-        <div role="alert" className="rounded-inner border border-danger-line bg-danger-tint px-4 py-3 text-sm">
-          <p className="flex items-center gap-2 font-semibold text-danger-deep">
-            <CircleAlert aria-hidden className="size-4" /> Before this can be finalized
-          </p>
-          <ul className="mt-2 flex list-disc flex-col gap-1 pl-9 text-ink">
+        <Notice
+          alert
+          tone="danger"
+          icon="expense-categories/repairs-maintenance"
+          title="Before this can be finalized"
+          note={s.blockers.length === 1 ? 'One thing to fix first.' : `${s.blockers.length} things to fix first.`}
+        >
+          <ul className="flex flex-col gap-2">
             {s.blockers.map((b) => (
-              <li key={b.code}>
-                {b.message}{' '}
-                {b.code === 'EARLIER_DRAFT' && b.statementId && (
-                  <Link
-                    to="/admin/statements/$statementId"
-                    params={{ statementId: b.statementId }}
-                    className="font-semibold text-primary link-underline"
-                  >
-                    Open It
-                  </Link>
-                )}
-                {b.code === 'MISSING_RECEIPTS' && (
-                  <Link
-                    to="/admin/expenses"
-                    search={{ month: s.month }}
-                    className="font-semibold text-primary link-underline"
-                  >
-                    Add Receipts
-                  </Link>
-                )}
-                {b.code === 'NO_PLAN' && (
-                  <Link
-                    to="/admin/properties/$propertyId"
-                    params={{ propertyId: s.property.id }}
-                    className="font-semibold text-primary link-underline"
-                  >
-                    Assign a Plan
-                  </Link>
-                )}
+              <li
+                key={b.code}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-control bg-danger-tint/45 px-3 py-2.5 text-sm text-ink"
+              >
+                <span className="min-w-0">{b.message}</span>
+                <BlockerAction blocker={b} statement={s} />
               </li>
             ))}
           </ul>
-        </div>
+        </Notice>
       )}
-      {s.pendingPayouts.length > 0 && (
-        <div className="rounded-inner border border-amber-light bg-amber-tint px-4 py-3 text-sm">
-          <p className="flex items-center gap-2 font-semibold text-amber-deep">
-            <Clock3 aria-hidden className="size-4" />
-            {s.pendingPayouts.length === 1 ? 'A stay is' : `${s.pendingPayouts.length} stays are`} waiting on a payout
-          </p>
-          <ul className="mt-2 flex flex-col gap-1 pl-6 text-ink">
+      {n > 0 && (
+        <Notice
+          tone="amber"
+          icon="empty-states/nothing-coming-up"
+          title={`${n === 1 ? 'A stay is' : `${n} stays are`} waiting on a payout`}
+          note="Finalizing now counts them at $0 (you’ll be asked to confirm)."
+        >
+          <ul className="flex flex-col gap-2">
             {s.pendingPayouts.map((p) => (
-              <li key={p.bookingId}>
-                {stayDates(p.checkInDate, p.checkOutDate)} · {channelLabel(p.channel)}
-                {p.guestName ? ` · ${p.guestName}` : ''}
+              <li
+                key={p.bookingId}
+                className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-control bg-amber-tint/55 px-3 py-2 text-sm"
+              >
+                <span className="font-medium whitespace-nowrap text-ink">
+                  {stayDates(p.checkInDate, p.checkOutDate)}
+                </span>
+                <ChannelPill booking={{ kind: 'GUEST', channel: p.channel }} />
+                {p.guestName && <span className="text-xs text-muted">{p.guestName}</span>}
               </li>
             ))}
           </ul>
-          <p className="mt-2 pl-6 text-xs text-amber-deep">
-            Enter payouts on the Bookings page. Finalizing now counts them at $0 (you’ll be asked to confirm).
-          </p>
-        </div>
+          <Link
+            to="/admin/bookings"
+            search={{ month: s.month }}
+            className={cx(buttonStyles({ variant: 'secondary', size: 'sm' }), 'mt-3 self-start')}
+          >
+            Enter Payouts <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </Notice>
       )}
     </div>
   );
 }
 
-/** Draft → Finalized → Released, with who and when. */
+const NOTICE_TONE = {
+  danger: { border: 'border-danger-light', title: 'text-danger-deep' },
+  amber: { border: 'border-amber-mid', title: 'text-amber-deep' },
+  sky: { border: 'border-sky-mid', title: 'text-sky-deep' },
+} as const;
+
+/** A notice on white, outlined in its tone: a 3D icon beside its title and line, then what it lists. */
+function Notice({
+  tone,
+  icon,
+  title,
+  note,
+  alert = false,
+  children,
+}: {
+  tone: keyof typeof NOTICE_TONE;
+  icon: ToyIconName;
+  title: string;
+  note: string;
+  alert?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <div
+      role={alert ? 'alert' : undefined}
+      className={cx('flex flex-col rounded-inner border-[1.5px] bg-surface p-4', NOTICE_TONE[tone].border)}
+    >
+      <div className="toy-hover-target flex items-center gap-3">
+        <ToyIcon name={icon} size={40} tile={false} className="shrink-0" />
+        <div className="min-w-0">
+          <p className={cx('font-semibold', NOTICE_TONE[tone].title)}>{title}</p>
+          <p className="text-[13px] text-muted">{note}</p>
+        </div>
+      </div>
+      {children && <div className="mt-3 flex flex-col">{children}</div>}
+    </div>
+  );
+}
+
+/** Where to go to clear a blocker, as a small button. */
+function BlockerAction({ blocker: b, statement: s }: { blocker: Statement['blockers'][number]; statement: Statement }) {
+  const look = buttonStyles({ variant: 'secondary', size: 'sm' });
+  const arrow = <ArrowRight aria-hidden className="size-4" />;
+  if (b.code === 'EARLIER_DRAFT' && b.statementId) {
+    return (
+      <Link to="/admin/statements/$statementId" params={{ statementId: b.statementId }} className={look}>
+        Open It {arrow}
+      </Link>
+    );
+  }
+  if (b.code === 'MISSING_RECEIPTS') {
+    return (
+      <Link to="/admin/expenses" search={{ month: s.month }} className={look}>
+        Add Receipts {arrow}
+      </Link>
+    );
+  }
+  if (b.code === 'NO_PLAN') {
+    return (
+      <Link to="/admin/properties/$propertyId" params={{ propertyId: s.property.id }} className={look}>
+        Assign a Plan {arrow}
+      </Link>
+    );
+  }
+  return null;
+}
+
+/** Each step's picture, as on the Statements page's Up Next: a statement, a stamped certificate, coins and a wallet. */
+const STEP_ICONS: ToyIconName[] = [
+  'notices/monthly-statement',
+  'expense-categories/licensing-permits',
+  'details/cleaner-pay',
+];
+
+/**
+ * Draft → Finalized → Released, with who and when: a bar of the steps done, then each step's 3D icon (greyed until
+ * it's reached, with a check once it is), the next one marked.
+ */
 function Progress({ statement: s }: { statement: Statement }) {
   const name = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
   const steps = [
@@ -311,39 +385,75 @@ function Progress({ statement: s }: { statement: Statement }) {
         : 'Records the payout and stores the PDF',
     },
   ];
+  const doneCount = steps.filter((step) => step.done).length;
+  const next = steps.findIndex((step) => !step.done);
   return (
-    <ol className="flex flex-col">
-      {steps.map((step, i) => (
-        <li key={step.label} className="relative flex gap-3 pb-5 last:pb-0">
-          {i < steps.length - 1 && (
-            <span
-              aria-hidden
-              className={cx('absolute top-6 bottom-0 left-[11px] w-0.5', steps[i + 1]!.done ? 'bg-primary' : 'bg-line')}
-            />
-          )}
+    <div>
+      <p className="flex items-baseline justify-between gap-3 text-xs">
+        <span className="font-semibold text-ink">
+          {doneCount} of {steps.length} steps done
+        </span>
+        <span className="text-muted">{doneCount === steps.length ? 'Paid out' : `Next: ${steps[next]!.label}`}</span>
+      </p>
+      <span aria-hidden className="mt-2 mb-5 grid grid-cols-3 gap-1">
+        {steps.map((step) => (
           <span
-            aria-hidden
-            className={cx(
-              'relative grid size-6 shrink-0 place-items-center rounded-full border-2 text-[11px] font-bold',
-              step.done ? 'border-primary bg-primary text-primary-ink' : 'border-line bg-surface text-muted',
+            key={step.label}
+            data-done={step.done}
+            className={cx('h-1.5 rounded-full', step.done ? 'bg-primary' : 'bg-ink/[0.07]')}
+          />
+        ))}
+      </span>
+      <ol className="flex flex-col">
+        {steps.map((step, i) => (
+          <li key={step.label} className="toy-hover-target relative flex gap-3 pb-5 last:pb-0">
+            {i < steps.length - 1 && (
+              <span
+                aria-hidden
+                className={cx(
+                  'absolute top-12 bottom-1 left-[21px]',
+                  steps[i + 1]!.done ? 'w-0.5 rounded-full bg-primary' : 'border-l-2 border-dashed border-ink/20',
+                )}
+              />
             )}
-          >
-            {step.done ? '✓' : i + 1}
-          </span>
-          <div className="min-w-0">
-            <p className={cx('text-sm font-semibold', step.done ? 'text-ink' : 'text-muted')}>
-              {step.label}
-              <span className="sr-only">{step.done ? ' (done)' : ' (not yet)'}</span>
-            </p>
-            <p className="text-xs text-muted">{step.detail}</p>
-          </div>
-        </li>
-      ))}
+            <span className="relative shrink-0">
+              <span className={cx('block transition-[filter,opacity]', !step.done && 'opacity-50 grayscale')}>
+                <ToyIcon name={STEP_ICONS[i]!} size={30} />
+              </span>
+              {step.done && (
+                <span
+                  aria-hidden
+                  className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full border-2 border-surface bg-primary text-primary-ink"
+                >
+                  <Check className="size-3" strokeWidth={3.5} />
+                </span>
+              )}
+            </span>
+            <div className="min-w-0 pt-1">
+              <p className={cx('flex items-center gap-2 text-sm font-semibold', step.done ? 'text-ink' : 'text-muted')}>
+                {step.label}
+                <span className="sr-only">{step.done ? ' (done)' : ' (not yet)'}</span>
+                {i === next && (
+                  <Pill tone="sky" size="sm">
+                    Next
+                  </Pill>
+                )}
+              </p>
+              <p className="text-xs text-muted">{step.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
       {s.pdf && (
-        <li className="mt-4 rounded-inner bg-ground px-3 py-2 text-xs break-all text-muted">
-          PDF SHA-256 <span className="font-mono text-ink">{s.pdf.sha256}</span>
-        </li>
+        <div className="mt-5 rounded-inner border border-line-soft bg-ground px-3 py-2.5 text-xs">
+          <p className="flex items-center gap-1.5 font-semibold text-ink">
+            <ShieldCheck aria-hidden className="size-3.5 text-sky-deep" /> Stored PDF
+          </p>
+          <p className="mt-1 break-all text-muted">
+            SHA-256 <span className="font-mono text-ink">{s.pdf.sha256}</span>
+          </p>
+        </div>
       )}
-    </ol>
+    </div>
   );
 }

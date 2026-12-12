@@ -4,18 +4,15 @@ import { formatBps } from '../../lib/format';
 import { formatCents, splitCents } from '../../lib/money';
 import { shortDate } from '../../lib/months';
 import { formatSigned } from '../../lib/statements';
-import {
-  AdjustmentIcon,
-  CleaningIcon,
-  ExpensesIcon,
-  FeeIcon,
-  GrossIcon,
-  OwnPropertyIcon,
-} from '../illustrations/statement-icons';
+import type { ToyIconName } from '../../lib/toy-icons';
 import { StatementLine } from '../statement-line';
+import { ToyIcon } from '../ui/toy-icon';
+
+/** A figure's 3D icon on its white tile (the same pictures as the PDF statement's). */
+const icon = (name: ToyIconName) => <ToyIcon name={name} size={26} />;
 
 /**
- * The statement's totals, read top to bottom like the PDF: gross, the plan fee, expenses, owner-stay cleaning,
+ * The statement's totals, each with its 3D icon, read top to bottom like the PDF: gross, the plan fee, expenses, owner-stay cleaning,
  * adjustments, then the net to the owner on the brand blue. Every amount is the API's.
  */
 export function StatementSummary({
@@ -37,13 +34,13 @@ export function StatementSummary({
     <div className="flex flex-col gap-4">
       <dl className="flex flex-col rounded-inner bg-ground px-4 pt-4 pb-1">
         <StatementLine
-          icon={<GrossIcon />}
+          icon={icon('empty-states/revenue')}
           label="Gross revenue"
           note={`Payouts less cleaning fees · ${t.nightsBooked} night${t.nightsBooked === 1 ? '' : 's'}`}
           value={formatCents(t.grossCents)}
         />
         <StatementLine
-          icon={noFee ? <OwnPropertyIcon /> : <FeeIcon />}
+          icon={icon(noFee ? 'settings/property' : 'details/cleaner-pay')}
           label={s.plan ? `${s.plan.name} fee` : 'Management fee'}
           note={
             t.managementFeeBps === null
@@ -56,7 +53,7 @@ export function StatementSummary({
           empty={noFee ? 'No fee' : 'None'}
         />
         <StatementLine
-          icon={<ExpensesIcon />}
+          icon={icon('empty-states/no-receipts')}
           label="Expenses"
           note={t.expensesCents > 0 ? 'Owner-borne, with receipts' : 'None this month'}
           value={t.expensesCents > 0 ? `−${formatCents(t.expensesCents)}` : null}
@@ -64,7 +61,7 @@ export function StatementSummary({
         />
         {t.ownerStayCleaningCents > 0 && (
           <StatementLine
-            icon={<CleaningIcon />}
+            icon={icon('details/cleaning-fee')}
             label="Owner-stay cleaning"
             note="Standard cleaning fee after owner stays"
             value={`−${formatCents(t.ownerStayCleaningCents)}`}
@@ -72,7 +69,7 @@ export function StatementSummary({
         )}
         {(hasAdjustments || t.adjustmentsCents !== 0) && (
           <StatementLine
-            icon={<AdjustmentIcon />}
+            icon={icon('notices/monthly-statement')}
             label="Adjustments"
             note="Corrections, listed below"
             value={formatSigned(t.adjustmentsCents)}

@@ -2,16 +2,19 @@ import type { ReactNode } from 'react';
 import { FileText, Plus } from 'lucide-react';
 import type { Statement, StatementLine } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
-import { categoryLabel, channelLabel } from '../../lib/format';
+import { expenseIcon } from '../../lib/expenses';
+import { categoryLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
 import { formatSigned, shortDay, stayDates, stayNights } from '../../lib/statements';
+import { ChannelPill, DateBadge } from '../bookings/booking-parts';
 import { BookingsIllustration } from '../illustrations/bookings';
 import { ExpensesIllustration } from '../illustrations/expenses';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
 
 /** One line of a section: what it is on the left, the amount on the right (stacks well on a phone). */
 function Row({ children }: { children: ReactNode }) {
@@ -24,7 +27,13 @@ function Row({ children }: { children: ReactNode }) {
 
 const lines = (s: Pick<Statement, 'lines'>, kind: StatementLine['kind']) => s.lines.filter((l) => l.kind === kind);
 
-/** Guest stays: dates, guest and channel, nights in the month (with the split when a stay crosses a month end). */
+/** A section's 3D icon in its card header. */
+const headerIcon = (name: Parameters<typeof ToyIcon>[0]['name']) => <ToyIcon name={name} size={40} tile={false} />;
+
+/**
+ * Guest stays: the check-in on a calendar leaf, dates, guest and nights in the month (with the split when a stay
+ * crosses a month end), and the channel in the calendar's colours.
+ */
 export function StaysSection({
   statement: s,
   description,
@@ -36,10 +45,8 @@ export function StaysSection({
   return (
     <Card
       title="Stays"
-      description={
-        description ??
-        `Each guest stay’s owner gross: its payout less the cleaning fee, per night in ${monthLabel(s.month)}.`
-      }
+      icon={headerIcon('empty-states/no-bookings')}
+      description={description ?? 'Owner’s Gross Revenue. Cleaning Fee Subtracted'}
     >
       {stays.length === 0 ? (
         <EmptyState size="compact" illustration={<BookingsIllustration />} title="No guest stays">
@@ -49,18 +56,18 @@ export function StaysSection({
         <ul className="flex flex-col">
           {stays.map((l) => (
             <Row key={l.bookingId}>
-              <div className="min-w-0">
-                <p className="font-medium whitespace-nowrap text-ink">{stayDates(l.date, l.endDate!)}</p>
-                <p className="text-xs text-muted">
-                  {[l.channel ? channelLabel(l.channel) : null, l.guestName, stayNights(l, s.month)]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                {l.payoutPending && (
-                  <span className="mt-1 inline-block">
-                    <Pill tone="amber">Payout not entered</Pill>
+              <div className="flex min-w-0 items-start gap-3">
+                <DateBadge date={l.date} />
+                <div className="min-w-0">
+                  <p className="font-medium whitespace-nowrap text-ink">{stayDates(l.date, l.endDate!)}</p>
+                  <p className="text-xs text-muted">
+                    {[l.guestName, stayNights(l, s.month)].filter(Boolean).join(' · ')}
+                  </p>
+                  <span className="mt-1.5 flex flex-wrap gap-1.5 empty:hidden">
+                    {l.channel && <ChannelPill booking={{ kind: 'GUEST', channel: l.channel }} />}
+                    {l.payoutPending && <Pill tone="amber">Payout not entered</Pill>}
                   </span>
-                )}
+                </div>
               </div>
               <div className="shrink-0 text-right">
                 <p className="figure font-semibold text-ink">{formatCents(l.amountCents)}</p>
@@ -83,16 +90,23 @@ export function OwnerStaysSection({ statement: s }: { statement: Pick<Statement,
   const cleanings = lines(s, 'OWNER_STAY_CLEANING');
   if (cleanings.length === 0) return null;
   return (
-    <Card title="Owner Stays" description="The standard cleaning fee for the turnover after each owner stay.">
+    <Card
+      title="Owner Stays"
+      icon={headerIcon('empty-states/time-off')}
+      description="The standard cleaning fee for the turnover after each owner stay."
+    >
       <ul className="flex flex-col">
         {cleanings.map((l) => (
           <li
             key={l.bookingId}
             className="flex items-center justify-between gap-4 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0"
           >
-            <div>
-              <p className="font-medium text-ink">{stayDates(l.date, l.endDate!)}</p>
-              <p className="text-xs text-muted">Cleaning after the owner’s stay</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <DateBadge date={l.date} />
+              <div className="min-w-0">
+                <p className="font-medium text-ink">{stayDates(l.date, l.endDate!)}</p>
+                <p className="text-xs text-muted">Cleaning after the owner’s stay</p>
+              </div>
             </div>
             <span className="figure font-semibold text-ink">{formatSigned(l.amountCents)}</span>
           </li>
@@ -113,7 +127,11 @@ export function ExpensesSection({
   const expenses = lines(s, 'EXPENSE');
   const missing = new Set((s.blockers ?? []).flatMap((b) => b.expenseIds ?? []));
   return (
-    <Card title="Expenses" description="Owner-borne purchases, dated by receipt.">
+    <Card
+      title="Expenses"
+      icon={headerIcon('empty-states/no-receipts')}
+      description="Owner-borne purchases, dated by receipt."
+    >
       {expenses.length === 0 ? (
         <EmptyState size="compact" illustration={<ExpensesIllustration />} title="No expenses">
           Nothing was bought for this property this month.
@@ -122,27 +140,30 @@ export function ExpensesSection({
         <ul className="flex flex-col">
           {expenses.map((l) => (
             <Row key={l.expenseId}>
-              <div className="min-w-0">
-                <p className="font-medium text-ink">{l.description}</p>
-                <p className="text-xs text-muted">
-                  {[shortDate(l.date), l.detail, l.category ? categoryLabel(l.category) : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                <span className="mt-1 -ml-2 flex flex-wrap items-center gap-1 empty:hidden">
-                  {(l.receipts ?? []).map((r) => (
-                    <Button key={r.id} variant="quiet" size="sm" onClick={() => onViewReceipt(r.fileId)}>
-                      <FileText aria-hidden className="size-4" />
-                      <span className="sr-only">View Receipt</span>
-                      <span className="max-w-40 truncate">{r.filename ?? 'Receipt'}</span>
-                    </Button>
-                  ))}
-                  {missing.has(l.expenseId!) && (
-                    <span className="ml-2">
-                      <Pill tone="danger">Missing receipt</Pill>
-                    </span>
-                  )}
-                </span>
+              <div className="toy-hover-target flex min-w-0 items-start gap-3">
+                <ToyIcon name={expenseIcon(l.category ?? 'OTHER')} size={28} className="shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-medium text-ink">{l.description}</p>
+                  <p className="text-xs text-muted">
+                    {[shortDate(l.date), l.detail, l.category ? categoryLabel(l.category) : null]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <span className="mt-1 -ml-2 flex flex-wrap items-center gap-1 empty:hidden">
+                    {(l.receipts ?? []).map((r) => (
+                      <Button key={r.id} variant="quiet" size="sm" onClick={() => onViewReceipt(r.fileId)}>
+                        <FileText aria-hidden className="size-4" />
+                        <span className="sr-only">View Receipt</span>
+                        <span className="max-w-40 truncate">{r.filename ?? 'Receipt'}</span>
+                      </Button>
+                    ))}
+                    {missing.has(l.expenseId!) && (
+                      <span className="ml-2">
+                        <Pill tone="danger">Missing receipt</Pill>
+                      </span>
+                    )}
+                  </span>
+                </div>
               </div>
               <span className="figure shrink-0 font-semibold whitespace-nowrap text-ink">
                 {formatSigned(l.amountCents)}
@@ -176,6 +197,7 @@ export function AdjustmentsSection({
   return (
     <Card
       title="Adjustments"
+      icon={headerIcon('notices/monthly-statement')}
       description={
         draft
           ? 'Corrections to earlier months, credits or charges. Each needs a reason and shows on the owner’s statement.'
