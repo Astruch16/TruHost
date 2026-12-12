@@ -1,17 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { unwrap, type ApiClient } from '@truhost/api-client';
 import type { OwnerStatementSummary } from '@truhost/shared';
-import {
-  ArrowDownWideNarrow,
-  ArrowLeft,
-  ArrowUpNarrowWide,
-  CalendarArrowDown,
-  CalendarArrowUp,
-  Download,
-} from 'lucide-react';
-import { StatementDocIcon } from '../illustrations/list-icons';
+import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { formatCents, splitCents } from '../../lib/money';
@@ -34,13 +26,16 @@ import { ReceiptsIllustration } from '../illustrations/receipts';
 import { StatementSummary } from '../statements/statement-summary';
 import { ExpensesSection, OwnerStaysSection, StaysSection } from '../statements/statement-sections';
 import { ErrorAlert, LoadError } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { PageHeader } from '../ui/page-header';
 import { Pill } from '../ui/pill';
+import { PillTabs } from '../ui/pill-tabs';
 import { Select } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 
 /** Opens the statement's stored PDF (a short-lived signed link from the owner API). */
 function usePdf(api: ApiClient) {
@@ -61,9 +56,9 @@ function usePdf(api: ApiClient) {
 }
 
 /**
- * Released statements for the properties the owner sees in the switcher, as cards in a grid. They can be sorted
- * (newest, oldest, highest or lowest net to you) and narrowed to a year or a month of the year; sorted by month,
- * they're grouped by year.
+ * Released statements for the properties the owner sees in the switcher, as cards in a grid inside one card, laid out
+ * like the admin's Damage page: the sliding switch sorts them (newest, oldest, highest or lowest net revenue), the
+ * year and month pickers narrow them, and sorted by month they're grouped by year.
  */
 export function OwnerStatementsPage({ propertyId }: { propertyId: string | null }) {
   const api = useApi();
@@ -109,100 +104,88 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
           </EmptyState>
         </Card>
       ) : (
-        <div
-          className={cx('flex flex-col gap-6', switchingStyles(list.isPlaceholderData))}
-          data-tour="owner-statements"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Sort statements"
-              className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2"
-            >
-              {STATEMENT_SORTS.map((o) => (
-                <button
-                  key={o.key}
-                  type="button"
-                  aria-pressed={sort === o.key}
-                  onClick={() => setSort(o.key)}
-                  className={cx(
-                    'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-medium transition-colors sm:px-3.5',
-                    sort === o.key
-                      ? 'border-primary bg-primary text-primary-ink'
-                      : 'border-line bg-surface text-ink hover:bg-ground',
-                  )}
-                >
-                  {SORT_ICONS[o.key]}
-                  {o.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {periods.years.length > 1 && (
-                <Select
-                  aria-label="Year"
-                  value={y}
-                  onValueChange={setYear}
-                  options={[{ value: '', label: 'All years' }, ...periods.years.map((v) => ({ value: v, label: v }))]}
-                  className="w-36"
-                />
-              )}
-              {periods.months.length > 1 && (
-                <Select
-                  aria-label="Month"
-                  value={m}
-                  onValueChange={setMonth}
-                  options={[
-                    { value: '', label: 'All months' },
-                    ...periods.months.map((v) => ({ value: v, label: monthOnly(`2000-${v}`) })),
-                  ]}
-                  className="w-40"
-                />
-              )}
-            </div>
-          </div>
-
-          {shown.length === 0 ? (
-            <Card>
-              <EmptyState
-                size="compact"
-                illustration={<ReceiptsIllustration />}
-                title="No statements match"
-                action={
-                  <Button variant="secondary" onClick={clear}>
-                    Show All Statements
-                  </Button>
-                }
-              >
-                There’s no statement for {[m && monthOnly(`2000-${m}`), y].filter(Boolean).join(' ')}.
-              </EmptyState>
-            </Card>
-          ) : (
-            groups.map((g) => (
-              <section key={g.year || 'all'} aria-label={g.year || undefined}>
-                {g.year && (
-                  <h2 className="mb-3 flex items-baseline gap-2 text-sm font-semibold tracking-[0.08em] text-muted uppercase">
-                    {g.year}
-                    <span className="font-medium tracking-normal normal-case">
-                      · {g.items.length} {g.items.length === 1 ? 'statement' : 'statements'}
-                    </span>
-                  </h2>
-                )}
-                <ul className={GRID}>
-                  {g.items.map((s) => (
-                    <StatementCard
-                      key={s.id}
-                      statement={s}
-                      showProperty={many}
-                      pdfLoading={pdf.isPending && pdf.variables === s.id}
-                      onPdf={() => pdf.mutate(s.id)}
+        <Card className={switchingStyles(list.isPlaceholderData)} tour="owner-statements">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* The sliding switch the admin's Damage, Expenses and Statements pages use. */}
+              <PillTabs label="Sort statements" options={STATEMENT_SORTS} value={sort} onChange={setSort} />
+              <div className="grid w-full grid-cols-2 gap-2 empty:hidden sm:flex sm:w-auto">
+                {periods.years.length > 1 && (
+                  <div className="min-w-0 sm:w-36">
+                    <Select
+                      aria-label="Year"
+                      value={y}
+                      onValueChange={setYear}
+                      options={[
+                        { value: '', label: 'All years' },
+                        ...periods.years.map((v) => ({ value: v, label: v })),
+                      ]}
                     />
+                  </div>
+                )}
+                {periods.months.length > 1 && (
+                  <div className="min-w-0 sm:w-40">
+                    <Select
+                      aria-label="Month"
+                      value={m}
+                      onValueChange={setMonth}
+                      options={[
+                        { value: '', label: 'All months' },
+                        ...periods.months.map((v) => ({ value: v, label: monthOnly(`2000-${v}`) })),
+                      ]}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+            {/* As on the admin's pages: cards that stay keep their place, new ones fade in, and the card's height
+                glides to fit. */}
+            <AnimatedHeight>
+              {shown.length === 0 ? (
+                <div className="animate-fade-in">
+                  <EmptyState
+                    size="compact"
+                    illustration={<ReceiptsIllustration />}
+                    title="No statements match"
+                    action={
+                      <Button variant="secondary" onClick={clear}>
+                        Show All Statements
+                      </Button>
+                    }
+                  >
+                    There’s no statement for {[m && monthOnly(`2000-${m}`), y].filter(Boolean).join(' ')}.
+                  </EmptyState>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-6">
+                  {groups.map((g) => (
+                    <section key={g.year || 'all'} aria-label={g.year || undefined}>
+                      {g.year && (
+                        <h2 className="mb-3 flex items-baseline gap-2 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+                          {g.year}
+                          <span className="font-medium tracking-normal normal-case">
+                            · {g.items.length} {g.items.length === 1 ? 'statement' : 'statements'}
+                          </span>
+                        </h2>
+                      )}
+                      <ul className={GRID}>
+                        {g.items.map((s) => (
+                          <StatementCard
+                            key={s.id}
+                            statement={s}
+                            showProperty={many}
+                            pdfLoading={pdf.isPending && pdf.variables === s.id}
+                            onPdf={() => pdf.mutate(s.id)}
+                          />
+                        ))}
+                      </ul>
+                    </section>
                   ))}
-                </ul>
-              </section>
-            ))
-          )}
-        </div>
+                </div>
+              )}
+            </AnimatedHeight>
+          </div>
+        </Card>
       )}
     </>
   );
@@ -210,14 +193,11 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
 
 const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,17.5rem),1fr))] gap-4';
 
-const SORT_ICONS: Record<StatementSort, ReactNode> = {
-  newest: <CalendarArrowDown aria-hidden className="size-4 max-sm:hidden" />,
-  oldest: <CalendarArrowUp aria-hidden className="size-4 max-sm:hidden" />,
-  highest: <ArrowDownWideNarrow aria-hidden className="size-4 max-sm:hidden" />,
-  lowest: <ArrowUpNarrowWide aria-hidden className="size-4 max-sm:hidden" />,
-};
-
-/** One statement as a card: its month (opens it), when it was released, net to you, and its PDF. */
+/**
+ * One statement as a card, drawn like the admin's Damage cards: the statement's 3D icon and when it was released, its
+ * month (the link covers the card, so anywhere on it opens the statement), net revenue and its PDF. Hovering lifts
+ * the card, deepens its edge and shadow, tilts the icon and nudges the arrow.
+ */
 function StatementCard({
   statement: s,
   showProperty,
@@ -231,17 +211,22 @@ function StatementCard({
 }) {
   const { whole, cents } = splitCents(s.netCents);
   return (
-    <li className="group relative flex flex-col rounded-card border border-line-soft bg-surface p-5 transition-[border-color,box-shadow] hover:border-line hover:shadow-[0_6px_18px_rgb(16_20_18/0.06)]">
+    <li
+      className={cx(
+        'toy-hover-target group relative flex min-w-0 animate-fade-in flex-col rounded-inner border border-line-soft bg-surface p-4',
+        'transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_10px_24px_-16px_rgb(23_63_58/0.55)]',
+        'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-sky-deep',
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
-        <StatementDocIcon className="shrink-0" />
+        <ToyIcon name="notices/monthly-statement" size={30} className="shrink-0" />
         <Pill tone="sky">Released {shortDate(s.releasedOn)}</Pill>
       </div>
-      <h3 className="mt-4 text-lg leading-snug font-bold text-ink">
-        {/* The link covers the card, so anywhere on it opens the statement; the PDF button sits above it. */}
+      <h3 className="mt-3 text-lg leading-snug font-bold text-ink">
         <Link
           to="/owner/statements/$statementId"
           params={{ statementId: s.id }}
-          className="rounded-card after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-sky-deep"
+          className="after:absolute after:inset-0 after:rounded-inner focus-visible:outline-none"
         >
           {monthLabel(s.month)}
         </Link>
@@ -249,24 +234,30 @@ function StatementCard({
       {showProperty && <p className="truncate text-sm text-muted">{s.property.name}</p>}
       {/* Cards in a row line up their footers, however long the property name above. */}
       <div aria-hidden className="min-h-4 flex-1" />
-      <div className="flex items-end justify-between gap-3 border-t border-line-soft pt-4">
+      <div className="flex items-end justify-between gap-3 border-t border-line-soft pt-3">
         <div>
-          <p className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Net to you</p>
+          <p className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Net Revenue</p>
           <p className="figure mt-1 text-2xl leading-none font-bold text-ink">
             {whole}
             <span className="text-[0.65em] text-muted">{cents}</span>
           </p>
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={pdfLoading}
-          onClick={onPdf}
-          className="relative z-10"
-          aria-label={`Download the ${monthLabel(s.month)} statement PDF${showProperty ? ` for ${s.property.name}` : ''}`}
-        >
-          <Download aria-hidden className="size-4" /> PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={pdfLoading}
+            onClick={onPdf}
+            className="relative z-10"
+            aria-label={`Download the ${monthLabel(s.month)} statement PDF${showProperty ? ` for ${s.property.name}` : ''}`}
+          >
+            <Download aria-hidden className="size-4" /> PDF
+          </Button>
+          <ArrowRight
+            aria-hidden
+            className="size-4 shrink-0 text-muted transition-[color,translate] duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+          />
+        </div>
       </div>
     </li>
   );

@@ -354,6 +354,11 @@ describe('owner statements', () => {
     expect(titles()).toEqual(['September 2026', 'August 2026', 'September 2025']);
     expect(screen.getByRole('region', { name: '2026' }).textContent).toContain('2 statements');
     expect(screen.getByRole('button', { name: /Newest/ })).toHaveAttribute('aria-pressed', 'true');
+    // The admin's sliding switch, and cards drawn like the admin's: the statement's 3D icon and net revenue.
+    expect(screen.getByRole('group', { name: 'Sort statements' })).toBeInTheDocument();
+    const card = screen.getByRole('link', { name: 'September 2026' }).closest('li')!;
+    expect(card.querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'notices/monthly-statement');
+    expect(within(card).getByText('Net Revenue')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /Highest/ }));
     expect(titles()).toEqual(['September 2025', 'September 2026', 'August 2026']);
