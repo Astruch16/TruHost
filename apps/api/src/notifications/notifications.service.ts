@@ -81,8 +81,8 @@ export class NotificationsService {
       sourceId: event.reading.id,
       title: out ? `${event.item.name} has run out` : `${event.item.name} is running low`,
       body: out
-        ? `${event.property.name} · marked empty`
-        : `${event.property.name} · ${event.reading.levelPct}% left (restocked at ${event.item.thresholdPct}%)`,
+        ? `${event.property.name} · Marked Empty`
+        : `${event.property.name} · ${event.reading.levelPct}% Left (Restocked at ${event.item.thresholdPct}%)`,
       email: (to) =>
         supplyAlertEmail(to, {
           out,

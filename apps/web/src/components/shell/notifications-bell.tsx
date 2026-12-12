@@ -155,9 +155,11 @@ export function NotificationsBell({
                       setOpen(false);
                       onOpenItem?.(n);
                     }}
+                    // Unread rows are tinted blue with a blue dot; damage is tinted red with a red dot, so it stands out.
+                    data-tone={damage(n) ? 'danger' : undefined}
                     className={cx(
                       'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-ground',
-                      !n.readAt && 'bg-blue-tint/25',
+                      !n.readAt && (damage(n) ? 'bg-danger-tint/40' : 'bg-blue-tint/25'),
                     )}
                   >
                     {/* Supply alerts and damage: a 3D icon on its tile (damage the Damage page's first-aid kit). The
@@ -187,7 +189,13 @@ export function NotificationsBell({
                       <span className="mt-0.5 block text-xs text-muted">{since(new Date(n.createdAt))}</span>
                     </span>
                     {!n.readAt && (
-                      <span aria-label="Unread" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-blue-deep" />
+                      <span
+                        aria-label="Unread"
+                        className={cx(
+                          'mt-1.5 size-2.5 shrink-0 rounded-full',
+                          damage(n) ? 'bg-danger-mid' : 'bg-blue-deep',
+                        )}
+                      />
                     )}
                   </button>
                 </li>
@@ -200,7 +208,11 @@ export function NotificationsBell({
   );
 }
 
-/** A notification's body without the property name it starts with ("Cedar Cabin · 25% left"), now shown above it. */
+function damage(n: Notification): boolean {
+  return n.kind === 'DAMAGE_REPORTED';
+}
+
+/** A notification's body without the property name it starts with ("Cedar Cabin · 25% Left"), now shown above it. */
 function withoutProperty(n: Notification): string {
   const body = n.body ?? '';
   const prefix = n.property ? `${n.property.name} · ` : null;

@@ -82,7 +82,7 @@ const NOTIFICATIONS = {
       id: 'n1',
       kind: 'SUPPLY_LOW',
       title: 'Coffee pods is running low',
-      body: 'Cedar Cabin · 25% left (restocked at 25%)',
+      body: 'Cedar Cabin · 25% Left (Restocked at 25%)',
       property: { id: CEDAR, name: 'Cedar Cabin' },
       entityType: 'SupplyItem',
       entityId: 's1',
