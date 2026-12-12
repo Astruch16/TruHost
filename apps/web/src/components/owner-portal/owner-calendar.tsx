@@ -198,7 +198,10 @@ export function OwnerCalendarPage({
   );
 }
 
-/** One stay: a date tile in the stay's calendar colour, what it is and when, and the owner's share this month. */
+/**
+ * One stay, edged in its calendar colour: a date tile in that colour, what it is and when, and the owner's share this
+ * month.
+ */
 function GlanceTile({
   item: i,
   month,
@@ -217,7 +220,11 @@ function GlanceTile({
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-full w-full items-center gap-3.5 rounded-inner border border-line bg-surface p-3 text-left transition-colors hover:border-ink/20 hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep"
+      // Edged in the stay's colour, so each tile matches its bar on the calendar and the key.
+      className={cx(
+        'flex h-full w-full items-center gap-3.5 rounded-inner border bg-surface p-3 text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
+        style.outline,
+      )}
     >
       <span
         aria-hidden

@@ -572,6 +572,9 @@ describe('owner calendar', () => {
     const tiles = within(glance).getAllByRole('button');
     expect(tiles).toHaveLength(4);
     expect(tiles[0]!.textContent).toContain('Airbnb guest');
+    // Each tile is edged in its stay's calendar colour: Airbnb rose, Vrbo blue.
+    expect(tiles[0]!.className).toContain('border-rose-mid');
+    expect(tiles[1]!.className).toContain('border-blue-mid');
     expect(tiles[0]!.textContent).toContain('$862.50');
     expect(tiles[0]!.textContent).toContain('Your share');
     expect(tiles[1]!.textContent).toContain('4 nights · 3 in October');
