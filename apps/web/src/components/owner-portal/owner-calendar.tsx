@@ -130,9 +130,7 @@ export function OwnerCalendarPage({
           className={cx('mt-6', updatingStyles(cal.isPlaceholderData))}
           title={`${monthLabel(calendarMonth)} at a Glance`}
           description={
-            items.length > 0
-              ? `${items.length} ${items.length === 1 ? 'stay' : 'stays'} · tap one for its details`
-              : undefined
+            items.length > 0 ? `${items.length} ${items.length === 1 ? 'Stay' : 'Stays'} – Tap For Details` : undefined
           }
         >
           {items.length === 0 ? (

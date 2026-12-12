@@ -568,7 +568,7 @@ describe('owner calendar', () => {
       <OwnerCalendarPage month="2026-10" onMonthChange={() => {}} propertyId="p1" today="2026-10-19" />,
     );
     const glance = (await screen.findByRole('heading', { name: 'October 2026 at a Glance' })).closest('section')!;
-    expect(glance.textContent).toContain('4 stays');
+    expect(glance.textContent).toContain('4 Stays – Tap For Details');
     const tiles = within(glance).getAllByRole('button');
     expect(tiles).toHaveLength(4);
     expect(tiles[0]!.textContent).toContain('Airbnb guest');
