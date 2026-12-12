@@ -16,6 +16,7 @@ import { since } from '../../lib/supplies';
 import { CleanDoneIcon, TimeOffIcon } from '../illustrations/list-icons';
 import { SupplyAlertIcon } from '../illustrations/supplies';
 import { ErrorAlert } from '../ui/alert';
+import { PropertyDot } from '../ui/property-dot';
 import { Skeleton } from '../ui/skeleton';
 import { ToyIcon } from '../ui/toy-icon';
 
@@ -189,13 +190,13 @@ export function NotificationsBell({
                       <span className="mt-0.5 block text-xs text-muted">{since(new Date(n.createdAt))}</span>
                     </span>
                     {!n.readAt && (
-                      <span
-                        aria-label="Unread"
-                        className={cx(
-                          'mt-1.5 size-2.5 shrink-0 rounded-full',
-                          damage(n) ? 'bg-danger-mid' : 'bg-blue-deep',
-                        )}
-                      />
+                      // A glossy bead like the admin portal's property dots: red for damage, blue for the rest.
+                      <span aria-label="Unread" data-dot={damage(n) ? 'danger' : 'blue'} className="mt-1 flex shrink-0">
+                        <PropertyDot
+                          color={damage(n) ? 'var(--color-danger-mid)' : 'var(--color-blue-deep)'}
+                          className="size-3"
+                        />
+                      </span>
                     )}
                   </button>
                 </li>
