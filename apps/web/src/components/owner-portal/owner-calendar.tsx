@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { OwnerCalendar } from '@truhost/shared';
 import { useApi } from '../../lib/api-context';
+import { usePrefetchAdjacentMonths } from '../../lib/month-prefetch';
 import { stayStyle, type CalendarStay } from '../../lib/calendar';
 import { cx } from '../../lib/cx';
 import { channelLabel } from '../../lib/format';
@@ -13,6 +14,7 @@ import { updatingStyles } from '../../lib/styles';
 import { CalendarLegend, MonthCalendar } from '../dashboard/month-calendar';
 import { BookingsIllustration } from '../illustrations/bookings';
 import { LoadError } from '../ui/alert';
+import { AnimatedHeight } from '../ui/animated-height';
 import { Card } from '../ui/card';
 import { Dialog } from '../ui/dialog';
 import { EmptyState } from '../ui/empty-state';
@@ -54,6 +56,17 @@ export function OwnerCalendarPage({
 }) {
   const api = useApi();
   const cal = useQuery(queries.ownerCalendar(api, month, propertyId));
+  // As the admin's calendar: the months either side load in the background, so stepping shows the next at once.
+  usePrefetchAdjacentMonths(month, (m) => queries.ownerCalendar(api, m, propertyId), cal.isSuccess);
+  // The month the stays on screen are for: the previous one, whole, while the chosen month loads (never last
+  // month's stays on this month's grid).
+  const [shownMonth, setShownMonth] = useState(month);
+  if (cal.data && !cal.isPlaceholderData && shownMonth !== month) setShownMonth(month);
+  const calendarMonth = cal.isPlaceholderData ? shownMonth : month;
+  // Which way the calendar last moved: the new month slides in from that side, as the stepper's label does.
+  const [slide, setSlide] = useState({ month: calendarMonth, direction: 0 });
+  if (slide.month !== calendarMonth)
+    setSlide({ month: calendarMonth, direction: calendarMonth > slide.month ? 1 : -1 });
   const [open, setOpen] = useState<Item | null>(null);
   const items = cal.data?.items ?? [];
   const names = new Map(items.map((i) => [i.property.id, i.property.name]));
@@ -77,32 +90,45 @@ export function OwnerCalendarPage({
       <Card tour="owner-calendar">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <MonthStepper month={month} onChange={onMonthChange} />
-          {stays.length > 0 && <CalendarLegend month={month} stays={stays} showCleans={false} />}
+          {stays.length > 0 && <CalendarLegend month={calendarMonth} stays={stays} showCleans={false} />}
         </div>
         {cal.error ? (
           <LoadError what="the calendar" onRetry={() => void cal.refetch()} retrying={cal.isFetching} />
         ) : !cal.data ? (
           <Skeleton className="h-96 rounded-inner" />
         ) : (
-          <div className={updatingStyles(cal.isPlaceholderData)} aria-busy={cal.isPlaceholderData || undefined}>
-            <MonthCalendar
-              month={month}
-              stays={stays}
-              propertyNames={names}
-              today={today}
-              showProperty={many}
-              onSelect={(id) => setOpen(items.find((i) => i.bookingId === id) ?? null)}
-              roomy
-              showCleans={false}
-            />
-          </div>
+          // The height glides between five- and six-week months, and the month slides in from the side it moved
+          // towards (both instant under reduced motion). While the next month loads, the one shown stays, dimmed.
+          <AnimatedHeight>
+            <div
+              key={calendarMonth}
+              data-month={calendarMonth}
+              aria-busy={cal.isPlaceholderData || undefined}
+              className={cx(
+                updatingStyles(cal.isPlaceholderData),
+                slide.direction > 0 && 'animate-slide-from-right',
+                slide.direction < 0 && 'animate-slide-from-left',
+              )}
+            >
+              <MonthCalendar
+                month={calendarMonth}
+                stays={stays}
+                propertyNames={names}
+                today={today}
+                showProperty={many}
+                onSelect={(id) => setOpen(items.find((i) => i.bookingId === id) ?? null)}
+                roomy
+                showCleans={false}
+              />
+            </div>
+          </AnimatedHeight>
         )}
       </Card>
       {cal.data && (
         <Card
           tour="owner-glance"
           className={cx('mt-6', updatingStyles(cal.isPlaceholderData))}
-          title={`${monthLabel(month)} at a Glance`}
+          title={`${monthLabel(calendarMonth)} at a Glance`}
           description={
             items.length > 0
               ? `${items.length} ${items.length === 1 ? 'stay' : 'stays'} · tap one for its details`
@@ -117,7 +143,7 @@ export function OwnerCalendarPage({
             <ul className="grid grid-cols-1 gap-2.5 @4xl/content:grid-cols-2">
               {items.map((i) => (
                 <li key={i.bookingId} className="min-w-0">
-                  <GlanceTile item={i} month={month} showProperty={many} onOpen={() => setOpen(i)} />
+                  <GlanceTile item={i} month={calendarMonth} showProperty={many} onOpen={() => setOpen(i)} />
                 </li>
               ))}
             </ul>
@@ -140,7 +166,7 @@ export function OwnerCalendarPage({
               value={
                 open.nightsInMonth === open.nights
                   ? `${open.nights}`
-                  : `${open.nights} (${open.nightsInMonth} in ${monthOnly(month)})`
+                  : `${open.nights} (${open.nightsInMonth} in ${monthOnly(calendarMonth)})`
               }
             />
             {open.kind === 'GUEST' &&
@@ -152,7 +178,7 @@ export function OwnerCalendarPage({
                 <>
                   <Row label="Your share of the stay" value={formatCents(open.ownerGrossCents)} strong />
                   {open.nightsInMonth !== open.nights && open.monthShareCents !== null && (
-                    <Row label={`In ${monthOnly(month)}`} value={formatCents(open.monthShareCents)} />
+                    <Row label={`In ${monthOnly(calendarMonth)}`} value={formatCents(open.monthShareCents)} />
                   )}
                   <p className="text-xs text-muted">
                     The payout less the guest cleaning fee, before the TruPlan fee. It’s split per night when a stay

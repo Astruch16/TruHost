@@ -533,6 +533,31 @@ describe('owner calendar', () => {
     ],
   };
 
+  it('loads the months either side, and slides the next month in from the side it moved towards', async () => {
+    function Stepping() {
+      const [month, setMonth] = useState('2026-10');
+      return <OwnerCalendarPage month={month} onMonthChange={setMonth} propertyId="p1" today="2026-10-19" />;
+    }
+    const api = renderWith((_, init) => ({ ...CAL, month: init?.params?.query?.month ?? '2026-10' }), <Stepping />);
+    await screen.findByRole('heading', { name: 'October 2026 at a Glance' });
+    // The neighbours are asked for in the background, once October is in.
+    await waitFor(() => {
+      const months = vi.mocked(api.GET).mock.calls.map(([, init]) => init?.params?.query?.month);
+      expect(months).toEqual(expect.arrayContaining(['2026-09', '2026-11']));
+    });
+    const shown = () => document.querySelector('[data-month]')!;
+    expect(shown()).toHaveAttribute('data-month', '2026-10');
+    expect(shown()).not.toHaveClass('animate-slide-from-right');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    await waitFor(() => expect(shown()).toHaveAttribute('data-month', '2026-11'));
+    expect(shown()).toHaveClass('animate-slide-from-right');
+    expect(screen.getByRole('heading', { name: 'November 2026 at a Glance' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    await waitFor(() => expect(shown()).toHaveAttribute('data-month', '2026-10'));
+    expect(shown()).toHaveClass('animate-slide-from-left');
+  });
+
   it('lists each stay as its own tile with the month share, and opens its details', async () => {
     renderWith(
       () => CAL,
