@@ -157,7 +157,7 @@ function StyleGuide() {
       onSelectProperty={setSelected}
       notifications={
         <NotificationsBell
-          unread={1}
+          unread={2}
           items={[
             {
               id: 'n1',
@@ -180,6 +180,17 @@ function StyleGuide() {
               entityId: 's2',
               readAt: '2026-10-12T10:00:00.000Z',
               createdAt: '2026-10-12T09:00:00.000Z',
+            },
+            {
+              id: 'n3',
+              kind: 'DAMAGE_REPORTED',
+              title: 'Damage reported: Fridge',
+              body: 'Minor · by Sample Cleaner',
+              property: { id: 'p1', name: 'Sample Property' },
+              entityType: 'DamageReport',
+              entityId: 'd1',
+              readAt: null,
+              createdAt: '2026-10-11T09:00:00.000Z',
             },
           ]}
         />

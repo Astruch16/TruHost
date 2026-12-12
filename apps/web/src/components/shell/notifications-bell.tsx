@@ -13,11 +13,11 @@ import { queries } from '../../lib/queries';
 import { menuSurfaceStyles } from '../../lib/styles';
 import { requestSpotlight } from '../../lib/spotlight';
 import { since } from '../../lib/supplies';
-import { DamageAlertIcon } from '../illustrations/damage';
 import { CleanDoneIcon, TimeOffIcon } from '../illustrations/list-icons';
 import { SupplyAlertIcon } from '../illustrations/supplies';
 import { ErrorAlert } from '../ui/alert';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 
 /**
  * The bell, wired to the API: the caller's notifications (checked every minute). Opening one marks it read and goes
@@ -160,13 +160,13 @@ export function NotificationsBell({
                       !n.readAt && 'bg-blue-tint/25',
                     )}
                   >
-                    {/* Supply alerts: a 3D icon on its tile. The rest: line icons, centred in the same width so
-                        every title starts at the same place. */}
+                    {/* Supply alerts and damage: a 3D icon on its tile (damage the Damage page's first-aid kit). The
+                        rest: line icons, centred in the same width so every title starts at the same place. */}
                     <span className="flex w-[2.875rem] shrink-0 justify-center" data-kind-icon={n.kind}>
                       {n.kind === 'SUPPLY_LOW' || n.kind === 'SUPPLY_OUT' ? (
                         <SupplyAlertIcon out={n.kind === 'SUPPLY_OUT'} size={32} />
                       ) : n.kind === 'DAMAGE_REPORTED' ? (
-                        <DamageAlertIcon size={20} className="mt-0.5 shrink-0" />
+                        <ToyIcon name="empty-states/damage" size={32} />
                       ) : n.kind === 'TIME_OFF_REQUESTED' ? (
                         <TimeOffIcon size={20} className="mt-0.5 shrink-0" />
                       ) : (
