@@ -542,7 +542,11 @@ describe('owner calendar', () => {
     await screen.findByRole('heading', { name: 'October 2026 at a Glance' });
     // The neighbours are asked for in the background, once October is in.
     await waitFor(() => {
-      const months = vi.mocked(api.GET).mock.calls.map(([, init]) => init?.params?.query?.month);
+      const calls = vi.mocked(api.GET).mock.calls as unknown as [
+        string,
+        { params?: { query?: { month?: string } } }?,
+      ][];
+      const months = calls.map(([, init]) => init?.params?.query?.month);
       expect(months).toEqual(expect.arrayContaining(['2026-09', '2026-11']));
     });
     const shown = () => document.querySelector('[data-month]')!;
