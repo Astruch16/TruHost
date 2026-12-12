@@ -352,7 +352,7 @@ describe('owner statements', () => {
     const titles = () => screen.getAllByRole('link').map((l) => l.textContent);
     await screen.findByRole('link', { name: 'September 2026' });
     expect(titles()).toEqual(['September 2026', 'August 2026', 'September 2025']);
-    expect(screen.getByRole('region', { name: '2026' }).textContent).toContain('2 statements');
+    expect(screen.getByRole('region', { name: '2026' }).textContent).toContain('– 2 Statements');
     expect(screen.getByRole('button', { name: /Newest/ })).toHaveAttribute('aria-pressed', 'true');
     // The admin's sliding switch, and cards drawn like the admin's: the statement's 3D icon and net revenue.
     expect(screen.getByRole('group', { name: 'Sort statements' })).toBeInTheDocument();
@@ -370,7 +370,7 @@ describe('owner statements', () => {
     // One property: sorting by property means nothing, so it isn't offered. Month by month, each month is a heading.
     expect(screen.queryByRole('button', { name: /By Property/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /By Month/ }));
-    expect(screen.getByRole('region', { name: 'August 2026' }).textContent).toContain('1 statement');
+    expect(screen.getByRole('region', { name: 'August 2026' }).textContent).toContain('– 1 Statement');
     await userEvent.click(screen.getByRole('button', { name: /Oldest/ }));
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Month' }));
@@ -408,7 +408,7 @@ describe('owner statements', () => {
     expect(within(screen.getByRole('region', { name: 'Seaside Loft' })).getAllByRole('link')).toHaveLength(1);
 
     await userEvent.click(screen.getByRole('button', { name: /By Month/ }));
-    expect(screen.getByRole('region', { name: 'September 2026' }).textContent).toContain('2 statements');
+    expect(screen.getByRole('region', { name: 'September 2026' }).textContent).toContain('– 2 Statements');
   });
 
   it('shows the summary with the plan rate, the stay split, and the payment', async () => {
