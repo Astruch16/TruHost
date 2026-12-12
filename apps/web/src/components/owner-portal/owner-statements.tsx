@@ -164,10 +164,12 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
                   {groups.map((g) => (
                     <section key={g.key} aria-label={g.label || undefined}>
                       {g.label && (
-                        <h2 className="mb-3 flex items-baseline gap-2 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
-                          {g.label}
+                        // "Harbour Suite – 3 Statements": inline text, the dash evenly spaced between the name and the count.
+                        <h2 className="mb-3 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+                          {g.label}{' '}
                           <span className="font-medium tracking-normal normal-case">
-                            · {g.items.length} {g.items.length === 1 ? 'statement' : 'statements'}
+                            <span className="px-0.5">–</span> {g.items.length}{' '}
+                            {g.items.length === 1 ? 'Statement' : 'Statements'}
                           </span>
                         </h2>
                       )}
