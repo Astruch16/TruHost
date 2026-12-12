@@ -125,6 +125,8 @@ export interface StayStyle {
   edge: string;
   /** The calendar bar's shadow colour (a shadow colour class), so it sits raised off the grid in its own colour. */
   glow: string;
+  /** A card's outline in the colour (a border class): stronger than `edge`, so it reads on white (owner stay tiles). */
+  outline: string;
   /** Classes for the legend swatch. */
   swatch: string;
   /** Its pill's tone (a booking's channel in a list). */
@@ -141,6 +143,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: 'bg-rose-tint text-rose-deep',
     edge: 'border-rose-deep/40',
     glow: 'shadow-rose-deep/30',
+    outline: 'border-rose-mid',
     swatch: 'bg-rose-tint ring-1 ring-rose-deep/40',
     tone: 'rose',
   },
@@ -150,6 +153,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: 'bg-blue-tint text-blue-deep',
     edge: 'border-blue-deep/40',
     glow: 'shadow-blue-deep/30',
+    outline: 'border-blue-mid',
     swatch: 'bg-blue-tint ring-1 ring-blue-deep/40',
     tone: 'blue',
   },
@@ -159,6 +163,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: 'bg-amber-tint text-amber-deep',
     edge: 'border-amber-deep/40',
     glow: 'shadow-amber-deep/30',
+    outline: 'border-amber-mid',
     swatch: 'bg-amber-tint ring-1 ring-amber-deep/40',
     tone: 'amber',
   },
@@ -168,6 +173,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: 'bg-sky-tint text-sky-deep',
     edge: 'border-sky-deep/40',
     glow: 'shadow-sky-deep/30',
+    outline: 'border-sky-mid',
     swatch: 'bg-sky-tint ring-1 ring-sky-deep/40',
     tone: 'sky',
   },
@@ -177,6 +183,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: 'bg-line text-ink',
     edge: 'border-ink/25',
     glow: 'shadow-ink/15',
+    outline: 'border-ink/40',
     swatch: 'bg-line ring-1 ring-ink/25',
     tone: 'neutral',
   },
@@ -186,6 +193,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: 'bg-lavender-tint text-lavender-deep',
     edge: 'border-lavender-deep/40',
     glow: 'shadow-lavender-deep/30',
+    outline: 'border-lavender-mid',
     swatch: 'bg-lavender-tint ring-1 ring-lavender-deep/40',
     tone: 'lavender',
   },
@@ -195,6 +203,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
     bar: `${BLOCK_STRIPES} text-muted`,
     edge: 'border-ink/25',
     glow: 'shadow-ink/15',
+    outline: 'border-ink/40',
     swatch: `${BLOCK_STRIPES} ring-1 ring-ink/25`,
     tone: 'neutral',
   },
