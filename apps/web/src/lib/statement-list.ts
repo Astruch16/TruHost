@@ -1,14 +1,18 @@
+import { monthLabel } from './months';
+
 /**
- * Organising the owner's statements list: sort by month or by net to you, and narrow to a year or a month of the
- * year. Display only: the figures are the API's, never recomputed.
+ * Organising the owner's statements list: sort by month, by net revenue, by property or month by month, and narrow
+ * to a year or a month of the year. Display only: the figures are the API's, never recomputed.
  */
-export type StatementSort = 'newest' | 'oldest' | 'highest' | 'lowest';
+export type StatementSort = 'newest' | 'oldest' | 'highest' | 'lowest' | 'property' | 'month';
 
 export const STATEMENT_SORTS: { key: StatementSort; label: string }[] = [
   { key: 'newest', label: 'Newest' },
   { key: 'oldest', label: 'Oldest' },
   { key: 'highest', label: 'Highest' },
   { key: 'lowest', label: 'Lowest' },
+  { key: 'property', label: 'By Property' },
+  { key: 'month', label: 'By Month' },
 ];
 
 interface Listed {
@@ -22,13 +26,19 @@ export function filterStatements<T extends Listed>(items: readonly T[], year: st
   return items.filter((s) => (!year || s.month.startsWith(`${year}-`)) && (!month || s.month.endsWith(`-${month}`)));
 }
 
-/** Sorts a copy. Ties (same month, or same amount) fall back to the newer month, then the property's name. */
+/**
+ * Sorts a copy. By property: A to Z, each newest first. By month: newest first, each month's properties A to Z (as
+ * newest). Ties (same month, or same amount) fall back to the newer month, then the property's name.
+ */
 export function sortStatements<T extends Listed>(items: readonly T[], sort: StatementSort): T[] {
   const byMonth = (a: T, b: T) => b.month.localeCompare(a.month) || a.property.name.localeCompare(b.property.name);
   return [...items].sort((a, b) => {
     switch (sort) {
       case 'newest':
+      case 'month':
         return byMonth(a, b);
+      case 'property':
+        return a.property.name.localeCompare(b.property.name) || b.month.localeCompare(a.month);
       case 'oldest':
         return a.month.localeCompare(b.month) || a.property.name.localeCompare(b.property.name);
       case 'highest':
@@ -46,14 +56,47 @@ export function statementPeriods(items: readonly Listed[]): { years: string[]; m
   return { years, months };
 }
 
-/** By year, newest year first when sorting newest, oldest first when sorting oldest, keeping each year's order. */
-export function groupByYear<T extends Listed>(items: readonly T[]): { year: string; items: T[] }[] {
-  const groups: { year: string; items: T[] }[] = [];
-  for (const s of items) {
-    const year = s.month.slice(0, 4);
-    const last = groups.at(-1);
-    if (last?.year === year) last.items.push(s);
-    else groups.push({ year, items: [s] });
+/** A run of the sorted list under one heading: a year, a property or a month. */
+export interface StatementGroup<T> {
+  key: string;
+  label: string;
+  items: T[];
+}
+
+/**
+ * The sorted list's headings: under each property (by property), each month (by month), or each year when sorting
+ * newest or oldest across more than one year (`years`: false once a year is chosen). Highest and lowest are one run.
+ */
+export function groupStatements<T extends Listed>(
+  items: readonly T[],
+  sort: StatementSort,
+  years: boolean,
+): StatementGroup<T>[] {
+  const by = (keyOf: (s: T) => string, labelOf: (s: T) => string) => {
+    const groups: StatementGroup<T>[] = [];
+    for (const s of items) {
+      const key = keyOf(s);
+      const last = groups.at(-1);
+      if (last?.key === key) last.items.push(s);
+      else groups.push({ key, label: labelOf(s), items: [s] });
+    }
+    return groups;
+  };
+  if (sort === 'property')
+    return by(
+      (s) => s.property.name,
+      (s) => s.property.name,
+    );
+  if (sort === 'month')
+    return by(
+      (s) => s.month,
+      (s) => monthLabel(s.month),
+    );
+  if ((sort === 'newest' || sort === 'oldest') && years) {
+    return by(
+      (s) => s.month.slice(0, 4),
+      (s) => s.month.slice(0, 4),
+    );
   }
-  return groups;
+  return [{ key: 'all', label: '', items: [...items] }];
 }
