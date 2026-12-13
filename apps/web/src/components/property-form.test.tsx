@@ -23,10 +23,10 @@ describe('PropertyForm', () => {
   it('sends the new details, with empty ones as null', async () => {
     const { onSubmit, user } = renderForm();
     await user.type(screen.getByLabelText(/^Name/), 'Spare Cabin');
-    await user.type(screen.getByLabelText(/^Street address/), '9 Sample Rd');
+    await user.type(screen.getByLabelText(/^Street Address/), '9 Sample Rd');
     await user.clear(screen.getByLabelText(/^City/));
     await user.type(screen.getByLabelText(/^City/), 'Hope');
-    await user.type(screen.getByLabelText(/^Postal code/), 'V0X 1L0');
+    await user.type(screen.getByLabelText(/^Postal Code/), 'V0X 1L0');
     await user.type(screen.getByLabelText(/^Bedrooms/), '3');
     await user.type(screen.getByLabelText(/^Sleeps/), '6');
     await user.type(screen.getByLabelText(/^Airbnb/), 'https://www.airbnb.ca/rooms/1');
@@ -56,7 +56,7 @@ describe('PropertyForm', () => {
       postalCode: 'V0X 1L0',
       ownerName: 'Pat',
     });
-    const owner = screen.getByLabelText(/^Owner name/);
+    const owner = screen.getByLabelText(/^Owner Name/);
     expect(owner).toHaveValue('Pat');
     await user.clear(owner);
     await user.type(owner, '  Pat Example ');
@@ -67,8 +67,8 @@ describe('PropertyForm', () => {
   it('asks for whole numbers and amounts before sending', async () => {
     const { onSubmit, user } = renderForm();
     await user.type(screen.getByLabelText(/^Bedrooms/), '2.5');
-    await user.clear(screen.getByLabelText(/^Cleaner pay/));
-    await user.type(screen.getByLabelText(/^Cleaner pay/), 'ninety');
+    await user.clear(screen.getByLabelText(/^Cleaner Pay/));
+    await user.type(screen.getByLabelText(/^Cleaner Pay/), 'ninety');
     await user.click(screen.getByRole('button', { name: 'Create Property' }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText('Enter a whole number')).toBeInTheDocument();

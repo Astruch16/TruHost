@@ -115,7 +115,7 @@ function Decide({ request: r }: { request: TimeOffRequest }) {
   });
   return (
     <div className="flex flex-col gap-3 border-t border-line-soft pt-3">
-      <Field label="Note for the cleaner" hint="Optional">
+      <Field label="Note for the Cleaner" hint="Optional">
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={1} maxLength={500} />
       </Field>
       <ErrorAlert error={decide.error} />

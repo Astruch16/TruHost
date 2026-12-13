@@ -116,14 +116,14 @@ describe('report damage', () => {
     const onOpenChange = vi.fn();
     renderWith(api, <ReportDamageDialog open onOpenChange={onOpenChange} properties={[{ id: 'p1', name: 'A' }]} />);
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText(/What’s damaged/), 'Burn mark on the counter');
-    await user.type(screen.getByLabelText(/What happened/), 'A pot burn mark.');
+    await user.type(await screen.findByLabelText(/What’s Damaged/), 'Burn mark on the counter');
+    await user.type(screen.getByLabelText(/What Happened/), 'A pot burn mark.');
     await user.click(screen.getByRole('radio', { name: /Severe/ }));
     await user.type(screen.getByPlaceholderText('$0.00'), '400');
-    await user.upload(screen.getByLabelText('Add photos'), [photo(), photo()]);
+    await user.upload(screen.getByLabelText('Add Photos'), [photo(), photo()]);
     // The most recent stay is picked until someone changes it.
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: /The stay/ })).toHaveTextContent(
+      expect(screen.getByRole('combobox', { name: /The Stay/ })).toHaveTextContent(
         'Jordan Guest · Oct 1 → Oct 4 · Airbnb',
       ),
     );
@@ -152,9 +152,9 @@ describe('report damage', () => {
       <ReportDamageDialog open onOpenChange={() => undefined} properties={[{ id: 'p1', name: 'A' }]} cleanId="c1" />,
     );
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText(/What’s damaged/), 'Cracked mirror');
-    await user.type(screen.getByLabelText(/What happened/), 'A crack across the bathroom mirror.');
-    await user.upload(screen.getByLabelText('Add photos'), [photo()]);
+    await user.type(await screen.findByLabelText(/What’s Damaged/), 'Cracked mirror');
+    await user.type(screen.getByLabelText(/What Happened/), 'A crack across the bathroom mirror.');
+    await user.upload(screen.getByLabelText('Add Photos'), [photo()]);
     await user.click(screen.getByRole('button', { name: 'Send Report' }));
     await waitFor(() => expect(posts.at(-1)?.path).toBe('/v1/damage-reports/{id}/submit'));
     expect(posts[0]).toMatchObject({ path: '/v1/properties/{id}/damage-reports', body: { cleanId: 'c1' } });
@@ -166,9 +166,9 @@ describe('report damage', () => {
     addDamagePhoto.mockResolvedValueOnce(REPORT).mockRejectedValueOnce(failed);
     renderWith(api, <ReportDamageDialog open onOpenChange={() => undefined} properties={[{ id: 'p1', name: 'A' }]} />);
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText(/What’s damaged/), 'Broken lamp');
-    await user.type(screen.getByLabelText(/What happened/), 'Cracked base.');
-    await user.upload(screen.getByLabelText('Add photos'), [photo(), photo()]);
+    await user.type(await screen.findByLabelText(/What’s Damaged/), 'Broken lamp');
+    await user.type(screen.getByLabelText(/What Happened/), 'Cracked base.');
+    await user.upload(screen.getByLabelText('Add Photos'), [photo(), photo()]);
     await user.click(screen.getByRole('button', { name: 'Send Report' }));
     expect(await screen.findByText('The upload failed.')).toBeInTheDocument();
 
@@ -298,6 +298,6 @@ describe('a damage report', () => {
     // A sent report is kept: nobody is offered Delete.
     expect(screen.queryByRole('button', { name: 'Delete Draft' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Next Step' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Add photos')).not.toBeInTheDocument();
+    expect(screen.queryByText('Add Photos')).not.toBeInTheDocument();
   });
 });

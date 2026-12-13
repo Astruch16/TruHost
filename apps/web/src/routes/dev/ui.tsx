@@ -268,10 +268,10 @@ function StyleGuide() {
 
           <Card title="Form fields">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Property name" hint="Internal nickname" required>
+              <Field label="Property Name" hint="Internal nickname" required>
                 <Input placeholder="e.g. Cedar Suite" />
               </Field>
-              <Field label="Postal code" error="Expected a Canadian postal code" required>
+              <Field label="Postal Code" error="Expected a Canadian postal code" required>
                 <Input defaultValue="12345" />
               </Field>
               <Field label="Role">
@@ -389,7 +389,7 @@ function StyleGuide() {
             description="Every date and month field: a stay (check-out shades the nights), a single date, a month, and the month stepper."
           >
             <div className="grid gap-4 @xl/content:grid-cols-2 @4xl/content:grid-cols-4">
-              <Field label="Check-in" required>
+              <Field label="Check-In" required>
                 <DatePicker
                   value={stay.checkIn}
                   onChange={(checkIn) =>
@@ -402,7 +402,7 @@ function StyleGuide() {
                   placeholder="Choose check-in"
                 />
               </Field>
-              <Field label="Check-out" required>
+              <Field label="Check-Out" required>
                 <DatePicker
                   value={stay.checkOut}
                   onChange={(checkOut) => setStay({ ...stay, checkOut })}
@@ -411,10 +411,10 @@ function StyleGuide() {
                   placeholder="Choose check-out"
                 />
               </Field>
-              <Field label="Purchase date" hint="The date on the receipt.">
+              <Field label="Purchase Date" hint="The date on the receipt.">
                 <DatePicker value={purchased} onChange={setPurchased} clearable />
               </Field>
-              <Field label="Starting month">
+              <Field label="Starting Month">
                 <MonthPicker value={startMonth} onChange={setStartMonth} />
               </Field>
             </div>
@@ -691,7 +691,7 @@ function StyleGuide() {
           </>
         }
       >
-        <Field label="Room name">
+        <Field label="Room Name">
           <Input defaultValue="Primary bedroom" />
         </Field>
       </Dialog>

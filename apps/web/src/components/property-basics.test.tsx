@@ -84,7 +84,7 @@ describe('PropertyAddressCard', () => {
 
     const terms = screen.getAllByRole('term').map((t) => t.textContent);
     const values = screen.getAllByRole('definition').map((d) => d.textContent);
-    expect(terms).toEqual(['Check-out', 'Check-in']);
+    expect(terms).toEqual(['Check-Out', 'Check-In']);
     expect(values).toEqual(['11:00', '16:00']);
   });
 });

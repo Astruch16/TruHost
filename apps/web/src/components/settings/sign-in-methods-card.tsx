@@ -145,7 +145,7 @@ function PasswordDialog({
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {hasPassword && (
-          <Field label="Current password" error={errors.current}>
+          <Field label="Current Password" error={errors.current}>
             <PasswordInput
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
@@ -154,7 +154,7 @@ function PasswordDialog({
             />
           </Field>
         )}
-        <Field label="New password" error={errors.next}>
+        <Field label="New Password" error={errors.next}>
           <PasswordInput
             value={next}
             onChange={(e) => setNext(e.target.value)}
@@ -162,7 +162,7 @@ function PasswordDialog({
             autoFocus={!hasPassword}
           />
         </Field>
-        <Field label="Confirm new password" error={errors.confirm}>
+        <Field label="Confirm New Password" error={errors.confirm}>
           <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
         </Field>
         <label className="flex items-start gap-3 rounded-inner bg-ground p-3 text-sm">

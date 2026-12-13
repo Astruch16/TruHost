@@ -45,7 +45,7 @@ export const HELP_ANSWERS: Record<OnboardingRole, { q: string; a: string }[]> = 
     },
     {
       q: 'How do I report damage?',
-      a: 'Open the property and choose Report damage. Add photos and a short description of what you found.',
+      a: 'Open the property and choose Report Damage. Add photos and a short description of what you found.',
     },
     {
       q: 'Where is my cleaning schedule?',

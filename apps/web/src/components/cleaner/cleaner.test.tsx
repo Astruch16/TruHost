@@ -618,7 +618,7 @@ describe('a clean’s walkthrough', () => {
       );
     renderWith({ GET: getFor(working('DAMAGE')), POST } as unknown as ApiClient, <CleanPage cleanId="c1" />);
     const damage = await screen.findByRole('radiogroup', { name: 'Any damage?' });
-    await userEvent.click(within(damage).getByRole('radio', { name: 'No damage' }));
+    await userEvent.click(within(damage).getByRole('radio', { name: 'No Damage' }));
     expect(POST).toHaveBeenCalledWith('/v1/cleans/{id}/damage-check', {
       params: { path: { id: 'c1' } },
       body: { found: false },
@@ -626,7 +626,7 @@ describe('a clean’s walkthrough', () => {
     expect(await screen.findByText('Step 3 of 5')).toBeInTheDocument();
     // Reopen the done step and change the answer.
     await userEvent.click(within(step(2, 'Any Damage\\?')).getByRole('button'));
-    await userEvent.click(screen.getByRole('radio', { name: 'Yes, there’s damage' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Yes, There’s Damage' }));
     expect(POST).toHaveBeenLastCalledWith('/v1/cleans/{id}/damage-check', {
       params: { path: { id: 'c1' } },
       body: { found: true },

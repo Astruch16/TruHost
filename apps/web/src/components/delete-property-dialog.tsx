@@ -141,7 +141,7 @@ export function DeletePropertyDialog({
             This permanently deletes the property with its rooms, owner and cleaner access, plan history and photos. It
             can’t be undone.
           </p>
-          <Field label={`Type “${property.name}” to confirm`}>
+          <Field label={`Type “${property.name}” to Confirm`}>
             <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
           </Field>
           <ErrorAlert error={remove.error} />

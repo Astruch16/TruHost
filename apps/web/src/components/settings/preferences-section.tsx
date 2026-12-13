@@ -42,7 +42,7 @@ export function PreferenceSettings() {
       <GuideCard firstName={me.data.firstName} saved={guideFromApi(me.data.guide)} />
       <Card title="Calendars" description="The first day of the week in every calendar and date picker.">
         <ChoiceCards
-          label="Week starts on"
+          label="Week Starts On"
           value={weekStartsOn}
           onChange={(v) => save.mutate({ weekStartsOn: v })}
           options={[

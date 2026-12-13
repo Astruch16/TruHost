@@ -422,10 +422,10 @@ describe('adding your own property (My properties)', () => {
     await user.click(await screen.findByRole('button', { name: 'Add Property' }));
     const dialog = await screen.findByRole('dialog', { name: 'New Property' });
     expect(dialog).toHaveTextContent('you’ll be its owner');
-    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Lake House');
-    await user.type(within(dialog).getByRole('textbox', { name: /Street address/ }), '9 Shore Rd');
+    await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Lake House');
+    await user.type(within(dialog).getByRole('textbox', { name: /Street Address/ }), '9 Shore Rd');
     await user.type(within(dialog).getByRole('textbox', { name: /City/ }), 'Harrison');
-    await user.type(within(dialog).getByRole('textbox', { name: /Postal code/ }), 'V0M 1K0');
+    await user.type(within(dialog).getByRole('textbox', { name: /Postal Code/ }), 'V0M 1K0');
     await user.click(within(dialog).getByRole('button', { name: 'Create Property' }));
     expect(posts).toEqual([
       { path: '/v1/properties', body: expect.objectContaining({ name: 'Lake House', ownedByMe: true }) },

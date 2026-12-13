@@ -164,13 +164,13 @@ describe('SignInForm', () => {
     expect(signIn.resetPasswordEmailCode.verifyCode).toHaveBeenCalledWith({ code: '654321' });
 
     expect(await screen.findByRole('heading', { name: 'Choose a New Password' })).toBeInTheDocument();
-    await user.type(screen.getByLabelText('New password'), 'a-new-password');
-    await user.type(screen.getByLabelText('Confirm new password'), 'a-different-one');
+    await user.type(screen.getByLabelText('New Password'), 'a-new-password');
+    await user.type(screen.getByLabelText('Confirm New Password'), 'a-different-one');
     await user.click(screen.getByRole('button', { name: 'Save and Sign In' }));
     expect(screen.getByRole('alert')).toHaveTextContent('The two passwords don’t match.');
 
-    await user.clear(screen.getByLabelText('Confirm new password'));
-    await user.type(screen.getByLabelText('Confirm new password'), 'a-new-password');
+    await user.clear(screen.getByLabelText('Confirm New Password'));
+    await user.type(screen.getByLabelText('Confirm New Password'), 'a-new-password');
     await user.click(screen.getByRole('button', { name: 'Save and Sign In' }));
     expect(signIn.resetPasswordEmailCode.submitPassword).toHaveBeenCalledWith({
       password: 'a-new-password',

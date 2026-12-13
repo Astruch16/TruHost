@@ -74,13 +74,13 @@ describe('the calendar’s stay dialog', () => {
     expect(within(dialog).getByRole('heading', { name: 'Maya' })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(dialog).getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
-    const name = within(dialog).getByLabelText('Guest name');
+    const name = within(dialog).getByLabelText('Guest Name');
     await userEvent.clear(name);
     await userEvent.type(name, 'Maya R');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Details' }));
-    expect(within(dialog).queryByLabelText('Guest name')).toBeNull();
+    expect(within(dialog).queryByLabelText('Guest Name')).toBeNull();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Edit Booking' }));
-    expect(within(dialog).getByLabelText('Guest name')).toHaveValue('Maya R');
+    expect(within(dialog).getByLabelText('Guest Name')).toHaveValue('Maya R');
   });
 
   it('says what’s missing on a stay without its payout', () => {

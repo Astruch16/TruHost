@@ -123,7 +123,7 @@ describe('admins and time off', () => {
     expect(screen.getByRole('button', { name: 'Waiting 1' })).toHaveAttribute('aria-pressed', 'true');
     expect(card).toHaveTextContent('1 clean in these dates to reassign');
     const user = userEvent.setup();
-    await user.type(within(card).getByLabelText(/Note for the cleaner/), 'Enjoy');
+    await user.type(within(card).getByLabelText(/Note for the Cleaner/), 'Enjoy');
     await user.click(within(card).getByRole('button', { name: 'Approve' }));
     expect(POST).toHaveBeenCalledWith('/v1/time-off/{id}/decision', {
       params: { path: { id: 't1' } },

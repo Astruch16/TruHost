@@ -324,7 +324,7 @@ describe('Statement page', () => {
     renderWith(api, <StatementDetail statementId="s-cedar" />);
     await userEvent.click(await screen.findByRole('button', { name: 'Release Payout' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.type(within(dialog).getByLabelText(/Payment reference/), 'ETF-88412');
+    await userEvent.type(within(dialog).getByLabelText(/Payment Reference/), 'ETF-88412');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Release Payout' }));
     await waitFor(() => expect(post).toHaveBeenCalled());
     expect(post.mock.calls[0]![1]).toMatchObject({ body: { paymentReference: 'ETF-88412' } });

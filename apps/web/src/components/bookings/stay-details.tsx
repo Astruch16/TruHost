@@ -24,8 +24,8 @@ export function StayDetails({ booking: b, propertyName }: { booking: Booking; pr
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Fact label="Check-in" value={formatDate(b.checkInDate)} />
-        <Fact label="Check-out" value={formatDate(b.checkOutDate)} />
+        <Fact label="Check-In" value={formatDate(b.checkInDate)} />
+        <Fact label="Check-Out" value={formatDate(b.checkOutDate)} />
         <Fact label="Nights" value={String(b.nights)} figure />
         {guest && b.guestCount != null && <Fact label="Guests" value={String(b.guestCount)} figure />}
         {b.externalId && <Fact label="Confirmation" value={b.externalId} />}

@@ -66,10 +66,10 @@ describe('DeletePropertyDialog', () => {
     expect(screen.getByText(/permanently deletes the property/)).toBeInTheDocument();
     const button = screen.getByRole('button', { name: 'Delete Property' });
     expect(button).toBeDisabled();
-    await user.type(screen.getByLabelText('Type “Spare Cabin” to confirm'), 'Spare cabin');
+    await user.type(screen.getByLabelText('Type “Spare Cabin” to Confirm'), 'Spare cabin');
     expect(button).toBeDisabled();
-    await user.clear(screen.getByLabelText('Type “Spare Cabin” to confirm'));
-    await user.type(screen.getByLabelText('Type “Spare Cabin” to confirm'), 'Spare Cabin');
+    await user.clear(screen.getByLabelText('Type “Spare Cabin” to Confirm'));
+    await user.type(screen.getByLabelText('Type “Spare Cabin” to Confirm'), 'Spare Cabin');
     await user.click(button);
     expect(del).toHaveBeenCalledWith('/v1/properties/{id}', { params: { path: { id: 'p1' } } });
   });

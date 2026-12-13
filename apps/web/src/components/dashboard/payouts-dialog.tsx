@@ -179,7 +179,7 @@ function PayoutRow({ booking: b, property, color }: { booking: Booking; property
           </p>
         </div>
         {field('payoutCents', 'Payout ($)', payout, setPayout)}
-        {field('guestCleaningFeeCents', 'Cleaning fee ($)', fee, setFee)}
+        {field('guestCleaningFeeCents', 'Cleaning Fee ($)', fee, setFee)}
         <Button
           type="submit"
           size="sm"
