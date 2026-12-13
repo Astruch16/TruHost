@@ -3,6 +3,7 @@ import { Button } from './ui/button';
 import { ErrorAlert } from './ui/alert';
 import { Field } from './ui/field';
 import { Input, Textarea } from './ui/input';
+import { TimePicker } from './ui/time-picker';
 import { fieldErrors } from '../lib/errors';
 import { centsToInput, parseDollarsToCents } from '../lib/money';
 import type { PropertyFormValues } from '../lib/property-values';
@@ -203,10 +204,10 @@ export function PropertyForm({
 
       <Section title="Stays" hint="Default times for cleans and the calendar.">
         <Field label="Check-In" error={errorFor('checkInTime')} required>
-          <Input type="time" value={v.checkInTime} onChange={set('checkInTime')} />
+          <TimePicker title="Check-In" value={v.checkInTime} onChange={(t) => setV({ ...v, checkInTime: t })} />
         </Field>
         <Field label="Check-Out" error={errorFor('checkOutTime')} required>
-          <Input type="time" value={v.checkOutTime} onChange={set('checkOutTime')} />
+          <TimePicker title="Check-Out" value={v.checkOutTime} onChange={(t) => setV({ ...v, checkOutTime: t })} />
         </Field>
       </Section>
 
