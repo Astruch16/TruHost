@@ -9,6 +9,7 @@ import { addDays } from '../../lib/dates';
 import { shortDate } from '../../lib/months';
 import { useStepDirection } from '../../lib/motion';
 import { formatTime } from '../../lib/my-properties';
+import { dayNumberStyles, sheenStyles, todayBeadStyles } from '../../lib/styles';
 import { AnimatedHeight } from '../ui/animated-height';
 import { ToyIcon } from '../ui/toy-icon';
 import { CleanStatusPill } from './clean-status-pill';
@@ -148,11 +149,12 @@ export function WeekBoard({
                   </p>
                   <p
                     className={cx(
-                      'figure mx-auto grid size-8 place-items-center rounded-full text-lg leading-none font-bold',
-                      isToday ? 'bg-primary text-primary-ink' : 'text-ink',
+                      'mx-auto mt-0.5 grid size-9 place-items-center rounded-full text-lg leading-none font-bold',
+                      isToday ? todayBeadStyles : 'text-ink',
                     )}
                   >
-                    {num}
+                    {isToday && <span aria-hidden className={cx(sheenStyles, 'rounded-full')} />}
+                    <span className={dayNumberStyles}>{num}</span>
                   </p>
                   <p className="text-[10px] font-semibold text-muted uppercase @2xl/board:hidden">{mon}</p>
                 </div>

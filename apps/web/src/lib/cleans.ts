@@ -134,12 +134,18 @@ export function dayMarkStyle(
     background: [
       // The fill (over the card's white, so the ring's colour doesn't show through it), then the ring.
       ...(today
-        ? [`${solid('var(--color-primary)')} padding-box`]
+        ? [`linear-gradient(color-mix(in srgb, var(--color-primary) 78%, white), var(--color-primary)) padding-box`]
         : [`${slices(true)} padding-box`, `${solid('var(--color-surface)')} padding-box`]),
       `${slices(false)} border-box`,
     ].join(', '),
-    // On today's dark fill a white hairline inside the ring keeps a blue ring from melting into it.
-    ...(today ? { boxShadow: 'inset 0 0 0 1.5px var(--color-surface)' } : {}),
+    // Today's fill is lit from the top like a bead, with a soft blue shadow under it; a white hairline inside the ring
+    // keeps a blue ring from melting into it.
+    ...(today
+      ? {
+          boxShadow:
+            'inset 0 0 0 1.5px var(--color-surface), 0 3px 8px -2px color-mix(in srgb, var(--color-primary) 65%, transparent)',
+        }
+      : {}),
   };
 }
 

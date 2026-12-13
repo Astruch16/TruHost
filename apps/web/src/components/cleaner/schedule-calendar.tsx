@@ -7,6 +7,7 @@ import { calendarDays } from '../../lib/dates';
 import { useStepDirection } from '../../lib/motion';
 import { addMonths, monthLabel } from '../../lib/months';
 import { useWeekStart } from '../../lib/preferences';
+import { dayNumberStyles, sheenStyles, todayBeadStyles } from '../../lib/styles';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -142,14 +143,15 @@ export function ScheduleCalendar({
                   data-mark={here.length > 0 || undefined}
                   style={here.length > 0 ? dayMarkStyle(tones, isToday) : undefined}
                   className={cx(
-                    'figure relative grid size-9 place-items-center rounded-full text-sm',
+                    'relative grid size-9 place-items-center rounded-full text-sm',
                     isToday && 'font-bold text-primary-ink',
-                    isToday && here.length === 0 && 'bg-primary',
+                    isToday && here.length === 0 && todayBeadStyles,
                     !isToday && here.length > 0 && 'font-semibold text-ink',
                     !isToday && here.length === 0 && (inMonth ? 'text-ink/70' : 'text-muted/50'),
                   )}
                 >
-                  {Number(day.slice(8))}
+                  {isToday && <span aria-hidden className={cx(sheenStyles, 'rounded-full')} />}
+                  <span className={dayNumberStyles}>{Number(day.slice(8))}</span>
                   {/* Several cleans that day: how many. */}
                   {here.length > 1 && (
                     <span

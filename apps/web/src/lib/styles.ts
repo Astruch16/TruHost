@@ -188,6 +188,19 @@ export const sheenStyles =
   'pointer-events-none absolute inset-0 bg-linear-to-b from-white/60 via-white/0 via-50% to-black/[0.07]';
 
 /**
+ * Today's date as a glossy blue bead (the cleaner's week board and month calendar): the primary blue lit from the
+ * top, a darker rim and a soft blue shadow under it. Put a rounded sheenStyles span inside for the gloss.
+ */
+export const todayBeadStyles =
+  'relative border border-[color-mix(in_srgb,var(--color-primary)_68%,black)] bg-linear-to-b from-[color-mix(in_srgb,var(--color-primary)_78%,white)] to-primary text-primary-ink shadow-[0_3px_8px_-2px_color-mix(in_srgb,var(--color-primary)_65%,transparent)]';
+
+/**
+ * A date's number inside its circle, centred by eye: proportional figures (a tabular 1 is padded on the left, which
+ * pushes "12" off to the right) and the line trimmed to the digits' height, so they sit in the middle, not high.
+ */
+export const dayNumberStyles = 'relative [font-variant-numeric:proportional-nums] [text-box:trim-both_cap_alphabetic]';
+
+/**
  * A chart bar drawn like the calendar's stay pills, in a figure's colour: a light tint of it, outlined a shade darker,
  * with a soft shadow in it. Give the bar a border and a sheenStyles span inside (the dashboard's month bars, the
  * owner's net revenue by month).
