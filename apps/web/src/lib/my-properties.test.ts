@@ -49,17 +49,17 @@ describe('my properties', () => {
     [
       'everything entered',
       { bedrooms: 3, bathrooms: 2, halfBathrooms: 1, maxGuests: 6 },
-      ['3 bedrooms', '2.5 baths', 'Sleeps 6'],
+      ['3 Bedrooms', '2.5 Bathrooms', 'Sleeps 6'],
     ],
     [
       'a studio with one bath',
       { bedrooms: 0, bathrooms: 1, halfBathrooms: 0, maxGuests: 2 },
-      ['Studio', '1 bath', 'Sleeps 2'],
+      ['Studio', '1 Bathroom', 'Sleeps 2'],
     ],
     [
       'one bedroom, half bath only',
       { bedrooms: 1, bathrooms: null, halfBathrooms: 1, maxGuests: null },
-      ['1 bedroom', '0.5 baths'],
+      ['1 Bedroom', '0.5 Bathrooms'],
     ],
     ['nothing entered yet', { bedrooms: null, bathrooms: null, halfBathrooms: null, maxGuests: null }, []],
   ])('facts: %s', (_case, layout, facts) =>
