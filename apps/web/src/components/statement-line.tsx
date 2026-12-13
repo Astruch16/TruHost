@@ -39,7 +39,9 @@ export function StatementLine({
           </span>
         )}
         {value === null ? (
-          <span className="rounded-full bg-surface px-2.5 py-0.5 text-sm font-medium text-muted">{empty}</span>
+          <span className="rounded-full border border-ink bg-surface px-2.5 py-0.5 text-sm font-medium text-muted">
+            {empty}
+          </span>
         ) : (
           <span className="figure font-semibold text-ink">{value}</span>
         )}

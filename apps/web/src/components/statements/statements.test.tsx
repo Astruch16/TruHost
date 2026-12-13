@@ -239,6 +239,13 @@ describe('Statement page', () => {
     );
 
     expect(screen.getByText('Owner’s Gross Revenue. Cleaning Fee Subtracted')).toBeInTheDocument();
+    // Section headers carry no icons; the net is on white, outlined in blue.
+    for (const h of screen.getAllByRole('heading', { level: 2 })) {
+      expect(h.closest('header')?.querySelector('[data-toy-icon]') ?? null).toBeNull();
+    }
+    const net = document.querySelector('[data-net]')!;
+    expect(net).toHaveClass('border-primary', 'bg-surface', 'text-ink');
+    expect(net).not.toHaveClass('bg-primary');
     expect(screen.getByText('1 of 3 steps done')).toBeInTheDocument();
     expect(screen.getByText('Next: Finalized')).toBeInTheDocument();
   });
