@@ -92,11 +92,6 @@ function SidebarPlaceholder() {
       </div>
       <div className="sidebar-foot pointer-events-none relative mt-auto min-h-0 flex-1 basis-0 overflow-hidden">
         <NavScene className="sidebar-scene absolute inset-x-0 bottom-0 h-[min(330px,100%)] w-full" />
-        <p className="sidebar-tagline absolute inset-x-0 bottom-[296px] -rotate-3 px-6 text-center font-hand text-[1.75rem] leading-[1.15] text-sidebar-ink/90">
-          Better stays.
-          <br />
-          Higher returns.
-        </p>
       </div>
     </div>
   );

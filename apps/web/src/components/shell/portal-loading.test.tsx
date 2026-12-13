@@ -29,6 +29,11 @@ describe('PortalLoading', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
+  it('has no tagline over the sidebar’s night scene', () => {
+    render(<PortalLoading />);
+    expect(screen.queryByText(/Better stays|Higher returns/)).toBeNull();
+  });
+
   it('says so when the device is offline, and recovers when it is back', () => {
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(<PortalLoading />);
