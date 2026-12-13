@@ -161,9 +161,11 @@ describe('calendar day marks', () => {
     );
     expect(one.boxShadow).toBeUndefined();
     const today = dayMarkStyle(['var(--color-sky-mid)'], true);
-    expect(today.boxShadow).toBe('inset 0 0 0 1.5px var(--color-surface)');
+    expect(today.boxShadow).toBe(
+      'inset 0 0 0 1.5px var(--color-surface), 0 3px 8px -2px color-mix(in srgb, var(--color-primary) 65%, transparent)',
+    );
     expect(today.background).toBe(
-      'linear-gradient(var(--color-primary), var(--color-primary)) padding-box, ' +
+      'linear-gradient(color-mix(in srgb, var(--color-primary) 78%, white), var(--color-primary)) padding-box, ' +
         'conic-gradient(var(--color-sky-mid) 0% 100%) border-box',
     );
   });
