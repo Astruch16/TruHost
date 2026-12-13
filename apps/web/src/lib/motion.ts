@@ -120,3 +120,17 @@ export function useSlidingHighlight(
       : { opacity: 0, width: 0, height: 0 },
   };
 }
+
+/**
+ * Which way a stepped view (a month, a week) last moved, so the new one can slide in from that side: 1 for later, -1
+ * for earlier, 0 before it has moved. Keys are ISO dates or months, which sort in time order.
+ */
+export function useStepDirection(key: string): -1 | 0 | 1 {
+  const [step, setStep] = useState<{ key: string; direction: -1 | 0 | 1 }>({ key, direction: 0 });
+  if (step.key !== key) {
+    const next = { key, direction: key > step.key ? (1 as const) : (-1 as const) };
+    setStep(next);
+    return next.direction;
+  }
+  return step.direction;
+}

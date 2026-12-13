@@ -3,13 +3,13 @@ import { Link } from '@tanstack/react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError, unwrap } from '@truhost/api-client';
 import type { CleanSummary } from '@truhost/shared';
-import { Clock, DoorOpen } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cleanOccasion, freeFrom, readyBy } from '../../lib/cleans';
 import { dayLabel } from '../../lib/dashboard-format';
 import { formatCents } from '../../lib/money';
 import { ErrorAlert } from '../ui/alert';
 import { Button } from '../ui/button';
+import { ToyIcon } from '../ui/toy-icon';
 
 /**
  * Open cleans at the properties a cleaner works: no one has them yet, and the first to book one gets it (the API
@@ -104,11 +104,11 @@ function OpenClean({
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span className="inline-flex items-center gap-1.5 text-muted">
-            <DoorOpen aria-hidden className="size-4" />
+            <ToyIcon name="rooms/entry" size={18} tile={false} motion="none" />
             {from ?? 'Free any time'}
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-            <Clock aria-hidden className="size-4 text-muted" />
+            <ToyIcon name="details/check-in-out" size={18} tile={false} motion="none" />
             {readyBy(c)}
           </span>
         </div>

@@ -13,8 +13,15 @@ interface MonthQuery {
  * once `ready` (the shown month has loaded), so the page's own request goes first.
  */
 export function usePrefetchAdjacentMonths(month: string, optionsFor: (month: string) => MonthQuery, ready: boolean) {
+  usePrefetchQueries([addMonths(month, -1), addMonths(month, 1)].map(optionsFor), ready);
+}
+
+/**
+ * Loads the given queries in the background once `ready`, so whatever they're for (the weeks either side of the one
+ * on screen, say) shows at once when it's picked.
+ */
+export function usePrefetchQueries(neighbours: MonthQuery[], ready: boolean) {
   const qc = useQueryClient();
-  const neighbours = [addMonths(month, -1), addMonths(month, 1)].map(optionsFor);
   // The options are rebuilt every render; what they fetch is identified by their keys.
   const keys = JSON.stringify(neighbours.map((o) => o.queryKey));
   useEffect(() => {

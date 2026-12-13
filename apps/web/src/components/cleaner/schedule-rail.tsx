@@ -1,25 +1,24 @@
 import { Link } from '@tanstack/react-router';
 import { useQueries } from '@tanstack/react-query';
 import type { CleanSummary, SupplyItem, SupplyState } from '@truhost/shared';
-import { CalendarDays, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { queries } from '../../lib/queries';
 import { propertyColorValue } from '../../lib/cleans';
 import { checkedAgo, levelText } from '../../lib/supplies';
-import { SuppliesIcon } from '../illustrations/category-icons';
-import type { IconProps } from '../illustrations/defs';
-import { CleanDoneIcon } from '../illustrations/list-icons';
-import { OwnPropertyIcon } from '../illustrations/statement-icons';
+import type { ToyIconName } from '../../lib/toy-icons';
 import { SupplyBar } from '../supplies/supply-bar';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 import { CleanRow } from './clean-row';
 import { Pill } from '../ui/pill';
 import type { PillTone } from '../../lib/styles';
 
 // Each card fills its cell of the schedule's grid, so cards side by side end on the same line.
-const railCard = 'flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5';
+const railCard =
+  'toy-hover-target flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5';
 
 /** What a card says when it has nothing to list, so the card (and the grid) keeps its place. */
 function RailEmpty({ children }: { children: React.ReactNode }) {
@@ -30,21 +29,11 @@ function RailEmpty({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** A side card's heading: its illustrated icon (as in the owner's portal), the title and a line under it. */
-function RailHeading({
-  id,
-  icon: Icon,
-  title,
-  detail,
-}: {
-  id: string;
-  icon: (props: IconProps) => React.ReactNode;
-  title: string;
-  detail: string;
-}) {
+/** A side card's heading: its 3D icon, the title and a line under it. */
+function RailHeading({ id, icon, title, detail }: { id: string; icon: ToyIconName; title: string; detail: string }) {
   return (
-    <div className="flex items-start gap-3">
-      <Icon className="shrink-0" />
+    <div className="flex items-center gap-3">
+      <ToyIcon name={icon} size={40} tile={false} className="shrink-0" />
       <div className="min-w-0">
         <h2 id={id} className="font-display text-lg leading-tight font-semibold tracking-[-0.01em] text-ink">
           {title}
@@ -69,7 +58,7 @@ export function RailProperties({
     <section aria-labelledby="rail-properties" className={cx(railCard, className)}>
       <RailHeading
         id="rail-properties"
-        icon={OwnPropertyIcon}
+        icon="settings/property"
         title="Your Properties"
         detail="Where you’re cleaning next."
       />
@@ -142,7 +131,7 @@ export function RailSupplies({
     <section aria-labelledby="rail-supplies" className={cx(railCard, '@container/supplies', className)}>
       <RailHeading
         id="rail-supplies"
-        icon={SuppliesIcon}
+        icon="expense-categories/supplies"
         title="Check on Your Next Visit"
         detail="Top these up, or check them, when you’re there."
       />
@@ -184,7 +173,7 @@ export function RailSupplies({
                 <span className="link-underline-inner truncate">{p.name}</span>
               </Link>
               <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted">
-                <CalendarDays aria-hidden className="size-3.5" />
+                <ToyIcon name="empty-states/no-bookings" size={16} tile={false} motion="none" />
                 {dayLabel(next.scheduledDate)}
               </span>
             </div>
@@ -241,7 +230,7 @@ export function RailRecent({
 }) {
   return (
     <section aria-labelledby="rail-recent" className={cx(railCard, className)}>
-      <RailHeading id="rail-recent" icon={CleanDoneIcon} title="Recently Done" detail="Your last cleans." />
+      <RailHeading id="rail-recent" icon="empty-states/all-clear" title="Recently Done" detail="Your last cleans." />
       {cleans.length === 0 && <RailEmpty>Cleans you complete will show here.</RailEmpty>}
       <ul className="-mx-2 mt-2 divide-y divide-line-soft empty:hidden">
         {cleans.slice(0, 3).map((c) => (

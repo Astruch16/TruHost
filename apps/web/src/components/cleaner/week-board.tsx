@@ -1,22 +1,28 @@
 import type { CSSProperties } from 'react';
 import { Link } from '@tanstack/react-router';
 import { type CleanSummary } from '@truhost/shared';
-import { ChevronLeft, ChevronRight, Clock, DoorOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cleanOccasion, propertyColorValue } from '../../lib/cleans';
 import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { addDays } from '../../lib/dates';
 import { shortDate } from '../../lib/months';
+import { useStepDirection } from '../../lib/motion';
 import { formatTime } from '../../lib/my-properties';
+import { AnimatedHeight } from '../ui/animated-height';
+import { ToyIcon } from '../ui/toy-icon';
 import { CleanStatusPill } from './clean-status-pill';
 
 /**
  * One week of a cleaner's cleans, a day to a column, moved through a week at a time, so the page stays the same size
  * however many cleans are booked ahead. Each clean is a compact tile topped in its property's colour, with when the
- * place is free and when it must be ready. Below 42rem of its own width, the week becomes a list of its days.
+ * place is free and when it must be ready. Below 42rem of its own width, the week becomes a list of its days (those
+ * with cleans, and a day picked on the calendar). A new week slides in from the side it moved towards, and while it
+ * loads the one on screen stays, dimmed.
  */
 export function WeekBoard({
   days,
+  shownDays = days,
   currentStart,
   cleans,
   colors,
@@ -26,7 +32,10 @@ export function WeekBoard({
   loading = false,
   filters,
 }: {
+  /** The week chosen: its title and range. */
   days: string[];
+  /** The week whose cleans are on screen: the one before, while the chosen week loads. */
+  shownDays?: string[];
   /** The first day of the current week. */
   currentStart: string;
   cleans: readonly CleanSummary[];
@@ -43,6 +52,7 @@ export function WeekBoard({
   const last = days[6]!;
   const thisWeek = first === currentStart;
   const total = cleans.filter((c) => c.status !== 'CANCELLED').length;
+  const direction = useStepDirection(shownDays[0]!);
   const range = `${shortDate(first)} – ${first.slice(0, 7) === last.slice(0, 7) ? last.slice(8).replace(/^0/, '') : shortDate(last)}`;
   return (
     <section
@@ -74,7 +84,7 @@ export function WeekBoard({
               onClick={() => onWeek(0)}
               className="min-h-9 btn-motion relative rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-ground active:bg-line-soft"
             >
-              This week
+              This Week
             </button>
           )}
           <button
@@ -97,63 +107,75 @@ export function WeekBoard({
       </div>
       {filters}
 
-      <ol
-        aria-busy={loading || undefined}
-        className={cx(
-          'mt-5 flex flex-col gap-3 transition-opacity @2xl/board:grid @2xl/board:grid-cols-7 @2xl/board:gap-2',
-          loading && 'opacity-60',
-        )}
-      >
-        {days.map((day) => {
-          const here = cleans.filter((c) => c.scheduledDate === day);
-          const [mon, num] = shortDate(day).split(' ');
-          const weekday = dayLabel(day).split(',')[0];
-          const isToday = day === today;
-          return (
-            <li
-              key={day}
-              aria-label={`${dayLabel(day)}: ${here.length ? `${here.length} clean${here.length === 1 ? '' : 's'}` : 'nothing'}`}
-              className={cx(
-                // Narrow: a row per day (days without cleans stay out of the way). Wide: a column per day.
-                'grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 @2xl/board:flex @2xl/board:min-h-40 @2xl/board:flex-col @2xl/board:gap-2 @2xl/board:rounded-inner @2xl/board:p-1.5',
-                here.length === 0 && '@max-2xl/board:hidden',
-                day === highlight && '@2xl/board:bg-sky-tint/60 @2xl/board:ring-1 @2xl/board:ring-sky-deep/30',
-              )}
-            >
-              <div className="pt-1 text-center @2xl/board:pt-0">
-                <p
-                  className={cx(
-                    'text-[11px] font-semibold tracking-[0.06em] uppercase',
-                    isToday ? 'text-primary' : 'text-muted',
-                  )}
-                >
-                  {weekday}
-                </p>
-                <p
-                  className={cx(
-                    'figure mx-auto grid size-8 place-items-center rounded-full text-lg leading-none font-bold',
-                    isToday ? 'bg-primary text-primary-ink' : 'text-ink',
-                  )}
-                >
-                  {num}
-                </p>
-                <p className="text-[10px] font-semibold text-muted uppercase @2xl/board:hidden">{mon}</p>
-              </div>
-              <ul className="flex flex-col gap-2">
-                {here.map((c) => (
-                  <WeekTile key={c.id} clean={c} color={colors.get(c.property.id)} />
-                ))}
-                {here.length === 0 && (
-                  <li
-                    aria-hidden
-                    className="hidden h-full min-h-24 rounded-inner border border-dashed border-line-soft @2xl/board:block"
-                  />
+      {/* The height glides between busier and quieter weeks (instant under reduced motion). */}
+      <AnimatedHeight className="mt-5">
+        <ol
+          key={shownDays[0]}
+          data-week={shownDays[0]}
+          aria-busy={loading || undefined}
+          className={cx(
+            'flex flex-col gap-3 transition-opacity duration-200 @2xl/board:grid @2xl/board:grid-cols-7 @2xl/board:gap-2',
+            loading && 'pointer-events-none opacity-55',
+            direction > 0 && 'animate-slide-from-right',
+            direction < 0 && 'animate-slide-from-left',
+          )}
+        >
+          {shownDays.map((day) => {
+            const here = cleans.filter((c) => c.scheduledDate === day);
+            const [mon, num] = shortDate(day).split(' ');
+            const weekday = dayLabel(day).split(',')[0];
+            const isToday = day === today;
+            return (
+              <li
+                key={day}
+                aria-label={`${dayLabel(day)}: ${here.length ? `${here.length} clean${here.length === 1 ? '' : 's'}` : 'nothing'}`}
+                className={cx(
+                  // Narrow: a row per day (days without cleans stay out of the way). Wide: a column per day.
+                  'grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 @2xl/board:flex @2xl/board:min-h-40 @2xl/board:flex-col @2xl/board:gap-2 @2xl/board:rounded-inner @2xl/board:p-1.5',
+                  here.length === 0 && day !== highlight && '@max-2xl/board:hidden',
+                  day === highlight &&
+                    'rounded-inner bg-sky-tint/60 p-1.5 ring-1 ring-sky-deep/30 @2xl/board:bg-sky-tint/60 @2xl/board:ring-1 @2xl/board:ring-sky-deep/30',
                 )}
-              </ul>
-            </li>
-          );
-        })}
-      </ol>
+              >
+                <div className="pt-1 text-center @2xl/board:pt-0">
+                  <p
+                    className={cx(
+                      'text-[11px] font-semibold tracking-[0.06em] uppercase',
+                      isToday ? 'text-primary' : 'text-muted',
+                    )}
+                  >
+                    {weekday}
+                  </p>
+                  <p
+                    className={cx(
+                      'figure mx-auto grid size-8 place-items-center rounded-full text-lg leading-none font-bold',
+                      isToday ? 'bg-primary text-primary-ink' : 'text-ink',
+                    )}
+                  >
+                    {num}
+                  </p>
+                  <p className="text-[10px] font-semibold text-muted uppercase @2xl/board:hidden">{mon}</p>
+                </div>
+                <ul className="flex flex-col gap-2">
+                  {here.map((c) => (
+                    <WeekTile key={c.id} clean={c} color={colors.get(c.property.id)} />
+                  ))}
+                  {here.length === 0 && (
+                    <li
+                      aria-hidden
+                      className="hidden h-full min-h-24 rounded-inner border border-dashed border-line-soft @2xl/board:block"
+                    />
+                  )}
+                  {/* A picked day with nothing on it, in the narrow list: say so. */}
+                  {here.length === 0 && day === highlight && (
+                    <li className="self-center text-sm text-muted @2xl/board:hidden">Nothing booked this day.</li>
+                  )}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+      </AnimatedHeight>
       {total === 0 && (
         <p className="mt-2 text-sm text-muted @2xl/board:mt-4 @2xl/board:text-center">Nothing scheduled this week.</p>
       )}
@@ -200,12 +222,12 @@ function WeekTile({ clean: c, color }: { clean: CleanSummary; color?: string }) 
             <span className="flex flex-col gap-0.5 text-[11px] text-muted">
               {c.window.from.time && (
                 <span className="inline-flex items-center gap-1">
-                  <DoorOpen aria-hidden className="size-3" />
+                  <ToyIcon name="rooms/entry" size={14} tile={false} motion="none" />
                   {formatTime(c.window.from.time)}
                 </span>
               )}
               <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                <Clock aria-hidden className="size-3 text-muted" />
+                <ToyIcon name="details/check-in-out" size={14} tile={false} motion="none" />
                 {until
                   ? `${until.date === c.scheduledDate ? '' : `${dayLabel(until.date).split(',')[0]} `}${until.time ? formatTime(until.time) : ''}`
                   : 'Open'}
