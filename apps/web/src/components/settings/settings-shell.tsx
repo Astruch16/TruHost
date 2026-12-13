@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
+import { useRouterState } from '@tanstack/react-router';
 import type { Me } from '@truhost/shared';
-import { usesOwnerPortal } from '../../lib/nav';
+import { cx } from '../../lib/cx';
+import { useStepDirection } from '../../lib/motion';
+import { activeNavPath, usesOwnerPortal } from '../../lib/nav';
+import { SETTINGS_SECTIONS } from '../../lib/settings-sections';
 import { ContactTruHostCard } from '../owner-portal/contact-card';
+import { AnimatedHeight } from '../ui/animated-height';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
 import { AvatarCard } from './avatar-card';
@@ -10,7 +15,8 @@ import { SettingsNav } from './settings-nav';
 /**
  * The Settings page around its open section: the profile banner (photo, name, role, email, and their guide) across
  * the top of every section, then the section nav in a card beside the section (above it on phones). Owners also get
- * their way to write to TruHost, under the nav (after the section on phones).
+ * their way to write to TruHost, under the nav (after the section on phones). Switching sections is smooth: the new
+ * one slides in from the side it moved towards (later sections from the right) and the height glides between them.
  */
 export function SettingsShell({
   me,
@@ -23,6 +29,9 @@ export function SettingsShell({
   preview?: { active: string; onPick: (to: string) => void };
   children: ReactNode;
 }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const active = preview?.active ?? activeNavPath(SETTINGS_SECTIONS, pathname) ?? pathname;
+  const direction = useStepDirection(String(SETTINGS_SECTIONS.findIndex((s) => s.to === active)));
   return (
     <>
       <PageHeader title="Settings" description="Your profile, how you sign in, and how TruHost works for you." />
@@ -35,7 +44,19 @@ export function SettingsShell({
             <SettingsNav preview={preview} />
             {me && usesOwnerPortal(me) && <ContactTruHostCard className="order-last @4xl/content:order-none" />}
           </div>
-          <div className="flex max-w-4xl min-w-0 flex-col gap-6">{children}</div>
+          <AnimatedHeight className="max-w-4xl min-w-0">
+            <div
+              key={active}
+              data-section={active}
+              className={cx(
+                'flex flex-col gap-6',
+                direction > 0 && 'animate-slide-from-right',
+                direction < 0 && 'animate-slide-from-left',
+              )}
+            >
+              {children}
+            </div>
+          </AnimatedHeight>
         </div>
       </div>
     </>
