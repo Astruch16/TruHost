@@ -68,6 +68,38 @@ describe('SuppliesCard areas', () => {
     expect(await screen.findByRole('region', { name: 'Supplies' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
   });
+
+  it('lets owners filter by state and sort: by area, lowest first, A–Z', async () => {
+    renderCard('view', [
+      supply('a', 'Toilet paper', 'BATHROOM', 0),
+      { ...supply('b', 'Shampoo', 'BATHROOM', 1), state: 'LOW', levelPct: 25 },
+      { ...supply('c', 'Dish soap', 'KITCHEN', 0), levelPct: 75 },
+    ]);
+    await screen.findByRole('region', { name: 'Supplies' });
+    // Each tile's name opens its history ("Shampoo: history"), in the order shown.
+    const order = () =>
+      screen
+        .getAllByRole('button', { name: /: history$/ })
+        .map((b) => b.getAttribute('aria-label')!.replace(': history', ''));
+    // Restock first to begin with.
+    expect(order()).toEqual(['Shampoo', 'Toilet paper', 'Dish soap']);
+
+    await userEvent.click(screen.getByRole('button', { name: /To Restock/ }));
+    expect(order()).toEqual(['Shampoo']);
+    await userEvent.click(screen.getByRole('button', { name: /^All/ }));
+
+    const sortBy = async (label: string) => {
+      await userEvent.click(screen.getByRole('combobox', { name: 'Sort supplies' }));
+      await userEvent.click(await screen.findByRole('option', { name: label }));
+    };
+    await sortBy('Lowest First');
+    expect(order()).toEqual(['Shampoo', 'Toilet paper', 'Dish soap']);
+    await sortBy('A–Z');
+    expect(order()).toEqual(['Dish soap', 'Shampoo', 'Toilet paper']);
+    await sortBy('By Area');
+    expect(screen.getByRole('region', { name: 'Bathroom' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Kitchen' })).toBeInTheDocument();
+  });
 });
 
 describe('SuppliesCard for admins (manage)', () => {

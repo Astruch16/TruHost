@@ -87,12 +87,14 @@ describe('Your month', () => {
     expect(screen.getByText('12 of 31')).toBeInTheDocument();
     expect(screen.getByText(/1 stay is waiting on a payout/)).toBeInTheDocument();
     // Gross, each deduction with what it is and its share, then what's kept.
-    const statement = screen.getByRole('region', { name: 'Where It Went' });
+    const statement = screen.getByRole('region', { name: 'Breakdown' });
     expect(
       within(statement)
         .getAllByRole('term')
         .map((t) => t.textContent),
     ).toEqual(['Gross revenue', 'Management fee', 'Expenses']);
+    // No coloured dots beside the lines or the net; the bar alone shows the split.
+    expect(statement.querySelectorAll('span[class*="size-2.5"].rounded-full')).toHaveLength(0);
     expect(within(statement).getByText('TruPlan · 22% of gross')).toBeInTheDocument();
     expect(within(statement).getByText('−$528.00')).toBeInTheDocument();
     expect(within(statement).getByText('−$64.20')).toBeInTheDocument();
@@ -118,7 +120,7 @@ describe('Your month', () => {
         netCents: 240_000,
       }),
     );
-    const statement = await screen.findByRole('region', { name: 'Where It Went' });
+    const statement = await screen.findByRole('region', { name: 'Breakdown' });
     expect(within(statement).getByText('Own property · no fee')).toBeInTheDocument();
     expect(within(statement).getByText('No fee')).toBeInTheDocument();
     expect(statement.querySelector('[data-toy-icon="rooms/entry"]')).toBeInTheDocument();
@@ -141,7 +143,7 @@ describe('Your month', () => {
         incompleteBookings: 0,
       }),
     );
-    const statement = await screen.findByRole('region', { name: 'Where It Went' });
+    const statement = await screen.findByRole('region', { name: 'Breakdown' });
     expect(within(statement).getAllByRole('term')).toHaveLength(3);
     expect(within(statement).getByText('No stays this month')).toBeInTheDocument();
     expect(within(statement).getByText('None this month')).toBeInTheDocument();

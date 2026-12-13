@@ -12,14 +12,16 @@ import {
   CATEGORY_ORDER,
   checkedAgo,
   groupByCategory,
-  restockFirst,
   LEVEL_OPTIONS,
   levelText,
   matchesSupplyFilter,
+  organizeSupplies,
   restockCount,
   SUPPLY_FILTER_LABELS,
+  SUPPLY_SORT_LABELS,
   supplyFilterCounts,
   type SupplyFilter,
+  type SupplySort,
   suggestedSupplies,
   suppliesSummary,
   THRESHOLD_OPTIONS,
@@ -42,7 +44,8 @@ import { SupplyBar, SupplyMeta } from './supply-bar';
 import { SupplyTile } from './supply-tile';
 
 /**
- * - view: owners. Health bars and what needs restocking; tap a name for its history.
+ * - view: owners. Health bars and what needs restocking; tap a name for its history. Filter by state (to restock,
+ *   stocked, not checked) and order them: restock first, by area, lowest first or A–Z.
  * - report: cleaners. Each item also has one-tap levels (Full, ¾, ½, ¼, Empty) that save straight away.
  * - manage: admins. Report, plus add (from the common list or by name), edit, set the restock point, stop tracking,
  *   and "Restocked" for anything low.
@@ -109,6 +112,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
   const [editing, setEditing] = useState<string | null>(null);
   const [history, setHistory] = useState<SupplyItem | null>(null);
   const [filter, setFilter] = useState<SupplyFilter>('ALL');
+  const [sort, setSort] = useState<SupplySort>('RESTOCK');
   // Areas closed here (admins); every area starts open.
   const [closed, setClosed] = useState<ReadonlySet<SupplyCategory>>(() => new Set());
 
@@ -159,11 +163,24 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
   }
 
   const manage = mode === 'manage';
+  const view = mode === 'view';
+  const filtering = manage || view;
   const counts = supplyFilterCounts(items);
-  const shown = manage ? items.filter((i) => matchesSupplyFilter(i, filter)) : items;
-  // Owners: one list, what needs restocking first. Cleaners and admins: by area, as a walkthrough goes.
-  const groups =
-    mode === 'view' ? [{ category: 'ALL', label: null, items: restockFirst(shown) }] : groupByCategory(shown);
+  const shown = filtering ? items.filter((i) => matchesSupplyFilter(i, filter)) : items;
+  // Owners: as they choose (restock first to begin with). Cleaners and admins: by area, as a walkthrough goes.
+  const groups = view ? organizeSupplies(shown, sort) : groupByCategory(shown);
+  const filterTabs = (
+    <PillTabs
+      label="Show supplies"
+      value={filter}
+      onChange={setFilter}
+      options={(['ALL', 'RESTOCK', 'OK', 'UNKNOWN'] as const).map((key) => ({
+        key,
+        label: SUPPLY_FILTER_LABELS[key],
+        count: counts[key],
+      }))}
+    />
+  );
   const anyOpen = groups.some((g) => !closed.has(g.category as SupplyCategory));
   const toggle = (category: SupplyCategory) =>
     setClosed((prev) => {
@@ -203,18 +220,25 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
 
   return (
     <div className="flex flex-col gap-5">
+      {view && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {filterTabs}
+          <div className="w-full sm:w-44">
+            <Select
+              aria-label="Sort supplies"
+              value={sort}
+              onValueChange={(v) => setSort(v as SupplySort)}
+              options={(['RESTOCK', 'AREA', 'LEVEL', 'NAME'] as const).map((key) => ({
+                value: key,
+                label: SUPPLY_SORT_LABELS[key],
+              }))}
+            />
+          </div>
+        </div>
+      )}
       {manage && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <PillTabs
-            label="Show supplies"
-            value={filter}
-            onChange={setFilter}
-            options={(['ALL', 'RESTOCK', 'OK', 'UNKNOWN'] as const).map((key) => ({
-              key,
-              label: SUPPLY_FILTER_LABELS[key],
-              count: counts[key],
-            }))}
-          />
+          {filterTabs}
           <div className="flex flex-wrap items-center gap-2">
             {groups.length > 1 && (
               <Button
@@ -244,7 +268,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
         </div>
       )}
       {manage && adding && <AddSupply propertyId={propertyId} existing={items} onDone={() => setAdding(false)} />}
-      {manage && shown.length === 0 && (
+      {filtering && shown.length === 0 && (
         <p className="rounded-inner bg-ground/70 px-4 py-6 text-center text-sm text-muted ring-1 ring-line-soft">
           {filter === 'RESTOCK'
             ? 'Nothing needs restocking.'
@@ -253,39 +277,42 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
               : 'Everything has been checked.'}
         </p>
       )}
-      {/* Admins: each area in its own panel, which folds away. Cleaners: areas one under another, each after the
-          first below a line. Owners: one list. */}
-      <div className={cx('flex flex-col', manage ? 'gap-4' : 'gap-5')}>
-        {groups.map((group) =>
-          manage && group.label ? (
-            <SupplyArea
-              key={group.category}
-              category={group.category as SupplyCategory}
-              label={group.label}
-              items={group.items}
-              open={!closed.has(group.category as SupplyCategory)}
-              onToggle={() => toggle(group.category as SupplyCategory)}
-            >
-              {tiles(group.items)}
-            </SupplyArea>
-          ) : (
-            <section
-              key={group.category}
-              aria-label={group.label ?? 'Supplies'}
-              className="border-t border-line-soft pt-5 first-of-type:border-t-0 first-of-type:pt-0"
-            >
-              {group.label && (
-                <CategoryHeading
-                  category={group.category as SupplyCategory}
-                  label={group.label}
-                  count={group.items.length}
-                />
-              )}
-              {tiles(group.items)}
-            </section>
-          ),
-        )}
-      </div>
+      {/* Admins: each area in its own panel, which folds away. Cleaners, and owners sorting by area: areas one under
+          another, each after the first below a line. Owners otherwise: one list. The height glides as a filter or
+          order changes it. */}
+      <AnimatedHeight>
+        <div className={cx('flex flex-col', manage ? 'gap-4' : 'gap-5')}>
+          {groups.map((group) =>
+            manage && group.label ? (
+              <SupplyArea
+                key={group.category}
+                category={group.category as SupplyCategory}
+                label={group.label}
+                items={group.items}
+                open={!closed.has(group.category as SupplyCategory)}
+                onToggle={() => toggle(group.category as SupplyCategory)}
+              >
+                {tiles(group.items)}
+              </SupplyArea>
+            ) : (
+              <section
+                key={group.category}
+                aria-label={group.label ?? 'Supplies'}
+                className="border-t border-line-soft pt-5 first-of-type:border-t-0 first-of-type:pt-0"
+              >
+                {group.label && (
+                  <CategoryHeading
+                    category={group.category as SupplyCategory}
+                    label={group.label}
+                    count={group.items.length}
+                  />
+                )}
+                {tiles(group.items)}
+              </section>
+            ),
+          )}
+        </div>
+      </AnimatedHeight>
       <ErrorAlert error={record.error} />
       {history && <HistoryDialog item={history} open onOpenChange={(open) => !open && setHistory(null)} />}
     </div>
