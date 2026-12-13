@@ -134,9 +134,8 @@ function Tile({
 }
 
 /**
- * Where the gross went, read top to bottom like a statement: gross revenue, then each deduction (with what it is and
- * its share of gross), then what the owner keeps. A bar above shows the same split, and each line's dot matches its
- * piece of the bar. Zero deductions say so in words ("None", "No fee") instead of "−$0.00".
+ * The breakdown of the gross, read top to bottom like a statement: gross revenue, then each deduction (with what it is
+ * and its share of gross), then what the owner keeps. A bar above shows the same split. Zero deductions say so in words ("None", "No fee") instead of "−$0.00".
  */
 function Breakdown({ f }: { f: MonthFigures }) {
   const ownProperty = f.plan?.id === OWN_PROPERTY_PLAN_ID;
@@ -157,12 +156,12 @@ function Breakdown({ f }: { f: MonthFigures }) {
 
   return (
     <section
-      aria-labelledby="where-it-went"
+      aria-labelledby="month-breakdown"
       className="flex flex-col gap-4 rounded-inner border border-line-soft bg-surface p-4 @2xl/content:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="where-it-went" className="font-semibold text-ink">
-          Where It Went
+        <h3 id="month-breakdown" className="font-semibold text-ink">
+          Breakdown
         </h3>
         {keep !== null && (
           <Pill tone="sky" className="figure">
@@ -188,7 +187,6 @@ function Breakdown({ f }: { f: MonthFigures }) {
         />
         <Line
           icon={ownProperty ? 'rooms/entry' : 'details/cleaner-pay'}
-          dot={SEGMENT.fee}
           label="Management fee"
           note={feeNote}
           value={f.managementFeeCents > 0 ? `−${formatCents(f.managementFeeCents)}` : null}
@@ -197,7 +195,6 @@ function Breakdown({ f }: { f: MonthFigures }) {
         />
         <Line
           icon="empty-states/no-receipts"
-          dot={SEGMENT.expenses}
           label="Expenses"
           note={f.ownerExpensesCents > 0 ? 'Paid from your earnings' : 'None this month'}
           value={f.ownerExpensesCents > 0 ? `−${formatCents(f.ownerExpensesCents)}` : null}
@@ -208,10 +205,7 @@ function Breakdown({ f }: { f: MonthFigures }) {
       {/* What's left, set apart like the Net to you tile above: white with a blue border. */}
       <div className="flex items-center justify-between gap-4 rounded-inner border border-primary bg-surface px-4 py-3.5">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 font-semibold text-sky-deep">
-            <span aria-hidden className={cx('size-2.5 shrink-0 rounded-full', SEGMENT.net)} />
-            Net to you
-          </p>
+          <p className="font-semibold text-sky-deep">Net to you</p>
           <p className="text-xs text-muted">Gross, less the fee and expenses</p>
         </div>
         <p
@@ -227,16 +221,15 @@ function Breakdown({ f }: { f: MonthFigures }) {
   );
 }
 
-/** The bar's colours, shared with each line's dot so the two read together. */
+/** The bar's colours. */
 const SEGMENT = { net: 'bg-primary', fee: 'bg-lavender-deep', expenses: 'bg-rose-mid' } as const;
 
 /**
- * One line of the breakdown: its 3D icon on a small tile, what it is (with its bar colour and a short note), and the
+ * One line of the breakdown: its 3D icon on a small tile, what it is (with a short note), and the
  * amount with its share of gross beneath, or a word ("None", "No fee") when there's nothing. Render inside a <dl>.
  */
 function Line({
   icon,
-  dot,
   label,
   note,
   value,
@@ -244,8 +237,6 @@ function Line({
   share = null,
 }: {
   icon: ToyIconName;
-  /** The colour of this line's piece of the bar; none for gross, which is the whole bar. */
-  dot?: string;
   label: string;
   note: string;
   value: string | null;
@@ -257,13 +248,7 @@ function Line({
     <div className="toy-hover-target flex items-center gap-3 border-b border-line-soft py-3 first:pt-1 last:border-b-0 last:pb-1">
       <ToyIcon name={icon} size={26} className="shrink-0" />
       <div className="min-w-0 flex-1">
-        <dt className="font-medium text-pretty text-ink">
-          {/* Inline, so a label that wraps on a phone keeps its dot beside the first word. */}
-          {dot && (
-            <span aria-hidden className={cx('mr-2 mb-px inline-block size-2.5 rounded-full align-middle', dot)} />
-          )}
-          {label}
-        </dt>
+        <dt className="font-medium text-pretty text-ink">{label}</dt>
         <p className="text-xs text-pretty text-muted">{note}</p>
       </div>
       <dd className="flex shrink-0 flex-col items-end gap-0.5 text-right">

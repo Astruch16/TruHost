@@ -3,6 +3,7 @@ import {
   checkedAgo,
   groupByCategory,
   inCategories,
+  organizeSupplies,
   restockFirst,
   groupByProperty,
   restockSummary,
@@ -73,6 +74,25 @@ describe('supplies helpers', () => {
       'kitchen-ok',
       'other-unknown',
     ]);
+  });
+
+  it('organises the owner’s supplies: restock first, by area, lowest first or A–Z', () => {
+    const items = [
+      { id: 'tp', name: 'Toilet paper', category: 'BATHROOM', position: 0, state: 'OK', levelPct: 100 },
+      { id: 'cp', name: 'Coffee pods', category: 'KITCHEN', position: 1, state: 'OK', levelPct: 50 },
+      { id: 'sh', name: 'Shampoo', category: 'BATHROOM', position: 1, state: 'LOW', levelPct: 25 },
+      { id: 'ds', name: 'Dish soap', category: 'KITCHEN', position: 0, state: 'UNKNOWN', levelPct: null },
+    ] as const;
+    const ids = (sort: Parameters<typeof organizeSupplies>[1]) =>
+      organizeSupplies(items, sort).map((g) => [g.label, g.items.map((i) => i.id)]);
+    expect(ids('RESTOCK')).toEqual([[null, ['sh', 'tp', 'ds', 'cp']]]);
+    expect(ids('AREA')).toEqual([
+      ['Bathroom', ['tp', 'sh']],
+      ['Kitchen', ['ds', 'cp']],
+    ]);
+    // Never checked goes last.
+    expect(ids('LEVEL')).toEqual([[null, ['sh', 'cp', 'tp', 'ds']]]);
+    expect(ids('NAME')).toEqual([[null, ['cp', 'ds', 'sh', 'tp']]]);
   });
 
   it('counts what needs restocking and sums it up', () => {

@@ -65,6 +65,35 @@ export function restockFirst<T extends Pick<SupplyItem, 'category' | 'position' 
   );
 }
 
+/** How the owner's view orders its supplies. */
+export type SupplySort = 'RESTOCK' | 'AREA' | 'LEVEL' | 'NAME';
+
+export const SUPPLY_SORT_LABELS: Record<SupplySort, string> = {
+  RESTOCK: 'Restock First',
+  AREA: 'By Area',
+  LEVEL: 'Lowest First',
+  NAME: 'A–Z',
+};
+
+/**
+ * The owner's supplies, organised: what needs restocking first (one list), by area (a group each, in the property's
+ * order), lowest level first (never-checked ones last), or by name.
+ */
+export function organizeSupplies<T extends Pick<SupplyItem, 'category' | 'position' | 'state' | 'levelPct' | 'name'>>(
+  items: readonly T[],
+  sort: SupplySort,
+): { category: SupplyCategory | 'ALL'; label: string | null; items: T[] }[] {
+  if (sort === 'AREA') return groupByCategory(items);
+  const byName = (a: T, b: T) => a.name.localeCompare(b.name);
+  const list =
+    sort === 'RESTOCK'
+      ? restockFirst(items)
+      : sort === 'LEVEL'
+        ? [...items].sort((a, b) => (a.levelPct ?? Infinity) - (b.levelPct ?? Infinity) || byName(a, b))
+        : [...items].sort(byName);
+  return [{ category: 'ALL', label: null, items: list }];
+}
+
 /** How many items need restocking (low or out). */
 export const restockCount = (items: readonly Pick<SupplyItem, 'state'>[]) =>
   items.filter((i) => i.state === 'LOW' || i.state === 'OUT').length;
@@ -144,9 +173,9 @@ export type SupplyFilter = 'ALL' | 'RESTOCK' | 'OK' | 'UNKNOWN';
 
 export const SUPPLY_FILTER_LABELS: Record<SupplyFilter, string> = {
   ALL: 'All',
-  RESTOCK: 'To restock',
+  RESTOCK: 'To Restock',
   OK: 'Stocked',
-  UNKNOWN: 'Not checked',
+  UNKNOWN: 'Not Checked',
 };
 
 /** Whether an item shows under a filter. "To restock" is anything low or out. */
