@@ -4,6 +4,7 @@ import { dayMarkStyle, propertyColorValue } from '../../lib/cleans';
 import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { calendarDays } from '../../lib/dates';
+import { useStepDirection } from '../../lib/motion';
 import { addMonths, monthLabel } from '../../lib/months';
 import { useWeekStart } from '../../lib/preferences';
 
@@ -12,12 +13,15 @@ const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', '
 
 /**
  * A cleaner's month at a glance: each day they clean is ringed and tinted in its property's colour (a slice each when
- * it has cleans at more than one, and a count when it has several), with a legend. A day with cleans can be picked
- * (again to unpick) to show just that day's cleans. Cancelled cleans aren't marked.
+ * it has cleans at more than one, and a count when it has several), with a legend. Any day can be picked (again to
+ * unpick) to show its week on the board; the week on the board is shaded. A new month slides in from the side it
+ * moved towards, and while it loads the one on screen stays, dimmed. Cancelled cleans aren't marked.
  */
 export function ScheduleCalendar({
   month,
+  shownMonth = month,
   onMonthChange,
+  week,
   cleans,
   colors,
   today,
@@ -27,8 +31,13 @@ export function ScheduleCalendar({
   daysOff,
   className,
 }: {
+  /** The month chosen: its title and arrows. */
   month: string;
+  /** The month whose cleans are on screen: the one before, while the chosen month loads. */
+  shownMonth?: string;
   onMonthChange: (month: string) => void;
+  /** The first day of the week on the board, shaded. */
+  week?: string;
   cleans: readonly CleanSummary[];
   colors: Map<string, string>;
   today: string;
@@ -40,7 +49,8 @@ export function ScheduleCalendar({
   className?: string;
 }) {
   const weekStartsOn = useWeekStart();
-  const days = calendarDays(month, weekStartsOn);
+  const days = calendarDays(shownMonth, weekStartsOn);
+  const direction = useStepDirection(shownMonth);
   const byDay = new Map<string, CleanSummary[]>();
   for (const c of cleans) {
     if (c.status === 'CANCELLED') continue;
@@ -68,7 +78,12 @@ export function ScheduleCalendar({
         </button>
         <h2
           id="schedule-calendar"
-          className="font-display text-lg leading-tight font-semibold tracking-[-0.01em] text-ink"
+          key={month}
+          className={cx(
+            'font-display text-lg leading-tight font-semibold tracking-[-0.01em] text-ink',
+            direction > 0 && 'animate-slide-from-right',
+            direction < 0 && 'animate-slide-from-left',
+          )}
         >
           {monthLabel(month)}
         </h2>
@@ -84,9 +99,16 @@ export function ScheduleCalendar({
 
       <div
         role="grid"
-        aria-label={`${monthLabel(month)}: the days you clean`}
+        key={shownMonth}
+        data-month={shownMonth}
+        aria-label={`${monthLabel(shownMonth)}: the days you clean`}
         aria-busy={loading || undefined}
-        className={cx('mt-3 transition-opacity', loading && 'opacity-60')}
+        className={cx(
+          'mt-3 transition-opacity duration-200',
+          loading && 'pointer-events-none opacity-55',
+          direction > 0 && 'animate-slide-from-right',
+          direction < 0 && 'animate-slide-from-left',
+        )}
       >
         <div role="row" className="grid grid-cols-7 text-center">
           {heads.map((d) => (
@@ -101,9 +123,14 @@ export function ScheduleCalendar({
           ))}
         </div>
         {Array.from({ length: 6 }, (_, w) => (
-          <div key={w} role="row" className="grid grid-cols-7">
+          <div
+            key={w}
+            role="row"
+            data-week={days[w * 7] === week || undefined}
+            className={cx('grid grid-cols-7 rounded-inner', days[w * 7] === week && 'bg-sky-tint/45')}
+          >
             {days.slice(w * 7, w * 7 + 7).map((day) => {
-              const inMonth = day.startsWith(month);
+              const inMonth = day.startsWith(shownMonth);
               const here = byDay.get(day) ?? [];
               const isToday = day === today;
               const isSelected = day === selected;
@@ -141,25 +168,19 @@ export function ScheduleCalendar({
                   aria-selected={isSelected || undefined}
                   className={cx('flex justify-center py-0.5', off && 'bg-lavender-tint/70')}
                 >
-                  {here.length > 0 ? (
-                    <button
-                      type="button"
-                      aria-label={label}
-                      aria-pressed={isSelected}
-                      onClick={() => onSelect(isSelected ? null : day)}
-                      className={cx(
-                        'flex w-full max-w-11 flex-col items-center rounded-inner py-1 transition-colors focus-visible:outline-2 focus-visible:outline-sky-deep',
-                        isSelected ? 'bg-sky-tint ring-1 ring-sky-deep/40' : 'hover:bg-ground',
-                        !inMonth && 'opacity-60',
-                      )}
-                    >
-                      {body}
-                    </button>
-                  ) : (
-                    <span className="flex w-full max-w-11 flex-col items-center py-1" aria-label={label}>
-                      {body}
-                    </span>
-                  )}
+                  <button
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={isSelected}
+                    onClick={() => onSelect(isSelected ? null : day)}
+                    className={cx(
+                      'flex w-full max-w-11 cursor-pointer flex-col items-center rounded-inner py-1 transition-colors focus-visible:outline-2 focus-visible:outline-sky-deep',
+                      isSelected ? 'bg-sky-tint ring-1 ring-sky-deep/40' : 'hover:bg-ground',
+                      !inMonth && here.length > 0 && 'opacity-60',
+                    )}
+                  >
+                    {body}
+                  </button>
                 </div>
               );
             })}

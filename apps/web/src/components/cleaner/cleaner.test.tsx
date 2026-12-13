@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -13,7 +13,9 @@ import type { ApiClient } from '@truhost/api-client';
 import type { Clean, CleanChecklist, CleanSummary } from '@truhost/shared';
 import type { ReactNode } from 'react';
 import { ApiContext } from '../../lib/api-context';
+import { dayLabel } from '../../lib/dashboard-format';
 import { addDays, todayIso } from '../../lib/dates';
+import { addMonths } from '../../lib/months';
 import { CleanPage } from './clean-page';
 import { CleanerSchedulePage } from './schedule-page';
 
@@ -283,7 +285,7 @@ describe('cleaner schedule', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Week after' }));
     expect(await screen.findByRole('region', { name: 'Next Week' })).toBeInTheDocument();
     expect(boardLinks('Next Week')).toEqual(['/cleaner/cleans/c']);
-    await userEvent.click(screen.getByRole('button', { name: 'This week' }));
+    await userEvent.click(screen.getByRole('button', { name: 'This Week' }));
     expect(await screen.findByRole('region', { name: 'This Week' })).toBeInTheDocument();
 
     // Picking next week's day on the calendar (when it's in this month) jumps the board to that week.
@@ -292,6 +294,65 @@ describe('cleaner schedule', () => {
       await userEvent.click(screen.getByRole('button', { name: /1 clean \(Seaside Loft\)/ }));
       expect(await screen.findByRole('region', { name: 'Next Week' })).toBeInTheDocument();
     }
+  });
+
+  it('slides the board a week at a time, with the weeks either side loaded and its week shaded on the calendar', async () => {
+    const GET = cleansApi([summary({ id: 'a', scheduledDate: today })]);
+    renderWith({ GET } as unknown as ApiClient, <CleanerSchedulePage />);
+    await screen.findByRole('region', { name: 'This Week' });
+    const shown = () => document.querySelector('ol[data-week]')!;
+    const shaded = () => document.querySelector<HTMLElement>('[role="row"][data-week]');
+    const start = shown().getAttribute('data-week')!;
+    // The weeks either side are asked for in the background.
+    await waitFor(() => {
+      const froms = GET.mock.calls.map(([, init]) => init?.params?.query?.from);
+      expect(froms).toEqual(expect.arrayContaining([addDays(start, -7), addDays(start, 7)]));
+    });
+    expect(shown()).not.toHaveClass('animate-slide-from-right');
+    expect(within(shaded()!).getAllByRole('button')[0]).toHaveAccessibleName(new RegExp(`^${dayLabel(start)}`));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Week after' }));
+    await waitFor(() => expect(shown()).toHaveAttribute('data-week', addDays(start, 7)));
+    expect(shown()).toHaveClass('animate-slide-from-right');
+    // The calendar follows (to the next month, when the week has left this one) and shades it.
+    expect(within(shaded()!).getAllByRole('button')[0]).toHaveAccessibleName(
+      new RegExp(`^${dayLabel(addDays(start, 7))}`),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Week before' }));
+    await waitFor(() => expect(shown()).toHaveAttribute('data-week', start));
+    expect(shown()).toHaveClass('animate-slide-from-left');
+  });
+
+  it('shows the week of any day picked on the calendar, even one with nothing booked', async () => {
+    renderWith(
+      { GET: cleansApi([summary({ id: 'a', scheduledDate: today })]) } as unknown as ApiClient,
+      <CleanerSchedulePage />,
+    );
+    await screen.findByRole('region', { name: 'This Week' });
+    const rows = screen.getAllByRole('row').filter((r) => within(r).queryAllByRole('button').length === 7);
+    // A week away from this one: the calendar's last row, or its first when this week is the last.
+    const row = rows.at(-1)!.hasAttribute('data-week') ? rows[0]! : rows.at(-1)!;
+    const pick = within(row).getAllByRole('button')[0]!;
+    expect(pick).not.toHaveAccessibleName(/clean/);
+    await userEvent.click(pick);
+    expect(pick).toHaveAttribute('aria-pressed', 'true');
+    const shown = () => document.querySelector('ol[data-week]')!;
+    await waitFor(() => expect(row).toHaveAttribute('data-week'));
+    expect(within(shown() as HTMLElement).getByText('Nothing booked this day.')).toBeInTheDocument();
+  });
+
+  it('slides the calendar a month at a time', async () => {
+    renderWith({ GET: cleansApi([]) } as unknown as ApiClient, <CleanerSchedulePage />);
+    await screen.findByRole('region', { name: 'This Week' });
+    const grid = () => screen.getByRole('grid');
+    const month = today.slice(0, 7);
+    expect(grid()).toHaveAttribute('data-month', month);
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    await waitFor(() => expect(grid()).toHaveAttribute('data-month', addMonths(month, 1)));
+    expect(grid()).toHaveClass('animate-slide-from-right');
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    await waitFor(() => expect(grid()).toHaveAttribute('data-month', month));
+    expect(grid()).toHaveClass('animate-slide-from-left');
   });
 
   it('lists the properties ahead with their next clean, and supplies to check there', async () => {

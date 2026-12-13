@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { type CleanSummary } from '@truhost/shared';
-import { ArrowRight, Clock, DoorOpen } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import {
   cleanOccasion,
@@ -20,12 +20,13 @@ import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { addDays, calendarDays, nightsBetween, todayIso } from '../../lib/dates';
 import { shortDate } from '../../lib/months';
+import { usePrefetchAdjacentMonths, usePrefetchQueries } from '../../lib/month-prefetch';
+import { prefersReducedMotion } from '../../lib/motion';
 import { greeting } from '../../lib/owner';
 import { useWeekStart } from '../../lib/preferences';
 import { queries } from '../../lib/queries';
 import { daysOff } from '../../lib/time-off';
 import type { ToyIconName } from '../../lib/toy-icons';
-import { ComingUpIllustration } from '../illustrations/coming-up';
 import { LoadError } from '../ui/alert';
 import { Skeleton } from '../ui/skeleton';
 import { ToyIcon } from '../ui/toy-icon';
@@ -55,16 +56,28 @@ export function CleanerSchedulePage() {
   const [weekStart, setWeekStart] = useState(current.start);
   const week = weekOf(weekStart, weekStartsOn);
   const list = useQuery(queries.cleans(api, { assignee: 'me', from: addDays(today, -14), to: addDays(today, 90) }));
-  const visible = calendarDays(month, weekStartsOn);
-  const calendar = useQuery({
-    ...queries.cleans(api, { assignee: 'me', from: visible[0]!, to: visible.at(-1)! }),
-    placeholderData: (previous) => previous,
-  });
+  // A month's cleans for the calendar (every day on its grid), and a week's for the board.
+  const monthCleans = (m: string) => {
+    const grid = calendarDays(m, weekStartsOn);
+    return queries.cleans(api, { assignee: 'me', from: grid[0]!, to: grid.at(-1)! });
+  };
+  const weekCleans = (start: string) => {
+    const days = weekOf(start, weekStartsOn).days;
+    return queries.cleans(api, { assignee: 'me', from: days[0]!, to: days[6]! });
+  };
+  const calendar = useQuery({ ...monthCleans(month), placeholderData: (previous) => previous });
   const approvedOff = useQuery(queries.timeOff(api, { status: 'APPROVED' }));
-  const board = useQuery({
-    ...queries.cleans(api, { assignee: 'me', from: week.days[0]!, to: week.days[6]! }),
-    placeholderData: (previous) => previous,
-  });
+  const board = useQuery({ ...weekCleans(weekStart), placeholderData: (previous) => previous });
+  // The months and weeks either side load in the background, so stepping to one shows it at once.
+  usePrefetchAdjacentMonths(month, monthCleans, calendar.isSuccess);
+  usePrefetchQueries([weekCleans(addDays(weekStart, -7)), weekCleans(addDays(weekStart, 7))], board.isSuccess);
+  // What's on screen while the chosen month or week loads: the previous one, whole (never last week's cleans on this
+  // week's days), dimmed.
+  const [shownMonth, setShownMonth] = useState(month);
+  if (calendar.data && !calendar.isPlaceholderData && shownMonth !== month) setShownMonth(month);
+  const [shownWeek, setShownWeek] = useState(weekStart);
+  if (board.data && !board.isPlaceholderData && shownWeek !== weekStart) setShownWeek(weekStart);
+  const boardRef = useRef<HTMLDivElement>(null);
   // Open cleans (no cleaner yet) at the properties they clean, from today for two months, to book.
   const open = useQuery(
     queries.cleans(api, { assignee: 'none', status: 'SCHEDULED', from: today, to: addDays(today, 60) }),
@@ -81,13 +94,24 @@ export function CleanerSchedulePage() {
   const boardCleans = (board.data?.items ?? []).filter((c) => !property || c.property.id === property);
   const boardProperties = summaries.map((s) => s.property);
 
+  // A day picked on the calendar shows its week on the board, brought into view when it's off screen (it sits above
+  // the calendar, out of sight on a phone).
   const pickDay = (d: string | null) => {
     setDay(d);
-    if (d) setWeekStart(weekOf(d, weekStartsOn).start);
+    if (!d) return;
+    setWeekStart(weekOf(d, weekStartsOn).start);
+    const el = boardRef.current;
+    const top = el?.getBoundingClientRect().top ?? 0;
+    if (el && (top < 0 || top > window.innerHeight - 120)) {
+      el.scrollIntoView?.({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   };
+  // The calendar follows the board when its week leaves the month on show.
   const moveWeek = (delta: -1 | 0 | 1) => {
+    const start = delta === 0 ? current.start : addDays(weekStart, 7 * delta);
     setDay(null);
-    setWeekStart(delta === 0 ? current.start : addDays(weekStart, 7 * delta));
+    setWeekStart(start);
+    if (!calendarDays(month, weekStartsOn).includes(start)) setMonth(addDays(start, 3).slice(0, 7));
   };
 
   if (list.error) {
@@ -145,16 +169,17 @@ export function CleanerSchedulePage() {
           </section>
         )}
         <OpenCleans cleans={open.data?.items ?? []} colors={colors} />
-        <div className="col-span-full min-w-0">
+        <div ref={boardRef} className="col-span-full min-w-0 scroll-mt-20">
           <WeekBoard
             days={week.days}
+            shownDays={board.isPlaceholderData ? weekOf(shownWeek, weekStartsOn).days : week.days}
             currentStart={current.start}
             cleans={boardCleans}
             colors={colors}
             today={today}
             highlight={day}
             onWeek={moveWeek}
-            loading={board.isFetching && board.isPlaceholderData}
+            loading={board.isPlaceholderData}
             filters={
               boardProperties.length > 1 && (
                 <div role="group" aria-label="Property" className="mt-4 flex flex-wrap gap-2">
@@ -190,13 +215,15 @@ export function CleanerSchedulePage() {
         <aside aria-label="Your month" className="min-w-0 @2xl/content:row-span-2">
           <ScheduleCalendar
             month={month}
+            shownMonth={calendar.isPlaceholderData ? shownMonth : month}
             onMonthChange={setMonth}
+            week={week.start}
             cleans={calendar.data?.items ?? []}
             colors={colors}
             today={today}
             selected={day}
             onSelect={pickDay}
-            loading={calendar.isFetching}
+            loading={calendar.isPlaceholderData}
             daysOff={daysOff(approvedOff.data?.items ?? [])}
             className="h-full"
           />
@@ -402,13 +429,13 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
       <dl className="mt-4 grid gap-2 text-sm">
         {from && (
           <div className="flex items-center gap-2 text-ink">
-            <DoorOpen aria-hidden className="size-4 shrink-0 text-muted" />
+            <ToyIcon name="rooms/entry" size={20} tile={false} motion="none" />
             <dt className="sr-only">Free from</dt>
             <dd>{from}</dd>
           </div>
         )}
         <div className="flex items-center gap-2 font-semibold text-ink">
-          <Clock aria-hidden className="size-4 shrink-0 text-muted" />
+          <ToyIcon name="details/check-in-out" size={20} tile={false} motion="none" />
           <dt className="sr-only">Ready by</dt>
           <dd>{readyBy(c)}</dd>
         </div>
@@ -473,7 +500,7 @@ function UpNextCard({
   if (!c) {
     return (
       <li className="hidden flex-col items-center justify-center gap-3 rounded-card border border-dashed border-line bg-surface/60 p-5 text-center @3xl/content:flex">
-        <ComingUpIllustration />
+        <ToyIcon name="empty-states/nothing-coming-up" size={56} motion="empty" />
         <div>
           <p className="font-semibold text-ink">Nothing else booked yet</p>
           <p className="mt-0.5 text-sm text-muted">New cleans appear here as stays are booked.</p>
@@ -528,13 +555,13 @@ function UpNextCard({
       <dl className="mt-4 grid gap-2 text-sm">
         {from && (
           <div className="flex items-center gap-2 text-ink">
-            <DoorOpen aria-hidden className="size-4 shrink-0 text-muted" />
+            <ToyIcon name="rooms/entry" size={20} tile={false} motion="none" />
             <dt className="sr-only">Free from</dt>
             <dd>{from}</dd>
           </div>
         )}
         <div className="flex items-center gap-2 font-semibold text-ink">
-          <Clock aria-hidden className="size-4 shrink-0 text-muted" />
+          <ToyIcon name="details/check-in-out" size={20} tile={false} motion="none" />
           <dt className="sr-only">Ready by</dt>
           <dd>{readyBy(c)}</dd>
         </div>
@@ -545,7 +572,7 @@ function UpNextCard({
           aria-hidden
           className="pointer-events-none inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors group-hover:bg-ground"
         >
-          Open the clean <ArrowRight className="size-4" />
+          Open the Clean <ArrowRight className="size-4" />
         </span>
       </div>
     </li>
