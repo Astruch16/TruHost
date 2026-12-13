@@ -37,6 +37,11 @@ describe('sidebar', () => {
     expect(screen.queryByText(/vacation rental management/i)).not.toBeInTheDocument();
   });
 
+  it('has no tagline over the night scene at its foot', async () => {
+    await renderSidebar();
+    expect(screen.queryByText(/Better stays|Higher returns/)).not.toBeInTheDocument();
+  });
+
   it('names the portal under the logo, outside the home link', async () => {
     await renderSidebar('Admin Portal');
     const label = screen.getByText('Admin Portal');

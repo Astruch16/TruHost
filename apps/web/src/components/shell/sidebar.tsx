@@ -113,18 +113,13 @@ export function Sidebar({
         ))}
       </nav>
 
-      {/* Decorative foot: a size container, so the scene and tagline appear only when there is real room below the
-          nav (styles.css: .sidebar-foot). It never overlaps nav items, whatever the screen height or item count. */}
+      {/* Decorative foot: a size container, so the scene appears only when there is real room below the nav
+          (styles.css: .sidebar-foot). It never overlaps nav items, whatever the screen height or item count. */}
       <div
         aria-hidden
         className="sidebar-foot pointer-events-none relative mt-auto min-h-0 flex-1 basis-0 overflow-hidden"
       >
         <NavScene className="sidebar-scene absolute inset-x-0 bottom-0 h-[min(330px,100%)] w-full" />
-        <p className="sidebar-tagline absolute inset-x-0 bottom-[296px] -rotate-3 px-6 text-center font-hand text-[1.75rem] leading-[1.15] text-sidebar-ink/90">
-          Better stays.
-          <br />
-          Higher returns.
-        </p>
       </div>
 
       {/* Foot: Help, Log out and the version, on the scene's darkest ground so the trees run into it. Always at the bottom;

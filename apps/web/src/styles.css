@@ -1,6 +1,5 @@
 @import '@fontsource-variable/hanken-grotesk';
 @import '@fontsource-variable/outfit';
-@import '@fontsource/caveat/500.css';
 @import 'tailwindcss';
 
 /*
@@ -9,7 +8,6 @@
  */
 @theme {
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-hand: 'Caveat', 'Segoe Script', cursive;
   /* Headings: card, dialog, page and section titles (font-display, at weight 600), in every portal. The same Hanken
      Grotesk as the body, so headings match the rest of the theme; the weight and size set them apart. */
   --font-display: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
@@ -576,22 +574,15 @@ html:has([data-auth-frame]) {
 
 /* Sidebar foot: the scene fills whatever room is left under the nav (up to its full 330px), down to a thin strip of
    hills and cabin on shorter windows (a 1080p screen leaves about 60-120px), and hides only when there's barely any
-   room; the tagline shows only with room for both. Never overlaps the nav, whatever the viewport height or the
-   number of nav items. */
+   room. Never overlaps the nav, whatever the viewport height or the number of nav items. */
 .sidebar-foot {
   container: sidebar-foot / size;
 }
-.sidebar-scene,
-.sidebar-tagline {
+.sidebar-scene {
   display: none;
 }
 @container sidebar-foot (min-height: 56px) {
   .sidebar-scene {
-    display: block;
-  }
-}
-@container sidebar-foot (min-height: 410px) {
-  .sidebar-tagline {
     display: block;
   }
 }
