@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
@@ -24,12 +24,11 @@ import { greeting } from '../../lib/owner';
 import { useWeekStart } from '../../lib/preferences';
 import { queries } from '../../lib/queries';
 import { daysOff } from '../../lib/time-off';
+import type { ToyIconName } from '../../lib/toy-icons';
 import { ComingUpIllustration } from '../illustrations/coming-up';
-import type { IconProps } from '../illustrations/defs';
-import { CleanDoneIcon, WeekIcon } from '../illustrations/list-icons';
-import { OwnPropertyIcon } from '../illustrations/statement-icons';
 import { LoadError } from '../ui/alert';
 import { Skeleton } from '../ui/skeleton';
+import { ToyIcon } from '../ui/toy-icon';
 import { ScheduleCalendar } from './schedule-calendar';
 import { RailProperties, RailRecent, RailSupplies } from './schedule-rail';
 import { OpenCleans } from './open-cleans';
@@ -216,7 +215,7 @@ export function CleanerSchedulePage() {
 
 /**
  * The top of the page, as four cards of one size in a row (two by two on a tablet; on a phone, today across the top
- * and the three counts under it). First, on the deep blue the owner home uses: a greeting, what today holds (or
+ * and the three counts under it). First, on white outlined in the brand blue: a greeting, what today holds (or
  * what's next) and a way straight into the next clean. Then a card for each count: cleans left this week, in the next
  * 30 days, and the properties they're at, each saying the dates it covers.
  */
@@ -249,14 +248,21 @@ function ScheduleHero({
       data-tour="cleaner-schedule"
       className="grid grid-cols-3 gap-3 @2xl/content:auto-rows-fr @2xl/content:grid-cols-2 @2xl/content:gap-4 @5xl/content:grid-cols-4"
     >
-      <div className="relative col-span-3 flex flex-col overflow-hidden rounded-card bg-primary p-6 text-primary-ink @2xl/content:col-span-1">
-        <div aria-hidden className="pointer-events-none absolute -top-14 -right-12 size-40 rounded-full bg-white/5" />
+      {/* White, outlined in the brand blue, in black text. */}
+      <div
+        data-hero
+        className="relative col-span-3 flex flex-col overflow-hidden rounded-card border-[1.5px] border-primary bg-surface p-6 text-ink @2xl/content:col-span-1"
+      >
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -bottom-20 size-44 rounded-full bg-white/5"
+          className="pointer-events-none absolute -top-14 -right-12 size-40 rounded-full bg-primary/[0.04]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -bottom-20 size-44 rounded-full bg-primary/[0.04]"
         />
         <div className="relative flex flex-1 flex-col">
-          <p className="text-xs font-semibold tracking-[0.12em] text-primary-ink-muted uppercase">
+          <p className="text-xs font-semibold tracking-[0.12em] text-ink uppercase">
             {greeting()}
             {firstName ? `, ${firstName}` : ''}
           </p>
@@ -267,14 +273,13 @@ function ScheduleHero({
             {headline}
           </h1>
           {next ? (
-            <p className="mt-2 text-sm text-primary-ink-muted">
+            <p className="mt-2 text-sm text-ink">
               {todayCount > 0 ? 'After that: ' : 'Next up: '}
-              <span className="font-semibold text-primary-ink">{next.property.name}</span>,{' '}
-              {dayLabel(next.scheduledDate)}
+              <span className="font-semibold">{next.property.name}</span>, {dayLabel(next.scheduledDate)}
               {freeFrom(next) ? ` · ${freeFrom(next)!.replace('Free from', 'from')}` : ''}
             </p>
           ) : (
-            <p className="mt-2 text-sm text-primary-ink-muted">
+            <p className="mt-2 text-sm text-ink">
               Nothing else is scheduled yet. New cleans appear as stays are booked.
             </p>
           )}
@@ -283,54 +288,56 @@ function ScheduleHero({
               <Link
                 to="/cleaner/cleans/$cleanId"
                 params={{ cleanId: next.id }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary-ink-muted"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-ink transition-colors hover:bg-primary-hover"
               >
-                Open the next clean <ArrowRight aria-hidden className="size-4" />
+                Open the Next Clean <ArrowRight aria-hidden className="size-4" />
               </Link>
             </div>
           )}
         </div>
       </div>
       <CountCard
-        icon={WeekIcon}
+        icon="empty-states/no-bookings"
         label="This Week"
         value={counts.thisWeek}
-        detail={`To do, through ${dayLabel(weekEnd)}`}
+        detail={`Properties Through ${dayLabel(weekEnd)}`}
       />
       <CountCard
-        icon={CleanDoneIcon}
+        icon="status/clean"
         label="Next 30 Days"
         value={counts.next30}
-        detail={`To do, through ${dayLabel(addDays(today, 30))}`}
+        detail={`Properties Through ${dayLabel(addDays(today, 30))}`}
       />
       <CountCard
-        icon={OwnPropertyIcon}
+        icon="settings/property"
         label={counts.properties === 1 ? 'Property' : 'Properties'}
         value={counts.properties}
-        detail="With cleans still to do"
+        detail="With Turnovers Upcoming"
       />
     </section>
   );
 }
 
 /**
- * One count, as its own card: an illustrated icon, the label, the figure and the dates it covers. On a phone (three to
+ * One count, as its own card: a 3D icon, the label, the figure and the dates it covers. On a phone (three to
  * a row) it keeps to the label and figure, the figures level however the labels wrap.
  */
 function CountCard({
-  icon: Icon,
+  icon,
   label,
   value,
   detail,
 }: {
-  icon: (props: IconProps) => ReactNode;
+  icon: ToyIconName;
   label: string;
   value: number;
   detail: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-6">
-      <Icon className="hidden shrink-0 @2xl/content:block" />
+    <div className="toy-hover-target flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-6">
+      <span className="hidden shrink-0 @2xl/content:block">
+        <ToyIcon name={icon} size={40} tile={false} />
+      </span>
       <dl className="flex flex-1 flex-col @2xl/content:mt-4">
         <dt className="text-[11px] leading-tight font-semibold tracking-[0.08em] text-muted uppercase @2xl/content:text-xs">
           {label}

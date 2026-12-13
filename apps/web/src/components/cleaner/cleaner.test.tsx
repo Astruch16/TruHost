@@ -422,10 +422,19 @@ describe('cleaner schedule', () => {
     renderWith({ GET: cleansApi(items) } as unknown as ApiClient, <CleanerSchedulePage />);
     const hero = await screen.findByRole('region', { name: '1 clean today' });
     const card = (label: string) => within(hero).getByText(label).closest('dl')!;
-    expect(card('This Week')).toHaveTextContent(/^This Week1To do, through /);
-    expect(card('Next 30 Days')).toHaveTextContent(/^Next 30 Days1To do, through /);
+    expect(card('This Week')).toHaveTextContent(/^This Week1Properties Through /);
+    expect(card('Next 30 Days')).toHaveTextContent(/^Next 30 Days1Properties Through /);
     // The clean in 40 days is past the 30, but its property still has a clean to do.
-    expect(card('Properties')).toHaveTextContent('Properties2With cleans still to do');
+    expect(card('Properties')).toHaveTextContent('Properties2With Turnovers Upcoming');
+    // Each count has its 3D icon; today's card is white, outlined in blue.
+    for (const [label, icon] of [
+      ['This Week', 'empty-states/no-bookings'],
+      ['Next 30 Days', 'status/clean'],
+      ['Properties', 'settings/property'],
+    ]) {
+      expect(card(label!).parentElement!.querySelector(`[data-toy-icon="${icon}"]`)).not.toBeNull();
+    }
+    expect(hero.querySelector('[data-hero]')).toHaveClass('border-primary', 'bg-surface', 'text-ink');
   });
 
   it('says when there’s nothing today, and when the next clean is', async () => {
@@ -434,7 +443,7 @@ describe('cleaner schedule', () => {
     expect(await screen.findByRole('heading', { name: 'Nothing to clean today' })).toBeInTheDocument();
     const hero = screen.getByRole('region', { name: 'Nothing to clean today' });
     expect(hero).toHaveTextContent(/Next up: Cedar Cabin/);
-    expect(within(hero).getByRole('link', { name: /Open the next clean/ })).toHaveAttribute(
+    expect(within(hero).getByRole('link', { name: /Open the Next Clean/ })).toHaveAttribute(
       'href',
       '/cleaner/cleans/c2',
     );
