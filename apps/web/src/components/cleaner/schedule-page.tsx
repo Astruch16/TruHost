@@ -275,20 +275,12 @@ function ScheduleHero({
       data-tour="cleaner-schedule"
       className="grid grid-cols-3 gap-3 @2xl/content:auto-rows-fr @2xl/content:grid-cols-2 @2xl/content:gap-4 @5xl/content:grid-cols-4"
     >
-      {/* White, outlined in the brand blue, in black text. */}
+      {/* Plain white, outlined in the brand blue, in black text. */}
       <div
         data-hero
-        className="relative col-span-3 flex flex-col overflow-hidden rounded-card border-[1.5px] border-primary bg-surface p-6 text-ink @2xl/content:col-span-1"
+        className="col-span-3 flex flex-col rounded-card border-[1.5px] border-primary bg-surface p-6 text-ink @2xl/content:col-span-1"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-14 -right-12 size-40 rounded-full bg-primary/[0.04]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-16 -bottom-20 size-44 rounded-full bg-primary/[0.04]"
-        />
-        <div className="relative flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col">
           <p className="text-xs font-semibold tracking-[0.12em] text-ink uppercase">
             {greeting()}
             {firstName ? `, ${firstName}` : ''}

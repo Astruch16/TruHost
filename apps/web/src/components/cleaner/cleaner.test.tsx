@@ -504,6 +504,8 @@ describe('cleaner schedule', () => {
     expect(await screen.findByRole('heading', { name: 'Nothing to clean today' })).toBeInTheDocument();
     const hero = screen.getByRole('region', { name: 'Nothing to clean today' });
     expect(hero).toHaveTextContent(/Next up: Cedar Cabin/);
+    // Plain white: no decorative circles behind it.
+    expect(hero.querySelector('[data-hero]')!.querySelectorAll('[aria-hidden].rounded-full')).toHaveLength(0);
     expect(within(hero).getByRole('link', { name: /Open the Next Clean/ })).toHaveAttribute(
       'href',
       '/cleaner/cleans/c2',
