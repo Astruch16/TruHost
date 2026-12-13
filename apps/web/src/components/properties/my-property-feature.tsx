@@ -1,14 +1,15 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ExternalLink, MapPin, Pencil, Sparkles } from 'lucide-react';
+import { ArrowRight, ExternalLink, Pencil } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { usePrefetchProperty } from '../../lib/property-query';
 import { TINTS } from '../../lib/dashboard-format';
 import { formatTime, layoutRows, type MyProperty } from '../../lib/my-properties';
 import { buttonStyles } from '../../lib/styles';
+import { ROOM_TOY_ICON } from '../../lib/toy-icons';
 import { CoverImage } from '../cover-image';
 import { PropertyScene } from '../illustrations/property-scene';
-import { RoomIcon } from '../illustrations/room-icons';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
 
 /** The photo (or drawn scene) fills its side and zooms in a touch when hovered. */
 const COVER = 'absolute inset-0 size-full transition-transform duration-700 group-hover/photo:scale-[1.03]';
@@ -61,11 +62,7 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
           className={COVER}
           fallback={<PropertyScene index={index} className={COVER} />}
         />
-        <Pill
-          tone={owner ? 'sky' : 'lavender'}
-          icon={owner ? undefined : <Sparkles />}
-          className="absolute top-4 left-4 shadow-sm"
-        >
+        <Pill tone={owner ? 'sky' : 'lavender'} className="absolute top-4 left-4 shadow-sm">
           {owner ? 'You Own This' : 'You Clean Here'}
         </Pill>
       </Link>
@@ -75,8 +72,8 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
           <h2 className="font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] text-ink @2xl/content:text-[1.875rem]">
             {p.name}
           </h2>
-          <p className="mt-1.5 flex items-start gap-1.5 text-sm text-muted">
-            <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+            <ToyIcon name="details/address" size={20} tile={false} motion="none" className="shrink-0" />
             <span>
               {p.addressLine1}
               {p.addressLine2 && `, ${p.addressLine2}`}, {p.city}, {p.province}
@@ -106,7 +103,7 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
           <ul aria-label="Layout" className="flex flex-col gap-2">
             {layout.map((r) => (
               <li key={r.type} className="flex items-center gap-2.5 text-sm font-medium text-ink">
-                <RoomIcon type={r.type} size={20} className="shrink-0 text-sky-deep" />
+                <ToyIcon name={ROOM_TOY_ICON[r.type]} size={24} tile={false} motion="none" className="shrink-0" />
                 {r.text}
               </li>
             ))}

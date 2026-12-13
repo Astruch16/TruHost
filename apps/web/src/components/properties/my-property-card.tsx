@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Clock, MapPin, Pencil, Sparkles } from 'lucide-react';
+import { ArrowRight, Pencil } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { usePrefetchProperty } from '../../lib/property-query';
 import { TINTS } from '../../lib/dashboard-format';
@@ -7,6 +7,7 @@ import { formatTime, propertyFacts, type MyProperty } from '../../lib/my-propert
 import { CoverImage } from '../cover-image';
 import { PropertyScene } from '../illustrations/property-scene';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
 
 /** The cover photo, or the drawn scene in its place; both zoom in a touch when the card is hovered. */
 const COVER = 'size-full transition-transform duration-500 group-hover:scale-[1.03]';
@@ -53,11 +54,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
             className={COVER}
             fallback={<PropertyScene index={index} className={COVER} />}
           />
-          <Pill
-            tone={owner ? 'sky' : 'lavender'}
-            icon={owner ? undefined : <Sparkles />}
-            className="absolute top-3 left-3 shadow-sm"
-          >
+          <Pill tone={owner ? 'sky' : 'lavender'} className="absolute top-3 left-3 shadow-sm">
             {owner ? 'You Own This' : 'You Clean Here'}
           </Pill>
         </div>
@@ -67,7 +64,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
               {p.name}
             </h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-              <MapPin aria-hidden className="size-3.5 shrink-0" />
+              <ToyIcon name="details/address" size={18} tile={false} motion="none" className="shrink-0" />
               <span className="truncate">
                 {p.city}, {p.province}
               </span>
@@ -84,7 +81,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
           )}
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-line-soft pt-3 text-sm">
             <span className="flex min-w-0 items-center gap-1.5 text-muted">
-              <Clock aria-hidden className="size-3.5 shrink-0" />
+              <ToyIcon name="details/check-in-out" size={18} tile={false} motion="none" className="shrink-0" />
               <span className="figure truncate">
                 In {formatTime(p.checkInTime)} · Out {formatTime(p.checkOutTime)}
               </span>

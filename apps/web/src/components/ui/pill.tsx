@@ -20,7 +20,7 @@ export function Pill({
 }: PillLook & {
   tone?: PillTone;
   pulse?: boolean;
-  /** Before the label, in the tone's colour (sparkles for "You Clean Here"). Decorative. */
+  /** Before the label, in the tone's colour (e.g. a status glyph). Decorative. */
   icon?: ReactNode;
   className?: string;
   children: ReactNode;
