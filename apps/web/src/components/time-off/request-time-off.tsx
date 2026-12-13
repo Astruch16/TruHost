@@ -6,6 +6,7 @@ import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { todayIso } from '../../lib/dates';
 import { timeOffDates } from '../../lib/time-off';
+import type { ToyIconName } from '../../lib/toy-icons';
 import { ErrorAlert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -13,19 +14,21 @@ import { DatePicker } from '../ui/date-picker';
 import { Field } from '../ui/field';
 import { Textarea } from '../ui/input';
 import { SuccessNotice } from '../ui/success-notice';
+import { ToyIcon } from '../ui/toy-icon';
 
-const REASONS: { value: TimeOffReason; hint: string }[] = [
-  { value: 'HOLIDAY', hint: 'A trip or a holiday' },
-  { value: 'TIME_OFF', hint: 'Personal or sick days' },
-  { value: 'OTHER_WORK', hint: 'Other cleans or another job' },
-  { value: 'OTHER', hint: 'Anything else' },
+const REASONS: { value: TimeOffReason; hint: string; icon: ToyIconName }[] = [
+  { value: 'HOLIDAY', hint: 'A trip or a holiday', icon: 'empty-states/time-off' },
+  { value: 'TIME_OFF', hint: 'Personal or sick days', icon: 'settings/profile' },
+  { value: 'OTHER_WORK', hint: 'Other cleans or another job', icon: 'details/cleaning-fee' },
+  { value: 'OTHER', hint: 'Anything else', icon: 'empty-states/no-bookings' },
 ];
 
 const DAY_MS = 86_400_000;
 const daysIn = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / DAY_MS + 1;
 
 /**
- * A cleaner asks for days to be kept free: the first and last day, why, and an optional note. Sending tells TruHost
+ * A cleaner asks for days to be kept free: the first and last day, why (four choices, each with its 3D icon), and an
+ * optional note. Sending tells TruHost
  * (never owners); the request shows as waiting until TruHost approves or declines it.
  */
 export function RequestTimeOff() {
@@ -70,7 +73,7 @@ export function RequestTimeOff() {
   };
 
   return (
-    <Card title="Ask for Time Off" description="TruHost will see it and let you know here.">
+    <Card title="Ask for Time Off" description="TruHost will see it and let you know here." className="h-full">
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         {sent && (
           <SuccessNotice title="Request sent.">
@@ -78,7 +81,7 @@ export function RequestTimeOff() {
           </SuccessNotice>
         )}
         <div className="grid grid-cols-1 gap-4 @md/content:grid-cols-2">
-          <Field label="First day" error={touched ? problems.start : undefined} required>
+          <Field label="First Day" error={touched ? problems.start : undefined} required>
             <DatePicker
               value={start}
               onChange={(v) => {
@@ -86,23 +89,23 @@ export function RequestTimeOff() {
                 if (!end || end < v) setEnd(v);
               }}
               min={today}
-              aria-label="First day"
+              aria-label="First Day"
             />
           </Field>
           <Field
-            label="Last day"
+            label="Last Day"
             error={touched ? (problems.end ?? problems.days) : undefined}
             hint={days ? `${days} day${days === 1 ? '' : 's'}` : undefined}
             required
           >
-            <DatePicker value={end} onChange={setEnd} min={start || today} aria-label="Last day" />
+            <DatePicker value={end} onChange={setEnd} min={start || today} aria-label="Last Day" />
           </Field>
         </div>
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold text-ink">
-            What it’s for <span className="text-danger-deep">*</span>
+            What It’s For <span className="text-danger-deep">*</span>
           </legend>
-          <div role="radiogroup" aria-label="What it’s for" className="grid grid-cols-2 gap-2">
+          <div role="radiogroup" aria-label="What It’s For" className="grid grid-cols-1 gap-2 @md/content:grid-cols-2">
             {REASONS.map((r) => (
               <button
                 key={r.value}
@@ -111,14 +114,17 @@ export function RequestTimeOff() {
                 aria-checked={reason === r.value}
                 onClick={() => setReason(r.value)}
                 className={cx(
-                  'flex flex-col items-start rounded-inner border px-3.5 py-2.5 text-left transition-colors',
+                  'toy-hover-target flex cursor-pointer items-center gap-3 rounded-inner border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
                   reason === r.value
                     ? 'border-primary bg-sky-tint/40 ring-1 ring-primary'
                     : 'border-line bg-surface hover:bg-ground',
                 )}
               >
-                <span className="font-semibold text-ink">{TIME_OFF_REASON_LABELS[r.value]}</span>
-                <span className="text-xs text-muted">{r.hint}</span>
+                <ToyIcon name={r.icon} size={36} tile={false} className="shrink-0" />
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold text-ink">{TIME_OFF_REASON_LABELS[r.value]}</span>
+                  <span className="text-xs text-muted">{r.hint}</span>
+                </span>
               </button>
             ))}
           </div>

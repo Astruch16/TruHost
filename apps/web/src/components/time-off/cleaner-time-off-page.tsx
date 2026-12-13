@@ -3,8 +3,10 @@ import { useApi } from '../../lib/api-context';
 import { todayIso } from '../../lib/dates';
 import { queries } from '../../lib/queries';
 import { TimeOffIllustration } from '../illustrations/time-off';
+import { Card } from '../ui/card';
 import { LoadError } from '../ui/alert';
 import { EmptyState } from '../ui/empty-state';
+import { Pill } from '../ui/pill';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
 import { RequestTimeOff } from './request-time-off';
@@ -21,38 +23,39 @@ export function CleanerTimeOffPage() {
   const items = list.data?.items ?? [];
   const open = items.filter((r) => (r.status === 'PENDING' || r.status === 'APPROVED') && r.endDate >= today);
   const closed = items.filter((r) => !open.includes(r)).reverse();
+  const waiting = items.filter((r) => r.status === 'PENDING').length;
   return (
     <>
       <PageHeader
         title="Time Off"
         description="Ask TruHost to keep days free: a holiday, time off, or other work. You’ll see here when it’s approved."
       />
-      <div className="grid grid-cols-1 items-start gap-6 @4xl/content:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      {/* Two cards side by side whose tops and bottoms line up; stacked on narrower screens. */}
+      <div className="grid grid-cols-1 gap-6 @4xl/content:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <RequestTimeOff />
-        <section aria-labelledby="your-requests" className="flex flex-col gap-3">
-          <h2
-            id="your-requests"
-            className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
-          >
-            Your Requests
-          </h2>
+        <Card
+          title={<span id="your-requests">Your Requests</span>}
+          description="What TruHost decided, and what’s still waiting."
+          actions={waiting > 0 && <Pill tone="amber">{waiting} Waiting</Pill>}
+          className="flex h-full flex-col"
+          labelledBy="your-requests"
+        >
           {list.error ? (
             <LoadError what="your time off" onRetry={() => void list.refetch()} retrying={list.isFetching} />
           ) : !list.data ? (
-            <Skeleton className="h-32 rounded-card" />
+            <Skeleton className="h-32 rounded-inner" />
           ) : items.length === 0 ? (
-            // On white: the picture is a white tile.
-            <div className="rounded-card border border-line-soft bg-surface px-6 py-4">
+            <div className="flex flex-1 items-center justify-center">
               <EmptyState size="compact" illustration={<TimeOffIllustration />} title="No time off asked for yet">
                 Your requests, and what TruHost decides, will show here.
               </EmptyState>
             </div>
           ) : (
-            <>
+            <div className="flex flex-col gap-3">
               {open.length > 0 && (
                 <ul aria-label="Coming up" className="flex flex-col gap-3">
                   {open.map((r) => (
-                    <TimeOffCard key={r.id} request={r} />
+                    <TimeOffCard key={r.id} request={r} inner />
                   ))}
                 </ul>
               )}
@@ -61,14 +64,14 @@ export function CleanerTimeOffPage() {
                   <h3 className="mt-2 text-sm font-semibold tracking-[0.06em] text-muted uppercase">Earlier</h3>
                   <ul aria-label="Earlier" className="flex flex-col gap-3">
                     {closed.map((r) => (
-                      <TimeOffCard key={r.id} request={r} />
+                      <TimeOffCard key={r.id} request={r} inner />
                     ))}
                   </ul>
                 </>
               )}
-            </>
+            </div>
           )}
-        </section>
+        </Card>
       </div>
     </>
   );

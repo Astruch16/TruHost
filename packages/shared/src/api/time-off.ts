@@ -7,9 +7,9 @@ export const MAX_TIME_OFF_DAYS = 90;
 
 export const TIME_OFF_REASON_LABELS: Record<TimeOffReason, string> = {
   HOLIDAY: 'Holiday',
-  TIME_OFF: 'Time off',
-  OTHER_WORK: 'Other work',
-  OTHER: 'Something else',
+  TIME_OFF: 'Time Off',
+  OTHER_WORK: 'Other Work',
+  OTHER: 'Something Else',
 };
 
 export const TIME_OFF_STATUS_LABELS: Record<TimeOffStatus, string> = {
