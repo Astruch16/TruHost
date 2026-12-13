@@ -57,7 +57,7 @@ describe('MembersCard', () => {
     expect(casey).not.toHaveTextContent('Default');
     expect(dana).toHaveTextContent('Dana DustDefault');
     // The default cleaner is chosen under Cleaners.
-    expect(within(cleaners).getByRole('combobox', { name: 'Default cleaner' })).toBeInTheDocument();
+    expect(within(cleaners).getByRole('combobox', { name: 'Default Cleaner' })).toBeInTheDocument();
   });
 
   it('says when a list is empty', async () => {

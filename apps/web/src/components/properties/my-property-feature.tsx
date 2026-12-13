@@ -28,8 +28,8 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
   const layout = layoutRows(p);
   // White tiles, each outlined in its own colour.
   const figures = [
-    { label: 'Check-in', value: formatTime(p.checkInTime), border: 'border-sky-mid' },
-    { label: 'Check-out', value: formatTime(p.checkOutTime), border: 'border-lavender-mid' },
+    { label: 'Check-In', value: formatTime(p.checkInTime), border: 'border-sky-mid' },
+    { label: 'Check-Out', value: formatTime(p.checkOutTime), border: 'border-lavender-mid' },
     ...(p.maxGuests !== null ? [{ label: 'Sleeps', value: String(p.maxGuests), border: 'border-amber-mid' }] : []),
   ];
   const listings = [

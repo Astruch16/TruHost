@@ -153,7 +153,7 @@ export function PropertyForm({
           <Input value={v.name} onChange={set('name')} autoComplete="off" />
         </Field>
         <Field
-          label="Owner name"
+          label="Owner Name"
           error={errorFor('ownerName')}
           hint="Shown to admins and its owners, never to cleaners."
         >
@@ -170,16 +170,16 @@ export function PropertyForm({
       </Section>
 
       <Section title="Address">
-        <Field label="Street address" error={errorFor('addressLine1')} required className="@xl/form:col-span-2">
+        <Field label="Street Address" error={errorFor('addressLine1')} required className="@xl/form:col-span-2">
           <Input value={v.addressLine1} onChange={set('addressLine1')} autoComplete="address-line1" />
         </Field>
-        <Field label="Unit / line 2" error={errorFor('addressLine2')}>
+        <Field label="Unit / Line 2" error={errorFor('addressLine2')}>
           <Input value={v.addressLine2} onChange={set('addressLine2')} autoComplete="address-line2" />
         </Field>
         <Field label="City" error={errorFor('city')} required>
           <Input value={v.city} onChange={set('city')} autoComplete="address-level2" />
         </Field>
-        <Field label="Postal code" error={errorFor('postalCode')} required>
+        <Field label="Postal Code" error={errorFor('postalCode')} required>
           <Input value={v.postalCode} onChange={set('postalCode')} autoComplete="postal-code" />
         </Field>
       </Section>
@@ -192,7 +192,7 @@ export function PropertyForm({
           <Field label="Bathrooms" error={errorFor('bathrooms')}>
             <Input value={v.bathrooms} onChange={set('bathrooms')} inputMode="numeric" className="figure" />
           </Field>
-          <Field label="Half baths" error={errorFor('halfBathrooms')}>
+          <Field label="Half Baths" error={errorFor('halfBathrooms')}>
             <Input value={v.halfBathrooms} onChange={set('halfBathrooms')} inputMode="numeric" className="figure" />
           </Field>
           <Field label="Sleeps" error={errorFor('maxGuests')} hint="Max guests">
@@ -202,10 +202,10 @@ export function PropertyForm({
       </Section>
 
       <Section title="Stays" hint="Default times for cleans and the calendar.">
-        <Field label="Check-in" error={errorFor('checkInTime')} required>
+        <Field label="Check-In" error={errorFor('checkInTime')} required>
           <Input type="time" value={v.checkInTime} onChange={set('checkInTime')} />
         </Field>
-        <Field label="Check-out" error={errorFor('checkOutTime')} required>
+        <Field label="Check-Out" error={errorFor('checkOutTime')} required>
           <Input type="time" value={v.checkOutTime} onChange={set('checkOutTime')} />
         </Field>
       </Section>
@@ -241,17 +241,17 @@ export function PropertyForm({
       </Section>
 
       <Section title="Registration">
-        <Field label="BC STR registration #" error={errorFor('provincialRegistrationNumber')}>
+        <Field label="BC STR Registration #" error={errorFor('provincialRegistrationNumber')}>
           <Input value={v.provincialRegistrationNumber} onChange={set('provincialRegistrationNumber')} />
         </Field>
-        <Field label="Business licence #" error={errorFor('businessLicenceNumber')}>
+        <Field label="Business Licence #" error={errorFor('businessLicenceNumber')}>
           <Input value={v.businessLicenceNumber} onChange={set('businessLicenceNumber')} />
         </Field>
       </Section>
 
       <Section title="Money" hint="Defaults for new stays and cleans.">
         <Field
-          label="Standard cleaning fee ($)"
+          label="Standard Cleaning Fee ($)"
           error={errorFor('cleaningFee', 'standardCleaningFeeCents')}
           hint="What guests are normally charged. Owners pay this after an owner stay."
           required
@@ -259,7 +259,7 @@ export function PropertyForm({
           <Input value={v.cleaningFee} onChange={set('cleaningFee')} inputMode="decimal" className="figure" />
         </Field>
         <Field
-          label="Cleaner pay per clean ($)"
+          label="Cleaner Pay per Clean ($)"
           error={errorFor('pay', 'defaultCleanerPayCents')}
           hint="Default amount owed to the cleaner for each clean."
           required

@@ -438,8 +438,8 @@ function DamageStep({ clean: c, onUpdated }: { clean: Clean; onUpdated: (c: Clea
       <p className="text-ink">Did you find any damage, or anything broken or missing?</p>
       <div role="radiogroup" aria-label="Any damage?" className="grid grid-cols-2 gap-2">
         {[
-          { value: false, label: 'No damage' },
-          { value: true, label: 'Yes, there’s damage' },
+          { value: false, label: 'No Damage' },
+          { value: true, label: 'Yes, There’s Damage' },
         ].map((o) => (
           <button
             key={String(o.value)}

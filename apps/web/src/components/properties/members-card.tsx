@@ -92,7 +92,7 @@ export function MembersCard({ propertyId, defaultCleanerId }: { propertyId: stri
             )}
             <div className="mt-1 border-t border-line-soft pt-3">
               <Field
-                label="Default cleaner"
+                label="Default Cleaner"
                 hint={
                   cleaners.length
                     ? 'New cleans go to them. You can change it for any single clean.'

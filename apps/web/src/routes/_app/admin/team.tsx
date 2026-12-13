@@ -252,14 +252,14 @@ function InviteForm({ onDone }: { onDone: () => Promise<unknown> }) {
             autoComplete="off"
           />
         </Field>
-        <Field label="First name" error={errors.firstName} required>
+        <Field label="First Name" error={errors.firstName} required>
           <Input
             value={form.firstName}
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
             autoComplete="off"
           />
         </Field>
-        <Field label="Last name" error={errors.lastName} required>
+        <Field label="Last Name" error={errors.lastName} required>
           <Input
             value={form.lastName}
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}

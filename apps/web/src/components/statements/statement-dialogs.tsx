@@ -155,11 +155,11 @@ export function ReleaseDialog({
           <p className="text-xs font-semibold tracking-[0.12em] text-primary-ink-muted uppercase">Pay the owner</p>
           <p className="figure text-2xl font-bold">{formatCents(s.totals.netCents)}</p>
         </div>
-        <Field label="Paid on" error={errors.releasedOn} required hint="The day you sent the e-Transfer or deposit.">
+        <Field label="Paid On" error={errors.releasedOn} required hint="The day you sent the e-Transfer or deposit.">
           <DatePicker value={releasedOn} onChange={setReleasedOn} max={today} min={`${addMonths(s.month, 1)}-01`} />
         </Field>
         <Field
-          label="Payment reference"
+          label="Payment Reference"
           error={errors.paymentReference}
           hint="Optional: the e-Transfer or bank reference."
         >

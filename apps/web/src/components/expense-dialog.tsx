@@ -113,7 +113,7 @@ export function ExpenseDialog({
             />
           </Field>
         )}
-        <Field label="Purchase date" error={errors.incurredOn} hint="The date on the receipt." required>
+        <Field label="Purchase Date" error={errors.incurredOn} hint="The date on the receipt." required>
           <DatePicker value={v.incurredOn} onChange={(incurredOn) => setV({ ...v, incurredOn })} />
         </Field>
         <Field label="Amount ($)" error={amountError ?? errors.amountCents} hint="Total paid, including tax." required>
@@ -132,7 +132,7 @@ export function ExpenseDialog({
             options={EXPENSE_CATEGORIES.map((c) => ({ value: c, label: categoryLabel(c) }))}
           />
         </Field>
-        <Field label="Paid by" error={errors.bearer} className="sm:col-span-2">
+        <Field label="Paid By" error={errors.bearer} className="sm:col-span-2">
           <Select
             value={v.bearer}
             onValueChange={pick('bearer')}

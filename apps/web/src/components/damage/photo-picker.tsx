@@ -53,7 +53,7 @@ export function PhotoPicker({
               )}
             >
               <Camera aria-hidden className="size-6" />
-              {files.length ? 'Add more' : 'Add photos'}
+              {files.length ? 'Add More' : 'Add Photos'}
             </label>
             <input
               ref={input}

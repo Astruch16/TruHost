@@ -182,7 +182,7 @@ export function BookingDialog({
                   options={CHANNELS.map((c) => ({ value: c, label: channelLabel(c) }))}
                 />
               </Field>
-              <Field label="Check-in" error={errors.checkInDate} required>
+              <Field label="Check-In" error={errors.checkInDate} required>
                 <DatePicker
                   value={v.checkInDate}
                   onChange={(checkInDate) =>
@@ -199,7 +199,7 @@ export function BookingDialog({
                   placeholder="Choose check-in"
                 />
               </Field>
-              <Field label="Check-out" error={errors.checkOutDate} required>
+              <Field label="Check-Out" error={errors.checkOutDate} required>
                 <DatePicker
                   value={v.checkOutDate}
                   onChange={pick('checkOutDate')}
@@ -211,16 +211,16 @@ export function BookingDialog({
               {isGuest && (
                 <>
                   <Field
-                    label="Payout received ($)"
+                    label="Payout Received ($)"
                     error={errors.payoutCents}
                     hint="After the channel’s fee. Blank if not paid yet."
                   >
                     <Input value={v.payout} onChange={set('payout')} inputMode="decimal" className="figure" />
                   </Field>
-                  <Field label="Cleaning fee charged ($)" error={errors.guestCleaningFeeCents} hint="TruHost revenue.">
+                  <Field label="Cleaning Fee Charged ($)" error={errors.guestCleaningFeeCents} hint="TruHost revenue.">
                     <Input value={v.cleaningFee} onChange={set('cleaningFee')} inputMode="decimal" className="figure" />
                   </Field>
-                  <Field label="Guest name" error={errors.guestName}>
+                  <Field label="Guest Name" error={errors.guestName}>
                     <Input value={v.guestName} onChange={set('guestName')} autoComplete="off" />
                   </Field>
                   <Field label="Guests" error={errors.guestCount}>
@@ -235,7 +235,7 @@ export function BookingDialog({
                   </Field>
                 </>
               )}
-              <Field label="Confirmation code" error={errors.externalId} hint="From the channel, e.g. HM4XYZ…">
+              <Field label="Confirmation Code" error={errors.externalId} hint="From the channel, e.g. HM4XYZ…">
                 <Input value={v.externalId} onChange={set('externalId')} autoComplete="off" />
               </Field>
               <Field label="Notes" error={errors.notes} className="sm:col-span-2" hint="Admin only.">

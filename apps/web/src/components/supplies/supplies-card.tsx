@@ -664,10 +664,10 @@ function AddSupply({
             placeholder="e.g. Sugar packets"
           />
         </Field>
-        <Field label="Kept in">
+        <Field label="Kept In">
           <Select value={category} onValueChange={(v) => setCategory(v as SupplyCategory)} options={categoryOptions} />
         </Field>
-        <Field label="Restock at">
+        <Field label="Restock At">
           <Select value={threshold} onValueChange={setThreshold} options={thresholdOptions()} />
         </Field>
         <Button type="submit" loading={add.isPending} disabled={!name.trim()}>
@@ -724,10 +724,10 @@ function EditSupply({ item, existing, onDone }: { item: SupplyItem; existing: Su
         <Field label="Name" error={clash ? 'Already on this list.' : undefined}>
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus />
         </Field>
-        <Field label="Kept in">
+        <Field label="Kept In">
           <Select value={category} onValueChange={(v) => setCategory(v as SupplyCategory)} options={categoryOptions} />
         </Field>
-        <Field label="Restock at">
+        <Field label="Restock At">
           <Select value={threshold} onValueChange={setThreshold} options={thresholdOptions(item.thresholdPct)} />
         </Field>
       </div>

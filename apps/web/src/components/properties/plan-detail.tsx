@@ -111,7 +111,7 @@ export function PlanDetail({ propertyId }: { propertyId: string }) {
                   .map((p) => ({ value: p.id, label: `${p.name} (${formatBps(p.managementFeeBps)})` }))}
               />
             </Field>
-            <Field label="Starting month">
+            <Field label="Starting Month">
               <MonthPicker value={month} onChange={setMonth} />
             </Field>
           </div>

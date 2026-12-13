@@ -63,8 +63,8 @@ export function PropertyAddressCard({ property: p }: { property: Property }) {
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-2">
-          <StayTime icon={<DoorOpenIcon />} label="Check-out" time={p.checkOutTime} />
-          <StayTime icon={<ReadyByIcon />} label="Check-in" time={p.checkInTime} />
+          <StayTime icon={<DoorOpenIcon />} label="Check-Out" time={p.checkOutTime} />
+          <StayTime icon={<ReadyByIcon />} label="Check-In" time={p.checkInTime} />
         </dl>
       </div>
     </Card>

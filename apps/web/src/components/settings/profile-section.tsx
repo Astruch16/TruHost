@@ -53,14 +53,14 @@ function ProfileForm({ initial }: { initial: Me }) {
   return (
     <Card title="Personal Details" description="How the TruHost team and your properties’ contacts see you.">
       <form onSubmit={submit} noValidate className="grid gap-4 @xl/content:grid-cols-2">
-        <Field label="First name" error={errors.firstName} required>
+        <Field label="First Name" error={errors.firstName} required>
           <Input
             value={form.firstName}
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
             autoComplete="given-name"
           />
         </Field>
-        <Field label="Last name" error={errors.lastName} required>
+        <Field label="Last Name" error={errors.lastName} required>
           <Input
             value={form.lastName}
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}

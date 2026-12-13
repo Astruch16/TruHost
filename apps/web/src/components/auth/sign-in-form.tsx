@@ -290,7 +290,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
         <form onSubmit={verifyTwoStep} noValidate className="flex flex-col gap-4">
           <AuthField
             key={step.kind}
-            label={app ? 'Authentication code' : 'Backup code'}
+            label={app ? 'Authentication Code' : 'Backup Code'}
             inputMode={app ? 'numeric' : 'text'}
             autoComplete="one-time-code"
             placeholder={app ? '6-digit code' : 'Backup code'}
@@ -322,7 +322,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
       <AuthCard title="Choose a New Password" subtitle="At least 8 characters. You’ll be signed in afterwards.">
         <form onSubmit={saveNewPassword} noValidate className="flex flex-col gap-4">
           <PasswordField
-            label="New password"
+            label="New Password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -330,7 +330,7 @@ export function SignInForm({ initialError = null }: { initialError?: string | nu
             autoFocus
           />
           <PasswordField
-            label="Confirm new password"
+            label="Confirm New Password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

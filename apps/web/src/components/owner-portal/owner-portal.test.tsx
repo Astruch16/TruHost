@@ -628,7 +628,7 @@ describe('owner damage', () => {
     await userEvent.click(within(show).getByRole('button', { name: /^All/ }));
     await userEvent.click(await screen.findByRole('button', { name: new RegExp(owned[0]!.title) }));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).queryByRole('button', { name: /Add photos|Send|Mark/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Add Photos|Send|Mark/ })).not.toBeInTheDocument();
     expect(api.GET).toHaveBeenCalledWith('/v1/owner/damage/{id}', { params: { path: { id: owned[0]!.id } } });
     expect(api.GET).not.toHaveBeenCalledWith('/v1/damage-reports/{id}', expect.anything());
   });

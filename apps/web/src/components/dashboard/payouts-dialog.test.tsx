@@ -81,7 +81,7 @@ describe('stays waiting on payout', () => {
       params: { query: { from: '2026-11-02', to: '2026-11-11', propertyId: undefined } },
     });
     // What's already entered is filled in.
-    expect(within(rows[1]!).getByLabelText('Cleaning fee ($)')).toHaveValue('90.00');
+    expect(within(rows[1]!).getByLabelText('Cleaning Fee ($)')).toHaveValue('90.00');
   });
 
   it('saves a stay’s payout and cleaning fee, in cents, with its version', async () => {
@@ -89,7 +89,7 @@ describe('stays waiting on payout', () => {
     const list = await screen.findByRole('list', { name: 'Stays waiting on payout' });
     const row = within(list).getAllByRole('listitem')[0]!;
     await userEvent.type(within(row).getByLabelText('Payout ($)'), '642.50');
-    await userEvent.type(within(row).getByLabelText('Cleaning fee ($)'), '90');
+    await userEvent.type(within(row).getByLabelText('Cleaning Fee ($)'), '90');
     await userEvent.click(within(row).getByRole('button', { name: /Save payout: Cedar Cabin/ }));
     expect(PATCH).toHaveBeenCalledWith('/v1/bookings/{id}', {
       params: { path: { id: 'b1' } },

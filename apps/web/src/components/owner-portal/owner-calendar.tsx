@@ -157,8 +157,8 @@ export function OwnerCalendarPage({
           size="sm"
         >
           <dl className="flex flex-col gap-2.5 text-sm">
-            <Row label="Check-in" value={shortDate(open.checkInDate)} />
-            <Row label="Check-out" value={shortDate(open.checkOutDate)} />
+            <Row label="Check-In" value={shortDate(open.checkInDate)} />
+            <Row label="Check-Out" value={shortDate(open.checkOutDate)} />
             <Row
               label="Nights"
               value={

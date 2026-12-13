@@ -152,7 +152,7 @@ export function ReportDamageDialog({
             />
           </Field>
         )}
-        <Field label="What’s damaged" error={touched ? problems.title : undefined} required>
+        <Field label="What’s Damaged" error={touched ? problems.title : undefined} required>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -161,7 +161,7 @@ export function ReportDamageDialog({
             disabled={busy || draft !== null}
           />
         </Field>
-        <Field label="What happened" error={touched ? problems.description : undefined} required>
+        <Field label="What Happened" error={touched ? problems.description : undefined} required>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -172,7 +172,7 @@ export function ReportDamageDialog({
           />
         </Field>
         <fieldset disabled={busy || draft !== null}>
-          <legend className="mb-1.5 text-sm font-semibold text-ink">How bad</legend>
+          <legend className="mb-1.5 text-sm font-semibold text-ink">How Bad</legend>
           <div role="radiogroup" aria-label="How bad" className="grid grid-cols-1 gap-2 @md/content:grid-cols-3">
             {(['MINOR', 'MODERATE', 'SEVERE'] as const).map((s) => (
               <button
@@ -195,7 +195,7 @@ export function ReportDamageDialog({
           </div>
         </fieldset>
         <div className="grid grid-cols-1 gap-4 @md/content:grid-cols-2">
-          <Field label="Found on">
+          <Field label="Found On">
             <DatePicker
               value={foundOn}
               onChange={(v) => {
@@ -219,7 +219,7 @@ export function ReportDamageDialog({
           </Field>
         </div>
         <Field
-          label="The stay"
+          label="The Stay"
           hint={
             stays.data && stays.data.items.length === 0
               ? 'No guest stays around that day.'
@@ -240,7 +240,7 @@ export function ReportDamageDialog({
           />
         </Field>
         <Field
-          label="Estimated cost"
+          label="Estimated Cost"
           hint="Optional: to repair or replace it"
           error={touched ? problems.cost : undefined}
         >

@@ -15,10 +15,10 @@ import { ToyIcon } from '../ui/toy-icon';
 type Stage = 'starting' | 'password' | 'email_code' | 'totp' | 'backup_code' | 'unsupported';
 
 const COPY: Record<Exclude<Stage, 'starting' | 'unsupported'>, { label: string; hint: string }> = {
-  password: { label: 'Your password', hint: 'The one you sign in to TruHost with.' },
-  email_code: { label: 'Code from your email', hint: 'We just sent a 6-digit code to your email.' },
-  totp: { label: 'Code from your authenticator app', hint: 'The 6-digit code for TruHost.' },
-  backup_code: { label: 'Backup code', hint: 'One of the codes you saved when you set up two-step.' },
+  password: { label: 'Your Password', hint: 'The one you sign in to TruHost with.' },
+  email_code: { label: 'Code from Your Email', hint: 'We just sent a 6-digit code to your email.' },
+  totp: { label: 'Code from Your Authenticator App', hint: 'The 6-digit code for TruHost.' },
+  backup_code: { label: 'Backup Code', hint: 'One of the codes you saved when you set up two-step.' },
 };
 
 /**

@@ -35,7 +35,7 @@ const when = (iso: string) =>
  * One damage report, under its property's name with the status and severity beside it (outlined pills): its photos
  * (each opens full size), what's damaged and the description, the facts, the claim window, and where it stands. Every
  * part has a bold Title Case heading. It is laid out to fit a laptop screen without scrolling: small photo tiles with
- * "Add photos" as the last tile, the facts three across, and the admin's next step without hint lines. What the
+^ * "Add Photos" as the last tile, the facts three across, and the admin's next step without hint lines. What the
  * caller can do comes from the API (`can`): add photos, send or delete a draft, or (admins) move it on and delete it
  * once it is resolved.
  */
@@ -201,7 +201,7 @@ function Fact({
 }
 
 /**
- * The report's photos as a row of small tiles (each opens full size), with "Add photos" as the last tile for whoever
+ * The report's photos as a row of small tiles (each opens full size), with "Add Photos" as the last tile for whoever
  * may add them: each chosen photo is uploaded and attached in turn, straight away.
  */
 function Photos({ report }: { report: DamageReportDetail }) {
@@ -256,7 +256,7 @@ function Photos({ report }: { report: DamageReportDetail }) {
                 progress && 'pointer-events-none opacity-60',
               )}
             >
-              <Camera aria-hidden className="size-5" /> Add photos
+              <Camera aria-hidden className="size-5" /> Add Photos
               <input
                 type="file"
                 accept={DAMAGE_PHOTO_ACCEPT}
