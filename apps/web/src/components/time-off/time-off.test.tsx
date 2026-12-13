@@ -62,13 +62,31 @@ describe('a cleaner’s time off', () => {
     const POST = vi.fn(() => ok(request({ startDate: today, endDate: today, days: 1 }), 201));
     renderWith({ GET: listing([]), POST } as unknown as ApiClient, <CleanerTimeOffPage />);
     expect(await screen.findByText('No time off asked for yet')).toBeInTheDocument();
+    // Both are cards: the form, and the requests with its title inside.
+    expect(screen.getByRole('region', { name: 'Your Requests' })).toHaveClass('rounded-card');
+    // Labels in Title Case; each choice has its 3D icon.
+    for (const label of ['First Day', 'Last Day']) expect(screen.getByText(label)).toBeInTheDocument();
+    const choices = screen.getByRole('radiogroup', { name: 'What It’s For' });
+    expect(
+      within(choices)
+        .getAllByRole('radio')
+        .map((r) => [
+          r.querySelector('.font-semibold')?.textContent,
+          r.querySelector('[data-toy-icon]')?.getAttribute('data-toy-icon'),
+        ]),
+    ).toEqual([
+      ['Holiday', 'empty-states/time-off'],
+      ['Time Off', 'settings/profile'],
+      ['Other Work', 'details/cleaning-fee'],
+      ['Something Else', 'empty-states/no-bookings'],
+    ]);
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Send Request' }));
     expect(screen.getByText('Pick the first day')).toBeInTheDocument();
     expect(screen.getByText('Say what it’s for')).toBeInTheDocument();
     expect(POST).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'First day' }));
+    await user.click(screen.getByRole('button', { name: 'First Day' }));
     await user.click(screen.getByRole('button', { name: /, today$/ }));
     await user.click(screen.getByRole('radio', { name: /Holiday/ }));
     await user.type(screen.getByLabelText(/Note for TruHost/), 'Family trip');
@@ -82,6 +100,7 @@ describe('a cleaner’s time off', () => {
   it('shows each request with the cleans it falls on, and lets its cleaner withdraw it', async () => {
     const POST = vi.fn(() => ok(request({ status: 'CANCELLED', can: { cancel: false, decide: false } })));
     renderWith({ GET: listing([request()]), POST } as unknown as ApiClient, <CleanerTimeOffPage />);
+    expect(await screen.findByText('1 Waiting')).toBeInTheDocument();
     const card = await screen.findByRole('listitem', { name: /Mon, Dec 21 – Thu, Dec 24, Waiting for TruHost/ });
     expect(card).toHaveTextContent('4 days · Holiday');
     expect(card).toHaveTextContent('“Family trip”');

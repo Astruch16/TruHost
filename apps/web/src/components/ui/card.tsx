@@ -12,6 +12,7 @@ export function Card({
   inner = false,
   className,
   tour,
+  labelledBy,
   children,
 }: {
   title?: ReactNode;
@@ -21,12 +22,15 @@ export function Card({
   className?: string;
   /** Anchor for a welcome tour step (`data-tour`). */
   tour?: string;
+  /** The id of an element naming the card (its title, say), so it reads as a named region. */
+  labelledBy?: string;
   children?: ReactNode;
 }) {
   const hasHeader = title || description || actions;
   return (
     <section
       data-tour={tour}
+      aria-labelledby={labelledBy}
       className={cx(
         'border bg-surface',
         inner

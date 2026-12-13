@@ -19,7 +19,16 @@ import { Pill } from '../ui/pill';
  * reassign); TruHost's note once decided. What the caller can do comes from the API: its cleaner cancels, admins
  * approve or decline.
  */
-export function TimeOffCard({ request: r, showCleaner = false }: { request: TimeOffRequest; showCleaner?: boolean }) {
+export function TimeOffCard({
+  request: r,
+  showCleaner = false,
+  inner = false,
+}: {
+  request: TimeOffRequest;
+  showCleaner?: boolean;
+  /** Listed inside a card (the cleaner's Your Requests): a smaller, inner-radius tile. */
+  inner?: boolean;
+}) {
   const name = `${r.cleaner.firstName} ${r.cleaner.lastName}`.trim();
   // Admins (shown the cleaner) are who it's waiting for.
   const status = showCleaner && r.status === 'PENDING' ? 'Waiting for you' : TIME_OFF_STATUS_LABELS[r.status];
@@ -27,7 +36,8 @@ export function TimeOffCard({ request: r, showCleaner = false }: { request: Time
     <li
       aria-label={`${showCleaner ? `${name}: ` : ''}${timeOffDates(r)}, ${status}`}
       className={cx(
-        'flex flex-col gap-3 rounded-card border bg-surface p-4 @2xl/content:p-5',
+        'flex flex-col gap-3 border bg-surface',
+        inner ? 'rounded-inner p-4' : 'rounded-card p-4 @2xl/content:p-5',
         r.status === 'PENDING' ? 'border-amber-mid/50' : 'border-line-soft',
         (r.status === 'CANCELLED' || r.status === 'DECLINED') && 'opacity-75',
       )}
