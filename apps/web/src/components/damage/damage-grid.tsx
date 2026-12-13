@@ -1,14 +1,15 @@
 import { useRef } from 'react';
 import { DAMAGE_SEVERITY_LABELS, DAMAGE_STATUS_LABELS, type DamageReport } from '@truhost/shared';
-import { ArrowRight, Camera } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { claimNote, DAMAGE_PAGE_SIZE, SEVERITY_TONE, STATUS_TONE } from '../../lib/damage';
 import { shortDate } from '../../lib/months';
 import { prefersReducedMotion } from '../../lib/motion';
 import { clampPage, pageCount, pageSlice } from '../../lib/paging';
-import { DamageAlertIcon } from '../illustrations/damage';
 import { Pager } from '../ui/pager';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
+import { PhotoCount } from './photo-count';
 
 const NOTE_TONE = { urgent: 'text-danger-deep', open: 'text-amber-deep', quiet: 'text-muted' } as const;
 
@@ -81,14 +82,14 @@ export function DamageGrid({
                     />
                   ) : (
                     <span className="grid size-full place-items-center">
-                      <DamageAlertIcon size={36} />
+                      <ToyIcon name="empty-states/damage" size={56} tile={false} />
                     </span>
                   )}
                   {r.photoCount > 0 && (
-                    <span className="figure absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-semibold text-white">
-                      <Camera aria-hidden className="size-3.5" /> {r.photoCount}
-                      <span className="sr-only"> photo{r.photoCount === 1 ? '' : 's'}</span>
-                    </span>
+                    <PhotoCount
+                      count={r.photoCount}
+                      className="absolute right-2 bottom-2 rounded-full bg-surface/95 py-0.5 pr-2.5 pl-1.5 shadow-[0_2px_8px_-2px_rgb(0_0_0/0.35)]"
+                    />
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
