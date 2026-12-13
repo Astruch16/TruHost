@@ -3,32 +3,8 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { cx } from '../../lib/cx';
 import { useSlidingHighlight } from '../../lib/motion';
 import { activeNavPath } from '../../lib/nav';
+import { SETTINGS_SECTIONS as SECTIONS } from '../../lib/settings-sections';
 import { ToyIcon } from '../ui/toy-icon';
-
-const SECTIONS = [
-  { to: '/account', label: 'Profile', hint: 'Photo, name and contact', icon: 'settings/profile', exact: true },
-  {
-    to: '/account/security',
-    label: 'Security',
-    hint: 'Password, two-step, devices',
-    icon: 'settings/security',
-    exact: false,
-  },
-  {
-    to: '/account/notifications',
-    label: 'Notifications',
-    hint: 'What we tell you about',
-    icon: 'settings/notifications',
-    exact: false,
-  },
-  {
-    to: '/account/preferences',
-    label: 'Preferences',
-    hint: 'Guide, calendar and motion',
-    icon: 'settings/preferences',
-    exact: false,
-  },
-] as const;
 
 /**
  * The Settings sections, with one sky highlight that slides to the open section (as in the sidebar). Wide screens:
