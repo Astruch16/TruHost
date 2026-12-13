@@ -609,8 +609,24 @@ describe('owner damage', () => {
       (p) => (p === '/v1/owner/damage' ? { items: owned } : owned[0]),
       <OwnerDamagePage propertyId={null} />,
     );
+    // Photo cards, like the admin Damage page: the 3D camera with the count, and the claim note in Title Case.
+    const grid = await screen.findByRole('list', { name: 'Damage reports' });
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(owned.length);
     const first = await screen.findByRole('button', { name: new RegExp(owned[0]!.title) });
-    await userEvent.click(first);
+    expect(first.querySelector('[data-toy-icon="empty-states/no-clean-photos"]')).not.toBeNull();
+    expect(first).toHaveTextContent(/\d+ Photos?/);
+    expect(within(grid).queryByText(/\d+ photos?/)).toBeNull();
+    // Open and resolved ones, a switch apart.
+    const show = screen.getByRole('group', { name: 'Show' });
+    expect(owned.some((r) => r.status === 'RESOLVED')).toBe(false);
+    await userEvent.click(within(show).getByRole('button', { name: /^Resolved/ }));
+    expect(await screen.findByText('Nothing has been resolved yet.')).toBeInTheDocument();
+    await userEvent.click(within(show).getByRole('button', { name: /^Open/ }));
+    expect(within(await screen.findByRole('list', { name: 'Damage reports' })).getAllByRole('listitem')).toHaveLength(
+      owned.length,
+    );
+    await userEvent.click(within(show).getByRole('button', { name: /^All/ }));
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(owned[0]!.title) }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).queryByRole('button', { name: /Add photos|Send|Mark/ })).not.toBeInTheDocument();
     expect(api.GET).toHaveBeenCalledWith('/v1/owner/damage/{id}', { params: { path: { id: owned[0]!.id } } });

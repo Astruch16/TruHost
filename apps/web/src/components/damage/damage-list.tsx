@@ -1,10 +1,11 @@
 import { DAMAGE_SEVERITY_LABELS, DAMAGE_STATUS_LABELS, type DamageReport } from '@truhost/shared';
-import { Camera, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { claimWindow, SEVERITY_TONE, STATUS_TONE } from '../../lib/damage';
 import { shortDate } from '../../lib/months';
-import { DamageAlertIcon } from '../illustrations/damage';
 import { Pill } from '../ui/pill';
+import { ToyIcon } from '../ui/toy-icon';
+import { PhotoCount } from './photo-count';
 
 /**
  * Damage reports as rows: a photo, what it is, how bad, where it stands, when it was found and after which stay, and
@@ -39,7 +40,7 @@ export function DamageList({
                 {r.coverThumbUrl ? (
                   <img src={r.coverThumbUrl} alt="" className="size-full object-cover" />
                 ) : (
-                  <DamageAlertIcon />
+                  <ToyIcon name="empty-states/damage" size={36} tile={false} />
                 )}
               </span>
               <span className="min-w-0 flex-1">
@@ -59,9 +60,7 @@ export function DamageList({
                     .join(' · ')}
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                  <span className="inline-flex items-center gap-1">
-                    <Camera aria-hidden className="size-3.5" /> {r.photoCount} photo{r.photoCount === 1 ? '' : 's'}
-                  </span>
+                  <PhotoCount count={r.photoCount} />
                   {window && (
                     <span
                       className={cx(

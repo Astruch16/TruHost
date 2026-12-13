@@ -7,11 +7,11 @@ describe('claim window', () => {
     status,
   });
   it.each([
-    ['2026-10-18', '2026-10-14', '4 days to claim', false, false],
-    ['2026-10-17', '2026-10-14', '3 days to claim', true, false],
-    ['2026-10-15', '2026-10-14', '1 day to claim', true, false],
-    ['2026-10-14', '2026-10-14', 'Last day to claim', true, false],
-    ['2026-10-13', '2026-10-14', 'Claim window closed', false, true],
+    ['2026-10-18', '2026-10-14', '4 Days to Claim', false, false],
+    ['2026-10-17', '2026-10-14', '3 Days to Claim', true, false],
+    ['2026-10-15', '2026-10-14', '1 Day to Claim', true, false],
+    ['2026-10-14', '2026-10-14', 'Last Day to Claim', true, false],
+    ['2026-10-13', '2026-10-14', 'Claim Window Closed', false, true],
   ])('deadline %s on %s: %s', (deadline, today, label, urgent, closed) => {
     expect(claimWindow(r(deadline), today)).toEqual({ label, urgent, closed });
   });
@@ -49,18 +49,18 @@ describe('claim note', () => {
   });
 
   it.each([
-    ['an open window', r({}), '2026-10-10', { label: '8 days to claim', tone: 'open' }],
-    ['a window about to close', r({}), '2026-10-16', { label: '2 days to claim', tone: 'urgent' }],
-    ['a closed window', r({}), '2026-10-20', { label: 'Claim window closed', tone: 'quiet' }],
-    ['a filed claim', r({ status: 'CLAIM_FILED' }), '2026-10-10', { label: 'Waiting on the outcome', tone: 'quiet' }],
+    ['an open window', r({}), '2026-10-10', { label: '8 Days to Claim', tone: 'open' }],
+    ['a window about to close', r({}), '2026-10-16', { label: '2 Days to Claim', tone: 'urgent' }],
+    ['a closed window', r({}), '2026-10-20', { label: 'Claim Window Closed', tone: 'quiet' }],
+    ['a filed claim', r({ status: 'CLAIM_FILED' }), '2026-10-10', { label: 'Waiting on the Outcome', tone: 'quiet' }],
     ['a resolved report', r({ status: 'RESOLVED' }), '2026-10-10', { label: 'Closed', tone: 'quiet' }],
     [
       'a stay with no deadline',
       r({ claimDeadline: null }),
       '2026-10-10',
-      { label: 'No claim deadline', tone: 'quiet' },
+      { label: 'No Claim Deadline', tone: 'quiet' },
     ],
-    ['no stay', r({ claimDeadline: null, booking: null }), '2026-10-10', { label: 'No stay linked', tone: 'quiet' }],
+    ['no stay', r({ claimDeadline: null, booking: null }), '2026-10-10', { label: 'No Stay Linked', tone: 'quiet' }],
   ] as const)('%s', (_name, report, today, note) => {
     expect(claimNote(report, today)).toEqual(note);
   });

@@ -16,8 +16,8 @@ const days = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
 /**
- * Where a report's AirCover claim window stands, for a report not yet claimed or closed: "3 days left" (urgent when
- * 3 or fewer), "Last day today", or "Window closed". Null when there's no deadline or the claim is filed or done.
+ * Where a report's AirCover claim window stands, for a report not yet claimed or closed: "3 Days to Claim" (urgent
+ * when 3 or fewer), "Last Day to Claim", or "Claim Window Closed" (labels, in Title Case). Null when there's no deadline or the claim is filed or done.
  */
 export function claimWindow(
   report: Pick<DamageReport, 'claimDeadline' | 'status'>,
@@ -25,9 +25,9 @@ export function claimWindow(
 ): { label: string; urgent: boolean; closed: boolean } | null {
   if (!report.claimDeadline || report.status === 'CLAIM_FILED' || report.status === 'RESOLVED') return null;
   const left = days(today, report.claimDeadline);
-  if (left < 0) return { label: 'Claim window closed', urgent: false, closed: true };
-  if (left === 0) return { label: 'Last day to claim', urgent: true, closed: false };
-  return { label: `${left} day${left === 1 ? '' : 's'} to claim`, urgent: left <= 3, closed: false };
+  if (left < 0) return { label: 'Claim Window Closed', urgent: false, closed: true };
+  if (left === 0) return { label: 'Last Day to Claim', urgent: true, closed: false };
+  return { label: `${left} Day${left === 1 ? '' : 's'} to Claim`, urgent: left <= 3, closed: false };
 }
 
 /** The steps a report goes through, with when each was reached (null: not yet). The labels are titles (Title Case). */
@@ -129,6 +129,6 @@ export function claimNote(
   const window = claimWindow(report, today);
   if (window) return { label: window.label, tone: window.closed ? 'quiet' : window.urgent ? 'urgent' : 'open' };
   if (report.status === 'RESOLVED') return { label: 'Closed', tone: 'quiet' };
-  if (report.status === 'CLAIM_FILED') return { label: 'Waiting on the outcome', tone: 'quiet' };
-  return { label: report.booking ? 'No claim deadline' : 'No stay linked', tone: 'quiet' };
+  if (report.status === 'CLAIM_FILED') return { label: 'Waiting on the Outcome', tone: 'quiet' };
+  return { label: report.booking ? 'No Claim Deadline' : 'No Stay Linked', tone: 'quiet' };
 }

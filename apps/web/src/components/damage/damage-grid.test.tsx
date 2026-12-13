@@ -60,8 +60,8 @@ describe('damage grid', () => {
     expect(first).toHaveTextContent('Wine stain on the sofa');
     expect(first).toHaveTextContent('Fixture Suite · Living room');
     expect(first).toHaveTextContent('Found Dec 7 · Jordan Guest Dec 4–Dec 7');
-    expect(first).toHaveTextContent('14 days to claim');
-    expect(first).toHaveTextContent('1 photo');
+    expect(first).toHaveTextContent('14 Days to Claim');
+    expect(first).toHaveTextContent('1 Photo');
     await userEvent.setup().click(first);
     expect(onOpen).toHaveBeenCalledWith('m01');
   });
