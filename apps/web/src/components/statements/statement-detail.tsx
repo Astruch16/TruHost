@@ -177,7 +177,7 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
             <Card title="Summary">
               <StatementSummary statement={s} />
             </Card>
-            <Card title="Progress" icon={<ToyIcon name="details/check-in-out" size={40} tile={false} />}>
+            <Card title="Progress">
               <Progress statement={s} />
             </Card>
           </div>

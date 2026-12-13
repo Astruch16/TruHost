@@ -13,7 +13,7 @@ const icon = (name: ToyIconName) => <ToyIcon name={name} size={26} />;
 
 /**
  * The statement's totals, each with its 3D icon, read top to bottom like the PDF: gross, the plan fee, expenses, owner-stay cleaning,
- * adjustments, then the net to the owner on the brand blue. Every amount is the API's.
+ * adjustments, then the net to the owner on white, outlined in the brand blue. Every amount is the API's.
  */
 export function StatementSummary({
   statement: s,
@@ -76,18 +76,19 @@ export function StatementSummary({
           />
         )}
       </dl>
-      <div className="rounded-inner bg-primary px-5 py-4 text-primary-ink">
-        <p className="text-xs font-semibold tracking-[0.12em] text-primary-ink-muted uppercase">{netLabel}</p>
+      {/* White, outlined in the brand blue, in black text. */}
+      <div data-net className="rounded-inner border-[1.5px] border-primary bg-surface px-5 py-4 text-ink">
+        <p className="text-xs font-semibold tracking-[0.12em] text-ink uppercase">{netLabel}</p>
         <p
           className={cx(
             'figure mt-1 text-[2rem] leading-tight font-bold tracking-tight',
-            t.netCents < 0 && 'text-[#f3b7ae]',
+            t.netCents < 0 && 'text-danger-deep',
           )}
         >
           {whole}
-          <span className="text-[0.6em] text-primary-ink-muted">{cents}</span>
+          <span className="text-[0.6em] text-muted">{cents}</span>
         </p>
-        <p className="mt-1 text-sm text-primary-ink-muted">
+        <p className="mt-1 text-sm text-ink">
           {s.released
             ? `Paid ${shortDate(s.released.on)}${s.released.paymentReference ? ` · Ref. ${s.released.paymentReference}` : ''}`
             : t.netCents < 0

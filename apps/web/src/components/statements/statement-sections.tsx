@@ -27,9 +27,6 @@ function Row({ children }: { children: ReactNode }) {
 
 const lines = (s: Pick<Statement, 'lines'>, kind: StatementLine['kind']) => s.lines.filter((l) => l.kind === kind);
 
-/** A section's 3D icon in its card header. */
-const headerIcon = (name: Parameters<typeof ToyIcon>[0]['name']) => <ToyIcon name={name} size={40} tile={false} />;
-
 /**
  * Guest stays: the check-in on a calendar leaf, dates, guest and nights in the month (with the split when a stay
  * crosses a month end), and the channel in the calendar's colours.
@@ -43,11 +40,7 @@ export function StaysSection({
 }) {
   const stays = lines(s, 'STAY');
   return (
-    <Card
-      title="Stays"
-      icon={headerIcon('empty-states/no-bookings')}
-      description={description ?? 'Owner’s Gross Revenue. Cleaning Fee Subtracted'}
-    >
+    <Card title="Stays" description={description ?? 'Owner’s Gross Revenue. Cleaning Fee Subtracted'}>
       {stays.length === 0 ? (
         <EmptyState size="compact" illustration={<BookingsIllustration />} title="No guest stays">
           Nothing was booked this month.
@@ -90,11 +83,7 @@ export function OwnerStaysSection({ statement: s }: { statement: Pick<Statement,
   const cleanings = lines(s, 'OWNER_STAY_CLEANING');
   if (cleanings.length === 0) return null;
   return (
-    <Card
-      title="Owner Stays"
-      icon={headerIcon('empty-states/time-off')}
-      description="The standard cleaning fee for the turnover after each owner stay."
-    >
+    <Card title="Owner Stays" description="The standard cleaning fee for the turnover after each owner stay.">
       <ul className="flex flex-col">
         {cleanings.map((l) => (
           <li
@@ -127,11 +116,7 @@ export function ExpensesSection({
   const expenses = lines(s, 'EXPENSE');
   const missing = new Set((s.blockers ?? []).flatMap((b) => b.expenseIds ?? []));
   return (
-    <Card
-      title="Expenses"
-      icon={headerIcon('empty-states/no-receipts')}
-      description="Owner-borne purchases, dated by receipt."
-    >
+    <Card title="Expenses" description="Owner-borne purchases, dated by receipt.">
       {expenses.length === 0 ? (
         <EmptyState size="compact" illustration={<ExpensesIllustration />} title="No expenses">
           Nothing was bought for this property this month.
@@ -197,7 +182,6 @@ export function AdjustmentsSection({
   return (
     <Card
       title="Adjustments"
-      icon={headerIcon('notices/monthly-statement')}
       description={
         draft
           ? 'Corrections to earlier months, credits or charges. Each needs a reason and shows on the owner’s statement.'
