@@ -37,11 +37,15 @@ const MATCH: Record<Filter, (r: DamageReport) => boolean> = {
 export function OwnerDamagePage({ propertyId }: { propertyId: string | null }) {
   const api = useApi();
   const reports = useQuery(queries.ownerDamage(api, propertyId));
+  const owned = useQuery(queries.ownerProperties(api));
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('ALL');
   const [page, setPage] = useState(1);
   const items = reports.data?.items ?? [];
-  const many = new Set(items.map((r) => r.property.id)).size > 1;
+  // Across all properties, each card names its property when the owner has more than one (even if every report so far
+  // is at the same one); narrowed to one property, it goes without saying.
+  const many =
+    propertyId === null && ((owned.data?.items.length ?? 0) > 1 || new Set(items.map((r) => r.property.id)).size > 1);
   const shown = items.filter(MATCH[filter]);
 
   return (

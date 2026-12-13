@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -606,7 +606,7 @@ describe('owner damage', () => {
       can: { edit: false, addPhotos: false, submit: false, manage: false },
     }));
     const api = renderWith(
-      (p) => (p === '/v1/owner/damage' ? { items: owned } : owned[0]),
+      (p) => (p === '/v1/owner/damage' ? { items: owned } : p === '/v1/owner/properties' ? { items: [] } : owned[0]),
       <OwnerDamagePage propertyId={null} />,
     );
     // Photo cards, like the admin Damage page: the 3D camera with the count, and the claim note in Title Case.
@@ -631,6 +631,33 @@ describe('owner damage', () => {
     expect(within(dialog).queryByRole('button', { name: /Add photos|Send|Mark/ })).not.toBeInTheDocument();
     expect(api.GET).toHaveBeenCalledWith('/v1/owner/damage/{id}', { params: { path: { id: owned[0]!.id } } });
     expect(api.GET).not.toHaveBeenCalledWith('/v1/damage-reports/{id}', expect.anything());
+  });
+
+  it('names each report’s property across all properties when the owner has more than one', async () => {
+    // Both reports are at the same property, but the owner has two.
+    const atSuite = DEV_DAMAGE.filter((r) => r.status !== 'DRAFT').map((r) => ({
+      ...r,
+      property: { id: 'p1', name: 'Fixture Suite' },
+      can: { edit: false, addPhotos: false, submit: false, manage: false },
+    }));
+    const properties = {
+      items: [
+        { id: 'p1', name: 'Fixture Suite' },
+        { id: 'p2', name: 'Fixture Cabin' },
+      ],
+    };
+    const get = (p: string) => (p === '/v1/owner/damage' ? { items: atSuite } : properties);
+    renderWith(get, <OwnerDamagePage propertyId={null} />);
+    const grid = await screen.findByRole('list', { name: 'Damage reports' });
+    await waitFor(() => {
+      for (const card of within(grid).getAllByRole('listitem')) expect(card).toHaveTextContent('Fixture Suite');
+    });
+    cleanup();
+
+    // Narrowed to that property, the cards leave it out.
+    renderWith(get, <OwnerDamagePage propertyId="p1" />);
+    const one = await screen.findByRole('list', { name: 'Damage reports' });
+    for (const card of within(one).getAllByRole('listitem')) expect(card).not.toHaveTextContent('Fixture Suite');
   });
 
   it('says so when nothing has been reported', async () => {
