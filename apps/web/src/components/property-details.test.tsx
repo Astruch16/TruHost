@@ -36,7 +36,7 @@ describe('property details', () => {
     render(<PropertyDetails property={PROPERTY} feeRateBps={2200} />);
     expect(screen.getByText('A cabin by the lake.')).toBeInTheDocument();
     expect(detail('Address')).toHaveTextContent('100 Example RoadChilliwack, BC V2P 0A1');
-    expect(detail('Layout')).toHaveTextContent('2 bedrooms · 1.5 baths · Sleeps 5');
+    expect(detail('Layout')).toHaveTextContent('2 Bedrooms · 1.5 Bathrooms · Sleeps 5');
     expect(detail('Stay times')).toHaveTextContent('Check-in 4 PM · Check-out 11 AM');
     // Named, not linked: the card around it is a link.
     expect(detail('Listed on')).toHaveTextContent('Airbnb · Booking.com');

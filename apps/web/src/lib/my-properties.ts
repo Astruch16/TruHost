@@ -23,14 +23,14 @@ export function layoutRows(
   return rows;
 }
 
-/** Short facts for a property card, from what's been entered: "3 bedrooms", "2.5 baths", "Sleeps 6". */
+/** Short facts for a property card, from what's been entered, in Title Case: "3 Bedrooms", "2.5 Bathrooms", "Sleeps 6". */
 export function propertyFacts(p: Pick<Property, 'bedrooms' | 'bathrooms' | 'halfBathrooms' | 'maxGuests'>): string[] {
   const facts: string[] = [];
   if (p.bedrooms !== null)
-    facts.push(p.bedrooms === 0 ? 'Studio' : `${p.bedrooms} bedroom${p.bedrooms === 1 ? '' : 's'}`);
+    facts.push(p.bedrooms === 0 ? 'Studio' : `${p.bedrooms} Bedroom${p.bedrooms === 1 ? '' : 's'}`);
   if (p.bathrooms !== null || p.halfBathrooms) {
     const baths = (p.bathrooms ?? 0) + (p.halfBathrooms ?? 0) / 2;
-    facts.push(`${baths} bath${baths === 1 ? '' : 's'}`);
+    facts.push(`${baths} Bathroom${baths === 1 ? '' : 's'}`);
   }
   if (p.maxGuests !== null) facts.push(`Sleeps ${p.maxGuests}`);
   return facts;
