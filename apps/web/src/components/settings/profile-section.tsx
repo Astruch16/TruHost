@@ -122,7 +122,7 @@ function AccessCard({ me }: { me: Me }) {
           <SettingRow
             icon={<ToyIcon name="settings/staff" size={28} tile={false} motion="none" />}
             title="TruHost Staff"
-            status={<Pill tone="dark">Admin</Pill>}
+            status={<Pill tone="lavender">Admin</Pill>}
             description="Every property, booking, expense and team member."
           />
         )}
