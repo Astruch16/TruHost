@@ -13,7 +13,7 @@ export const DAMAGE_STATUS_LABELS: Record<DamageStatus, string> = {
   DRAFT: 'Draft',
   SUBMITTED: 'Reported',
   ACKNOWLEDGED: 'Acknowledged',
-  CLAIM_FILED: 'Claim filed',
+  CLAIM_FILED: 'Claim Filed',
   RESOLVED: 'Resolved',
 };
 

@@ -94,7 +94,7 @@ export function RailProperties({
 const STATE: Record<Exclude<SupplyState, 'OK'>, { label: string; text: string; tone: PillTone }> = {
   OUT: { label: 'Out', text: 'text-rose-deep', tone: 'rose' },
   LOW: { label: 'Low', text: 'text-amber-deep', tone: 'amber' },
-  UNKNOWN: { label: 'Not checked', text: 'text-muted', tone: 'neutral' },
+  UNKNOWN: { label: 'Not Checked', text: 'text-muted', tone: 'neutral' },
 };
 const ORDER: Record<Exclude<SupplyState, 'OK'>, number> = { OUT: 0, LOW: 1, UNKNOWN: 2 };
 const SHOWN = 4;
@@ -150,7 +150,7 @@ export function RailSupplies({
         {counts.map(({ state, n }) => (
           <li key={state}>
             <Pill tone={STATE[state].tone}>
-              {n} {STATE[state].label.toLowerCase()}
+              {n} {STATE[state].label}
             </Pill>
           </li>
         ))}

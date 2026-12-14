@@ -17,9 +17,9 @@ describe('stay colours', () => {
     expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'VRBO')).bar).toContain('bg-blue-tint');
     expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'BOOKING_COM')).bar).toContain('bg-amber-tint');
     expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'DIRECT')).bar).toContain('bg-sky-tint');
-    expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'OTHER')).label).toBe('Other channel');
+    expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'OTHER')).label).toBe('Other Channel');
     // An owner stay is an owner stay, whatever channel it was entered with.
-    expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'AIRBNB', 'OWNER_STAY')).label).toBe('Owner stay');
+    expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'AIRBNB', 'OWNER_STAY')).label).toBe('Owner Stay');
     expect(stayStyle(stay('a', '2026-10-01', '2026-10-03', 'VRBO', 'BLOCK')).label).toBe('Blocked');
   });
 });
@@ -37,7 +37,7 @@ describe('legend', () => {
     expect(labels('2026-10', [...stays, stay('d', '2026-10-12', '2026-10-15', 'VRBO', 'OWNER_STAY')])).toEqual([
       'Airbnb',
       'Direct',
-      'Owner stay',
+      'Owner Stay',
     ]);
   });
 

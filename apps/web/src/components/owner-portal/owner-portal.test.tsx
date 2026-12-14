@@ -295,7 +295,7 @@ describe('owner home', () => {
     expect(card.textContent).toContain('9 Nights Booked');
     expect(card.textContent).toContain('5 Future Bookings');
     expect(card.textContent).toContain('17 Vacant');
-    expect(screen.getByText('Owner stay')).toBeInTheDocument();
+    expect(screen.getByText('Owner Stay')).toBeInTheDocument();
     expect(screen.queryByText('Good to Know')).not.toBeInTheDocument();
     // Writing to TruHost lives in Settings now (app-access.test.tsx).
     expect(screen.queryByRole('link', { name: /Message TruHost/ })).not.toBeInTheDocument();
@@ -473,7 +473,7 @@ describe('owner supplies', () => {
     // Each row: the name (with where it stands, for screen readers), then its level in words over the bar.
     const [coffee, paper] = within(list).getAllByRole('listitem');
     expect(coffee).toHaveTextContent('Coffee pods: OutEmpty');
-    expect(paper).toHaveTextContent('Toilet paper: Low soon½ left');
+    expect(paper).toHaveTextContent('Toilet paper: Low Soon½ left');
     expect(screen.getByText(/^\+3 more · Checked/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'See All' }));
     expect(within(list).getAllByRole('meter')).toHaveLength(8);
@@ -580,7 +580,7 @@ describe('owner calendar', () => {
     expect(tiles[1]!.textContent).toContain('4 nights · 3 in October');
     expect(tiles[1]!.textContent).toContain('$600.00');
     expect(tiles[1]!.textContent).toContain('Your share in Oct');
-    expect(tiles[2]!.textContent).toContain('Payout pending');
+    expect(tiles[2]!.textContent).toContain('Payout Pending');
     expect(tiles[3]!.textContent).toContain('Owner stay');
 
     await userEvent.click(tiles[1]!);

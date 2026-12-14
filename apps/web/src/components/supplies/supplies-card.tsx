@@ -76,7 +76,7 @@ export function SuppliesCard({
       title={
         <span className="flex flex-wrap items-center gap-2">
           Supplies
-          {due > 0 && <Pill tone={items.some((i) => i.state === 'OUT') ? 'rose' : 'amber'}>{due} to restock</Pill>}
+          {due > 0 && <Pill tone={items.some((i) => i.state === 'OUT') ? 'rose' : 'amber'}>{due} To Restock</Pill>}
         </span>
       }
       description={
@@ -362,12 +362,12 @@ function SupplyArea({
               <span className="flex flex-wrap gap-1.5 @xl/content:ml-auto">
                 {out > 0 && (
                   <Pill tone="rose">
-                    <span className="figure">{out}</span> out
+                    <span className="figure">{out}</span> Out
                   </Pill>
                 )}
                 {low > 0 && (
                   <Pill tone="amber">
-                    <span className="figure">{low}</span> running low
+                    <span className="figure">{low}</span> Running Low
                   </Pill>
                 )}
               </span>
@@ -508,7 +508,7 @@ function lastChecked(items: SupplyItem[]): string {
 
 function StatePill({ state }: { state: SupplyItem['state'] }) {
   if (state === 'OUT') return <Pill tone="rose">Out</Pill>;
-  if (state === 'LOW') return <Pill tone="amber">Running low</Pill>;
+  if (state === 'LOW') return <Pill tone="amber">Running Low</Pill>;
   // Not checked yet says so beside the bar; stocked needs no badge.
   return null;
 }

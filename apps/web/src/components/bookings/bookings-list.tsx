@@ -221,7 +221,7 @@ export function BookingsList({
                       <span className="flex flex-col items-start gap-1.5">
                         <StayStage phase={phase} cancelled={cancelled} />
                         {/* A payout that's in but not complete (no cleaning fee yet); with none, the button says it. */}
-                        {!cancelled && guest && !b.complete && !needsPayout && <Pill tone="amber">Payout pending</Pill>}
+                        {!cancelled && guest && !b.complete && !needsPayout && <Pill tone="amber">Payout Pending</Pill>}
                       </span>
                     </Td>
                     <Td align="right">

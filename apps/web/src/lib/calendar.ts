@@ -179,7 +179,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
   },
   {
     key: 'OTHER',
-    label: 'Other channel',
+    label: 'Other Channel',
     bar: 'bg-line text-ink',
     edge: 'border-ink/25',
     glow: 'shadow-ink/15',
@@ -189,7 +189,7 @@ export const STAY_STYLES: readonly StayStyle[] = [
   },
   {
     key: 'OWNER_STAY',
-    label: 'Owner stay',
+    label: 'Owner Stay',
     bar: 'bg-lavender-tint text-lavender-deep',
     edge: 'border-lavender-deep/40',
     glow: 'shadow-lavender-deep/30',

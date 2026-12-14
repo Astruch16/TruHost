@@ -257,8 +257,8 @@ describe('cleaner schedule', () => {
     );
     const board = await screen.findByRole('region', { name: 'This Week' });
     const tile = within(board).getByRole('link', { name: /Cedar Cabin/ });
-    expect(tile).not.toHaveTextContent('In progress');
-    expect(tile.parentElement).toHaveTextContent(/In progress$/);
+    expect(tile).not.toHaveTextContent('In Progress');
+    expect(tile.parentElement).toHaveTextContent(/In Progress$/);
   });
 
   it('moves through the weeks, narrows to a property, and jumps to a day picked on the calendar', async () => {
@@ -382,7 +382,7 @@ describe('cleaner schedule', () => {
       within(counts)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['1 out', '1 low', '1 not checked']);
+    ).toEqual(['1 Out', '1 Low', '1 Not Checked']);
     const list = within(check).getByRole('list', { name: 'Cedar Cabin supplies' });
     expect(
       within(list)

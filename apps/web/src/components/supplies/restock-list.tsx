@@ -39,7 +39,7 @@ const URGENCIES: readonly RestockUrgency[] = ['OUT', 'LOW', 'SOON'];
 /** Each urgency's pill tone, as on an item's own pill (UrgencyPill). */
 const TONE = { OUT: 'rose', LOW: 'amber', SOON: 'blue' } as const;
 /** "2 out", "1 running low", "3 low soon". */
-const countLabel = (u: RestockUrgency, n: number) => `${n} ${URGENCY_LABELS[u].toLowerCase()}`;
+const countLabel = (u: RestockUrgency, n: number) => `${n} ${URGENCY_LABELS[u]}`;
 
 /**
  * What needs restocking now, and what's close to it, one collapsible card per property (the property with the most

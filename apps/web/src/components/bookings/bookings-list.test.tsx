@@ -100,7 +100,7 @@ describe('bookings list', () => {
     expect(owed.cells[payout]).toHaveClass('text-center');
     expect(screen.getByRole('columnheader', { name: 'Payout' })).toHaveClass('text-center');
     expect(within(owed).getAllByText('—')).toHaveLength(2);
-    expect(within(owed).queryByText('Payout pending')).not.toBeInTheDocument();
+    expect(within(owed).queryByText('Payout Pending')).not.toBeInTheDocument();
     await userEvent.click(within(owed).getByRole('button', { name: 'Add Payout' }));
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'owed' }));
     expect(within(rowOf('Maya')).queryByRole('button', { name: 'Add Payout' })).not.toBeInTheDocument();
@@ -127,7 +127,7 @@ describe('bookings list', () => {
     });
     const part = rowOf('Noor');
     expect(within(part).getByText('$500.00')).toBeInTheDocument();
-    expect(within(part).getByText('Payout pending')).toBeInTheDocument();
+    expect(within(part).getByText('Payout Pending')).toBeInTheDocument();
     expect(within(part).queryByRole('button', { name: 'Add Payout' })).not.toBeInTheDocument();
     const own = rowOf('Owner stay');
     expect(within(own).getByText('No payout')).toBeInTheDocument();

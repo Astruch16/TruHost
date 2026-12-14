@@ -6,7 +6,7 @@ import { recordSupplyLevels } from './supplies.js';
 
 export const CLEAN_STATUS_LABELS: Record<CleanStatus, string> = {
   SCHEDULED: 'Scheduled',
-  IN_PROGRESS: 'In progress',
+  IN_PROGRESS: 'In Progress',
   COMPLETE: 'Complete',
   CANCELLED: 'Cancelled',
 };

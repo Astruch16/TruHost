@@ -216,8 +216,8 @@ describe('Statement page', () => {
     renderWith(api, <StatementDetail statementId="s-seaside" />);
     expect(await screen.findByRole('button', { name: 'Finalize' })).toBeDisabled();
     expect(screen.getByText(/One expense needs a receipt/)).toBeInTheDocument();
-    expect(screen.getByText('Missing receipt')).toBeInTheDocument();
-    expect(screen.getByText('Payout not entered')).toBeInTheDocument();
+    expect(screen.getByText('Missing Receipt')).toBeInTheDocument();
+    expect(screen.getByText('Payout Not Entered')).toBeInTheDocument();
   });
 
   it('says what blocks it and which payouts it waits on, with their icons and where to go, and its progress', async () => {

@@ -20,7 +20,7 @@ export function StayDetails({ booking: b, propertyName }: { booking: Booking; pr
       <div className="flex flex-wrap items-center gap-2">
         <ChannelPill booking={b} />
         {propertyName && <Pill plain>{propertyName}</Pill>}
-        {guest && !b.complete && <Pill tone="amber">Payout not entered</Pill>}
+        {guest && !b.complete && <Pill tone="amber">Payout Not Entered</Pill>}
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">

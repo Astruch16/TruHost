@@ -435,7 +435,7 @@ export function ComingUpCard({ items, showProperty }: { items: OwnerHome['coming
                   {showProperty ? ` · ${c.property.name}` : ''}
                 </p>
               </div>
-              {c.kind === 'OWNER_STAY' && <Pill tone="lavender">Owner stay</Pill>}
+              {c.kind === 'OWNER_STAY' && <Pill tone="lavender">Owner Stay</Pill>}
             </li>
           ))}
         </ul>

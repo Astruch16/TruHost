@@ -74,7 +74,7 @@ describe('where the revenue went', () => {
     expect(screen.getByText(/counted so far/).textContent).toBe(
       '$0.00 counted so far · 3 stays waiting on payout · $42.00 expenses',
     );
-    expect(screen.getByText('Not final yet')).toBeInTheDocument();
+    expect(screen.getByText('Not Final Yet')).toBeInTheDocument();
     expect(screen.queryByText(/Owners keep/)).not.toBeInTheDocument();
     // Nothing to split with no gross: the bar is empty, not full of expenses.
     const bar = screen.getByRole('img', { name: 'Nothing to split yet' });
