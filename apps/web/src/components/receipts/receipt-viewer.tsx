@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, ExternalLink, FileText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { queries } from '../../lib/queries';
 import { receiptPreviewKind, type ReceiptToView } from '../../lib/receipts';
@@ -71,8 +71,8 @@ function ReceiptBody({
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-muted">
-          <FileText aria-hidden className="size-4 shrink-0" />
+        <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted">
+          <ToyIcon name="empty-states/no-receipts" size={26} tile={false} motion="none" className="shrink-0" />
           <span className="truncate">{filename}</span>
         </p>
         {r.files.length > 1 && (

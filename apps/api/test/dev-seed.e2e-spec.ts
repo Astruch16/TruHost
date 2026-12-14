@@ -121,6 +121,29 @@ describe('dev seed: local test accounts', () => {
     expect(await t.prisma.storedFile.count({ where: { ...seeded, purpose: 'STATEMENT_PDF' } })).toBe(2);
   });
 
+  it('swaps its own sample receipts for new ones on request, leaving real uploads alone', async () => {
+    const services: SeedServices = { storage: t.app.get(FILE_STORAGE), statements: t.app.get(StatementsService) };
+    await seedTestAccounts(t.prisma, identity, ACCOUNTS, now, services);
+    const seeded = { propertyId: { in: SEED_PROPERTIES.map((p) => p.id) } };
+    const before = await t.prisma.receipt.findMany({ where: { ...seeded, voidedAt: null } });
+    expect(before.length).toBeGreaterThan(0);
+    // A real upload on a seeded expense keeps its place.
+    const real = before[0]!;
+    const realFile = await t.prisma.storedFile.findUniqueOrThrow({ where: { id: real.fileId } });
+    await t.prisma
+      .$executeRaw`UPDATE "StoredFile" SET "originalFilename" = 'Costco till slip.pdf' WHERE id = ${realFile.id}::uuid`;
+
+    const { log } = await seedTestAccounts(t.prisma, identity, ACCOUNTS, now, { ...services, refreshReceipts: true });
+    expect(log).toContain(`voided ${before.length - 1} old sample receipts`);
+    const after = await t.prisma.receipt.findMany({ where: { ...seeded, voidedAt: null } });
+    expect(after).toHaveLength(before.length);
+    expect(after.find((r) => r.id === real.id)).toBeDefined();
+    expect(after.filter((r) => before.some((b) => b.id === r.id))).toHaveLength(1);
+    const voided = await t.prisma.receipt.findMany({ where: { ...seeded, voidedAt: { not: null } } });
+    expect(voided).toHaveLength(before.length - 1);
+    expect(voided.every((r) => r.voidReason === 'Replaced by the dev seed’s new sample receipt')).toBe(true);
+  });
+
   it('needs an admin to record who entered the data', async () => {
     await resetDb(t.prisma);
     await expect(seedTestAccounts(t.prisma, identity, ACCOUNTS, now)).rejects.toThrow(/bootstrap/);

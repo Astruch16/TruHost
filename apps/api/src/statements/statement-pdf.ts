@@ -114,6 +114,11 @@ function hanken(): Map<Weight, Buffer> {
   return fonts;
 }
 
+/** Registers Hanken Grotesk on a document as `Hanken-400` … `Hanken-700`. */
+export function registerHanken(doc: PDFKit.PDFDocument): void {
+  for (const [w, file] of hanken()) doc.registerFont(`Hanken-${w}`, file);
+}
+
 /** The code points those files cover (the package's unicode.json); text with others falls back to Helvetica. */
 const LATIN: [number, number][] = (require('@fontsource/hanken-grotesk/unicode.json') as { latin: string }).latin
   .split(',')
@@ -207,7 +212,7 @@ export function renderStatementPdf(d: StatementDocument): Promise<Buffer> {
       CreationDate: d.generatedAt,
     },
   });
-  for (const [w, file] of hanken()) doc.registerFont(`Hanken-${w}`, file);
+  registerHanken(doc);
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((resolve, reject) => {
