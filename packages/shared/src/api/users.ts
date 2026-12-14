@@ -14,6 +14,17 @@ export const user = z.object({
 });
 export type User = z.infer<typeof user>;
 
+/** What someone is on the team: staff (Admin) and/or their active property roles, in this order. */
+export const TeamRole = z.enum(['ADMIN', 'OWNER', 'CLEANER']);
+export type TeamRole = z.infer<typeof TeamRole>;
+
+/** A person on the Team page: the user plus their roles and profile photo (a short-lived signed link). */
+export const teamMember = user.extend({
+  roles: z.array(TeamRole),
+  avatar: z.object({ url: z.string(), expiresAt: isoDateTime }).nullable(),
+});
+export type TeamMember = z.infer<typeof teamMember>;
+
 export const userListQuery = z.object({
   status: UserStatus.optional(),
   staffRole: StaffRole.optional(),
@@ -52,6 +63,8 @@ export const invite = z.object({
     firstName: z.string(),
     lastName: z.string(),
     staffRole: StaffRole.nullable(),
+    /** What they were invited as: Admin and/or their active property roles. */
+    roles: z.array(TeamRole),
   }),
   /** False when Clerk is not configured (local dev); the user can still be linked later. */
   emailSent: z.boolean(),

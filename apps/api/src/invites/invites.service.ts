@@ -11,9 +11,19 @@ import { EMAIL_SENDER, type EmailSender } from '../email/email-sender.js';
 import { inviteEmail } from '../email/templates.js';
 import type { MembershipRole, StaffRole } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ACTIVE_MEMBERSHIP_ROLES, teamRoles } from '../users/team-roles.js';
 
 const INVITE_INCLUDE = {
-  user: { select: { id: true, email: true, firstName: true, lastName: true, staffRole: true } },
+  user: {
+    select: {
+      id: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      staffRole: true,
+      memberships: ACTIVE_MEMBERSHIP_ROLES,
+    },
+  },
 } as const;
 
 /** Parsed (output) shape of the shared `createInvite` schema. */
@@ -218,12 +228,20 @@ function present(invite: {
   acceptedAt: Date | null;
   revokedAt: Date | null;
   createdAt: Date;
-  user: { id: string; email: string; firstName: string; lastName: string; staffRole: StaffRole | null };
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    staffRole: StaffRole | null;
+    memberships: { role: MembershipRole }[];
+  };
 }) {
+  const { memberships, ...user } = invite.user;
   return {
     id: invite.id,
     status: invite.status,
-    user: invite.user,
+    user: { ...user, roles: teamRoles(user.staffRole, memberships) },
     // Only true when the provider accepted it; locally (no Resend key) emails are logged, not sent.
     emailSent: invite.emailMessageId !== null,
     acceptedAt: invite.acceptedAt,

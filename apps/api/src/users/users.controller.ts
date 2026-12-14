@@ -4,6 +4,7 @@ import {
   page,
   pageQuery,
   updateUser,
+  teamMember,
   user,
   userListQuery,
   type PageQuery,
@@ -24,7 +25,7 @@ export class UsersController {
 
   @Get()
   @ZodQuery(listQuery)
-  @ZodResponse(page(user))
+  @ZodResponse(page(teamMember))
   list(@CurrentActor() actor: Actor, @Query(new ZodPipe(listQuery)) query: UserListQuery & PageQuery) {
     return this.users.list(actor, query);
   }
