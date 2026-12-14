@@ -4,6 +4,7 @@ import { unwrap } from '@truhost/api-client';
 import { MAX_TIME_OFF_DAYS, TIME_OFF_REASON_LABELS, type TimeOffReason, type TimeOffRequest } from '@truhost/shared';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
+import { choiceCardStyles } from '../../lib/styles';
 import { todayIso } from '../../lib/dates';
 import { timeOffDates } from '../../lib/time-off';
 import type { ToyIconName } from '../../lib/toy-icons';
@@ -114,10 +115,8 @@ export function RequestTimeOff() {
                 aria-checked={reason === r.value}
                 onClick={() => setReason(r.value)}
                 className={cx(
-                  'toy-hover-target flex cursor-pointer items-center gap-3 rounded-inner border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
-                  reason === r.value
-                    ? 'border-primary bg-sky-tint/40 ring-1 ring-primary'
-                    : 'border-line bg-surface hover:bg-ground',
+                  'toy-hover-target flex cursor-pointer items-center gap-3 px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
+                  choiceCardStyles(reason === r.value),
                 )}
               >
                 <ToyIcon name={r.icon} size={36} tile={false} className="shrink-0" />

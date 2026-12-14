@@ -55,7 +55,7 @@ export function TimePicker({
           'group flex items-center gap-2.5 pl-2.5 text-left data-[state=open]:border-blue-deep data-[state=open]:ring-3 data-[state=open]:ring-blue-tint',
         )}
       >
-        <ToyIcon name={icon} size={26} tile={false} motion="none" />
+        <ToyIcon name={icon} size={26} tile={false} className="shrink-0 mix-blend-multiply" />
         <span className="figure min-w-0 flex-1 truncate">{clockLabel(value)}</span>
         <ChevronDown
           aria-hidden

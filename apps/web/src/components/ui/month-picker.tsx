@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { useFieldContext } from '../../lib/field-context';
 import { monthKey, monthLabel } from '../../lib/months';
 import { controlStyles, menuSurfaceStyles } from '../../lib/styles';
+import { ToyIcon } from './toy-icon';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (m: number) => String(m).padStart(2, '0');
@@ -171,10 +172,10 @@ export function MonthPicker({
         aria-haspopup="dialog"
         className={cx(
           controlStyles,
-          'flex items-center gap-2.5 text-left data-[state=open]:border-blue-deep data-[state=open]:ring-3 data-[state=open]:ring-blue-tint',
+          'flex items-center gap-2.5 pl-2.5 text-left data-[state=open]:border-blue-deep data-[state=open]:ring-3 data-[state=open]:ring-blue-tint',
         )}
       >
-        <CalendarRange aria-hidden className="size-4 shrink-0 text-muted" />
+        <ToyIcon name="empty-states/no-bookings" size={26} tile={false} className="shrink-0 mix-blend-multiply" />
         <span className={cx('min-w-0 flex-1 truncate', !value && 'text-muted/80')}>
           {value ? monthLabel(value) : placeholder}
         </span>

@@ -116,6 +116,15 @@ describe('report damage', () => {
     const onOpenChange = vi.fn();
     renderWith(api, <ReportDamageDialog open onOpenChange={onOpenChange} properties={[{ id: 'p1', name: 'A' }]} />);
     const user = userEvent.setup();
+    // The questions it asks, and no hint under the cost.
+    expect(await screen.findByLabelText(/What’s Damaged\?/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/What Happened\?/)).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Severity' })).toBeInTheDocument();
+    expect(screen.getByText('Severity?')).toBeInTheDocument();
+    expect(screen.getByText(/Discovered On\?/)).toBeInTheDocument();
+    expect(screen.getByText(/^Where\?/)).toBeInTheDocument();
+    expect(screen.getByText(/Estimated Cost of Repair\? \(Optional\)/)).toBeInTheDocument();
+    expect(screen.queryByText(/to repair or replace it/)).toBeNull();
     await user.type(await screen.findByLabelText(/What’s Damaged/), 'Burn mark on the counter');
     await user.type(screen.getByLabelText(/What Happened/), 'A pot burn mark.');
     await user.click(screen.getByRole('radio', { name: /Severe/ }));
@@ -123,7 +132,7 @@ describe('report damage', () => {
     await user.upload(screen.getByLabelText('Add Photos'), [photo(), photo()]);
     // The most recent stay is picked until someone changes it.
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: /The Stay/ })).toHaveTextContent(
+      expect(screen.getByRole('combobox', { name: /Which Booking\?/ })).toHaveTextContent(
         'Jordan Guest · Oct 1 → Oct 4 · Airbnb',
       ),
     );
