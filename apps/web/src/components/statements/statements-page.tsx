@@ -11,6 +11,7 @@ import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
 import { clampPage, pageCount, pageSlice } from '../../lib/paging';
 import { queries } from '../../lib/queries';
+import { usePrefetchStatement } from '../../lib/statement-query';
 import {
   STATE_BAR,
   STATE_BORDER,
@@ -77,7 +78,11 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
       unwrap(api.POST('/v1/properties/{id}/statements', { params: { path: { id: propertyId } }, body: { month } })),
     onSuccess: async (statement) => {
       await qc.invalidateQueries({ queryKey: ['statements'] });
-      void navigate({ to: '/admin/statements/$statementId', params: { statementId: statement.id } });
+      void navigate({
+        to: '/admin/statements/$statementId',
+        params: { statementId: statement.id },
+        viewTransition: true,
+      });
     },
   });
 
@@ -344,6 +349,8 @@ function StatementListRow({
   starting: boolean;
   onStart: () => void;
 }) {
+  // Only used when there is a statement to open.
+  const prefetch = usePrefetchStatement(row.statementId ?? '');
   return (
     <tr
       role="row"
@@ -358,6 +365,8 @@ function StatementListRow({
               <Link
                 to="/admin/statements/$statementId"
                 params={{ statementId: row.statementId }}
+                viewTransition
+                {...prefetch}
                 className="truncate text-[15px] font-semibold text-ink link-underline"
               >
                 {row.property.name}
@@ -590,11 +599,19 @@ function RowAction({ row, starting, onStart }: { row: StatementRow; starting: bo
       </Button>
     );
   }
+  return <OpenStatement row={row} statementId={row.statementId} />;
+}
+
+/** Review, Release or View: cross-fades to the statement, which starts loading as the pointer or focus arrives. */
+function OpenStatement({ row, statementId }: { row: StatementRow; statementId: string }) {
+  const prefetch = usePrefetchStatement(statementId);
   const label = row.state === 'DRAFT' ? 'Review' : row.state === 'FINALIZED' ? 'Release' : 'View';
   return (
     <Link
       to="/admin/statements/$statementId"
-      params={{ statementId: row.statementId }}
+      params={{ statementId }}
+      viewTransition
+      {...prefetch}
       // What needs doing (review, release) stands out; a paid-out statement is only there to look at.
       className={buttonStyles({ variant: row.state === 'RELEASED' ? 'quiet' : 'primary', size: 'sm' })}
       aria-label={`${label}: ${row.property.name}`}
