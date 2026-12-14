@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
-import { Send, UserX } from 'lucide-react';
+import { Ban, Send, UserX } from 'lucide-react';
 import { ErrorAlert } from '../../../components/ui/alert';
 import { Confirmation } from '../../../components/ui/confirmation';
 import { Button } from '../../../components/ui/button';
@@ -23,6 +23,9 @@ import { countLabel, INVITE_STATUS_TONE, USER_STATUS_TONE } from '../../../lib/t
 export const Route = createFileRoute('/_app/admin/team')({
   component: Team,
 });
+
+/** Row actions are square icon buttons (named by aria-label, with a tooltip), so the table fits beside its twin. */
+const ICON_BUTTON = 'w-9 justify-center px-0!';
 
 type Role = 'ADMIN' | 'OWNER' | 'CLEANER';
 type Pending = { kind: 'deactivate' | 'revoke'; id: string; label: string } | null;
@@ -62,7 +65,7 @@ function Team() {
       <PageHeader title="Team" description="Admins, owners and cleaners. TruHost is invite-only." />
       <div className="flex flex-col gap-6">
         <InviteForm onDone={refresh} />
-        <div className="grid items-start gap-6 @5xl/content:grid-cols-2">
+        <div className="grid items-start gap-6 @[76rem]/content:grid-cols-2">
           <Card
             title="People"
             description={users.data ? countLabel(users.data.items.length, 'person', 'people') : undefined}
@@ -90,13 +93,14 @@ function Team() {
                       <Button
                         variant="danger-outline"
                         size="sm"
+                        className={ICON_BUTTON}
+                        title="Deactivate"
                         aria-label={`Deactivate ${u.firstName} ${u.lastName}`}
                         onClick={() =>
                           setPending({ kind: 'deactivate', id: u.id, label: `${u.firstName} ${u.lastName}` })
                         }
                       >
                         <UserX aria-hidden className="size-4" />
-                        Deactivate
                       </Button>
                     )
                   }
@@ -130,19 +134,25 @@ function Team() {
                     i.status === 'PENDING' && (
                       <>
                         <Button
-                          variant="quiet"
+                          variant="secondary"
                           size="sm"
+                          className={ICON_BUTTON}
+                          title="Resend Invite"
+                          aria-label={`Resend invite to ${i.user.email}`}
                           loading={resend.isPending && resend.variables === i.id}
                           onClick={() => resend.mutate(i.id)}
                         >
-                          Resend
+                          {!(resend.isPending && resend.variables === i.id) && <Send aria-hidden className="size-4" />}
                         </Button>
                         <Button
-                          variant="quiet"
+                          variant="danger-outline"
                           size="sm"
+                          className={ICON_BUTTON}
+                          title="Revoke Invite"
+                          aria-label={`Revoke invite to ${i.user.email}`}
                           onClick={() => setPending({ kind: 'revoke', id: i.id, label: i.user.email })}
                         >
-                          Revoke
+                          <Ban aria-hidden className="size-4" />
                         </Button>
                       </>
                     )
