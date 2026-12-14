@@ -100,6 +100,7 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
       <Link
         to="/admin/statements"
         search={{ month: s.month }}
+        viewTransition
         className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
       >
         <ArrowLeft aria-hidden className="size-4" /> All statements for {month}
