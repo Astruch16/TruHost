@@ -1,11 +1,12 @@
 import {
   SEED_PROPERTIES,
+  refreshSampleReceipts,
   seedTestAccounts,
   type TestAccounts,
   type SeedIdentity,
   type SeedServices,
 } from '../src/dev-seed/test-accounts.js';
-import { FILE_STORAGE } from '../src/files/storage.js';
+import { FILE_STORAGE, type FileStorage } from '../src/files/storage.js';
 import { StatementsService } from '../src/statements/statements.service.js';
 import { createTestApp, type TestApp } from './support/app.js';
 import { resetDb } from './support/db.js';
@@ -142,6 +143,19 @@ describe('dev seed: local test accounts', () => {
     const voided = await t.prisma.receipt.findMany({ where: { ...seeded, voidedAt: { not: null } } });
     expect(voided).toHaveLength(before.length - 1);
     expect(voided.every((r) => r.voidReason === 'Replaced by the dev seed’s new sample receipt')).toBe(true);
+  });
+
+  it('redraws just the sample receipts with seed:receipts, no accounts needed', async () => {
+    const storage = t.app.get<FileStorage>(FILE_STORAGE);
+    await seedTestAccounts(t.prisma, identity, ACCOUNTS, now, { storage, statements: t.app.get(StatementsService) });
+    const seeded = { propertyId: { in: SEED_PROPERTIES.map((p) => p.id) } };
+    const before = await t.prisma.receipt.count({ where: { ...seeded, voidedAt: null } });
+    const bookings = await t.prisma.booking.count();
+
+    expect(await refreshSampleReceipts(t.prisma, storage)).toEqual({ voided: before, attached: before });
+    expect(await t.prisma.receipt.count({ where: { ...seeded, voidedAt: null } })).toBe(before);
+    expect(await t.prisma.receipt.count({ where: { ...seeded, voidedAt: { not: null } } })).toBe(before);
+    expect(await t.prisma.booking.count()).toBe(bookings);
   });
 
   it('needs an admin to record who entered the data', async () => {

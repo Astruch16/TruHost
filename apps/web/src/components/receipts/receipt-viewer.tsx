@@ -112,14 +112,14 @@ function ReceiptBody({
           className="overflow-hidden rounded-inner border border-line-soft bg-ground shadow-[inset_0_1px_3px_rgba(26,29,33,0.06)]"
         >
           {kind === 'pdf' ? (
-            // The browser's PDF viewer pads the page with its own dark backdrop; the frame is drawn a little larger
-            // than its box and clipped, so only the page shows.
+            // The browser's PDF viewer pads the page with its own dark backdrop and scrollbar (wider on Windows); the frame
+            // is drawn larger than its box and clipped, so only the page shows.
             <div className="relative h-[min(64dvh,46rem)] overflow-hidden bg-white">
               <iframe
                 key={link.data.url}
                 title={`Receipt: ${filename}`}
                 src={`${link.data.url}#toolbar=0&navpanes=0&view=FitH`}
-                className="absolute -top-2 -left-2 h-[calc(100%+1rem)] w-[calc(100%+1rem)] bg-white"
+                className="absolute -top-2 -left-2 h-[calc(100%+1rem)] w-[calc(100%+2.25rem)] bg-white"
               />
             </div>
           ) : kind === 'image' ? (
