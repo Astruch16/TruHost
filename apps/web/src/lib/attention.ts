@@ -1,4 +1,5 @@
 import { shortDate } from './months';
+import type { ToyIconName } from './toy-icons';
 
 /** One thing on the dashboard's Needs attention list, as the API returns it. */
 export interface AttentionItem {
@@ -25,6 +26,14 @@ export interface AttentionGroup {
   /** The items listed (the first is the earliest). */
   items: AttentionItem[];
 }
+
+/** Each kind's 3D toy icon on the Needs Attention card. */
+export const ATTENTION_TOY_ICON: Record<AttentionItem['kind'], ToyIconName> = {
+  PAYOUT_MISSING: 'empty-states/revenue',
+  RECEIPT_MISSING: 'empty-states/no-receipts',
+  NO_PLAN: 'settings/property',
+  INVITE_PENDING: 'settings/staff',
+};
 
 const ORDER: readonly AttentionItem['kind'][] = ['PAYOUT_MISSING', 'RECEIPT_MISSING', 'NO_PLAN', 'INVITE_PENDING'];
 
