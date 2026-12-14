@@ -1,21 +1,12 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { attentionGroups, type AttentionGroup, type AttentionItem } from '../../lib/attention';
+import { ATTENTION_TOY_ICON, attentionGroups, type AttentionGroup, type AttentionItem } from '../../lib/attention';
 import { usePrefetchProperty } from '../../lib/property-query';
-import type { IconProps } from '../illustrations/defs';
-import { InviteIcon } from '../illustrations/list-icons';
-import { ExpensesIcon, FeeIcon, GrossIcon } from '../illustrations/statement-icons';
 import { AllClearIllustration } from '../illustrations/all-clear';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
-
-const ICONS: Record<AttentionItem['kind'], (props: IconProps) => ReactElement> = {
-  PAYOUT_MISSING: GrossIcon,
-  RECEIPT_MISSING: ExpensesIcon,
-  NO_PLAN: FeeIcon,
-  INVITE_PENDING: InviteIcon,
-};
+import { ToyIcon } from '../ui/toy-icon';
 
 const ROW =
   'group -mx-2 flex w-[calc(100%+1rem)] items-start gap-3.5 rounded-control px-2 py-4 text-left transition-colors hover:bg-ground focus-visible:bg-ground';
@@ -109,14 +100,13 @@ export function NeedsAttention({
       ) : (
         <ul className="flex flex-col">
           {groups.map((group) => {
-            const Icon = ICONS[group.kind];
             const meta = [...(showProperty ? group.properties : []), group.since && `from ${group.since}`]
               .filter(Boolean)
               .join(' · ');
             return (
               <li key={group.kind} className="border-t border-line-soft first:border-t-0">
                 <Target group={group} onEnterPayouts={onEnterPayouts}>
-                  <Icon className="shrink-0" />
+                  <ToyIcon name={ATTENTION_TOY_ICON[group.kind]} size={32} className="shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="font-semibold text-ink">{group.title}</span>

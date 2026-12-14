@@ -52,6 +52,14 @@ async function renderCard(onEnterPayouts = vi.fn()) {
 }
 
 describe('needs attention', () => {
+  it('leads each row with its 3D toy icon', async () => {
+    await renderCard();
+    const icon = (name: RegExp) =>
+      screen.getByRole(name.source.startsWith('Stays') ? 'button' : 'link', { name }).querySelector('[data-toy-icon]');
+    expect(icon(/Stays waiting on payout/)).toHaveAttribute('data-toy-icon', 'empty-states/revenue');
+    expect(icon(/Receipt missing/)).toHaveAttribute('data-toy-icon', 'empty-states/no-receipts');
+  });
+
   it('shows stays waiting on payout as one row that opens the payout list', async () => {
     const onEnterPayouts = await renderCard();
     const row = screen.getByRole('button', { name: /Stays waiting on payout/ });
