@@ -62,7 +62,7 @@ export function KpiCard({
               className="figure"
             >
               {change.label}
-              <span className="font-normal">vs {change.vs}</span>
+              <span className="font-normal">vs. {change.vs}</span>
             </Pill>
           )}
         </div>
