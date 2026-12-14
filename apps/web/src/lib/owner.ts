@@ -27,8 +27,8 @@ export function barHeights(values: (number | null)[]): (number | null)[] {
   return values.map((v) => (v === null || v <= 0 || max === 0 ? null : Math.max(4, (v / max) * 100)));
 }
 
-/** "+$145.00", "−$45.10" or "No change": the month-on-month difference beside its "vs August" label. */
+/** "+$145.00", "−$45.10" or "No Change": the month-on-month difference beside its "vs. August" label. */
 export function changeAmount(changeCents: number): string {
-  if (changeCents === 0) return 'No change';
+  if (changeCents === 0) return 'No Change';
   return `${changeCents > 0 ? '+' : '−'}${formatCents(Math.abs(changeCents))}`;
 }

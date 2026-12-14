@@ -260,8 +260,8 @@ describe('owner home', () => {
     expect(hero.textContent).toContain('From 3 stays');
     expect(hero.textContent).toContain('12 of 30');
     expect(hero.textContent).toContain('40% occupancy');
-    expect(hero.textContent).toContain('+13%vs Aug');
-    expect(hero.textContent).toContain('+3.3 ptsvs Aug');
+    expect(hero.textContent).toContain('+13%vs. Aug');
+    expect(hero.textContent).toContain('+3.3 ptsvs. Aug');
     expect(hero.textContent).toContain('Includes +$42.50 in adjustments');
     // The admin's main button: words only, in Title Case.
     const view = within(hero).getByRole('link', { name: 'View Statement' });
@@ -272,7 +272,7 @@ describe('owner home', () => {
     await userEvent.click(within(hero).getByRole('button', { name: 'Next month' }));
     const october = (await screen.findByRole('heading', { name: 'October 2026 earnings' })).closest('section')!;
     await waitFor(() => expect(october.textContent).toContain('$1,800.50'));
-    expect(october.textContent).toContain('In progress · estimated');
+    expect(october.textContent).toContain('In Progress · Estimated');
     expect(october.textContent).toContain('Estimated Net Revenue');
     expect(within(october).getByRole('link', { name: /See the Stays/ })).toHaveAttribute(
       'href',

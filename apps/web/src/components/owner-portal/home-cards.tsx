@@ -50,12 +50,12 @@ export function MonthEarningsHero({
     : m.basis === 'RELEASED'
       ? `Released ${shortDate(m.releasedOn!)}`
       : m.basis === 'MIXED'
-        ? `Released ${shortDate(m.releasedOn!)} · ${m.estimatedProperties} estimated`
+        ? `Released ${shortDate(m.releasedOn!)} · ${m.estimatedProperties} Estimated`
         : m.timing === 'CURRENT'
-          ? 'In progress · estimated'
+          ? 'In Progress · Estimated'
           : m.timing === 'FUTURE'
-            ? 'Booked so far · estimated'
-            : 'Not released yet · estimated';
+            ? 'Booked So Far · Estimated'
+            : 'Not Released Yet · Estimated';
   return (
     <section
       aria-labelledby="month-earnings"
@@ -207,7 +207,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
   );
 }
 
-/** The net's change on the month before, as a chip beside it: blue and rising, red and falling, or "No change". */
+/** The net's change on the month before, as a chip beside it: blue and rising, red and falling, or "No Change". */
 function NetChange({ cents, vs }: { cents: number; vs: string }) {
   return (
     <Pill
@@ -216,7 +216,7 @@ function NetChange({ cents, vs }: { cents: number; vs: string }) {
       className="figure"
     >
       {changeAmount(cents)}
-      <span className="font-normal">vs {vs}</span>
+      <span className="font-normal">vs. {vs}</span>
     </Pill>
   );
 }

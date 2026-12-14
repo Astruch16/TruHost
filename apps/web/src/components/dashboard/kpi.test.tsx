@@ -47,7 +47,7 @@ describe('KPI figures', () => {
     expect(screen.getByText('.00')).toHaveClass('text-muted');
     expect(screen.getByText('$2,856', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('From 5 stays')).toBeInTheDocument();
-    expect(screen.getByText('+12%', { exact: false })).toHaveTextContent('+12%vs Sep');
+    expect(screen.getByText('+12%', { exact: false })).toHaveTextContent('+12%vs. Sep');
   });
 
   it('gives the change chip a line of its own, kept (empty) when a comparing card has no change this month', () => {
@@ -58,7 +58,7 @@ describe('KPI figures', () => {
     const slot = () => container.querySelector('[data-change-slot]');
     // A fixed height, the chip's own, so the card is the same height with or without one.
     expect(slot()).toHaveClass('h-[22px]');
-    expect(slot()).toHaveTextContent('−100%vs Oct');
+    expect(slot()).toHaveTextContent('−100%vs. Oct');
     rerender(<KpiCard label="Gross Revenue" value="$0" support="From 0 stays" change={null} />);
     expect(slot()).toHaveClass('h-[22px]');
     expect(slot()).toBeEmptyDOMElement();
