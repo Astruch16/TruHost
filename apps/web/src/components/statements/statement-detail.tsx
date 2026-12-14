@@ -281,7 +281,7 @@ function DraftNotes({ statement: s }: { statement: Statement }) {
           <Link
             to="/admin/bookings"
             search={{ month: s.month }}
-            className={cx(buttonStyles({ variant: 'secondary', size: 'sm' }), 'mt-3 self-start')}
+            className={cx(buttonStyles({ variant: 'primary', size: 'sm' }), 'mt-3 self-start')}
           >
             Enter Payouts <ArrowRight aria-hidden className="size-4" />
           </Link>

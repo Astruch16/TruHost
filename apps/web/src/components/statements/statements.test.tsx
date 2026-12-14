@@ -237,6 +237,8 @@ describe('Statement page', () => {
       'href',
       '/admin/bookings?month=2026-09',
     );
+    // The blue primary button, like the page's other calls to action.
+    expect(within(payouts).getByRole('link', { name: 'Enter Payouts' })).toHaveClass('btn-primary');
 
     expect(screen.getByText('Owner’s Gross Revenue. Cleaning Fee Subtracted')).toBeInTheDocument();
     // Section headers carry no icons; the net is on white, outlined in blue.
