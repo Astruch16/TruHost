@@ -4,6 +4,7 @@
  * Dev only: refuses a live Clerk key or NODE_ENV=production. Idempotent: safe to run again.
  *
  *   pnpm --filter @truhost/api seed:dev
+ *   pnpm --filter @truhost/api seed:dev --refresh-receipts   (swap earlier sample receipts for newly drawn ones)
  *
  * Needs an admin (run `bootstrap` first), CLERK_SECRET_KEY set to the dev instance (sk_test_…), and the test
  * accounts in apps/api/.env: SEED_OWNER_EMAIL, SEED_CLEANER_EMAIL (Clerk +clerk_test addresses) and SEED_TEST_PASSWORD.
@@ -49,6 +50,7 @@ try {
   const { log } = await seedTestAccounts(prisma, identity, accounts, new Date(), {
     storage: app.get<FileStorage>(FILE_STORAGE),
     statements: app.get(StatementsService),
+    refreshReceipts: process.argv.includes('--refresh-receipts'),
   });
   for (const line of log) console.log(`• ${line}`);
   console.log(

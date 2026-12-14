@@ -240,7 +240,12 @@ export function assertSafeToSeed(env: {
 export interface SeedServices {
   storage: FileStorage;
   statements: Pick<StatementsService, 'create' | 'finalize' | 'release'>;
+  /** Void the sample receipts made by earlier runs and attach freshly drawn ones (after the sample's design changes). */
+  refreshReceipts?: boolean;
 }
+
+/** The filename the seed gives its sample receipts, so a refresh voids only those, never a real upload. */
+const SAMPLE_RECEIPT_NAME = /^receipt-\d{4}-\d{2}-\d{2}\.pdf$/;
 
 /** Creates or finds the sign-in account; returns its id. The Clerk version lives in the CLI. */
 export interface SeedIdentity {
@@ -403,6 +408,10 @@ export async function seedTestAccounts(
 
   if (services) {
     const actor: Actor = { userId: admin.id, staffRole: 'ADMIN', memberships: [] };
+    if (services.refreshReceipts) {
+      const voided = await voidSampleReceipts(prisma, admin.id);
+      log.push(`voided ${voided} old sample receipts`);
+    }
     const receipts = await attachSampleReceipts(prisma, services.storage, admin.id);
     if (receipts > 0) log.push(`attached sample receipts to ${receipts} expenses`);
     const lastMonth = seedMonths(now, -1, -1)[0]!;
@@ -413,6 +422,27 @@ export async function seedTestAccounts(
     }
   }
   return { log, users, months };
+}
+
+/**
+ * Voids the sample receipts earlier runs attached to the seed's expenses (receipts are never deleted), so the next step
+ * attaches new ones. Only the seed's own: uploaded by the admin, with the sample's filename. Returns how many.
+ */
+async function voidSampleReceipts(prisma: PrismaClient, adminId: string) {
+  const current = await prisma.receipt.findMany({
+    where: {
+      propertyId: { in: SEED_PROPERTIES.map((p) => p.id) },
+      uploadedById: adminId,
+      voidedAt: null,
+    },
+    include: { file: { select: { originalFilename: true } } },
+  });
+  const samples = current.filter((r) => SAMPLE_RECEIPT_NAME.test(r.file.originalFilename ?? ''));
+  await prisma.receipt.updateMany({
+    where: { id: { in: samples.map((r) => r.id) } },
+    data: { voidedAt: new Date(), voidedById: adminId, voidReason: 'Replaced by the dev seed’s new sample receipt' },
+  });
+  return samples.length;
 }
 
 /** A sample receipt PDF for each seeded expense that has none, stored like an upload. Returns how many. */
@@ -431,6 +461,7 @@ async function attachSampleReceipts(prisma: PrismaClient, storage: FileStorage, 
       description: e.description,
       amountCents: e.amountCents,
       date,
+      category: e.category,
     });
     const sha256 = createHash('sha256').update(body).digest('hex');
     const id = uuidv7();

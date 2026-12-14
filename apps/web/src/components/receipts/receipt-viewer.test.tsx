@@ -51,6 +51,11 @@ describe('ReceiptViewer', () => {
     expect(dialog).toHaveTextContent('Nov 3 · Supplies · Costco');
     expect(dialog).toHaveTextContent('$24.99');
     expect(dialog.querySelector('[data-toy-icon="expense-categories/supplies"]')).not.toBeNull();
+    // The file's name beside the 3D receipt.
+    expect(screen.getByText('costco-front.jpg').parentElement!.querySelector('[data-toy-icon]')).toHaveAttribute(
+      'data-toy-icon',
+      'empty-states/no-receipts',
+    );
     expect(await within(dialog).findByRole('img', { name: 'Receipt for Coffee pods' })).toHaveAttribute(
       'src',
       'https://files.example.test/r1',

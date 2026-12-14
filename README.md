@@ -58,5 +58,8 @@ pnpm --filter @truhost/api seed:dev
 - It is safe to run again. It finds the Clerk users and properties it made before, resets the test password, and
   only adds months that are new since the last run (the window moves with today's date). It never edits or deletes
   existing bookings or expenses, and never touches other properties. A statement already released is left alone.
+- `seed:dev --refresh-receipts` swaps the sample receipts earlier runs attached for newly drawn ones (after the
+  sample's design changes). Receipts are never deleted: the old ones are voided, and only the seed's own
+  (`receipt-YYYY-MM-DD.pdf`, uploaded by the admin) are touched.
 - It builds the API first (`nest build`) and runs the API's own services, so a running `pnpm dev` API restarts
   once while it does.
