@@ -77,6 +77,8 @@ describe('PropertyAddressCard', () => {
     );
     expect(directions).toHaveAttribute('target', '_blank');
     expect(directions).toHaveAttribute('rel', 'noopener noreferrer');
+    // The main action: a blue button, like the others.
+    expect(directions.className).toContain('btn-primary');
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy address' }));
     expect(writeText).toHaveBeenCalledWith('12 Example St, Unit 4, Vancouver, BC V6K 1A1');
@@ -85,6 +87,13 @@ describe('PropertyAddressCard', () => {
     const terms = screen.getAllByRole('term').map((t) => t.textContent);
     const values = screen.getAllByRole('definition').map((d) => d.textContent);
     expect(terms).toEqual(['Check-Out', 'Check-In']);
-    expect(values).toEqual(['11:00', '16:00']);
+    expect(values).toEqual(['11 AM', '4 PM']);
+    // White cards with coloured borders and the 3D door and clock.
+    const card = (kind: string) => document.querySelector(`[data-stay-time="${kind}"]`)!;
+    expect(card('out').className).toContain('border-amber-light');
+    expect(card('out').className).toContain('bg-surface');
+    expect(card('out').querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'rooms/entry');
+    expect(card('in').className).toContain('border-sky-light');
+    expect(card('in').querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'details/check-in-out');
   });
 });

@@ -1,14 +1,14 @@
 import type { Property } from '@truhost/shared';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Copy, Navigation, Pencil } from 'lucide-react';
 import { useApi } from '../lib/api-context';
 import { AddressMap } from './illustrations/address-map';
-import { DoorOpenIcon, ReadyByIcon } from './illustrations/list-icons';
 import { cx } from '../lib/cx';
 import { buttonStyles } from '../lib/styles';
 import { queries } from '../lib/queries';
-import { ROOM_TOY_ICON } from '../lib/toy-icons';
+import { formatTime } from '../lib/my-properties';
+import { ROOM_TOY_ICON, type ToyIconName } from '../lib/toy-icons';
 import { ErrorAlert } from './ui/alert';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -46,7 +46,7 @@ export function PropertyAddressCard({ property: p }: { property: Property }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Directions (opens in a new tab)"
-              className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+              className={buttonStyles({ variant: 'primary', size: 'sm' })}
             >
               <Navigation aria-hidden className="size-4" /> Directions
             </a>
@@ -63,21 +63,36 @@ export function PropertyAddressCard({ property: p }: { property: Property }) {
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-2">
-          <StayTime icon={<DoorOpenIcon />} label="Check-Out" time={p.checkOutTime} />
-          <StayTime icon={<ReadyByIcon />} label="Check-In" time={p.checkInTime} />
+          <StayTime kind="out" time={p.checkOutTime} />
+          <StayTime kind="in" time={p.checkInTime} />
         </dl>
       </div>
     </Card>
   );
 }
 
-function StayTime({ icon, label, time }: { icon: ReactNode; label: string; time: string }) {
+const STAY_TIME: Record<'out' | 'in', { label: string; icon: ToyIconName; border: string; tone: string }> = {
+  // Check-out: the guests leave by the door and the clean can start.
+  out: { label: 'Check-Out', icon: 'rooms/entry', border: 'border-amber-light', tone: 'text-amber-deep' },
+  // Check-in: the clock and key; the place is ready by then.
+  in: { label: 'Check-In', icon: 'details/check-in-out', border: 'border-sky-light', tone: 'text-sky-deep' },
+};
+
+/** One of the two stay times: white, with a coloured border, its 3D icon and the time ("11 AM"). */
+function StayTime({ kind, time }: { kind: 'out' | 'in'; time: string }) {
+  const t = STAY_TIME[kind];
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-inner border border-line-soft bg-ground/60 p-2.5 @[17rem]/address:flex-row @[17rem]/address:items-center @[17rem]/address:gap-2.5">
-      <span className="shrink-0">{icon}</span>
+    <div
+      data-stay-time={kind}
+      className={cx(
+        'toy-hover-target flex min-w-0 flex-col gap-1.5 rounded-inner border-[1.5px] bg-surface p-2.5 @[17rem]/address:flex-row @[17rem]/address:items-center @[17rem]/address:gap-2.5',
+        t.border,
+      )}
+    >
+      <ToyIcon name={t.icon} size={34} tile={false} className="shrink-0" />
       <div className="min-w-0">
-        <dt className="truncate text-xs text-muted">{label}</dt>
-        <dd className="figure text-base font-semibold text-ink">{time}</dd>
+        <dt className={cx('truncate text-xs font-semibold', t.tone)}>{t.label}</dt>
+        <dd className="figure text-base font-semibold text-ink">{formatTime(time)}</dd>
       </div>
     </div>
   );
