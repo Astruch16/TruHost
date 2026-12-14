@@ -164,7 +164,7 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
           <div className="flex min-w-0 flex-col gap-6">
             <StaysSection statement={s} />
             <OwnerStaysSection statement={s} />
-            <ExpensesSection statement={s} onViewReceipt={(id) => void openFile(api, id).catch(setActionError)} />
+            <ExpensesSection statement={s} />
             <AdjustmentsSection
               statement={s}
               onAdd={() => setOpen('adjust')}

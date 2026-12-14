@@ -20,6 +20,14 @@ const OWNER_FRESH_MS = 60_000;
  * area (e.g. ['properties']).
  */
 export const queries = {
+  /** A short-lived link to view a stored file, with its type. Links live 5 minutes, so it's fresh for 4 and then dropped. */
+  fileLink: (api: ApiClient, fileId: string) =>
+    queryOptions({
+      queryKey: ['files', fileId, 'link'],
+      queryFn: () => unwrap(api.GET('/v1/files/{id}/url', { params: { path: { id: fileId } } })),
+      staleTime: 4 * 60_000,
+      gcTime: 4 * 60_000,
+    }),
   me: (api: ApiClient) =>
     queryOptions({ queryKey: ['me'], queryFn: () => unwrap(api.GET('/v1/me')), staleTime: 60_000 }),
   notificationSettings: (api: ApiClient) =>

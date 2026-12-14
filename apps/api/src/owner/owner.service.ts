@@ -376,7 +376,11 @@ export class OwnerService {
   async statementPdf(actor: Actor, id: string) {
     const st = await this.findReleased(actor, id);
     const file = st.pdfFile!;
-    return this.storage.presignGet(file.objectKey, { contentType: file.contentType, filename: file.originalFilename });
+    const link = await this.storage.presignGet(file.objectKey, {
+      contentType: file.contentType,
+      filename: file.originalFilename,
+    });
+    return { ...link, contentType: file.contentType, filename: file.originalFilename };
   }
 
   /** The month's stays at the owned properties, with each guest stay's owner gross and this month's share of it. */

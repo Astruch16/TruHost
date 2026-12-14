@@ -150,7 +150,11 @@ export class FilesService {
     });
     if (!file || !this.canView(actor, file)) throw notFound('File');
     if (file.status !== 'VERIFIED' && file.uploadedById !== actor.userId) throw notFound('File');
-    return this.storage.presignGet(file.objectKey, { contentType: file.contentType, filename: file.originalFilename });
+    const link = await this.storage.presignGet(file.objectKey, {
+      contentType: file.contentType,
+      filename: file.originalFilename,
+    });
+    return { ...link, contentType: file.contentType, filename: file.originalFilename };
   }
 
   private canView(

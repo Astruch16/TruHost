@@ -20,7 +20,6 @@ import {
 } from '../../lib/statement-list';
 import { switchingStyles } from '../../lib/styles';
 import { formatSigned } from '../../lib/statements';
-import { openFile } from '../../lib/upload';
 import { CareIllustration } from '../illustrations/care';
 import { ReceiptsIllustration } from '../illustrations/receipts';
 import { StatementSummary } from '../statements/statement-summary';
@@ -274,7 +273,6 @@ export function OwnerStatementPage({ statementId }: { statementId: string }) {
   const api = useApi();
   const query = useQuery(queries.ownerStatement(api, statementId));
   const pdf = usePdf(api);
-  const [actionError, setActionError] = useState<unknown>(null);
   const s = query.data;
 
   const back = (
@@ -321,7 +319,7 @@ export function OwnerStatementPage({ statementId }: { statementId: string }) {
         }
       />
       <div className="flex flex-col gap-6">
-        <ErrorAlert error={pdf.error ?? actionError} />
+        <ErrorAlert error={pdf.error} />
         <div className="grid items-start gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="order-first flex flex-col gap-6 @5xl/content:sticky @5xl/content:top-6 @5xl/content:order-last">
             <Card title="Summary">
@@ -352,7 +350,7 @@ export function OwnerStatementPage({ statementId }: { statementId: string }) {
               description={`What each stay earned you: its payout less the guest cleaning fee, split per night into ${monthLabel(s.month)}.`}
             />
             <OwnerStaysSection statement={s} />
-            <ExpensesSection statement={s} onViewReceipt={(id) => void openFile(api, id).catch(setActionError)} />
+            <ExpensesSection statement={s} />
             {adjustments.length > 0 && (
               <Card title="Adjustments" description="Corrections TruHost made, each with its reason.">
                 <ul className="flex flex-col">

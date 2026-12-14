@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
@@ -6,8 +5,7 @@ import { greeting } from '../../lib/owner';
 import { usePrefetchOwnerScopes } from '../../lib/owner-prefetch';
 import { queries } from '../../lib/queries';
 import { switchingStyles } from '../../lib/styles';
-import { openFile } from '../../lib/upload';
-import { ErrorAlert, LoadError } from '../ui/alert';
+import { LoadError } from '../ui/alert';
 import { Card } from '../ui/card';
 import { PageHeader } from '../ui/page-header';
 import { Skeleton } from '../ui/skeleton';
@@ -47,7 +45,6 @@ export function OwnerHomePage({
     propertyId,
     home.isSuccess && !home.isPlaceholderData,
   );
-  const [actionError, setActionError] = useState<unknown>(null);
   const h = home.data;
   const shown = month ?? h?.latest?.month ?? h?.month ?? null;
   const earnings = useQuery({
@@ -82,7 +79,6 @@ export function OwnerHomePage({
         </div>
       ) : (
         <div className={cx('flex flex-col gap-6', switchingStyles(switching))} aria-busy={switching || undefined}>
-          <ErrorAlert error={actionError} />
           <MonthEarningsHero
             month={shown ?? h.month}
             onMonthChange={onMonthChange}
@@ -112,13 +108,7 @@ export function OwnerHomePage({
               ) : (
                 <Skeleton className="h-64 rounded-card" />
               )}
-              {h.goodToKnow.length > 0 && (
-                <GoodToKnowCard
-                  items={h.goodToKnow}
-                  showProperty={many}
-                  onViewReceipt={(id) => void openFile(api, id).catch(setActionError)}
-                />
-              )}
+              {h.goodToKnow.length > 0 && <GoodToKnowCard items={h.goodToKnow} showProperty={many} />}
             </div>
           </div>
         </div>

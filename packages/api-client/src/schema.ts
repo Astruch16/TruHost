@@ -4361,6 +4361,8 @@ export interface operations {
             url: string;
             /** Format: date-time */
             expiresAt: string;
+            contentType: string;
+            filename: string | null;
           };
         };
       };
@@ -6877,6 +6879,8 @@ export interface operations {
             url: string;
             /** Format: date-time */
             expiresAt: string;
+            contentType: string;
+            filename: string | null;
           };
         };
       };
