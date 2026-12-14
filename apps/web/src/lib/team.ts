@@ -1,9 +1,9 @@
 import type { TeamRole } from '@truhost/shared';
 import type { PillTone } from './styles';
 
-/** What someone is on the team, as a pill. Tones differ from the status pills' (sky, lavender, neutral). */
+/** What someone is on the team, as a pill: Admin purple, Owner blue, Cleaner amber. */
 export const TEAM_ROLE_LABEL: Record<TeamRole, string> = { ADMIN: 'Admin', OWNER: 'Owner', CLEANER: 'Cleaner' };
-export const TEAM_ROLE_TONE: Record<TeamRole, PillTone> = { ADMIN: 'dark', OWNER: 'blue', CLEANER: 'amber' };
+export const TEAM_ROLE_TONE: Record<TeamRole, PillTone> = { ADMIN: 'lavender', OWNER: 'blue', CLEANER: 'amber' };
 
 export const USER_STATUS_TONE: Record<string, PillTone> = {
   ACTIVE: 'sky',
