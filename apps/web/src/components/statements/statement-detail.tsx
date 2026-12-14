@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@truhost/api-client';
 import { ArrowLeft, ArrowRight, Check, Download, Eye, Lock, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
+import { usePrefetchBookingsMonth } from '../../lib/bookings-prefetch';
 import type { Statement } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
 import { addMonths, monthLabel } from '../../lib/months';
@@ -278,13 +279,7 @@ function DraftNotes({ statement: s }: { statement: Statement }) {
               </li>
             ))}
           </ul>
-          <Link
-            to="/admin/bookings"
-            search={{ month: s.month }}
-            className={cx(buttonStyles({ variant: 'primary', size: 'sm' }), 'mt-3 self-start')}
-          >
-            Enter Payouts <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          <EnterPayouts month={s.month} />
         </Notice>
       )}
     </div>
@@ -456,5 +451,21 @@ function Progress({ statement: s }: { statement: Statement }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Cross-fades to the month's Bookings, which start loading as the pointer or focus arrives. */
+function EnterPayouts({ month }: { month: string }) {
+  const prefetch = usePrefetchBookingsMonth(month);
+  return (
+    <Link
+      to="/admin/bookings"
+      search={{ month }}
+      viewTransition
+      {...prefetch}
+      className={cx(buttonStyles({ variant: 'primary', size: 'sm' }), 'mt-3 self-start')}
+    >
+      Enter Payouts <ArrowRight aria-hidden className="size-4" />
+    </Link>
   );
 }
