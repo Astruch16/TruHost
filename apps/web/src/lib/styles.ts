@@ -40,14 +40,31 @@ export function buttonStyles({
   );
 }
 
-/** Shared look for text inputs and selects. */
+/**
+ * Shared look for text inputs, selects and the date, month and time pickers. Hovering eases in a blue edge, a faint
+ * blue wash and a soft halo (a lighter version of the focus ring), so a field answers the pointer before it's clicked.
+ */
 export const controlStyles = cx(
   'min-h-11 w-full rounded-control border border-line bg-surface px-3.5 text-base text-ink sm:text-sm',
-  'placeholder:text-muted/70 transition-[border-color,box-shadow]',
-  'hover:border-ink/25 focus-visible:border-sky-deep focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-tint',
+  'placeholder:text-muted/70 transition-[border-color,box-shadow,background-color] duration-200 ease-out',
+  'hover:not-disabled:border-sky-mid/60 hover:not-disabled:bg-sky-tint/25 hover:not-disabled:ring-3 hover:not-disabled:ring-sky-tint/60',
+  'focus-visible:border-sky-deep focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-tint',
   'disabled:cursor-not-allowed disabled:bg-ground disabled:text-muted',
-  'aria-invalid:border-danger-deep aria-invalid:focus-visible:ring-danger-tint',
+  'aria-invalid:border-danger-deep aria-invalid:hover:not-disabled:border-danger-deep aria-invalid:hover:not-disabled:bg-surface',
+  'aria-invalid:hover:not-disabled:ring-danger-tint/60 aria-invalid:focus-visible:ring-danger-tint',
 );
+
+/**
+ * A choice shown as a card in a dialog (how bad the damage is, why the time off, which way an adjustment goes): picked,
+ * it's outlined in blue on a light blue fill; otherwise it hovers like a form field.
+ */
+export const choiceCardStyles = (picked: boolean) =>
+  cx(
+    'rounded-inner border text-left transition-[border-color,box-shadow,background-color] duration-200 ease-out',
+    picked
+      ? 'border-primary bg-sky-tint/40 ring-1 ring-primary'
+      : 'border-line bg-surface hover:not-disabled:border-sky-mid/60 hover:not-disabled:bg-sky-tint/25 hover:not-disabled:ring-3 hover:not-disabled:ring-sky-tint/60',
+  );
 
 export type PillTone = 'dark' | 'blue' | 'lavender' | 'sky' | 'amber' | 'rose' | 'neutral' | 'danger';
 

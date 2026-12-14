@@ -48,7 +48,7 @@ export function PhotoPicker({
             <label
               htmlFor={id}
               className={cx(
-                'flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-inner border-2 border-dashed border-line text-sm font-medium text-muted transition-colors hover:border-ink/30 hover:text-ink',
+                'flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-inner border-2 border-dashed border-line text-sm font-medium text-muted transition-[border-color,background-color,color] duration-200 ease-out hover:border-sky-mid/60 hover:bg-sky-tint/25 hover:text-sky-deep',
                 disabled && 'pointer-events-none opacity-60',
               )}
             >

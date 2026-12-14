@@ -4,6 +4,7 @@ import { unwrap } from '@truhost/api-client';
 import { DAMAGE_SEVERITY_LABELS, type DamageReportDetail, type DamageSeverity } from '@truhost/shared';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
+import { choiceCardStyles } from '../../lib/styles';
 import { addDamagePhoto } from '../../lib/damage-photo';
 import { todayIso } from '../../lib/dates';
 import { channelLabel } from '../../lib/format';
@@ -152,7 +153,7 @@ export function ReportDamageDialog({
             />
           </Field>
         )}
-        <Field label="What’s Damaged" error={touched ? problems.title : undefined} required>
+        <Field label="What’s Damaged?" error={touched ? problems.title : undefined} required>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -161,7 +162,7 @@ export function ReportDamageDialog({
             disabled={busy || draft !== null}
           />
         </Field>
-        <Field label="What Happened" error={touched ? problems.description : undefined} required>
+        <Field label="What Happened?" error={touched ? problems.description : undefined} required>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -172,8 +173,8 @@ export function ReportDamageDialog({
           />
         </Field>
         <fieldset disabled={busy || draft !== null}>
-          <legend className="mb-1.5 text-sm font-semibold text-ink">How Bad</legend>
-          <div role="radiogroup" aria-label="How bad" className="grid grid-cols-1 gap-2 @md/content:grid-cols-3">
+          <legend className="mb-1.5 text-sm font-semibold text-ink">Severity?</legend>
+          <div role="radiogroup" aria-label="Severity" className="grid grid-cols-1 gap-2 @md/content:grid-cols-3">
             {(['MINOR', 'MODERATE', 'SEVERE'] as const).map((s) => (
               <button
                 key={s}
@@ -181,12 +182,7 @@ export function ReportDamageDialog({
                 role="radio"
                 aria-checked={severity === s}
                 onClick={() => setSeverity(s)}
-                className={cx(
-                  'flex flex-col items-start rounded-inner border px-3.5 py-2.5 text-left transition-colors',
-                  severity === s
-                    ? 'border-primary bg-sky-tint/40 ring-1 ring-primary'
-                    : 'border-line bg-surface hover:bg-ground',
-                )}
+                className={cx('flex flex-col items-start px-3.5 py-2.5', choiceCardStyles(severity === s))}
               >
                 <span className="font-semibold text-ink">{DAMAGE_SEVERITY_LABELS[s]}</span>
                 <span className="text-xs text-muted">{SEVERITY_HINT[s]}</span>
@@ -195,7 +191,7 @@ export function ReportDamageDialog({
           </div>
         </fieldset>
         <div className="grid grid-cols-1 gap-4 @md/content:grid-cols-2">
-          <Field label="Found On">
+          <Field label="Discovered On?">
             <DatePicker
               value={foundOn}
               onChange={(v) => {
@@ -206,7 +202,7 @@ export function ReportDamageDialog({
               disabled={busy || draft !== null}
             />
           </Field>
-          <Field label="Where" hint="Optional">
+          <Field label="Where?" hint="Optional">
             <Select
               value={roomId}
               onValueChange={setRoomId}
@@ -219,7 +215,7 @@ export function ReportDamageDialog({
           </Field>
         </div>
         <Field
-          label="The Stay"
+          label="Which Booking?"
           hint={
             stays.data && stays.data.items.length === 0
               ? 'No guest stays around that day.'
@@ -239,11 +235,7 @@ export function ReportDamageDialog({
             ]}
           />
         </Field>
-        <Field
-          label="Estimated Cost"
-          hint="Optional: to repair or replace it"
-          error={touched ? problems.cost : undefined}
-        >
+        <Field label="Estimated Cost of Repair? (Optional)" error={touched ? problems.cost : undefined}>
           <Input
             value={cost}
             onChange={(e) => setCost(e.target.value)}

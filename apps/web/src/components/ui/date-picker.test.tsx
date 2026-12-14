@@ -22,6 +22,22 @@ describe('DatePicker', () => {
     expect(screen.getByRole('button', { name: /Check-in/ })).toHaveTextContent('Thu, Oct 8, 2026');
   });
 
+  it('shows the 3D calendar in the date and month fields, which lifts when the field is hovered', () => {
+    render(
+      <>
+        <DatePicker value="2026-10-08" onChange={vi.fn()} aria-label="Date" />
+        <Field label="From">
+          <MonthPicker value="2026-10" onChange={vi.fn()} />
+        </Field>
+      </>,
+    );
+    for (const name of ['Date', /From/]) {
+      const icon = screen.getByRole('button', { name }).querySelector('[data-toy-icon="empty-states/no-bookings"]');
+      expect(icon).not.toBeNull();
+      expect(icon).toHaveClass('toy-icon--hover');
+    }
+  });
+
   it('opens on the chosen month with the date selected and today marked, and picks a day', async () => {
     const onChange = vi.fn();
     const u = user();

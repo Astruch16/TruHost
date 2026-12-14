@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import {
   addMonthsToDate,
@@ -17,6 +17,7 @@ import { useFieldContext } from '../../lib/field-context';
 import { monthLabel } from '../../lib/months';
 import { useWeekStart, weekdayNames } from '../../lib/preferences';
 import { controlStyles, menuSurfaceStyles } from '../../lib/styles';
+import { ToyIcon } from './toy-icon';
 
 const navButton =
   'grid size-8 place-items-center rounded-full text-ink transition-colors hover:bg-sky-tint/60 disabled:opacity-30 disabled:hover:bg-transparent';
@@ -136,11 +137,11 @@ export function DatePicker({
           aria-haspopup="dialog"
           className={cx(
             controlStyles,
-            'flex items-center gap-2.5 text-left data-[state=open]:border-blue-deep data-[state=open]:ring-3 data-[state=open]:ring-blue-tint',
+            'flex items-center gap-2.5 pl-2.5 text-left data-[state=open]:border-blue-deep data-[state=open]:ring-3 data-[state=open]:ring-blue-tint',
             clearable && value && 'pr-10',
           )}
         >
-          <CalendarDays aria-hidden className="size-4 shrink-0 text-muted" />
+          <ToyIcon name="empty-states/no-bookings" size={26} tile={false} className="shrink-0 mix-blend-multiply" />
           <span className={cx('min-w-0 flex-1 truncate', !value && 'text-muted/80')}>
             {value ? formatDate(value) : placeholder}
           </span>

@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import type { Statement } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
+import { choiceCardStyles } from '../../lib/styles';
 import { todayIso } from '../../lib/dates';
 import { fieldErrors } from '../../lib/errors';
 import { channelLabel } from '../../lib/format';
@@ -242,10 +243,7 @@ export function AdjustmentDialog({
               role="radio"
               aria-checked={direction === key}
               onClick={() => setDirection(key)}
-              className={cx(
-                'rounded-inner border px-3.5 py-3 text-left transition-colors',
-                direction === key ? 'border-primary bg-sky-tint ring-1 ring-primary' : 'border-line hover:bg-ground',
-              )}
+              className={cx('px-3.5 py-3', choiceCardStyles(direction === key))}
             >
               <span className="block text-sm font-semibold text-ink">{label}</span>
               <span className="block text-xs text-muted">{note}</span>
