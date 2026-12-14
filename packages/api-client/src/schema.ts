@@ -2099,6 +2099,12 @@ export interface operations {
               status: 'INVITED' | 'ACTIVE' | 'DEACTIVATED';
               /** Format: date-time */
               createdAt: string;
+              roles: ('ADMIN' | 'OWNER' | 'CLEANER')[];
+              avatar: {
+                url: string;
+                /** Format: date-time */
+                expiresAt: string;
+              } | null;
             }[];
             /** Format: uuid */
             nextCursor: string | null;
@@ -2250,6 +2256,7 @@ export interface operations {
                 lastName: string;
                 /** @enum {string|null} */
                 staffRole: 'ADMIN' | null;
+                roles: ('ADMIN' | 'OWNER' | 'CLEANER')[];
               };
               emailSent: boolean;
               /** Format: date-time */
@@ -2313,6 +2320,7 @@ export interface operations {
               lastName: string;
               /** @enum {string|null} */
               staffRole: 'ADMIN' | null;
+              roles: ('ADMIN' | 'OWNER' | 'CLEANER')[];
             };
             emailSent: boolean;
             /** Format: date-time */
@@ -2355,6 +2363,7 @@ export interface operations {
               lastName: string;
               /** @enum {string|null} */
               staffRole: 'ADMIN' | null;
+              roles: ('ADMIN' | 'OWNER' | 'CLEANER')[];
             };
             emailSent: boolean;
             /** Format: date-time */
@@ -2397,6 +2406,7 @@ export interface operations {
               lastName: string;
               /** @enum {string|null} */
               staffRole: 'ADMIN' | null;
+              roles: ('ADMIN' | 'OWNER' | 'CLEANER')[];
             };
             emailSent: boolean;
             /** Format: date-time */

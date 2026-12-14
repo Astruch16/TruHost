@@ -7,8 +7,10 @@ import { IDENTITY_PROVIDER, type IdentityProvider } from '../auth/identity-provi
 import { cursorPage } from '../common/pagination.js';
 import { notFound, ProblemException, unprocessable } from '../common/problem.js';
 import type { User } from '../generated/prisma/client.js';
+import { FilesService } from '../files/files.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { clearDefaultCleaner } from '../properties/memberships.service.js';
+import { ACTIVE_MEMBERSHIP_ROLES, teamRoles } from './team-roles.js';
 
 const USER_FIELDS = {
   id: true,
@@ -27,6 +29,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
     private readonly audit: AuditService,
+    private readonly files: FilesService,
     @Inject(IDENTITY_PROVIDER) private readonly identity: IdentityProvider,
   ) {}
 
@@ -40,9 +43,23 @@ export class UsersService {
         staffRole: query.staffRole,
         ...(query.membershipRole ? { memberships: { some: { role: query.membershipRole, revokedAt: null } } } : {}),
       },
-      select: USER_FIELDS,
+      select: {
+        ...USER_FIELDS,
+        memberships: ACTIVE_MEMBERSHIP_ROLES,
+        avatarFile: { select: { objectKey: true, contentType: true } },
+      },
     });
-    return page.page(rows);
+    const { items, nextCursor } = page.page(rows);
+    return {
+      items: await Promise.all(
+        items.map(async ({ memberships, avatarFile, ...u }) => ({
+          ...u,
+          roles: teamRoles(u.staffRole, memberships),
+          avatar: avatarFile ? await this.files.avatarLink(avatarFile) : null,
+        })),
+      ),
+      nextCursor,
+    };
   }
 
   async get(actor: Actor, id: string) {

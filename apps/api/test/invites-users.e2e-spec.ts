@@ -50,6 +50,17 @@ describe('invites', () => {
     await t.as('clerk_nc').get(`/v1/properties/${w.propertyA.id}`).expect(404);
   });
 
+  it('says what each invite is for', async () => {
+    await t
+      .as('admin')
+      .post('/v1/invites', { email: 'staff@example.test', firstName: 'S', lastName: 'T', staffRole: 'ADMIN' });
+    const res = await t.as('admin').get('/v1/invites').expect(200);
+    const roles = Object.fromEntries(
+      res.body.items.map((i: { user: { email: string; roles: string[] } }) => [i.user.email, i.user.roles]),
+    );
+    expect(roles).toEqual({ 'invited@example.test': ['CLEANER'], 'staff@example.test': ['ADMIN'] });
+  });
+
   it('refuses to invite an existing active user', async () => {
     const res = await t
       .as('admin')
@@ -130,6 +141,22 @@ describe('users', () => {
     await t.as('admin').get('/v1/users').expect(404);
     const res = await t.as('ownerB').post(`/v1/users/${w.users.ownerB.id}/deactivate`).expect(422);
     expect(res.body.code).toBe('CANNOT_DEACTIVATE_SELF');
+  });
+
+  it('lists each person with their roles (staff first, then active property roles) and no photo by default', async () => {
+    const res = await t.as('admin').get('/v1/users?limit=100').expect(200);
+    const byEmail = Object.fromEntries(
+      res.body.items.map((u: { email: string; roles: string[]; avatar: unknown }) => [u.email, u]),
+    );
+    expect(byEmail['admin@example.test']).toMatchObject({ roles: ['ADMIN', 'OWNER'], avatar: null });
+    expect(byEmail['ownera@example.test']).toMatchObject({ roles: ['OWNER'] });
+    expect(byEmail['cleanera@example.test']).toMatchObject({ roles: ['CLEANER'] });
+    expect(byEmail['outsider@example.test']).toMatchObject({ roles: [] });
+
+    // A revoked membership no longer counts.
+    await t.prisma.membership.update({ where: { id: w.memberships.cleanerA }, data: { revokedAt: new Date() } });
+    const after = await t.as('admin').get('/v1/users?limit=100').expect(200);
+    expect(after.body.items.find((u: { email: string }) => u.email === 'cleanera@example.test').roles).toEqual([]);
   });
 
   it('paginates with a cursor', async () => {

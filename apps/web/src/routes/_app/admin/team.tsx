@@ -13,12 +13,12 @@ import { Input } from '../../../components/ui/input';
 import { Select } from '../../../components/ui/select';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Pill } from '../../../components/ui/pill';
-import { Table, TableState, TBody, Td, Th, THead, Tr } from '../../../components/ui/table';
+import { TeamList, TeamRow } from '../../../components/team/team-list';
 import { useApi } from '../../../lib/api-context';
 import { fieldErrors } from '../../../lib/errors';
 import { titleCase } from '../../../lib/format';
 import { queries } from '../../../lib/queries';
-import type { PillTone } from '../../../lib/styles';
+import { countLabel, INVITE_STATUS_TONE, USER_STATUS_TONE } from '../../../lib/team';
 
 export const Route = createFileRoute('/_app/admin/team')({
   component: Team,
@@ -26,9 +26,6 @@ export const Route = createFileRoute('/_app/admin/team')({
 
 type Role = 'ADMIN' | 'OWNER' | 'CLEANER';
 type Pending = { kind: 'deactivate' | 'revoke'; id: string; label: string } | null;
-
-const statusTone: Record<string, PillTone> = { ACTIVE: 'sky', INVITED: 'lavender', DEACTIVATED: 'neutral' };
-const inviteTone: Record<string, PillTone> = { PENDING: 'lavender', ACCEPTED: 'sky', REVOKED: 'neutral' };
 
 function Team() {
   const api = useApi();
@@ -65,124 +62,96 @@ function Team() {
       <PageHeader title="Team" description="Admins, owners and cleaners. TruHost is invite-only." />
       <div className="flex flex-col gap-6">
         <InviteForm onDone={refresh} />
-        <Card title="People">
-          <Table>
-            <THead>
-              <tr>
-                <Th strong>Name</Th>
-                <Th strong>Email</Th>
-                <Th strong align="center">
-                  Status
-                </Th>
-                <Th align="right">
-                  <span className="sr-only">Actions</span>
-                </Th>
-              </tr>
-            </THead>
-            <TBody>
-              <TableState
-                columns={4}
-                loading={users.isPending}
-                error={users.error}
-                empty={users.data?.items.length === 0}
-              />
+        <div className="grid items-start gap-6 @5xl/content:grid-cols-2">
+          <Card
+            title="People"
+            description={users.data ? countLabel(users.data.items.length, 'person', 'people') : undefined}
+          >
+            <TeamList
+              label="People"
+              loading={users.isPending}
+              error={users.error}
+              empty={users.data?.items.length === 0}
+              emptyMessage="Nobody here yet."
+            >
               {users.data?.items.map((u) => (
-                <Tr key={u.id} interactive>
-                  <Td className="font-medium">
-                    {u.firstName} {u.lastName}
-                    {u.staffRole && (
-                      <span className="ml-2">
-                        <Pill tone="dark">Admin</Pill>
-                      </span>
-                    )}
-                  </Td>
-                  <Td className="text-muted">{u.email}</Td>
-                  <Td align="center">
-                    <Pill tone={statusTone[u.status] ?? 'neutral'}>{titleCase(u.status)}</Pill>
-                  </Td>
-                  <Td align="right">
-                    {/* As tall as the button, so a row without one (you, or someone deactivated) matches the rest. */}
-                    <div className="flex min-h-9 items-center justify-end">
-                      {u.status !== 'DEACTIVATED' && u.id !== me.data?.id && (
-                        <Button
-                          variant="danger-outline"
-                          size="sm"
-                          aria-label={`Deactivate ${u.firstName} ${u.lastName}`}
-                          onClick={() =>
-                            setPending({ kind: 'deactivate', id: u.id, label: `${u.firstName} ${u.lastName}` })
-                          }
-                        >
-                          <UserX aria-hidden className="size-4" />
-                          Deactivate
-                        </Button>
-                      )}
-                    </div>
-                  </Td>
-                </Tr>
+                <TeamRow
+                  key={u.id}
+                  firstName={u.firstName}
+                  lastName={u.lastName}
+                  email={u.email}
+                  avatarUrl={u.avatar?.url}
+                  roles={u.roles}
+                  inactive={u.status === 'DEACTIVATED'}
+                  status={<Pill tone={USER_STATUS_TONE[u.status] ?? 'neutral'}>{titleCase(u.status)}</Pill>}
+                  actions={
+                    u.status !== 'DEACTIVATED' &&
+                    u.id !== me.data?.id && (
+                      <Button
+                        variant="danger-outline"
+                        size="sm"
+                        aria-label={`Deactivate ${u.firstName} ${u.lastName}`}
+                        onClick={() =>
+                          setPending({ kind: 'deactivate', id: u.id, label: `${u.firstName} ${u.lastName}` })
+                        }
+                      >
+                        <UserX aria-hidden className="size-4" />
+                        Deactivate
+                      </Button>
+                    )
+                  }
+                />
               ))}
-            </TBody>
-          </Table>
-        </Card>
-        <Card title="Invites">
-          <ErrorAlert error={resend.error} />
-          <Table>
-            <THead>
-              <tr>
-                <Th strong>Email</Th>
-                <Th strong align="center">
-                  Status
-                </Th>
-                <Th align="right">
-                  <span className="sr-only">Actions</span>
-                </Th>
-              </tr>
-            </THead>
-            <TBody>
-              <TableState
-                columns={3}
-                loading={invites.isPending}
-                error={invites.error}
-                empty={invites.data?.items.length === 0}
-                emptyMessage="No invites sent yet."
-              />
+            </TeamList>
+          </Card>
+          <Card
+            title="Invites"
+            description={invites.data ? countLabel(invites.data.items.length, 'invite', 'invites') : undefined}
+          >
+            <ErrorAlert error={resend.error} />
+            <TeamList
+              label="Invites"
+              loading={invites.isPending}
+              error={invites.error}
+              empty={invites.data?.items.length === 0}
+              emptyMessage="No invites sent yet."
+            >
               {invites.data?.items.map((i) => (
-                <Tr key={i.id} interactive>
-                  <Td>
-                    {i.user.email}
-                    {!i.emailSent && <span className="ml-2 text-xs text-muted">(email not sent)</span>}
-                  </Td>
-                  <Td align="center">
-                    <Pill tone={inviteTone[i.status] ?? 'neutral'}>{titleCase(i.status)}</Pill>
-                  </Td>
-                  <Td align="right">
-                    {/* As tall as the buttons, so an accepted or revoked invite's row matches a pending one's. */}
-                    <div className="flex min-h-9 items-center justify-end gap-1">
-                      {i.status === 'PENDING' && (
-                        <>
-                          <Button
-                            variant="quiet"
-                            size="sm"
-                            loading={resend.isPending && resend.variables === i.id}
-                            onClick={() => resend.mutate(i.id)}
-                          >
-                            Resend
-                          </Button>
-                          <Button
-                            variant="quiet"
-                            size="sm"
-                            onClick={() => setPending({ kind: 'revoke', id: i.id, label: i.user.email })}
-                          >
-                            Revoke
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </Td>
-                </Tr>
+                <TeamRow
+                  key={i.id}
+                  firstName={i.user.firstName}
+                  lastName={i.user.lastName}
+                  email={i.user.email}
+                  roles={i.user.roles}
+                  inactive={i.status === 'REVOKED'}
+                  note={i.status === 'PENDING' && !i.emailSent ? 'Email not sent' : undefined}
+                  status={<Pill tone={INVITE_STATUS_TONE[i.status] ?? 'neutral'}>{titleCase(i.status)}</Pill>}
+                  actions={
+                    i.status === 'PENDING' && (
+                      <>
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          loading={resend.isPending && resend.variables === i.id}
+                          onClick={() => resend.mutate(i.id)}
+                        >
+                          Resend
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          onClick={() => setPending({ kind: 'revoke', id: i.id, label: i.user.email })}
+                        >
+                          Revoke
+                        </Button>
+                      </>
+                    )
+                  }
+                />
               ))}
-            </TBody>
-          </Table>
-        </Card>
+            </TeamList>
+          </Card>
+        </div>
       </div>
       <ConfirmDialog
         open={pending !== null}

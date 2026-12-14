@@ -68,6 +68,10 @@ describe('settings: preferences, avatar and notifications', () => {
       await t.as('ownerA').get(`/v1/files/${first}/url`).expect(200);
       await t.as('admin').get(`/v1/files/${first}/url`).expect(200);
       await t.as('ownerB').get(`/v1/files/${first}/url`).expect(404);
+      // Admins see it on the team list too.
+      const team = (await t.as('admin').get('/v1/users?limit=100').expect(200)).body;
+      const ownerA = team.items.find((u: { id: string }) => u.id === w.users.ownerA.id);
+      expect(ownerA.avatar.url).toContain(`/users/${w.users.ownerA.id}/avatar/${first}?`);
       await t.as('cleanerA').get(`/v1/files/${first}/url`).expect(404);
 
       const firstKey = (await t.prisma.storedFile.findUniqueOrThrow({ where: { id: first } })).objectKey;
