@@ -28,7 +28,7 @@ describe('Pill', () => {
   it('pulses only when asked, takes an icon, and can be a plain label', () => {
     const { container, rerender } = render(
       <Pill tone="amber" pulse>
-        In progress
+        In Progress
       </Pill>,
     );
     // The ring it sends out is in the tone's colour, and decorative.
@@ -69,7 +69,7 @@ describe('Pill', () => {
 describe('CleanStatusPill', () => {
   it('pulses a clean in progress, and no other status', () => {
     const { container, rerender } = render(<CleanStatusPill status="IN_PROGRESS" />);
-    expect(screen.getByText('In progress')).toBeInTheDocument();
+    expect(screen.getByText('In Progress')).toBeInTheDocument();
     expect(container.querySelector('[data-pulse]')).not.toBeNull();
     for (const status of ['SCHEDULED', 'COMPLETE', 'CANCELLED'] as const) {
       rerender(<CleanStatusPill status={status} />);

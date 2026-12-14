@@ -118,7 +118,7 @@ describe('supplies page', () => {
     const toggle = screen.getByRole('button', { name: /Petersburg Retreat/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(toggle).toHaveTextContent('Chilliwack, BC');
-    expect(toggle).toHaveTextContent('1 out1 running low1 low soon');
+    expect(toggle).toHaveTextContent('1 Out1 Running Low1 Low Soon');
     const card = card1();
     expect(within(card).getAllByRole('listitem')).toHaveLength(3);
     expect(within(card).getByRole('link', { name: /All Supplies at Petersburg Retreat/ })).toHaveAttribute(
@@ -133,7 +133,7 @@ describe('supplies page', () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(within(card1()).queryAllByRole('listitem')).toHaveLength(0);
-    expect(toggle).toHaveTextContent('1 out1 running low1 low soon');
+    expect(toggle).toHaveTextContent('1 Out1 Running Low1 Low Soon');
     await userEvent.click(toggle);
     expect(within(card1()).getAllByRole('listitem')).toHaveLength(3);
   });

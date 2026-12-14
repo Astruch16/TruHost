@@ -85,7 +85,7 @@ describe('the calendar’s stay dialog', () => {
 
   it('says what’s missing on a stay without its payout', () => {
     const dialog = open(stay({ payoutCents: null, ownerGrossCents: null, complete: false }));
-    expect(dialog).toHaveTextContent('Payout not entered');
+    expect(dialog).toHaveTextContent('Payout Not Entered');
     const revenue = within(dialog).getByRole('region', { name: 'Revenue' });
     expect(revenue).toHaveTextContent('Not entered');
     expect(revenue).toHaveTextContent('Needs both amounts');

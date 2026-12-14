@@ -60,7 +60,7 @@ export function StaysSection({
                   </p>
                   <span className="mt-1.5 flex flex-wrap gap-1.5 empty:hidden">
                     {l.channel && <ChannelPill booking={{ kind: 'GUEST', channel: l.channel }} />}
-                    {l.payoutPending && <Pill tone="amber">Payout not entered</Pill>}
+                    {l.payoutPending && <Pill tone="amber">Payout Not Entered</Pill>}
                   </span>
                 </div>
               </div>
@@ -159,7 +159,7 @@ export function ExpensesSection({
                     ))}
                     {missing.has(l.expenseId!) && (
                       <span className="ml-2">
-                        <Pill tone="danger">Missing receipt</Pill>
+                        <Pill tone="danger">Missing Receipt</Pill>
                       </span>
                     )}
                   </span>

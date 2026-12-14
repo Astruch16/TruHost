@@ -165,7 +165,7 @@ function Breakdown({ f }: { f: MonthFigures }) {
         </h3>
         {keep !== null && (
           <Pill tone="sky" className="figure">
-            You keep {keep}%
+            You Keep {keep}%
           </Pill>
         )}
       </div>

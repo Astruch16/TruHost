@@ -130,7 +130,7 @@ export function since(when: Date, now: Date = new Date()): string {
 /** "Checked just now", "Checked 4 days ago", "Checked Oct 2". */
 export const checkedAgo = (when: Date, now: Date = new Date()) => `Checked ${since(when, now)}`;
 
-export const URGENCY_LABELS: Record<RestockUrgency, string> = { OUT: 'Out', LOW: 'Running low', SOON: 'Low soon' };
+export const URGENCY_LABELS: Record<RestockUrgency, string> = { OUT: 'Out', LOW: 'Running Low', SOON: 'Low Soon' };
 
 /** Restock items by property, in the API's order (the property with the most urgent item first). */
 export function groupByProperty<T extends Pick<RestockItem, 'property'>>(items: readonly T[]) {

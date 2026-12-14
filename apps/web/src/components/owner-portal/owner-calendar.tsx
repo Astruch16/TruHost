@@ -254,11 +254,11 @@ function GlanceTile({
               </span>
             </>
           ) : (
-            <Pill tone="amber">Payout pending</Pill>
+            <Pill tone="amber">Payout Pending</Pill>
           )
         ) : (
           <Pill tone={i.kind === 'OWNER_STAY' ? 'lavender' : 'neutral'}>
-            {i.kind === 'OWNER_STAY' ? 'Your stay' : 'No guests'}
+            {i.kind === 'OWNER_STAY' ? 'Your Stay' : 'No Guests'}
           </Pill>
         )}
       </span>

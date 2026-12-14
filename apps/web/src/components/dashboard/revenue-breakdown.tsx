@@ -121,7 +121,7 @@ export function RevenueBreakdown({
             <div className="flex flex-1 flex-col justify-center gap-2 rounded-inner bg-surface px-4 py-3.5 ring-1 ring-line">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold text-ink">Net to owners</p>
-                <Pill tone="amber">Not final yet</Pill>
+                <Pill tone="amber">Not Final Yet</Pill>
               </div>
               <p className="text-sm text-muted">
                 <strong className="figure block text-2xl font-bold tracking-tight text-ink">

@@ -173,7 +173,7 @@ export function ExpensesList({
                             </button>
                           </span>
                         ))}
-                        {e.missingReceipt && <Pill tone="rose">Missing receipt</Pill>}
+                        {e.missingReceipt && <Pill tone="rose">Missing Receipt</Pill>}
                         <ReceiptUploadButton
                           propertyId={e.propertyId}
                           expenseId={e.id}

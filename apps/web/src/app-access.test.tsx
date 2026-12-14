@@ -333,7 +333,7 @@ describe('owners', () => {
   it('see supply levels and what needs restocking, read-only', async () => {
     renderAt(`/properties/${CEDAR}`, owner);
     expect(await screen.findByRole('meter', { name: 'Coffee pods level' })).toBeInTheDocument();
-    expect(screen.getByText('1 to restock')).toBeInTheDocument();
+    expect(screen.getByText('1 To Restock')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Coffee pods: (Full|Empty)/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Manage Supplies' })).not.toBeInTheDocument();
   });

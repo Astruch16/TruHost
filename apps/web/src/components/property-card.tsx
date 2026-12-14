@@ -131,7 +131,7 @@ export function PropertyCard({
           {property.archived ? (
             <Pill tone="neutral">Archived</Pill>
           ) : property.hasPlan === false ? (
-            <Pill tone="lavender">No plan</Pill>
+            <Pill tone="lavender">No Plan</Pill>
           ) : (
             <Pill tone="sky">Active</Pill>
           )}

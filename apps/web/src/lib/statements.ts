@@ -10,7 +10,7 @@ import type { PillTone } from './styles';
 export type StatementState = 'NOT_STARTED' | 'DRAFT' | 'FINALIZED' | 'RELEASED';
 
 export const STATE_LABEL: Record<StatementState, string> = {
-  NOT_STARTED: 'Not started',
+  NOT_STARTED: 'Not Started',
   DRAFT: 'Draft',
   FINALIZED: 'Finalized',
   RELEASED: 'Released',

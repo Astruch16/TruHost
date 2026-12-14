@@ -79,7 +79,7 @@ export function DevicesCard() {
                 key={s.id}
                 icon={<ToyIcon name={icon} size={28} tile={false} motion="none" />}
                 title={deviceLabel(a)}
-                status={current ? <Pill tone="sky">This device</Pill> : undefined}
+                status={current ? <Pill tone="sky">This Device</Pill> : undefined}
                 description={[placeLabel(a), current ? 'Active now' : timeAgo(s.lastActiveAt)]
                   .filter(Boolean)
                   .join(' · ')}
