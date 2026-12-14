@@ -206,6 +206,17 @@ export function plannedBookings(propertyKey: keyof typeof STAYS, month: string, 
  * Refuses anything but a local, dev-instance setup: production, a live Clerk key, or a missing key. Throws with
  * the reason.
  */
+/** Dev only: refuses NODE_ENV=production and anything but the Clerk dev instance's key (sk_test_…). */
+export function assertDevEnvironment(env: { NODE_ENV?: string; CLERK_SECRET_KEY?: string; DATABASE_URL?: string }) {
+  if (env.NODE_ENV === 'production') throw new Error('Refusing to seed: NODE_ENV is production.');
+  const key = env.CLERK_SECRET_KEY ?? '';
+  if (key.startsWith('sk_live_'))
+    throw new Error('Refusing to seed: CLERK_SECRET_KEY is a live key. Use the dev instance.');
+  if (!key.startsWith('sk_test_'))
+    throw new Error('CLERK_SECRET_KEY must be set to the dev instance’s key (sk_test_…).');
+  if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set.');
+}
+
 export function assertSafeToSeed(env: {
   NODE_ENV?: string;
   CLERK_SECRET_KEY?: string;
@@ -214,13 +225,7 @@ export function assertSafeToSeed(env: {
   SEED_CLEANER_EMAIL?: string;
   SEED_TEST_PASSWORD?: string;
 }) {
-  if (env.NODE_ENV === 'production') throw new Error('Refusing to seed: NODE_ENV is production.');
-  const key = env.CLERK_SECRET_KEY ?? '';
-  if (key.startsWith('sk_live_'))
-    throw new Error('Refusing to seed: CLERK_SECRET_KEY is a live key. Use the dev instance.');
-  if (!key.startsWith('sk_test_'))
-    throw new Error('CLERK_SECRET_KEY must be set to the dev instance’s key (sk_test_…).');
-  if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set.');
+  assertDevEnvironment(env);
   // The accounts are each developer's own: set in apps/api/.env, never in the repository.
   for (const key of ['SEED_OWNER_EMAIL', 'SEED_CLEANER_EMAIL'] as const) {
     const value = env[key]?.trim() ?? '';
@@ -422,6 +427,18 @@ export async function seedTestAccounts(
     }
   }
   return { log, users, months };
+}
+
+/**
+ * Redraws the seed's sample receipts without touching anything else (no sign-in accounts needed): voids the ones earlier
+ * runs attached and attaches new ones in the current design. Real uploads are left alone.
+ */
+export async function refreshSampleReceipts(prisma: PrismaClient, storage: FileStorage) {
+  const admin = await prisma.user.findFirst({ where: { staffRole: 'ADMIN' }, orderBy: { createdAt: 'asc' } });
+  if (!admin) throw new Error('No admin user yet. Run `pnpm --filter @truhost/api bootstrap` first.');
+  const voided = await voidSampleReceipts(prisma, admin.id);
+  const attached = await attachSampleReceipts(prisma, storage, admin.id);
+  return { voided, attached };
 }
 
 /**

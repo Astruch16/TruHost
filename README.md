@@ -61,5 +61,7 @@ pnpm --filter @truhost/api seed:dev
 - `seed:dev --refresh-receipts` swaps the sample receipts earlier runs attached for newly drawn ones (after the
   sample's design changes). Receipts are never deleted: the old ones are voided, and only the seed's own
   (`receipt-YYYY-MM-DD.pdf`, uploaded by the admin) are touched.
+- `pnpm --filter @truhost/api seed:receipts` does only that receipt swap, without the test accounts (no `SEED_*`
+  variables needed). It still refuses a live Clerk key and `NODE_ENV=production`.
 - It builds the API first (`nest build`) and runs the API's own services, so a running `pnpm dev` API restarts
   once while it does.
