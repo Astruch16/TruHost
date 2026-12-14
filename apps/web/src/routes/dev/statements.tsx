@@ -116,7 +116,13 @@ function fakeApi(view: View, many: boolean): ApiClient {
       if (path === '/v1/properties') return respond({ items: properties });
       if (path === '/v1/statements/{id}') return respond(byId(id));
       if (path === '/v1/statements/{id}/preview') return respond(new Blob([PDF], { type: 'application/pdf' }));
-      if (path === '/v1/files/{id}/url') return respond({ url: 'about:blank', expiresAt: '2026-10-15T20:00:00.000Z' });
+      if (path === '/v1/files/{id}/url')
+        return respond({
+          url: 'about:blank',
+          expiresAt: '2026-10-15T20:00:00.000Z',
+          contentType: 'application/pdf',
+          filename: 'receipt.pdf',
+        });
       return respond({ items: [] });
     },
     DELETE: () => respond(undefined, 204),

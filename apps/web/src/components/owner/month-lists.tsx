@@ -5,17 +5,19 @@ import { ExpenseCategoryIcon } from '../illustrations/category-icons';
 import { useApi } from '../../lib/api-context';
 import { stayStyle } from '../../lib/calendar';
 import { cx } from '../../lib/cx';
+import { expenseIcon } from '../../lib/expenses';
 import { categoryLabel, kindLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { monthLabel, monthRange, shortDate } from '../../lib/months';
 import { usePrefetchAdjacentMonths } from '../../lib/month-prefetch';
 import { queries } from '../../lib/queries';
+import type { ReceiptToView } from '../../lib/receipts';
 import { updatingStyles } from '../../lib/styles';
-import { openFile } from '../../lib/upload';
-import { ErrorAlert, LoadError } from '../ui/alert';
+import { LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Pill } from '../ui/pill';
+import { ReceiptViewer } from '../receipts/receipt-viewer';
 import { Skeleton } from '../ui/skeleton';
 
 /** The month's stays, coloured by where they were booked (as on the calendar), with what each earned the owner. */
@@ -88,14 +90,13 @@ export function OwnerStays({ propertyId, month }: { propertyId: string; month: s
 /** The month's owner-paid expenses, with their receipts. */
 export function OwnerExpenses({ propertyId, month }: { propertyId: string; month: string }) {
   const api = useApi();
-  const [viewError, setViewError] = useState<unknown>(null);
+  const [receipt, setReceipt] = useState<ReceiptToView | null>(null);
   const expenses = useQuery(queries.propertyExpenses(api, propertyId, monthRange(month)));
   usePrefetchAdjacentMonths(month, (m) => queries.propertyExpenses(api, propertyId, monthRange(m)), expenses.isSuccess);
   const items = expenses.data?.items ?? [];
   const shown = useShownMonth(month, expenses.data !== undefined && !expenses.isPlaceholderData);
   return (
     <Card title="Expenses" description={monthLabel(month)}>
-      <ErrorAlert error={viewError} />
       {expenses.error ? (
         <LoadError what="expenses" onRetry={() => void expenses.refetch()} retrying={expenses.isFetching} />
       ) : !expenses.data ? (
@@ -120,14 +121,23 @@ export function OwnerExpenses({ propertyId, month }: { propertyId: string; month
               <div className="flex shrink-0 items-center gap-2">
                 <span className="figure font-semibold text-ink">{formatCents(e.amountCents)}</span>
                 {e.receipts.length ? (
-                  e.receipts.map((r) => (
+                  e.receipts.map((r, i, all) => (
                     <Button
                       key={r.id}
                       variant="quiet"
                       size="sm"
                       className="px-2"
                       aria-label={`View the receipt for ${e.description}`}
-                      onClick={() => void openFile(api, r.fileId).catch(setViewError)}
+                      onClick={() =>
+                        setReceipt({
+                          title: e.description,
+                          details: [shortDate(e.incurredOn), categoryLabel(e.category), e.vendor],
+                          amount: formatCents(e.amountCents),
+                          icon: expenseIcon(e.category),
+                          files: all.map((f) => ({ fileId: f.fileId, filename: f.filename })),
+                          start: i,
+                        })
+                      }
                     >
                       <FileText aria-hidden className="size-4" />
                     </Button>
@@ -140,6 +150,7 @@ export function OwnerExpenses({ propertyId, month }: { propertyId: string; month
           ))}
         </ul>
       )}
+      <ReceiptViewer receipt={receipt} onClose={() => setReceipt(null)} />
     </Card>
   );
 }

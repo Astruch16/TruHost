@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { OwnerHome } from '@truhost/shared';
 import { FileText } from 'lucide-react';
@@ -6,7 +7,9 @@ import { expenseIcon } from '../../lib/expenses';
 import { categoryLabel } from '../../lib/format';
 import { shortDate } from '../../lib/months';
 import { monthOnly } from '../../lib/owner';
+import type { ReceiptToView } from '../../lib/receipts';
 import { formatSigned } from '../../lib/statements';
+import { ReceiptViewer } from '../receipts/receipt-viewer';
 import { Card } from '../ui/card';
 import { ToyIcon } from '../ui/toy-icon';
 
@@ -21,15 +24,8 @@ const action =
  * white tile, as in the admin's expense list: an expense's category, or a statement for an adjustment), the date
  * beside the amount, and its receipt or statement one tap away. Hidden by the page when there's nothing to show.
  */
-export function GoodToKnowCard({
-  items,
-  showProperty,
-  onViewReceipt,
-}: {
-  items: OwnerHome['goodToKnow'];
-  showProperty: boolean;
-  onViewReceipt: (fileId: string) => void;
-}) {
+export function GoodToKnowCard({ items, showProperty }: { items: OwnerHome['goodToKnow']; showProperty: boolean }) {
+  const [receipt, setReceipt] = useState<ReceiptToView | null>(null);
   return (
     <Card
       title="Good to Know"
@@ -38,9 +34,10 @@ export function GoodToKnowCard({
     >
       <ul className="-mx-2 flex flex-col divide-y divide-line-soft">
         {items.map((g) => (
-          <GoodToKnowItem key={g.id} item={g} showProperty={showProperty} onViewReceipt={onViewReceipt} />
+          <GoodToKnowItem key={g.id} item={g} showProperty={showProperty} onViewReceipt={setReceipt} />
         ))}
       </ul>
+      <ReceiptViewer receipt={receipt} onClose={() => setReceipt(null)} />
     </Card>
   );
 }
@@ -52,7 +49,7 @@ function GoodToKnowItem({
 }: {
   item: Item;
   showProperty: boolean;
-  onViewReceipt: (fileId: string) => void;
+  onViewReceipt: (receipt: ReceiptToView) => void;
 }) {
   const expense = g.kind === 'EXPENSE';
   const tone = expense ? 'text-ink/75' : g.amountCents > 0 ? 'text-sky-deep' : 'text-danger-deep';
@@ -87,7 +84,19 @@ function GoodToKnowItem({
       {(g.receiptFileId || g.statementId) && (
         <div className="mt-1.5 flex flex-wrap gap-x-4 pl-[52px]">
           {g.receiptFileId && (
-            <button type="button" onClick={() => onViewReceipt(g.receiptFileId!)} className={action}>
+            <button
+              type="button"
+              onClick={() =>
+                onViewReceipt({
+                  title: g.title,
+                  details: [shortDate(g.date), kind, g.vendor, g.property.name],
+                  amount: formatSigned(g.amountCents),
+                  icon: expenseIcon(g.category ?? 'OTHER'),
+                  files: [{ fileId: g.receiptFileId! }],
+                })
+              }
+              className={action}
+            >
               <FileText aria-hidden className="size-3.5" /> View Receipt
             </button>
           )}

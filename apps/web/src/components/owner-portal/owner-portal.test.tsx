@@ -699,8 +699,18 @@ describe('good to know', () => {
   ];
 
   it('labels each item by kind, with its date, place, amount and receipt or statement', async () => {
-    const onViewReceipt = vi.fn();
-    renderWith(() => ({}), <GoodToKnowCard items={items} showProperty onViewReceipt={onViewReceipt} />);
+    const api = renderWith(
+      (path) =>
+        path === '/v1/files/{id}/url'
+          ? {
+              url: 'https://files.example.test/f1',
+              expiresAt: '2026-10-15T20:05:00.000Z',
+              contentType: 'application/pdf',
+              filename: 'netflix-october.pdf',
+            }
+          : {},
+      <GoodToKnowCard items={items} showProperty />,
+    );
     const [expense, adjustment] = await screen.findAllByRole('listitem');
     expect(expense!.textContent).toContain('Subscriptions');
     expect(expense!.textContent).toContain('Subscriptions · Netflix');
@@ -713,7 +723,18 @@ describe('good to know', () => {
     expect(expense!.textContent).toContain('−$18.99');
     expect(expense!.textContent).toContain('Oct 15');
     await userEvent.click(within(expense!).getByRole('button', { name: /View Receipt/ }));
-    expect(onViewReceipt).toHaveBeenCalledWith('f1');
+    // The receipt opens in place, under what was bought.
+    const viewer = await screen.findByRole('dialog', { name: 'Receipt' });
+    expect(viewer).toHaveTextContent('Netflix Standard');
+    expect(viewer).toHaveTextContent('Oct 15 · Subscriptions · Netflix · Seaside Loft');
+    expect(viewer).toHaveTextContent('−$18.99');
+    expect(await within(viewer).findByTitle('Receipt: netflix-october.pdf')).toHaveAttribute(
+      'src',
+      'https://files.example.test/f1#toolbar=0&navpanes=0&view=FitH',
+    );
+    expect(api.GET).toHaveBeenCalledWith('/v1/files/{id}/url', { params: { path: { id: 'f1' } } });
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     expect(adjustment!.querySelector('[data-toy-icon]')).toHaveAttribute('data-toy-icon', 'notices/monthly-statement');
     expect(adjustment!.textContent).toContain('Credit');

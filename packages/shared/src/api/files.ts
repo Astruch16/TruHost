@@ -84,5 +84,11 @@ export const uploadTarget = z.object({
 });
 export type UploadTarget = z.infer<typeof uploadTarget>;
 
-export const fileUrl = z.object({ url: z.string(), expiresAt: isoDateTime });
+/** A short-lived viewing link, with what the file is (so a viewer can show a PDF or a photo in place). */
+export const fileUrl = z.object({
+  url: z.string(),
+  expiresAt: isoDateTime,
+  contentType: z.string(),
+  filename: z.string().nullable(),
+});
 export type FileUrl = z.infer<typeof fileUrl>;

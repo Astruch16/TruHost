@@ -177,6 +177,8 @@ describe('receipt upload flow', () => {
 
     // The owner can view it; the link works, then the bytes are exactly what was uploaded.
     const link = (await t.as('ownerA').get(`/v1/files/${fileId}/url`).expect(200)).body;
+    // With what it is, so the app can show it in place.
+    expect(link).toMatchObject({ contentType: 'application/pdf', filename: 'Costco receipt.pdf' });
     const download = await t
       .http()
       .get(pathOf(link.url))

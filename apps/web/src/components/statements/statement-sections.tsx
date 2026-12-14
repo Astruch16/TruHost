@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FileText, Plus } from 'lucide-react';
 import type { Statement, StatementLine } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
@@ -6,10 +6,12 @@ import { expenseIcon } from '../../lib/expenses';
 import { categoryLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
+import type { ReceiptToView } from '../../lib/receipts';
 import { formatSigned, shortDay, stayDates, stayNights } from '../../lib/statements';
 import { ChannelPill, DateBadge } from '../bookings/booking-parts';
 import { BookingsIllustration } from '../illustrations/bookings';
 import { ExpensesIllustration } from '../illustrations/expenses';
+import { ReceiptViewer } from '../receipts/receipt-viewer';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
@@ -108,11 +110,10 @@ export function OwnerStaysSection({ statement: s }: { statement: Pick<Statement,
 /** Owner-borne expenses purchased this month, with their receipts. */
 export function ExpensesSection({
   statement: s,
-  onViewReceipt,
 }: {
   statement: Pick<Statement, 'lines'> & { blockers?: Statement['blockers'] };
-  onViewReceipt: (fileId: string) => void;
 }) {
+  const [receipt, setReceipt] = useState<ReceiptToView | null>(null);
   const expenses = lines(s, 'EXPENSE');
   const missing = new Set((s.blockers ?? []).flatMap((b) => b.expenseIds ?? []));
   return (
@@ -135,8 +136,22 @@ export function ExpensesSection({
                       .join(' · ')}
                   </p>
                   <span className="mt-1 -ml-2 flex flex-wrap items-center gap-1 empty:hidden">
-                    {(l.receipts ?? []).map((r) => (
-                      <Button key={r.id} variant="quiet" size="sm" onClick={() => onViewReceipt(r.fileId)}>
+                    {(l.receipts ?? []).map((r, i, all) => (
+                      <Button
+                        key={r.id}
+                        variant="quiet"
+                        size="sm"
+                        onClick={() =>
+                          setReceipt({
+                            title: l.description,
+                            details: [shortDate(l.date), l.detail, l.category ? categoryLabel(l.category) : null],
+                            amount: formatSigned(l.amountCents),
+                            icon: expenseIcon(l.category ?? 'OTHER'),
+                            files: all.map((f) => ({ fileId: f.fileId, filename: f.filename })),
+                            start: i,
+                          })
+                        }
+                      >
                         <FileText aria-hidden className="size-4" />
                         <span className="sr-only">View Receipt</span>
                         <span className="max-w-40 truncate">{r.filename ?? 'Receipt'}</span>
@@ -157,6 +172,7 @@ export function ExpensesSection({
           ))}
         </ul>
       )}
+      <ReceiptViewer receipt={receipt} onClose={() => setReceipt(null)} />
     </Card>
   );
 }
