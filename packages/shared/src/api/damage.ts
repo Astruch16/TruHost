@@ -65,6 +65,8 @@ export const damageReport = z.object({
   acknowledgedAt: isoDateTime.nullable(),
   claimFiledAt: isoDateTime.nullable(),
   resolvedAt: isoDateTime.nullable(),
+  /** When an admin archived it (out of the lists, still open to those who could see it); null if it isn't. */
+  archivedAt: isoDateTime.nullable(),
   createdAt: isoDateTime,
   photoCount: z.number().int(),
   /** The first photo's thumbnail, for lists. */
@@ -81,6 +83,8 @@ export const damageReport = z.object({
     /** An unsent report can be deleted by its reporter or an admin; a resolved one by an admin. */
     delete: z.boolean(),
     manage: z.boolean(),
+    /** Admins: a sent report can be archived, and an archived one unarchived. */
+    archive: z.boolean(),
   }),
 });
 export type DamageReport = z.infer<typeof damageReport>;
@@ -91,10 +95,14 @@ export type DamageReportDetail = z.infer<typeof damageReportDetail>;
 export const damageReportList = z.object({ items: z.array(damageReport) });
 export type DamageReportList = z.infer<typeof damageReportList>;
 
-/** Admins' list across properties. OPEN: not yet resolved (drafts included). */
+/**
+ * Admins' list across properties. OPEN: not yet resolved (drafts included). `archived`: EXCLUDE (the default) leaves
+ * archived reports out, ONLY lists just those, INCLUDE lists both.
+ */
 export const damageReportQuery = z.object({
   propertyId: id.optional(),
   status: z.enum(['OPEN', 'RESOLVED', 'ALL']).default('ALL'),
+  archived: z.enum(['EXCLUDE', 'ONLY', 'INCLUDE']).default('EXCLUDE'),
 });
 
 export const createDamageReport = z.object({

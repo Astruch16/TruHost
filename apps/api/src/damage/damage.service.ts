@@ -76,6 +76,11 @@ export class DamageService {
     const rows = await this.prisma.damageReport.findMany({
       where: {
         discardedAt: null,
+        ...(query.archived === 'EXCLUDE'
+          ? { archivedAt: null }
+          : query.archived === 'ONLY'
+            ? { archivedAt: { not: null } }
+            : {}),
         ...(query.propertyId ? { propertyId: query.propertyId } : {}),
         ...(query.status === 'OPEN'
           ? { status: { not: 'RESOLVED' } }
@@ -94,7 +99,8 @@ export class DamageService {
     this.access.assert(actor, 'damage:read', propertyId, 'Property');
     await this.assertPropertyExists(propertyId);
     const rows = await this.prisma.damageReport.findMany({
-      where: { propertyId, discardedAt: null, ...this.visibleWhere(actor, propertyId) },
+      // Archived reports are left out (admins find them on the Damage page, under Archived).
+      where: { propertyId, discardedAt: null, archivedAt: null, ...this.visibleWhere(actor, propertyId) },
       orderBy: [{ createdAt: 'desc' }],
       include: LIST,
     });
@@ -107,7 +113,7 @@ export class DamageService {
    */
   async listForOwner(actor: Actor, propertyIds: string[]) {
     const rows = await this.prisma.damageReport.findMany({
-      where: { propertyId: { in: propertyIds }, status: { not: 'DRAFT' }, discardedAt: null },
+      where: { propertyId: { in: propertyIds }, status: { not: 'DRAFT' }, discardedAt: null, archivedAt: null },
       orderBy: [{ discoveredOn: 'desc' }, { createdAt: 'desc' }],
       include: LIST,
     });
@@ -327,6 +333,45 @@ export class DamageService {
     });
   }
 
+  /**
+   * Admins archive a sent report: it leaves every list (admins find it on the Damage page, under Archived) but stays
+   * what it was: it can still be opened, from a link or a notification, moved on, and given photos. A draft is deleted
+   * instead (409). Idempotent. Audited.
+   */
+  async archive(actor: Actor, id: string) {
+    return this.setArchived(actor, id, true);
+  }
+
+  /** Brings an archived report back into the lists. Idempotent. Audited. */
+  async unarchive(actor: Actor, id: string) {
+    return this.setArchived(actor, id, false);
+  }
+
+  private async setArchived(actor: Actor, id: string, archived: boolean) {
+    const found = await this.prisma.damageReport.findUnique({ where: { id } });
+    if (!found || found.discardedAt || !this.access.can(actor, 'damage:manage', found.propertyId)) {
+      throw notFound('Damage report');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await this.lock(tx, id);
+      const before = await tx.damageReport.findUniqueOrThrow({ where: { id } });
+      if (before.status === 'DRAFT') {
+        throw conflict('DAMAGE_REPORT_NOT_SENT', 'This report is still a draft: send it or delete it.');
+      }
+      if ((before.archivedAt !== null) === archived) return;
+      await tx.damageReport.update({ where: { id }, data: { archivedAt: archived ? new Date() : null } });
+      await this.audit.record(tx, actor, {
+        action: archived ? 'damage.archive' : 'damage.unarchive',
+        entityType: 'DamageReport',
+        entityId: id,
+        propertyId: before.propertyId,
+        before: { archived: !archived, status: before.status },
+        after: { archived },
+      });
+    });
+    return this.get(actor, id);
+  }
+
   /** Stays a report could blame: guest stays under way on the day, or that ended up to 30 days before. */
   async stays(actor: Actor, propertyId: string, on: string) {
     this.access.assert(actor, 'damage:report', propertyId, 'Property');
@@ -486,6 +531,7 @@ export class DamageService {
       acknowledgedAt: r.acknowledgedAt,
       claimFiledAt: r.claimFiledAt,
       resolvedAt: r.resolvedAt,
+      archivedAt: r.archivedAt,
       createdAt: r.createdAt,
       photoCount: r._count.photos,
       coverThumbUrl,
@@ -497,6 +543,7 @@ export class DamageService {
         // An unsent report by whoever may act on it; a resolved one by an admin.
         delete: act && (r.status === 'DRAFT' || (manage && r.status === 'RESOLVED')),
         manage,
+        archive: manage && r.status !== 'DRAFT',
       },
     };
   }

@@ -357,6 +357,64 @@ describe('damage reports', () => {
     });
   });
 
+  describe('archiving', () => {
+    const ids = (body: { items: { id: string }[] }) => body.items.map((r) => r.id);
+
+    it('takes a sent report out of every list until it is unarchived; it still opens and moves on (audited)', async () => {
+      const sent = w.damage.sentA;
+      const path = `/v1/damage-reports/${sent}`;
+      const before = (await t.as('admin').get(path).expect(200)).body;
+      expect(before.archivedAt).toBeNull();
+      expect(before.can.archive).toBe(true);
+      expect((await t.as('cleanerA').get(path).expect(200)).body.can.archive).toBe(false);
+
+      const archived = (await t.as('admin').post(`${path}/archive`).expect(200)).body;
+      expect(archived.archivedAt).not.toBeNull();
+      expect(archived.status).toBe(before.status);
+      // Again: nothing changes.
+      expect((await t.as('admin').post(`${path}/archive`).expect(200)).body.archivedAt).toBe(archived.archivedAt);
+
+      // Out of the lists: admins', the property's (admin, owner, cleaner) and the owner portal's.
+      expect(ids((await t.as('admin').get('/v1/damage-reports').expect(200)).body)).not.toContain(sent);
+      expect(ids((await t.as('admin').get('/v1/damage-reports?status=OPEN').expect(200)).body)).not.toContain(sent);
+      for (const who of ['admin', 'ownerA', 'cleanerA']) {
+        const list = (await t.as(who).get(`/v1/properties/${w.propertyA.id}/damage-reports`).expect(200)).body;
+        expect(ids(list)).not.toContain(sent);
+      }
+      expect(ids((await t.as('ownerA').get('/v1/owner/damage').expect(200)).body)).not.toContain(sent);
+      // Admins find it under Archived (alone, or with the rest).
+      expect(ids((await t.as('admin').get('/v1/damage-reports?archived=ONLY').expect(200)).body)).toEqual([sent]);
+      expect(ids((await t.as('admin').get('/v1/damage-reports?archived=INCLUDE').expect(200)).body)).toContain(sent);
+
+      // Still opens, from a link, for whoever could see it, and an admin can still move it on.
+      await t.as('cleanerA').get(path).expect(200);
+      await t.as('ownerA').get(`/v1/owner/damage/${sent}`).expect(200);
+      await t.as('admin').post(`${path}/status`, { status: 'ACKNOWLEDGED' }).expect(200);
+
+      const back = (await t.as('admin').post(`${path}/unarchive`).expect(200)).body;
+      expect(back.archivedAt).toBeNull();
+      expect(back.status).toBe('ACKNOWLEDGED');
+      expect(ids((await t.as('ownerA').get('/v1/owner/damage').expect(200)).body)).toContain(sent);
+      expect(ids((await t.as('admin').get('/v1/damage-reports?archived=ONLY').expect(200)).body)).toEqual([]);
+
+      const log = await t.prisma.auditLog.findMany({
+        where: { entityId: sent, action: { in: ['damage.archive', 'damage.unarchive'] } },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(log.map((l) => l.action)).toEqual(['damage.archive', 'damage.unarchive']);
+      expect(log[0]!.actorId).toBe(w.users.admin.id);
+    });
+
+    it('only admins archive, and only a sent report (a draft is deleted instead)', async () => {
+      const sent = `/v1/damage-reports/${w.damage.sentA}`;
+      for (const who of ['ownerA', 'cleanerA']) await t.as(who).post(`${sent}/archive`).expect(404);
+      const draft = `/v1/damage-reports/${w.damage.draftA}`;
+      expect((await t.as('admin').get(draft).expect(200)).body.can.archive).toBe(false);
+      expect((await t.as('admin').post(`${draft}/archive`).expect(409)).body.code).toBe('DAMAGE_REPORT_NOT_SENT');
+      expect(await t.prisma.auditLog.count({ where: { action: 'damage.archive' } })).toBe(0);
+    });
+  });
+
   describe('photos', () => {
     it('are seen by whoever can see the report', async () => {
       const file = w.damage.sentPhotoFile;
@@ -380,6 +438,15 @@ describe('damage reports', () => {
         /cannot be changed or deleted/,
       );
       await expect(t.prisma.$executeRaw`DELETE FROM "DamagePhoto"`).rejects.toThrow(/cannot be changed or deleted/);
+    });
+
+    it('only a sent report can be archived', async () => {
+      await expect(
+        t.prisma.$executeRaw`UPDATE "DamageReport" SET "archivedAt" = now() WHERE id = ${w.damage.draftA}::uuid`,
+      ).rejects.toThrow(/damage_report_archived_only_sent/);
+      // The guard leaves it free to change on a sent report (archive, then unarchive).
+      await t.prisma.$executeRaw`UPDATE "DamageReport" SET "archivedAt" = now() WHERE id = ${w.damage.sentA}::uuid`;
+      await t.prisma.$executeRaw`UPDATE "DamageReport" SET "archivedAt" = NULL WHERE id = ${w.damage.sentA}::uuid`;
     });
 
     it('reports can’t be deleted; once sent their details are locked and the status only moves forward', async () => {

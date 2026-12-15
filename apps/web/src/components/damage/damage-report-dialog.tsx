@@ -7,7 +7,7 @@ import {
   type DamageReportDetail,
   type SetDamageStatus,
 } from '@truhost/shared';
-import { Camera, ExternalLink, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Camera, ExternalLink, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { cx } from '../../lib/cx';
 import { claimWindow, damageTimeline, SEVERITY_TONE, STATUS_TONE } from '../../lib/damage';
@@ -68,6 +68,7 @@ export function DamageReportDialog({
           <span className="flex flex-wrap gap-1.5">
             <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
             <Pill tone={SEVERITY_TONE[r.severity]}>{DAMAGE_SEVERITY_LABELS[r.severity]}</Pill>
+            {r.archivedAt && <Pill tone="neutral">Archived</Pill>}
           </span>
         )
       }
@@ -176,6 +177,7 @@ function ReportBody({
       {r.status === 'DRAFT' && (r.can.submit || r.can.delete) && <SendDraft report={r} onDeleted={onDeleted} />}
       {r.can.manage && r.status !== 'DRAFT' && r.status !== 'RESOLVED' && <NextStep report={r} />}
       {r.status === 'RESOLVED' && r.can.delete && <DeleteResolved report={r} onDeleted={onDeleted} />}
+      {r.can.archive && <ArchiveReport report={r} />}
     </div>
   );
 }
@@ -387,6 +389,57 @@ function DeleteResolved({ report, onDeleted }: { report: DamageReportDetail; onD
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Admins: put a sent report away (out of every list, under Archived on the Damage page), or bring it back. It stays
+ * as it was, so nothing is asked first; the dialog stays open on it, with Unarchive to undo.
+ */
+function ArchiveReport({ report }: { report: DamageReportDetail }) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const archived = report.archivedAt !== null;
+  const toggle = useMutation({
+    mutationFn: () => {
+      const params = { params: { path: { id: report.id } } };
+      return unwrap(
+        archived
+          ? api.POST('/v1/damage-reports/{id}/unarchive', params)
+          : api.POST('/v1/damage-reports/{id}/archive', params),
+      );
+    },
+    onSuccess: (next) => {
+      qc.setQueryData(queries.damageReport(api, report.id).queryKey, next);
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ['damage', 'all'] }),
+        qc.invalidateQueries({ queryKey: ['damage', 'property'] }),
+        qc.invalidateQueries({ queryKey: ['owner', 'damage'] }),
+      ]);
+    },
+  });
+  return (
+    <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
+      <ErrorAlert error={toggle.error} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted">
+          {archived
+            ? `Archived ${when(report.archivedAt!)}. It’s out of every list, and under Archived on the Damage page.`
+            : 'Done with it for now? Archive it to take it out of the lists. You can unarchive it any time.'}
+        </p>
+        <Button variant="secondary" size="sm" onClick={() => toggle.mutate()} loading={toggle.isPending}>
+          {archived ? (
+            <>
+              <ArchiveRestore aria-hidden className="size-4" /> Unarchive
+            </>
+          ) : (
+            <>
+              <Archive aria-hidden className="size-4" /> Archive
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -96,6 +96,7 @@ export function DamageGrid({
                   <span className="flex flex-wrap items-center gap-1.5">
                     <Pill tone={STATUS_TONE[r.status]}>{DAMAGE_STATUS_LABELS[r.status]}</Pill>
                     <Pill tone={SEVERITY_TONE[r.severity]}>{DAMAGE_SEVERITY_LABELS[r.severity]}</Pill>
+                    {r.archivedAt && <Pill tone="neutral">Archived</Pill>}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{r.title}</span>

@@ -93,4 +93,39 @@ describe('damage page', () => {
     expect(screen.getByText(/Showing/)).toHaveTextContent('Showing 1–12 of 30');
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
   });
+
+  it('keeps archived reports out of the tiles and filters, under Archived on their own', async () => {
+    const user = userEvent.setup();
+    const [put, ...rest] = devDamageMany(3, TODAY).filter((r) => r.status !== 'DRAFT' && r.status !== 'RESOLVED');
+    const archived = { ...put!, archivedAt: '2026-12-06T10:00:00.000Z', title: 'Put away' };
+    const GET = vi.fn((path: string, init?: { params?: { query?: { archived?: string } } }) =>
+      Promise.resolve({
+        data: {
+          items:
+            path === '/v1/damage-reports'
+              ? init?.params?.query?.archived === 'INCLUDE'
+                ? [archived, ...rest]
+                : rest
+              : [{ id: 'p1', name: 'Fixture Suite' }],
+        },
+        response: new Response(null, { status: 200 }),
+      }),
+    );
+    render(
+      <ApiContext.Provider value={{ GET } as unknown as ApiClient}>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <DamagePage propertyId={null} />
+        </QueryClientProvider>
+      </ApiContext.Provider>,
+    );
+    const tabs = await screen.findByRole('group', { name: 'Show' });
+    expect(screen.queryByText('Put away')).not.toBeInTheDocument();
+    expect(within(tabs).getByRole('button', { name: /^Open/ })).toHaveTextContent(`Open ${rest.length}`);
+    expect(within(tabs).getByRole('button', { name: /^All/ })).toHaveTextContent(`All ${rest.length}`);
+
+    await user.click(within(tabs).getByRole('button', { name: /^Archived/ }));
+    expect(cards()).toHaveLength(1);
+    expect(screen.getByText('Put away')).toBeInTheDocument();
+    expect(within(cards()[0]!).getByText('Archived')).toBeInTheDocument();
+  });
 });

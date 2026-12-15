@@ -1172,6 +1172,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/damage-reports/{id}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Damage_archive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/damage-reports/{id}/unarchive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Damage_unarchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/damage-reports/{id}/status': {
     parameters: {
       query?: never;
@@ -7021,6 +7053,8 @@ export interface operations {
               /** Format: date-time */
               resolvedAt: string | null;
               /** Format: date-time */
+              archivedAt: string | null;
+              /** Format: date-time */
               createdAt: string;
               photoCount: number;
               coverThumbUrl: string | null;
@@ -7032,6 +7066,7 @@ export interface operations {
                 submit: boolean;
                 delete: boolean;
                 manage: boolean;
+                archive: boolean;
               };
             }[];
           };
@@ -7105,6 +7140,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -7116,6 +7153,7 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */
@@ -7189,6 +7227,7 @@ export interface operations {
       query?: {
         propertyId?: string;
         status?: 'OPEN' | 'RESOLVED' | 'ALL';
+        archived?: 'EXCLUDE' | 'ONLY' | 'INCLUDE';
       };
       header?: never;
       path?: never;
@@ -7252,6 +7291,8 @@ export interface operations {
               /** Format: date-time */
               resolvedAt: string | null;
               /** Format: date-time */
+              archivedAt: string | null;
+              /** Format: date-time */
               createdAt: string;
               photoCount: number;
               coverThumbUrl: string | null;
@@ -7263,6 +7304,7 @@ export interface operations {
                 submit: boolean;
                 delete: boolean;
                 manage: boolean;
+                archive: boolean;
               };
             }[];
           };
@@ -7337,6 +7379,8 @@ export interface operations {
               /** Format: date-time */
               resolvedAt: string | null;
               /** Format: date-time */
+              archivedAt: string | null;
+              /** Format: date-time */
               createdAt: string;
               photoCount: number;
               coverThumbUrl: string | null;
@@ -7348,6 +7392,7 @@ export interface operations {
                 submit: boolean;
                 delete: boolean;
                 manage: boolean;
+                archive: boolean;
               };
             }[];
           };
@@ -7449,6 +7494,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -7460,6 +7507,7 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */
@@ -7583,6 +7631,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -7594,6 +7644,7 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */
@@ -7717,6 +7768,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -7728,6 +7781,7 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */
@@ -7825,6 +7879,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -7836,6 +7892,7 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */
@@ -7924,6 +7981,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -7935,6 +7994,211 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
+            };
+            photos: {
+              /** Format: uuid */
+              id: string;
+              url: string;
+              thumbUrl: string;
+              /** Format: date-time */
+              expiresAt: string;
+              uploadedBy: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  Damage_archive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            property: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            title: string;
+            description: string;
+            /** @enum {string} */
+            severity: 'MINOR' | 'MODERATE' | 'SEVERE';
+            /** @enum {string} */
+            status: 'DRAFT' | 'SUBMITTED' | 'ACKNOWLEDGED' | 'CLAIM_FILED' | 'RESOLVED';
+            /** Format: date */
+            discoveredOn: string;
+            estimatedCostCents: number | null;
+            claimReference: string | null;
+            resolutionNote: string | null;
+            booking: {
+              /** Format: uuid */
+              id: string;
+              guestName: string | null;
+              /** Format: date */
+              checkInDate: string;
+              /** Format: date */
+              checkOutDate: string;
+              /** @enum {string} */
+              channel: 'AIRBNB' | 'VRBO' | 'BOOKING_COM' | 'DIRECT' | 'OTHER';
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+            } | null;
+            reportedBy: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            acknowledgedAt: string | null;
+            /** Format: date-time */
+            claimFiledAt: string | null;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            photoCount: number;
+            coverThumbUrl: string | null;
+            /** Format: date */
+            claimDeadline: string | null;
+            can: {
+              edit: boolean;
+              addPhotos: boolean;
+              submit: boolean;
+              delete: boolean;
+              manage: boolean;
+              archive: boolean;
+            };
+            photos: {
+              /** Format: uuid */
+              id: string;
+              url: string;
+              thumbUrl: string;
+              /** Format: date-time */
+              expiresAt: string;
+              uploadedBy: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  Damage_unarchive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            property: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            title: string;
+            description: string;
+            /** @enum {string} */
+            severity: 'MINOR' | 'MODERATE' | 'SEVERE';
+            /** @enum {string} */
+            status: 'DRAFT' | 'SUBMITTED' | 'ACKNOWLEDGED' | 'CLAIM_FILED' | 'RESOLVED';
+            /** Format: date */
+            discoveredOn: string;
+            estimatedCostCents: number | null;
+            claimReference: string | null;
+            resolutionNote: string | null;
+            booking: {
+              /** Format: uuid */
+              id: string;
+              guestName: string | null;
+              /** Format: date */
+              checkInDate: string;
+              /** Format: date */
+              checkOutDate: string;
+              /** @enum {string} */
+              channel: 'AIRBNB' | 'VRBO' | 'BOOKING_COM' | 'DIRECT' | 'OTHER';
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+            } | null;
+            reportedBy: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            acknowledgedAt: string | null;
+            /** Format: date-time */
+            claimFiledAt: string | null;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            photoCount: number;
+            coverThumbUrl: string | null;
+            /** Format: date */
+            claimDeadline: string | null;
+            can: {
+              edit: boolean;
+              addPhotos: boolean;
+              submit: boolean;
+              delete: boolean;
+              manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */
@@ -8033,6 +8297,8 @@ export interface operations {
             /** Format: date-time */
             resolvedAt: string | null;
             /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
             createdAt: string;
             photoCount: number;
             coverThumbUrl: string | null;
@@ -8044,6 +8310,7 @@ export interface operations {
               submit: boolean;
               delete: boolean;
               manage: boolean;
+              archive: boolean;
             };
             photos: {
               /** Format: uuid */

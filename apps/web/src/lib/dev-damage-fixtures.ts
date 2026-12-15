@@ -33,11 +33,12 @@ const base = (over: Partial<DamageReportDetail>): DamageReportDetail => ({
   acknowledgedAt: null,
   claimFiledAt: null,
   resolvedAt: null,
+  archivedAt: null,
   createdAt: '2026-10-04T18:00:00.000Z',
   photoCount: 3,
   coverThumbUrl: DEV_PHOTOS[0]!,
   claimDeadline: '2026-10-18',
-  can: { edit: false, addPhotos: true, submit: false, delete: false, manage: true },
+  can: { edit: false, addPhotos: true, submit: false, delete: false, manage: true, archive: true },
   photos: DEV_PHOTOS.map((url, i) => ({
     id: `ph${i}`,
     url,
@@ -85,7 +86,7 @@ export const DEV_DAMAGE: DamageReportDetail[] = [
     coverThumbUrl: DEV_PHOTOS[2]!,
     claimDeadline: null,
     photoCount: 1,
-    can: { edit: true, addPhotos: true, submit: true, delete: true, manage: true },
+    can: { edit: true, addPhotos: true, submit: true, delete: true, manage: true, archive: false },
   }),
 ];
 
@@ -147,6 +148,7 @@ export function devDamageMany(count: number, today: string): DamageReportDetail[
         submit: status === 'DRAFT',
         delete: status === 'DRAFT' || status === 'RESOLVED',
         manage: true,
+        archive: status !== 'DRAFT',
       },
     });
   });
