@@ -69,6 +69,9 @@ describe('property card', () => {
     expect(link).not.toContainElement(remove);
     fireEvent.click(remove);
     expect(onDelete).toHaveBeenCalledOnce();
+    // Edit turns blue on hover, as Delete turns red.
+    expect(screen.getByRole('button', { name: 'Edit Petersburg Retreat' })).toHaveClass('hover:text-primary');
+    expect(screen.getByRole('button', { name: 'Delete Petersburg Retreat' })).toHaveClass('hover:text-danger-deep');
     fireEvent.click(screen.getByRole('button', { name: 'Edit Petersburg Retreat' }));
     expect(onEdit).toHaveBeenCalledOnce();
   });

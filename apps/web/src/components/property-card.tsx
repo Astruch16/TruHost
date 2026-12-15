@@ -193,7 +193,12 @@ export function PropertyCard({
       {card}
       <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 transition-opacity sm:opacity-0 sm:group-hover/card:opacity-100 sm:has-[:focus-visible]:opacity-100">
         {onEdit && (
-          <button type="button" onClick={onEdit} aria-label={`Edit ${property.name}`} className={ACTION}>
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Edit ${property.name}`}
+            className={cx(ACTION, 'hover:text-primary')}
+          >
             <Pencil aria-hidden className="size-3.5" /> Edit
           </button>
         )}
