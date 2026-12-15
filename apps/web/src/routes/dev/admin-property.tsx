@@ -206,7 +206,7 @@ function Preview() {
         <div className="@container/content min-h-dvh bg-ground px-4 py-6 @2xl/content:px-8">
           <div className="mx-auto max-w-[1680px]">
             <div className="mb-6 flex justify-end">
-              <Button variant="secondary" onClick={() => setCalendar(true)}>
+              <Button onClick={() => setCalendar(true)}>
                 <CalendarDays aria-hidden className="size-4" /> Calendar
               </Button>
             </div>
