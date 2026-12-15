@@ -114,7 +114,7 @@ export function AdminPropertiesPage() {
   const order = propertyRanks(all);
   const weekValue = (n: number | undefined) => (n === undefined ? '—' : n);
   const nextLine = (b: Booking | undefined, date: (b: Booking) => string) =>
-    !week ? 'Loading…' : b ? `Next: ${nameOf(b.propertyId)}, ${shortDate(date(b))}` : 'None in the next week';
+    !week ? 'Loading…' : b ? `Next: ${nameOf(b.propertyId)}, ${shortDate(date(b))}` : 'None In The Next Week';
 
   return (
     <>
@@ -186,8 +186,8 @@ export function AdminPropertiesPage() {
               value={active.length}
               support={
                 [
-                  active.length > 0 ? `In ${plural(cities, 'city', 'cities')}` : null,
-                  archived.length > 0 ? `${archived.length} archived` : null,
+                  active.length > 0 ? `In ${plural(cities, 'City', 'Cities')}` : null,
+                  archived.length > 0 ? `${archived.length} Archived` : null,
                 ]
                   .filter(Boolean)
                   .join(' · ') || 'None active'
@@ -196,7 +196,7 @@ export function AdminPropertiesPage() {
             <KpiCard
               label="Booked Tonight"
               value={bookings ? <KpiOf value={booked.length} of={active.length} /> : '—'}
-              support={!bookings ? 'Loading…' : `${free.length} free tonight`}
+              support={!bookings ? 'Loading…' : `${free.length} Free Tonight`}
             />
             <KpiCard
               label="Check-Ins (Next 7 Days)"

@@ -141,9 +141,9 @@ describe('the admin Properties page', () => {
     expect(GET).toHaveBeenCalledWith('/v1/properties', { params: { query: { includeArchived: 'true' } } });
     expect(names()).toEqual(['Cedar Cabin', 'Seaside Loft']);
 
-    expect(tile('Properties').textContent).toContain('In 2 cities · 1 archived');
+    expect(tile('Properties').textContent).toContain('In 2 Cities · 1 Archived');
     expect(tile('Booked Tonight').textContent).toContain('1 of 2');
-    expect(tile('Booked Tonight').textContent).toContain('1 free tonight');
+    expect(tile('Booked Tonight').textContent).toContain('1 Free Tonight');
     expect(tile('Check-Ins (Next 7 Days)').textContent).toContain(
       `1Next: Seaside Loft, ${shortDate(addDays(TODAY, 4))}`,
     );
