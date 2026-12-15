@@ -38,4 +38,15 @@ describe('CoverPhotoCard', () => {
     expect(screen.getByRole('img', { name: 'Cover photo of Cedar Cabin' })).toBeTruthy();
     expect(container.querySelector('svg[viewBox="0 0 320 180"]')).toBeNull();
   });
+
+  it('makes Replace Photo the blue button and Remove a standard one', () => {
+    show(
+      { ...property, coverPhoto: { id: 'ph', url: 'https://x/p.jpg', thumbUrl: 'https://x/t.jpg', expiresAt: '' } },
+      2,
+    );
+    expect(screen.getByRole('button', { name: 'Replace Photo' })).toHaveClass('btn-primary');
+    const remove = screen.getByRole('button', { name: 'Remove' });
+    expect(remove).not.toHaveClass('btn-primary');
+    expect(remove).toHaveClass('border');
+  });
 });
