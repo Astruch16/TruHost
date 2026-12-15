@@ -10,11 +10,11 @@ import { queries } from '../../lib/queries';
 import { LoadError } from '../ui/alert';
 import { Button } from '../ui/button';
 import { PageHeader } from '../ui/page-header';
-import { Skeleton } from '../ui/skeleton';
 import { DeletePlanDialog } from './delete-plan-dialog';
 import { PlanCard, type PlanPropertyLook } from './plan-card';
 import { PlanDialog } from './plan-dialog';
 import { Lingering } from '../ui/lingering';
+import { PlansBodySkeleton } from '../skeletons/admin-skeletons';
 
 const GRID = 'grid grid-cols-1 gap-4 @3xl/content:grid-cols-2 @6xl/content:grid-cols-3';
 
@@ -54,9 +54,8 @@ export function PlansPage() {
       {plans.error ? (
         <LoadError what="plans" onRetry={() => void plans.refetch()} retrying={plans.isFetching} />
       ) : !plans.data ? (
-        <div role="status" aria-label="Loading plans" className={GRID}>
-          <Skeleton className="h-64 rounded-card" />
-          <Skeleton className="h-64 rounded-card" />
+        <div role="status" aria-label="Loading plans">
+          <PlansBodySkeleton />
         </div>
       ) : items.length === 0 ? (
         <p className="rounded-card border border-line-soft bg-surface px-6 py-8 text-center text-sm text-muted">

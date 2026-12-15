@@ -31,8 +31,8 @@ import { EmptyState } from '../ui/empty-state';
 import { Input } from '../ui/input';
 import { PageHeader } from '../ui/page-header';
 import { PillTabs } from '../ui/pill-tabs';
-import { Skeleton } from '../ui/skeleton';
 import { PropertyCardFacts } from './property-card-facts';
+import { AdminPropertiesBodySkeleton } from '../skeletons/admin-skeletons';
 
 // One, two, three, then four across as the page widens, so three properties fill a laptop's row.
 const GRID = 'grid grid-cols-1 gap-4 @xl/content:grid-cols-2 @5xl/content:grid-cols-3 @[100rem]/content:grid-cols-4';
@@ -156,16 +156,8 @@ export function AdminPropertiesPage() {
       {list.error ? (
         <ErrorAlert error={list.error} />
       ) : !list.data ? (
-        <div role="status" aria-label="Loading properties" className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
-            ))}
-          </div>
-          <div className={GRID}>
-            <Skeleton className="h-96 rounded-inner" />
-            <Skeleton className="h-96 rounded-inner" />
-          </div>
+        <div role="status" aria-label="Loading properties">
+          <AdminPropertiesBodySkeleton />
         </div>
       ) : all.length === 0 ? (
         <EmptyState

@@ -15,11 +15,11 @@ import { CleanDoneIcon, DoorOpenIcon, ReadyByIcon } from '../illustrations/list-
 import { GrossIcon } from '../illustrations/statement-icons';
 import { NotAvailable } from '../shell/not-available';
 import { ErrorAlert } from '../ui/alert';
-import { Skeleton } from '../ui/skeleton';
 import { SuccessNotice } from '../ui/success-notice';
 import { CleanChecklist, CompletedClean } from './clean-checklist';
 import { Pill } from '../ui/pill';
 import { CleanStatusPill } from './clean-status-pill';
+import { CleanBodySkeleton } from '../skeletons/cleaner-skeletons';
 
 /**
  * One clean, as its cleaner works it on a phone. A hero on the deep blue says where and when (free from, ready by,
@@ -66,10 +66,8 @@ export function CleanPage({ cleanId }: { cleanId: string }) {
   }
   if (!query.data) {
     return (
-      <div role="status" aria-label="Loading the clean" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <Skeleton className="h-5 w-32 rounded-inner" />
-        <Skeleton className="h-64 rounded-card" />
-        <Skeleton className="h-80 rounded-card" />
+      <div role="status" aria-label="Loading the clean">
+        <CleanBodySkeleton />
       </div>
     );
   }

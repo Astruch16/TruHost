@@ -11,8 +11,8 @@ import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { PageHeader } from '../ui/page-header';
 import { PillTabs } from '../ui/pill-tabs';
-import { Skeleton } from '../ui/skeleton';
 import { TimeOffCard } from './time-off-card';
+import { TimeOffListSkeleton } from '../skeletons/admin-skeletons';
 
 type View = 'waiting' | 'approved' | 'all';
 
@@ -50,13 +50,8 @@ export function AdminTimeOffPage() {
             {list.error ? (
               <LoadError what="time off" onRetry={() => void list.refetch()} retrying={list.isFetching} />
             ) : !list.data ? (
-              <div
-                role="status"
-                aria-label="Loading time off"
-                className="grid grid-cols-1 gap-3 @3xl/content:grid-cols-2"
-              >
-                <Skeleton className="h-40 rounded-card" />
-                <Skeleton className="h-40 rounded-card" />
+              <div role="status" aria-label="Loading time off">
+                <TimeOffListSkeleton />
               </div>
             ) : items.length === 0 ? (
               <div key={view} className="animate-fade-in">

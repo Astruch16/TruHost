@@ -7,10 +7,10 @@ import { ChoiceCards } from './choice-cards';
 import { MotionPreview, WeekPreview } from './preference-previews';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Card } from '../ui/card';
-import { Skeleton } from '../ui/skeleton';
 import { useApi } from '../../lib/api-context';
 import { guideFromApi, guideToApi, type GuideCharacter } from '../../lib/guides';
 import { queries } from '../../lib/queries';
+import { SettingsSectionSkeleton } from '../skeletons/cleaner-skeletons';
 
 /** Saves one preference straight away; it shows at once (the profile is updated optimistically) and rolls back on failure. */
 function useSavePreference() {
@@ -34,7 +34,7 @@ export function PreferenceSettings() {
   const me = useQuery(queries.me(useApi()));
   const save = useSavePreference();
   if (me.error) return <LoadError what="your preferences" onRetry={() => void me.refetch()} retrying={me.isFetching} />;
-  if (!me.data) return <Skeleton className="h-80 rounded-card" />;
+  if (!me.data) return <SettingsSectionSkeleton />;
   const { weekStartsOn, motion } = me.data;
 
   return (

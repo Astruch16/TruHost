@@ -20,7 +20,6 @@ import { Card } from '../ui/card';
 import { Confirmation } from '../ui/confirmation';
 import { PageHeader } from '../ui/page-header';
 import { Pill } from '../ui/pill';
-import { Skeleton } from '../ui/skeleton';
 import { SuccessNotice } from '../ui/success-notice';
 import { ToyIcon } from '../ui/toy-icon';
 import {
@@ -34,6 +33,7 @@ import { DeleteStatementDialog } from './delete-statement-dialog';
 import { AdjustmentsSection, ExpensesSection, OwnerStaysSection, StaysSection } from './statement-sections';
 import { StatementSummary } from './statement-summary';
 import { Lingering } from '../ui/lingering';
+import { StatementSkeleton } from '../skeletons/admin-skeletons';
 
 type Open = 'finalize' | 'release' | 'adjust' | 'preview' | 'delete' | { void: string } | null;
 
@@ -77,12 +77,8 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
   const s = query.data;
   if (!s) {
     return (
-      <div role="status" aria-label="Loading statement" className="flex flex-col gap-6">
-        <Skeleton className="h-16 w-2/3 rounded-inner" />
-        <div className="grid gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_24rem]">
-          <Skeleton className="h-96 rounded-card" />
-          <Skeleton className="h-96 rounded-card" />
-        </div>
+      <div role="status" aria-label="Loading statement">
+        <StatementSkeleton />
       </div>
     );
   }

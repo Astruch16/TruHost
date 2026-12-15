@@ -33,8 +33,8 @@ import { PageHeader } from '../ui/page-header';
 import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
 import { Select } from '../ui/select';
-import { Skeleton } from '../ui/skeleton';
 import { ToyIcon } from '../ui/toy-icon';
+import { OwnerStatementsBodySkeleton, OwnerStatementSkeleton } from '../skeletons/owner-skeletons';
 
 /** Opens the statement's stored PDF (a short-lived signed link from the owner API). */
 function usePdf(api: ApiClient) {
@@ -93,10 +93,8 @@ export function OwnerStatementsPage({ propertyId }: { propertyId: string | null 
       {list.error ? (
         <LoadError what="your statements" onRetry={() => void list.refetch()} retrying={list.isFetching} />
       ) : !list.data ? (
-        <div role="status" aria-label="Loading statements" className={GRID}>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-52 rounded-card" />
-          ))}
+        <div role="status" aria-label="Loading statements">
+          <OwnerStatementsBodySkeleton />
         </div>
       ) : items.length === 0 ? (
         <Card className={switchingStyles(list.isPlaceholderData)} tour="owner-statements">
@@ -293,9 +291,8 @@ export function OwnerStatementPage({ statementId }: { statementId: string }) {
   }
   if (!s) {
     return (
-      <div role="status" aria-label="Loading statement" className="flex flex-col gap-6">
-        <Skeleton className="h-16 w-2/3 rounded-inner" />
-        <Skeleton className="h-80 rounded-card" />
+      <div role="status" aria-label="Loading statement">
+        <OwnerStatementSkeleton />
       </div>
     );
   }

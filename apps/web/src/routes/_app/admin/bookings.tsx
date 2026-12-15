@@ -15,7 +15,7 @@ import { Field } from '../../../components/ui/field';
 import { Input } from '../../../components/ui/input';
 import { MonthStepper } from '../../../components/ui/month-stepper';
 import { PageHeader } from '../../../components/ui/page-header';
-import { Skeleton } from '../../../components/ui/skeleton';
+import { SkeletonKpi } from '../../../components/ui/skeleton';
 import { useApi } from '../../../lib/api-context';
 import type { Booking } from '../../../lib/api-types';
 import { todayIso } from '../../../lib/dates';
@@ -98,7 +98,7 @@ function Bookings() {
           ) : summary.error ? null : (
             <div className={KPI_GRID}>
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
+                <SkeletonKpi key={i} chart className="min-h-36" />
               ))}
             </div>
           ))}

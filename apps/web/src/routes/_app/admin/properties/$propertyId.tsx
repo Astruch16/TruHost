@@ -10,7 +10,7 @@ import { ErrorAlert } from '../../../../components/ui/alert';
 import { Button } from '../../../../components/ui/button';
 import { PageHeader } from '../../../../components/ui/page-header';
 import { Pill } from '../../../../components/ui/pill';
-import { LoadingBlock } from '../../../../components/ui/skeleton';
+import { RouteLoading } from '../../../../components/shell/route-loading';
 import { useProperty } from '../../../../lib/property-query';
 import { useAdminPropertyLooks } from '../../../../lib/property-looks';
 import { Lingering } from '../../../../components/ui/lingering';
@@ -33,7 +33,7 @@ function AdminProperty() {
   const [calendar, setCalendar] = useState(false);
 
   if (property.error) return <ErrorAlert error={property.error} />;
-  if (!property.data) return <LoadingBlock />;
+  if (!property.data) return <RouteLoading />;
   const p = property.data;
 
   return (

@@ -11,7 +11,7 @@ import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { MonthStepper } from '../../../components/ui/month-stepper';
 import { PageHeader } from '../../../components/ui/page-header';
-import { Skeleton } from '../../../components/ui/skeleton';
+import { SkeletonCard, SkeletonKpi, SkeletonRows } from '../../../components/ui/skeleton';
 import { useApi } from '../../../lib/api-context';
 import { cx } from '../../../lib/cx';
 import { monthAgenda } from '../../../lib/calendar';
@@ -21,6 +21,7 @@ import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { queries } from '../../../lib/queries';
 import { monthSearch, useScope } from '../../../lib/scope';
 import { updatingStyles } from '../../../lib/styles';
+import { MonthGridSkeleton } from '../../../components/skeletons/admin-skeletons';
 
 /**
  * Full calendar for the property chosen in the switcher (or all): the month at a glance (nights booked, stays,
@@ -95,7 +96,7 @@ function Calendar() {
         ) : summary.error ? null : (
           <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-32 rounded-2xl" />
+              <SkeletonKpi key={i} chart className="min-h-36" />
             ))}
           </div>
         )}
@@ -105,7 +106,7 @@ function Calendar() {
             {bookings.error ? (
               <ErrorAlert error={bookings.error} />
             ) : !bookings.data ? (
-              <Skeleton className="h-[34rem]" />
+              <MonthGridSkeleton />
             ) : (
               <div {...dim(bookings.isPlaceholderData)}>
                 {stays.length === 0 && (
@@ -148,7 +149,9 @@ function Calendar() {
               />
             </div>
           ) : bookings.error ? null : (
-            <Skeleton className="h-96 rounded-card" />
+            <SkeletonCard title="Arrivals and Departures" description>
+              <SkeletonRows count={6} className="h-14" />
+            </SkeletonCard>
           )}
         </div>
       </div>

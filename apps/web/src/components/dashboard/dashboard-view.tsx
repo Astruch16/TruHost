@@ -14,7 +14,7 @@ import { EmptyState } from '../ui/empty-state';
 import { MonthStepper } from '../ui/month-stepper';
 import { cx } from '../../lib/cx';
 import { updatingStyles } from '../../lib/styles';
-import { Skeleton } from '../ui/skeleton';
+import { Skeleton, SkeletonCard, SkeletonKpi, SkeletonRows } from '../ui/skeleton';
 import { ComingUp } from './coming-up';
 import { RevenueIllustration } from '../illustrations/revenue';
 import { PropertyCard } from '../property-card';
@@ -132,7 +132,6 @@ export function DashboardView({
   // so they stay put when one is archived.
   const looks = useAdminPropertyLooks(propertyList);
   const tintIndex = (id: string) => looks.rank(id);
-  const railSkeleton = failed ? null : <Skeleton className="h-40 rounded-card" />;
   // While the next month loads, the figures on screen are still the previous month's: label them with their own
   // month and dim them, rather than blanking to skeletons.
   const dataMonth = d?.month ?? month;
@@ -188,7 +187,7 @@ export function DashboardView({
                   ) : !d ? (
                     <div className={KPI_GRID}>
                       {[0, 1, 2, 3].map((i) => (
-                        <Skeleton key={i} className="h-36 rounded-inner" />
+                        <SkeletonKpi key={i} chart className="min-h-36" />
                       ))}
                     </div>
                   ) : (
@@ -204,7 +203,7 @@ export function DashboardView({
                   kpiView === 'year' ? (
                     <div className={KPI_GRID}>
                       {[0, 1, 2, 3].map((i) => (
-                        <Skeleton key={i} className="h-36 rounded-inner" />
+                        <SkeletonKpi key={i} chart className="min-h-36" />
                       ))}
                     </div>
                   ) : (
@@ -297,7 +296,9 @@ export function DashboardView({
                 />
               </div>
             ) : (
-              <Skeleton className="h-40 rounded-card" />
+              <SkeletonCard title="Needs Attention">
+                <SkeletonRows count={3} className="h-14" />
+              </SkeletonCard>
             )}
           </>
         )}
@@ -324,8 +325,10 @@ export function DashboardView({
           <div {...dim(dashboardUpdating, '@2xl/content:row-span-2')}>
             <ComingUp items={d.upcoming.items} total={d.upcoming.total} showProperty={multi} />
           </div>
-        ) : (
-          railSkeleton
+        ) : failed ? null : (
+          <SkeletonCard title="Coming Up" description="Next 14 days" className="@2xl/content:row-span-2">
+            <SkeletonRows count={4} className="h-14" />
+          </SkeletonCard>
         )}
         {/* What needs restocking: a compact card, the Supplies page has the rest. */}
         {!noProperties &&
@@ -335,8 +338,10 @@ export function DashboardView({
             <Card title="Supplies">
               <LoadError what="supplies" onRetry={() => onRetrySupplies?.()} retrying={false} />
             </Card>
-          ) : (
-            railSkeleton
+          ) : failed ? null : (
+            <SkeletonCard title="Supplies">
+              <SkeletonRows count={3} />
+            </SkeletonCard>
           ))}
         {/*
           Open damage, last in the rail. On a wide screen it's taken out of the rail's height (absolute) and stretched
@@ -356,7 +361,12 @@ export function DashboardView({
                 className="@[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
               />
             ) : (
-              <Skeleton className="h-48 rounded-card @[68.75rem]/content:absolute @[68.75rem]/content:inset-0 @[68.75rem]/content:h-auto" />
+              <SkeletonCard
+                title="Damage Reports"
+                className="min-h-48 @[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
+              >
+                <Skeleton className="h-32 rounded-inner" />
+              </SkeletonCard>
             )}
           </div>
         )}

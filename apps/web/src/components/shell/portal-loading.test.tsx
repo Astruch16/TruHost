@@ -44,6 +44,26 @@ describe('PortalLoading', () => {
     online.mockRestore();
   });
 
+  it('draws the outline of the page being loaded, with its portal’s sidebar, out of the way of the status', () => {
+    const { container } = render(<PortalLoading page="/admin/bookings" />);
+    // The page's own header, as it will read, and the admin portal's name and menu sections.
+    expect(screen.getByText('Bookings')).toBeInTheDocument();
+    expect(
+      screen.getByText('Stays overlapping the month. Enter each payout and cleaning fee as they arrive.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Admin Portal')).toBeInTheDocument();
+    expect(screen.getByText('Operations')).toBeInTheDocument();
+    // The outline is hidden from screen readers; the status speaks for the screen, and floats, so it moves nothing.
+    expect(container.querySelector('main [aria-hidden]')).not.toBeNull();
+    expect(screen.getByRole('status').parentElement).toHaveClass('fixed');
+  });
+
+  it('draws a general outline for an address it doesn’t know', () => {
+    render(<PortalLoading page="/somewhere" />);
+    expect(screen.queryByText('Admin Portal')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your portal…');
+  });
+
   it('fades in quickly on its own, and without a fade when it continues another loading screen', () => {
     const { container, unmount } = render(<PortalLoading />);
     expect(container.firstElementChild).toHaveClass('animate-fade-in');

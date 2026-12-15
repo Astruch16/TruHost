@@ -28,13 +28,13 @@ import { queries } from '../../lib/queries';
 import { daysOff } from '../../lib/time-off';
 import type { ToyIconName } from '../../lib/toy-icons';
 import { LoadError } from '../ui/alert';
-import { Skeleton } from '../ui/skeleton';
 import { ToyIcon } from '../ui/toy-icon';
 import { ScheduleCalendar } from './schedule-calendar';
 import { RailProperties, RailRecent, RailSupplies } from './schedule-rail';
 import { OpenCleans } from './open-cleans';
 import { WeekBoard } from './week-board';
 import { CleanStatusPill } from './clean-status-pill';
+import { ScheduleBodySkeleton } from '../skeletons/cleaner-skeletons';
 
 /**
  * A cleaner's home (mobile-first). A hero says what today holds and what's next, with the week's counts; today's cleans
@@ -119,14 +119,8 @@ export function CleanerSchedulePage() {
   }
   if (!groups) {
     return (
-      <div role="status" aria-label="Loading your schedule" className="flex flex-col gap-6">
-        <Skeleton className="h-56 rounded-card" />
-        <Skeleton className="h-80 rounded-card" />
-        <div className="grid gap-6 @2xl/content:grid-cols-2 @5xl/content:grid-cols-3">
-          <Skeleton className="h-96 rounded-card" />
-          <Skeleton className="h-96 rounded-card" />
-          <Skeleton className="h-96 rounded-card" />
-        </div>
+      <div role="status" aria-label="Loading your schedule">
+        <ScheduleBodySkeleton />
       </div>
     );
   }

@@ -17,7 +17,7 @@ import { NotAvailable } from '../../../components/shell/not-available';
 import { ErrorAlert } from '../../../components/ui/alert';
 import { Button } from '../../../components/ui/button';
 import { Dialog } from '../../../components/ui/dialog';
-import { Skeleton } from '../../../components/ui/skeleton';
+import { PropertyPageSkeleton } from '../../../components/skeletons/owner-skeletons';
 import { isAdmin, propertyPath } from '../../../lib/access';
 import { useApi } from '../../../lib/api-context';
 import { monthKey } from '../../../lib/months';
@@ -140,9 +140,8 @@ function OwnerPropertyView({ propertyId, admin }: { propertyId: string; admin: b
 
 function PageSkeleton() {
   return (
-    <div role="status" aria-label="Loading the property" className="flex flex-col gap-6">
-      <Skeleton className="h-64 rounded-card @2xl/content:h-80" />
-      <Skeleton className="h-72 rounded-card" />
+    <div role="status" aria-label="Loading the property">
+      <PropertyPageSkeleton />
     </div>
   );
 }

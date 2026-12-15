@@ -8,9 +8,9 @@ import { LoadError } from '../ui/alert';
 import { EmptyState } from '../ui/empty-state';
 import { Pill } from '../ui/pill';
 import { PageHeader } from '../ui/page-header';
-import { Skeleton } from '../ui/skeleton';
 import { RequestTimeOff } from './request-time-off';
 import { TimeOffCard } from './time-off-card';
+import { TimeOffListSkeleton } from '../skeletons/admin-skeletons';
 
 /**
  * A cleaner's time off: ask for days to be kept free, and see each request and what TruHost decided. Coming up and
@@ -43,7 +43,7 @@ export function CleanerTimeOffPage() {
           {list.error ? (
             <LoadError what="your time off" onRetry={() => void list.refetch()} retrying={list.isFetching} />
           ) : !list.data ? (
-            <Skeleton className="h-32 rounded-inner" />
+            <TimeOffListSkeleton />
           ) : items.length === 0 ? (
             <div className="flex flex-1 items-center justify-center">
               <EmptyState size="compact" illustration={<TimeOffIllustration />} title="No time off asked for yet">
