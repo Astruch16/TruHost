@@ -45,7 +45,7 @@ function AdminProperty() {
         actions={
           <>
             {p.archivedAt && <Pill tone="neutral">Archived</Pill>}
-            <Button variant="secondary" onClick={() => setCalendar(true)}>
+            <Button onClick={() => setCalendar(true)}>
               <CalendarDays aria-hidden className="size-4" /> Calendar
             </Button>
             <Button variant="secondary" onClick={() => setEditing(true)}>
