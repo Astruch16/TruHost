@@ -36,9 +36,9 @@ import { Pager } from '../ui/pager';
 import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
 import { PropertyPhoto } from '../ui/property-photo';
-import { Skeleton } from '../ui/skeleton';
 import { Table } from '../ui/table';
 import { ToyIcon } from '../ui/toy-icon';
+import { StatementsBodySkeleton } from '../skeletons/admin-skeletons';
 
 /** What the list is narrowed to: every property, or those whose statement is in one state. */
 type Filter = 'ALL' | StatementRow['state'];
@@ -134,13 +134,8 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
       {data.error ? (
         <LoadError what="statements" onRetry={() => void data.refetch()} retrying={data.isFetching} />
       ) : !m ? (
-        <div role="status" aria-label="Loading statements" className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
-            ))}
-          </div>
-          <Skeleton className="h-72 rounded-card" />
+        <div role="status" aria-label="Loading statements">
+          <StatementsBodySkeleton />
         </div>
       ) : (
         <div className="flex flex-col gap-6">

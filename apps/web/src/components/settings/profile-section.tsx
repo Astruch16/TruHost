@@ -12,16 +12,16 @@ import { Confirmation } from '../ui/confirmation';
 import { Field } from '../ui/field';
 import { Input } from '../ui/input';
 import { Pill } from '../ui/pill';
-import { Skeleton } from '../ui/skeleton';
 import { ToyIcon } from '../ui/toy-icon';
 import { useApi } from '../../lib/api-context';
 import { fieldErrors } from '../../lib/errors';
 import { queries } from '../../lib/queries';
+import { SettingsSectionSkeleton } from '../skeletons/cleaner-skeletons';
 
 export function ProfileSettings() {
   const me = useQuery(queries.me(useApi()));
   if (me.error) return <LoadError what="your profile" onRetry={() => void me.refetch()} retrying={me.isFetching} />;
-  if (!me.data) return <Skeleton className="h-72 rounded-card" />;
+  if (!me.data) return <SettingsSectionSkeleton />;
   return (
     <>
       <ProfileForm key={me.data.id} initial={me.data} />

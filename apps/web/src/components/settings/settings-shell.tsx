@@ -8,9 +8,9 @@ import { SETTINGS_SECTIONS } from '../../lib/settings-sections';
 import { ContactTruHostCard } from '../owner-portal/contact-card';
 import { AnimatedHeight } from '../ui/animated-height';
 import { PageHeader } from '../ui/page-header';
-import { Skeleton } from '../ui/skeleton';
 import { AvatarCard } from './avatar-card';
 import { SettingsNav } from './settings-nav';
+import { AvatarCardSkeleton } from '../skeletons/cleaner-skeletons';
 
 /**
  * The Settings page around its open section: the profile banner (photo, name, role, email, and their guide) across
@@ -36,7 +36,7 @@ export function SettingsShell({
     <>
       <PageHeader title="Settings" description="Your profile, how you sign in, and how TruHost works for you." />
       <div className="flex flex-col gap-6">
-        {me ? <AvatarCard me={me} /> : <Skeleton className="h-44 rounded-card" />}
+        {me ? <AvatarCard me={me} /> : <AvatarCardSkeleton />}
         <div className="grid grid-cols-1 gap-6 @4xl/content:grid-cols-[16rem_minmax(0,1fr)] @4xl/content:gap-8">
           {/* On phones the column dissolves (`contents`), so the contact card can follow the section instead of
               sitting between the nav and it. */}

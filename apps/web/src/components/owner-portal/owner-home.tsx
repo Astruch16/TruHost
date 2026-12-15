@@ -8,11 +8,12 @@ import { switchingStyles } from '../../lib/styles';
 import { LoadError } from '../ui/alert';
 import { Card } from '../ui/card';
 import { PageHeader } from '../ui/page-header';
-import { Skeleton } from '../ui/skeleton';
+import { SkeletonCard, SkeletonRows } from '../ui/skeleton';
 import { ComingUpCard, MonthEarningsHero, NetByMonthChart, ThisMonthCard } from './home-cards';
 import { GoodToKnowCard } from './good-to-know';
 import { OwnerSuppliesCard } from './supplies-card';
 import { YearToDateCard } from './year-card';
+import { OwnerHomeBodySkeleton } from '../skeletons/owner-skeletons';
 
 /**
  * The owner's home: the latest released statement, this month so far (estimated), the year to date, net by month,
@@ -63,19 +64,8 @@ export function OwnerHomePage({
       {home.error ? (
         <LoadError what="your home page" onRetry={() => void home.refetch()} retrying={home.isFetching} />
       ) : !h ? (
-        <div role="status" aria-label="Loading your home page" className="flex flex-col gap-6">
-          <Skeleton className="h-60 rounded-card" />
-          <div className="grid gap-6 @5xl/content:grid-cols-[minmax(0,1fr)_24rem]">
-            <div className="flex flex-col gap-6">
-              <Skeleton className="h-52 rounded-card" />
-              <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-28 rounded-2xl" />
-                ))}
-              </div>
-            </div>
-            <Skeleton className="h-80 rounded-card" />
-          </div>
+        <div role="status" aria-label="Loading your home page">
+          <OwnerHomeBodySkeleton />
         </div>
       ) : (
         <div className={cx('flex flex-col gap-6', switchingStyles(switching))} aria-busy={switching || undefined}>
@@ -106,7 +96,9 @@ export function OwnerHomePage({
               ) : supplies.data ? (
                 <OwnerSuppliesCard data={supplies.data} />
               ) : (
-                <Skeleton className="h-64 rounded-card" />
+                <SkeletonCard title="Supplies">
+                  <SkeletonRows count={3} />
+                </SkeletonCard>
               )}
               {h.goodToKnow.length > 0 && <GoodToKnowCard items={h.goodToKnow} showProperty={many} />}
             </div>

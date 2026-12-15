@@ -15,11 +15,11 @@ import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { PageHeader } from '../ui/page-header';
 import { PillTabs } from '../ui/pill-tabs';
-import { Skeleton } from '../ui/skeleton';
 import { DamageGrid } from './damage-grid';
 import { DamageReportDialog } from './damage-report-dialog';
 import { ReportDamageDialog } from './report-damage-dialog';
 import { Lingering } from '../ui/lingering';
+import { DamageBodySkeleton } from '../skeletons/admin-skeletons';
 
 const FILTERS = [
   { key: 'OPEN', label: 'Open' },
@@ -77,13 +77,8 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
       {reports.error ? (
         <LoadError what="damage reports" onRetry={() => void reports.refetch()} retrying={reports.isFetching} />
       ) : !reports.data ? (
-        <div role="status" aria-label="Loading damage reports" className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
-            ))}
-          </div>
-          <Skeleton className="h-64 rounded-card" />
+        <div role="status" aria-label="Loading damage reports">
+          <DamageBodySkeleton />
         </div>
       ) : (
         <div className="flex flex-col gap-6">

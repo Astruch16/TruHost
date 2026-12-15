@@ -21,7 +21,7 @@ import { EmptyState } from '../ui/empty-state';
 import { MonthStepper } from '../ui/month-stepper';
 import { PageHeader } from '../ui/page-header';
 import { Pill } from '../ui/pill';
-import { Skeleton } from '../ui/skeleton';
+import { MonthGridSkeleton } from '../skeletons/admin-skeletons';
 
 type Item = OwnerCalendar['items'][number];
 
@@ -95,7 +95,9 @@ export function OwnerCalendarPage({
         {cal.error ? (
           <LoadError what="the calendar" onRetry={() => void cal.refetch()} retrying={cal.isFetching} />
         ) : !cal.data ? (
-          <Skeleton className="h-96 rounded-inner" />
+          <div role="status" aria-label="Loading the calendar">
+            <MonthGridSkeleton />
+          </div>
         ) : (
           // The height glides between five- and six-week months, and the month slides in from the side it moved
           // towards (both instant under reduced motion). While the next month loads, the one shown stays, dimmed.

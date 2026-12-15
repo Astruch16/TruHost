@@ -6,10 +6,10 @@ import { LoadError } from '../../../components/ui/alert';
 import { Card } from '../../../components/ui/card';
 import { EmptyState } from '../../../components/ui/empty-state';
 import { PageHeader } from '../../../components/ui/page-header';
-import { Skeleton } from '../../../components/ui/skeleton';
 import { useApi } from '../../../lib/api-context';
 import { queries } from '../../../lib/queries';
 import { useScope } from '../../../lib/scope';
+import { SuppliesBodySkeleton } from '../../../components/skeletons/admin-skeletons';
 
 /**
  * Supplies across the properties (or the one chosen in the switcher): what needs restocking now, and what's close to
@@ -36,13 +36,8 @@ function Supplies() {
       {restock.error ? (
         <LoadError what="supplies" onRetry={() => void restock.refetch()} retrying={restock.isFetching} />
       ) : !restock.data ? (
-        <div role="status" aria-label="Loading supplies" className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-3 @xl/content:grid-cols-3 @2xl/content:gap-4">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-32 rounded-2xl" />
-            ))}
-          </div>
-          <Skeleton className="h-64 rounded-card" />
+        <div role="status" aria-label="Loading supplies">
+          <SuppliesBodySkeleton />
         </div>
       ) : items.length === 0 ? (
         <Card>

@@ -16,7 +16,7 @@ import { Field } from '../../../components/ui/field';
 import { Input } from '../../../components/ui/input';
 import { MonthStepper } from '../../../components/ui/month-stepper';
 import { PageHeader } from '../../../components/ui/page-header';
-import { Skeleton } from '../../../components/ui/skeleton';
+import { SkeletonKpi } from '../../../components/ui/skeleton';
 import { useApi } from '../../../lib/api-context';
 import type { Expense } from '../../../lib/api-types';
 import { formatCents } from '../../../lib/money';
@@ -90,7 +90,7 @@ function Expenses() {
           ) : summary.error || expenses.error ? null : (
             <div className="grid gap-3 @2xl/content:grid-cols-3 @2xl/content:gap-4">
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
+                <SkeletonKpi key={i} chart className="min-h-36" />
               ))}
             </div>
           ))}

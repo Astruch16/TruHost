@@ -1,37 +1,99 @@
-import { Skeleton } from '../ui/skeleton';
+import { pageSkeletonKind, type PageSkeletonKind } from '../../lib/page-skeleton';
+import {
+  AdminBookingsSkeleton,
+  AdminCalendarSkeleton,
+  AdminDamageSkeleton,
+  AdminDashboardSkeleton,
+  AdminExpensesSkeleton,
+  AdminPlansSkeleton,
+  AdminPropertiesSkeleton,
+  AdminPropertySkeleton,
+  AdminStatementsSkeleton,
+  AdminSuppliesSkeleton,
+  AdminTeamSkeleton,
+  AdminTimeOffSkeleton,
+  KpiGridSkeleton,
+  StatementSkeleton,
+} from '../skeletons/admin-skeletons';
+import {
+  AccountSkeleton,
+  CleanBodySkeleton,
+  CleanerPropertySkeleton,
+  CleanerTimeOffSkeleton,
+  ScheduleBodySkeleton,
+} from '../skeletons/cleaner-skeletons';
+import {
+  MyPropertiesSkeleton,
+  OwnerCalendarSkeleton,
+  OwnerCareSkeleton,
+  OwnerDamageSkeleton,
+  OwnerHomeSkeleton,
+  OwnerStatementSkeleton,
+  OwnerStatementsSkeleton,
+  PropertyPageSkeleton,
+} from '../skeletons/owner-skeletons';
+import { SkeletonCard, SkeletonHeader, SkeletonRows, Skeleton } from '../ui/skeleton';
 
-/** A page's outline while it loads: header, a row of figure cards, a wide card and a side card. */
-export function PageSkeleton() {
+const PAGES: Record<Exclude<PageSkeletonKind, 'generic'>, () => React.JSX.Element> = {
+  'admin-dashboard': AdminDashboardSkeleton,
+  'admin-bookings': AdminBookingsSkeleton,
+  'admin-calendar': AdminCalendarSkeleton,
+  'admin-expenses': AdminExpensesSkeleton,
+  'admin-damage': AdminDamageSkeleton,
+  'admin-plans': AdminPlansSkeleton,
+  'admin-properties': AdminPropertiesSkeleton,
+  'admin-property': AdminPropertySkeleton,
+  'admin-statements': AdminStatementsSkeleton,
+  'admin-statement': () => <StatementSkeleton />,
+  'admin-supplies': AdminSuppliesSkeleton,
+  'admin-team': AdminTeamSkeleton,
+  'admin-time-off': AdminTimeOffSkeleton,
+  'owner-home': OwnerHomeSkeleton,
+  'owner-calendar': OwnerCalendarSkeleton,
+  'owner-care': OwnerCareSkeleton,
+  'owner-damage': OwnerDamageSkeleton,
+  'owner-statements': OwnerStatementsSkeleton,
+  'owner-statement': OwnerStatementSkeleton,
+  properties: MyPropertiesSkeleton,
+  property: PropertyPageSkeleton,
+  'cleaner-schedule': ScheduleBodySkeleton,
+  'cleaner-clean': CleanBodySkeleton,
+  'cleaner-property': CleanerPropertySkeleton,
+  'cleaner-time-off': CleanerTimeOffSkeleton,
+  account: AccountSkeleton,
+};
+
+/**
+ * The outline of the page at `pathname` while it loads: that page's own header, grid and cards (see
+ * lib/page-skeleton.ts for which page an address is), so the real page lands on it without anything moving. An
+ * address with no outline of its own gets a general one.
+ */
+export function PageSkeleton({ pathname }: { pathname: string }) {
+  const kind = pageSkeletonKind(pathname);
+  const Page = kind === 'generic' ? GenericSkeleton : PAGES[kind];
   return (
-    <div aria-hidden className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-8 w-[min(100%,20rem)]" />
-        <Skeleton className="h-4 w-[min(100%,28rem)]" />
-      </div>
-      <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-            <Skeleton className="h-3.5 w-2/3" />
-            <Skeleton className="h-7 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
-            <Skeleton className="mt-2 h-1.5 w-full" />
-          </div>
-        ))}
-      </div>
-      <div className="grid gap-6 @[68.75rem]/content:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="h-3.5 w-28" />
-          <Skeleton className="mt-3 h-48" />
-        </div>
-        <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
-          <Skeleton className="h-5 w-36" />
-          <Skeleton className="mt-2 h-11" />
-          <Skeleton className="h-11" />
-          <Skeleton className="h-11" />
-        </div>
-      </div>
+    <div aria-hidden>
+      <Page />
     </div>
+  );
+}
+
+/** A page's outline when we can't tell which page it is: header, a row of figure cards, a wide card and a side card. */
+function GenericSkeleton() {
+  return (
+    <>
+      <SkeletonHeader eyebrow title description />
+      <div className="flex flex-col gap-6">
+        <KpiGridSkeleton />
+        <div className="grid gap-6 @[68.75rem]/content:grid-cols-[minmax(0,1fr)_380px]">
+          <SkeletonCard title description>
+            <Skeleton className="h-48 rounded-inner" />
+          </SkeletonCard>
+          <SkeletonCard title>
+            <SkeletonRows count={3} />
+          </SkeletonCard>
+        </div>
+      </div>
+    </>
   );
 }

@@ -8,7 +8,7 @@ import { NotAvailable } from '../../../../components/shell/not-available';
 import { SuppliesCard } from '../../../../components/supplies/supplies-card';
 import { ErrorAlert } from '../../../../components/ui/alert';
 import { PageHeader } from '../../../../components/ui/page-header';
-import { LoadingBlock } from '../../../../components/ui/skeleton';
+import { RouteLoading } from '../../../../components/shell/route-loading';
 import { propertyRole } from '../../../../lib/access';
 import { useApi } from '../../../../lib/api-context';
 import { useProperty } from '../../../../lib/property-query';
@@ -29,7 +29,7 @@ function CleanerProperty() {
   const cleans = me.data ? propertyRole(me.data, propertyId) === 'CLEANER' : false;
   const property = useProperty(propertyId, { enabled: cleans });
 
-  if (!me.data) return <LoadingBlock />;
+  if (!me.data) return <RouteLoading />;
   if (!cleans) return <NotAvailable />;
   if (property.error) {
     return property.error instanceof ApiError && property.error.status === 404 ? (
@@ -38,7 +38,7 @@ function CleanerProperty() {
       <ErrorAlert error={property.error} />
     );
   }
-  if (!property.data) return <LoadingBlock />;
+  if (!property.data) return <RouteLoading />;
   const p = property.data;
 
   return (

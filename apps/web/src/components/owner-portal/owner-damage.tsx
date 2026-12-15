@@ -15,8 +15,8 @@ import { Card } from '../ui/card';
 import { EmptyState } from '../ui/empty-state';
 import { PageHeader } from '../ui/page-header';
 import { PillTabs } from '../ui/pill-tabs';
-import { Skeleton } from '../ui/skeleton';
 import { Lingering } from '../ui/lingering';
+import { OwnerDamageBodySkeleton } from '../skeletons/owner-skeletons';
 
 const FILTERS = [
   { key: 'ALL', label: 'All' },
@@ -58,7 +58,9 @@ export function OwnerDamagePage({ propertyId }: { propertyId: string | null }) {
       {reports.error ? (
         <LoadError what="damage reports" onRetry={() => void reports.refetch()} retrying={reports.isFetching} />
       ) : !reports.data ? (
-        <Skeleton className="h-64 rounded-card" />
+        <div role="status" aria-label="Loading damage reports">
+          <OwnerDamageBodySkeleton />
+        </div>
       ) : (
         <Card className={switchingStyles(reports.isPlaceholderData)} tour="owner-damage">
           {items.length === 0 ? (

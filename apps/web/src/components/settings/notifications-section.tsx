@@ -5,12 +5,12 @@ import { NOTIFICATION_CATALOGUE, type NotificationSetting } from '@truhost/share
 import { Mail, MonitorSmartphone } from 'lucide-react';
 import { ErrorAlert, LoadError } from '../ui/alert';
 import { Card } from '../ui/card';
-import { Skeleton } from '../ui/skeleton';
 import { Switch } from '../ui/switch';
 import { ToyIcon } from '../ui/toy-icon';
 import { useApi } from '../../lib/api-context';
 import { queries } from '../../lib/queries';
 import { Pill } from '../ui/pill';
+import { SettingsSectionSkeleton } from '../skeletons/cleaner-skeletons';
 
 type Channel = 'email' | 'inApp';
 
@@ -40,7 +40,7 @@ export function NotificationSettings() {
       <LoadError what="your notifications" onRetry={() => void settings.refetch()} retrying={settings.isFetching} />
     );
   }
-  if (!settings.data) return <Skeleton className="h-80 rounded-card" />;
+  if (!settings.data) return <SettingsSectionSkeleton />;
   const items = settings.data.items;
 
   const live = items
