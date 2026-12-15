@@ -133,7 +133,7 @@ export function RestockList({ items, properties }: { items: RestockItem[]; prope
         {groups.length > 1 && (
           <Button
             size="sm"
-            variant="quiet"
+            variant="secondary"
             onClick={() => setClosed(anyOpen ? new Set(groups.map((g) => g.property.id)) : new Set())}
           >
             {anyOpen ? (
