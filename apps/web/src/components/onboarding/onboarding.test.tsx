@@ -153,6 +153,13 @@ describe('onboarding', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     const help = await screen.findByRole('dialog', { name: 'Help' });
     expect(within(help).getByText('How Do I…')).toBeInTheDocument();
+    // Each answer opens from its question (and glides; it's inert while closed).
+    const question = within(help).getAllByRole('button', { expanded: false })[0]!;
+    const answer = document.getElementById(question.getAttribute('aria-controls')!)!;
+    expect(answer).toHaveAttribute('inert');
+    await userEvent.click(question);
+    expect(question).toHaveAttribute('aria-expanded', 'true');
+    expect(answer).not.toHaveAttribute('inert');
     await userEvent.click(within(help).getByRole('button', { name: /Replay/ }));
     expect(await screen.findByRole('dialog', { name: 'Your Month at a Glance' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');

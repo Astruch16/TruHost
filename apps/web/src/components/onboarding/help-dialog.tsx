@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import type { Me, OnboardingRole } from '@truhost/shared';
 import { ChevronDown, Play } from 'lucide-react';
+import { useId, useState } from 'react';
+import { cx } from '../../lib/cx';
 import { GUIDES, guideFromApi } from '../../lib/guides';
 import { HELP_ANSWERS } from '../../lib/help';
 import { tourName } from '../../lib/tours';
@@ -75,21 +77,54 @@ export function HelpDialog({
             </h3>
             <div className="mt-2 divide-y divide-line-soft rounded-inner border border-line">
               {HELP_ANSWERS[role].map(({ q, a }) => (
-                <details key={q} className="group px-4">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                    {q}
-                    <ChevronDown
-                      aria-hidden
-                      className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
-                    />
-                  </summary>
-                  <p className="pb-4 text-sm leading-relaxed text-muted">{a}</p>
-                </details>
+                <Answer key={q} question={q} answer={a} />
               ))}
             </div>
           </section>
         ))}
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * One "How do I…" question that opens to its answer. The answer glides open and shut (grid rows 0fr → 1fr, with a
+ * fade) and the chevron turns with it, rather than snapping like a native `<details>`, whose height can't animate in
+ * every browser. A closed answer is inert, so it's out of the tab order and hidden from screen readers.
+ */
+function Answer({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="px-4">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 py-3 text-left font-medium text-ink"
+      >
+        {question}
+        <ChevronDown
+          aria-hidden
+          className={cx(
+            'size-4 shrink-0 text-muted transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+            open && 'rotate-180',
+          )}
+        />
+      </button>
+      <div
+        id={id}
+        inert={!open}
+        className={cx(
+          'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <p className="pb-4 text-sm leading-relaxed text-muted">{answer}</p>
+        </div>
+      </div>
+    </div>
   );
 }
