@@ -244,7 +244,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
             {groups.length > 1 && (
               <Button
                 size="sm"
-                variant="quiet"
+                variant="secondary"
                 onClick={() =>
                   setClosed(anyOpen ? new Set(groups.map((g) => g.category as SupplyCategory)) : new Set())
                 }
@@ -261,7 +261,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
               </Button>
             )}
             {!adding && (
-              <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+              <Button size="sm" onClick={() => setAdding(true)}>
                 <Plus aria-hidden className="size-4" /> Add a Supply
               </Button>
             )}

@@ -217,6 +217,14 @@ describe('SuppliesCard areas fold away (manage)', () => {
     expect(within(bathroom).getByRole('button', { name: 'Toilet paper: history' })).toBeInTheDocument();
   });
 
+  it('makes Add a Supply the blue button and Collapse All a standard one', async () => {
+    renderCard('manage', items);
+    expect(await screen.findByRole('button', { name: 'Add a Supply' })).toHaveClass('btn-primary');
+    const collapse = screen.getByRole('button', { name: 'Collapse All' });
+    expect(collapse).not.toHaveClass('btn-primary');
+    expect(collapse).toHaveClass('border');
+  });
+
   it('collapses and expands every area at once', async () => {
     renderCard('manage', items);
     await userEvent.click(await screen.findByRole('button', { name: 'Collapse All' }));
