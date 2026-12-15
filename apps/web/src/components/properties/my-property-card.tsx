@@ -31,7 +31,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
           type="button"
           onClick={onEdit}
           aria-label={`Edit ${p.name}`}
-          className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink shadow-sm backdrop-blur transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-sky-deep"
+          className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink shadow-sm backdrop-blur transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-sky-deep"
         >
           <Pencil aria-hidden className="size-3.5" /> Edit
         </button>
