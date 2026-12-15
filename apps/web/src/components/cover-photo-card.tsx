@@ -55,11 +55,11 @@ export function CoverPhotoCard({ property, sceneIndex }: { property: Property; s
       actions={
         <div className="flex gap-2">
           {photo && (
-            <Button variant="quiet" size="sm" onClick={() => setConfirmRemove(true)} disabled={upload.isPending}>
+            <Button variant="secondary" size="sm" onClick={() => setConfirmRemove(true)} disabled={upload.isPending}>
               <Trash2 aria-hidden className="size-4" /> Remove
             </Button>
           )}
-          <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => input.current?.click()}>
+          <Button size="sm" loading={upload.isPending} onClick={() => input.current?.click()}>
             <ImagePlus aria-hidden className="size-4" /> {photo ? 'Replace Photo' : 'Upload Photo'}
           </Button>
         </div>
