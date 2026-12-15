@@ -42,6 +42,7 @@ import { Skeleton } from '../ui/skeleton';
 import { CategoryHeading, CategoryIcon } from './category-heading';
 import { SupplyBar, SupplyMeta } from './supply-bar';
 import { SupplyTile } from './supply-tile';
+import { Lingering } from '../ui/lingering';
 
 /**
  * - view: owners. Health bars and what needs restocking; tap a name for its history. Filter by state (to restock,
@@ -314,7 +315,9 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
         </div>
       </AnimatedHeight>
       <ErrorAlert error={record.error} />
-      {history && <HistoryDialog item={history} open onOpenChange={(open) => !open && setHistory(null)} />}
+      <Lingering value={history}>
+        {(item, open) => <HistoryDialog item={item} open={open} onOpenChange={(o) => !o && setHistory(null)} />}
+      </Lingering>
     </div>
   );
 }

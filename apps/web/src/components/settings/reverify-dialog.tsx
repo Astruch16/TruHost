@@ -26,7 +26,15 @@ const COPY: Record<Exclude<Stage, 'starting' | 'unsupported'>, { label: string; 
  * (no Clerk UI): password, or an emailed code for Google-only accounts, then the authenticator code if two-step is
  * on. When done, the original change is retried; closing cancels it.
  */
-export function ReverifyDialog({ request, onClose }: { request: ReverifyRequest; onClose: () => void }) {
+export function ReverifyDialog({
+  request,
+  open = true,
+  onClose,
+}: {
+  request: ReverifyRequest;
+  open?: boolean;
+  onClose: () => void;
+}) {
   const { session } = useSession();
   const { user } = useSecurityUser();
   const [stage, setStage] = useState<Stage>('starting');
@@ -104,8 +112,8 @@ export function ReverifyDialog({ request, onClose }: { request: ReverifyRequest;
 
   return (
     <Dialog
-      open
-      onOpenChange={(open) => !open && !pending && finish(false)}
+      open={open}
+      onOpenChange={(next) => !next && !pending && finish(false)}
       size="sm"
       title={
         <span className="flex items-center gap-2.5">

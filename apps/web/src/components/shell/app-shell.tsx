@@ -73,10 +73,10 @@ export function AppShell({
 
       <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <RadixDialog.Portal>
-          <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40 animate-fade-in lg:hidden" />
+          <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40 animate-fade-in data-[state=closed]:animate-fade-out lg:hidden" />
           <RadixDialog.Content
             aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] animate-slide-in focus:outline-none lg:hidden"
+            className="fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] animate-slide-in focus:outline-none data-[state=closed]:animate-slide-out lg:hidden"
           >
             <RadixDialog.Title className="sr-only">Menu</RadixDialog.Title>
             <Sidebar

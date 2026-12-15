@@ -26,6 +26,7 @@ import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { updatingStyles } from '../../../lib/styles';
 import { monthSearch, useScope } from '../../../lib/scope';
 import { openFile } from '../../../lib/upload';
+import { Lingering } from '../../../components/ui/lingering';
 
 /**
  * Expenses for the month, for the property chosen in the switcher or all: the month at a glance (owner expenses from
@@ -132,7 +133,9 @@ function Expenses() {
           expense={editing === 'new' ? undefined : editing}
         />
       )}
-      {voiding && <VoidDialog expense={voiding} onClose={() => setVoiding(null)} />}
+      <Lingering value={voiding}>
+        {(expense, open) => <VoidDialog expense={expense} open={open} onClose={() => setVoiding(null)} />}
+      </Lingering>
       {removing && (
         <RemoveReceiptDialog
           key={removing.receipt.id}
@@ -145,7 +148,7 @@ function Expenses() {
   );
 }
 
-function VoidDialog({ expense, onClose }: { expense: Expense; onClose: () => void }) {
+function VoidDialog({ expense, open, onClose }: { expense: Expense; open: boolean; onClose: () => void }) {
   const api = useApi();
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
@@ -159,8 +162,8 @@ function VoidDialog({ expense, onClose }: { expense: Expense; onClose: () => voi
   });
   return (
     <Dialog
-      open
-      onOpenChange={(open) => !open && !voidIt.isPending && onClose()}
+      open={open}
+      onOpenChange={(next) => !next && !voidIt.isPending && onClose()}
       title="Void This Expense?"
       description={`${expense.description}, ${formatCents(expense.amountCents)}. It stays on record, marked void, and is no longer deducted.`}
       size="sm"

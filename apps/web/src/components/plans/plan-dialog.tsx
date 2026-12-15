@@ -16,7 +16,7 @@ import { Input, Textarea } from '../ui/input';
  * Add a plan, or edit one. Once a property has used a plan its rate is locked (the API and the database both refuse
  * a change, so past statements stay reproducible): the fee is then shown but can't be edited, and isn't sent.
  */
-export function PlanDialog({ plan, onClose }: { plan?: Plan; onClose: () => void }) {
+export function PlanDialog({ plan, open = true, onClose }: { plan?: Plan; open?: boolean; onClose: () => void }) {
   const api = useApi();
   const qc = useQueryClient();
   const locked = Boolean(plan?.inUse);
@@ -59,8 +59,8 @@ export function PlanDialog({ plan, onClose }: { plan?: Plan; onClose: () => void
 
   return (
     <Dialog
-      open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      open={open}
+      onOpenChange={(next) => !next && !save.isPending && onClose()}
       title={plan ? 'Edit Plan' : 'New Plan'}
       description="A plan’s fee is a share of each month’s owner gross."
     >

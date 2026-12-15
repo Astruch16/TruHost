@@ -33,6 +33,7 @@ import {
 import { DeleteStatementDialog } from './delete-statement-dialog';
 import { AdjustmentsSection, ExpensesSection, OwnerStaysSection, StaysSection } from './statement-sections';
 import { StatementSummary } from './statement-summary';
+import { Lingering } from '../ui/lingering';
 
 type Open = 'finalize' | 'release' | 'adjust' | 'preview' | 'delete' | { void: string } | null;
 
@@ -186,38 +187,66 @@ export function StatementDetail({ statementId, correcting }: { statementId: stri
         </div>
       </div>
 
-      {open === 'finalize' && (
-        <FinalizeDialog statement={s} open onOpenChange={() => setOpen(null)} onDone={(n) => done(n, 'finalized')} />
-      )}
-      {open === 'release' && (
-        <ReleaseDialog statement={s} open onOpenChange={() => setOpen(null)} onDone={(n) => done(n, 'released')} />
-      )}
-      {open === 'adjust' && s.status === 'DRAFT' && (
-        <AdjustmentDialog
-          statement={s}
-          open
-          onOpenChange={() => setOpen(null)}
-          onDone={(n) => done(n)}
-          initialCorrects={correcting && s.correctable.some((c) => c.id === correcting) ? correcting : ''}
-        />
-      )}
-      {voiding && (
-        <VoidAdjustmentDialog adjustment={voiding} open onOpenChange={() => setOpen(null)} onDone={(n) => done(n)} />
-      )}
-      {open === 'preview' && <PdfPreviewDialog statement={s} open onOpenChange={() => setOpen(null)} />}
-      {open === 'delete' && s.status === 'DRAFT' && (
-        <DeleteStatementDialog
-          statement={s}
-          open
-          onOpenChange={() => setOpen(null)}
-          onDeleted={() =>
-            // Back to the month's list, where the property now shows as not started; then forget the deleted draft.
-            void navigate({ to: '/admin/statements', search: { month: s.month }, replace: true }).then(() =>
-              qc.removeQueries({ queryKey: queries.statement(api, statementId).queryKey }),
-            )
-          }
-        />
-      )}
+      {/* Each stays mounted a moment after closing, so it fades out with its backdrop. */}
+      <Lingering value={open === 'finalize'}>
+        {(_, shown) => (
+          <FinalizeDialog
+            statement={s}
+            open={shown}
+            onOpenChange={() => setOpen(null)}
+            onDone={(n) => done(n, 'finalized')}
+          />
+        )}
+      </Lingering>
+      <Lingering value={open === 'release'}>
+        {(_, shown) => (
+          <ReleaseDialog
+            statement={s}
+            open={shown}
+            onOpenChange={() => setOpen(null)}
+            onDone={(n) => done(n, 'released')}
+          />
+        )}
+      </Lingering>
+      <Lingering value={open === 'adjust' && s.status === 'DRAFT'}>
+        {(_, shown) => (
+          <AdjustmentDialog
+            statement={s}
+            open={shown}
+            onOpenChange={() => setOpen(null)}
+            onDone={(n) => done(n)}
+            initialCorrects={correcting && s.correctable.some((c) => c.id === correcting) ? correcting : ''}
+          />
+        )}
+      </Lingering>
+      <Lingering value={voiding}>
+        {(adjustment, shown) => (
+          <VoidAdjustmentDialog
+            adjustment={adjustment}
+            open={shown}
+            onOpenChange={() => setOpen(null)}
+            onDone={(n) => done(n)}
+          />
+        )}
+      </Lingering>
+      <Lingering value={open === 'preview'}>
+        {(_, shown) => <PdfPreviewDialog statement={s} open={shown} onOpenChange={() => setOpen(null)} />}
+      </Lingering>
+      <Lingering value={open === 'delete' && s.status === 'DRAFT'}>
+        {(_, shown) => (
+          <DeleteStatementDialog
+            statement={s}
+            open={shown}
+            onOpenChange={() => setOpen(null)}
+            onDeleted={() =>
+              // Back to the month's list, where the property now shows as not started; then forget the deleted draft.
+              void navigate({ to: '/admin/statements', search: { month: s.month }, replace: true }).then(() =>
+                qc.removeQueries({ queryKey: queries.statement(api, statementId).queryKey }),
+              )
+            }
+          />
+        )}
+      </Lingering>
     </>
   );
 }

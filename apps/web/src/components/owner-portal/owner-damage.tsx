@@ -16,6 +16,7 @@ import { EmptyState } from '../ui/empty-state';
 import { PageHeader } from '../ui/page-header';
 import { PillTabs } from '../ui/pill-tabs';
 import { Skeleton } from '../ui/skeleton';
+import { Lingering } from '../ui/lingering';
 
 const FILTERS = [
   { key: 'ALL', label: 'All' },
@@ -98,7 +99,11 @@ export function OwnerDamagePage({ propertyId }: { propertyId: string | null }) {
           )}
         </Card>
       )}
-      {open && <DamageReportDialog reportId={open} open owner onOpenChange={(o) => !o && setOpen(null)} />}
+      <Lingering value={open}>
+        {(id, shown) => (
+          <DamageReportDialog reportId={id} open={shown} owner onOpenChange={(o) => !o && setOpen(null)} />
+        )}
+      </Lingering>
     </>
   );
 }

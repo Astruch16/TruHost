@@ -12,6 +12,7 @@ import { monthKey } from '../../../lib/months';
 import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { queries } from '../../../lib/queries';
 import { monthSearch, useScope } from '../../../lib/scope';
+import { Lingering } from '../../../components/ui/lingering';
 
 /**
  * Admin home. Portfolio-wide unless the top-bar switcher narrows it to one property. Every figure comes from
@@ -105,7 +106,9 @@ function Dashboard() {
           initialPropertyId={propertyId ?? undefined}
         />
       )}
-      {openDamage && <DamageReportDialog reportId={openDamage} open onOpenChange={(o) => !o && setOpenDamage(null)} />}
+      <Lingering value={openDamage}>
+        {(id, open) => <DamageReportDialog reportId={id} open={open} onOpenChange={(o) => !o && setOpenDamage(null)} />}
+      </Lingering>
       {action === 'payouts' && dash.data && (
         <PayoutsDialog
           open

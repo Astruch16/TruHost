@@ -29,6 +29,7 @@ import { ErrorAlert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Pill } from '../ui/pill';
 import { ToyIcon } from '../ui/toy-icon';
+import { Lingering } from '../ui/lingering';
 
 /**
  * A clean in progress, as a checklist worked in order: before photos of every room, the damage question (with a
@@ -769,7 +770,9 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
           )}
         </div>
       </div>
-      {viewing && <DamageReportDialog reportId={viewing} open onOpenChange={(o) => !o && setViewing(null)} />}
+      <Lingering value={viewing}>
+        {(id, open) => <DamageReportDialog reportId={id} open={open} onOpenChange={(o) => !o && setViewing(null)} />}
+      </Lingering>
     </section>
   );
 }

@@ -14,6 +14,7 @@ import { useApi } from '../../../lib/api-context';
 import { isAdmin } from '../../../lib/access';
 import { myProperties, type MyProperty } from '../../../lib/my-properties';
 import { queries } from '../../../lib/queries';
+import { Lingering } from '../../../components/ui/lingering';
 
 /**
  * Owner/cleaner landing: the properties this person holds a membership on (admins included). One or two get a wide
@@ -107,9 +108,11 @@ function MyProperties() {
           onCreated={(p) => void navigate({ to: '/properties/$propertyId', params: { propertyId: p.id } })}
         />
       )}
-      {canAdd && editing && (
-        <PropertyDialog property={editing} open onOpenChange={(open) => !open && setEditing(null)} />
-      )}
+      <Lingering value={canAdd && editing}>
+        {(property, open) => (
+          <PropertyDialog property={property} open={open} onOpenChange={(o) => !o && setEditing(null)} />
+        )}
+      </Lingering>
     </>
   );
 }

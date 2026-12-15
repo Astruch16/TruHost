@@ -4,11 +4,12 @@ import { unwrap } from '@truhost/api-client';
 import type { Booking } from '@truhost/shared';
 import { Check } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
+import { useAdminPropertyLooks } from '../../lib/property-looks';
 import { fieldErrors } from '../../lib/errors';
 import { channelLabel } from '../../lib/format';
 import { centsToInput, parseDollarsToCents } from '../../lib/money';
 import { PAYOUT_SORTS, payoutRange, sortPayouts, type PayoutSort } from '../../lib/payouts';
-import { propertyColors, propertyColorValue } from '../../lib/cleans';
+import { propertyColorValue } from '../../lib/cleans';
 import { queries } from '../../lib/queries';
 import { stayDates } from '../../lib/statements';
 import { AllClearIllustration } from '../illustrations/all-clear';
@@ -52,7 +53,7 @@ export function PayoutsDialog({
   const list = useQuery(queries.bookings(api, range, propertyId ?? undefined));
   const [sort, setSort] = useState<PayoutSort>('checkin');
   const names = new Map(properties.map((p) => [p.id, p.name]));
-  const colors = propertyColors(properties);
+  const colors = useAdminPropertyLooks(properties).colors;
   const waiting = sortPayouts(
     (list.data?.items ?? []).filter(
       (b) => b.kind === 'GUEST' && b.status === 'CONFIRMED' && !b.complete && b.checkInDate <= today,

@@ -13,6 +13,7 @@ import { Skeleton } from '../ui/skeleton';
 import { DamageList } from './damage-list';
 import { DamageReportDialog } from './damage-report-dialog';
 import { ReportDamageDialog } from './report-damage-dialog';
+import { Lingering } from '../ui/lingering';
 
 /**
  * A property's damage reports, as a card on its pages. Admins and cleaners can report damage here; owners see what's
@@ -72,7 +73,9 @@ export function DamageCard({
           initialPropertyId={propertyId}
         />
       )}
-      {open && <DamageReportDialog reportId={open} open onOpenChange={(o) => !o && setOpen(null)} />}
+      <Lingering value={open}>
+        {(id, shown) => <DamageReportDialog reportId={id} open={shown} onOpenChange={(o) => !o && setOpen(null)} />}
+      </Lingering>
     </Card>
   );
 }

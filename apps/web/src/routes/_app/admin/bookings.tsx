@@ -21,10 +21,11 @@ import type { Booking } from '../../../lib/api-types';
 import { todayIso } from '../../../lib/dates';
 import { monthKey, monthLabel, monthRange, shortDate } from '../../../lib/months';
 import { queries } from '../../../lib/queries';
+import { useAdminPropertyLooks } from '../../../lib/property-looks';
 import { usePrefetchAdjacentMonths } from '../../../lib/month-prefetch';
 import { updatingStyles } from '../../../lib/styles';
 import { monthSearch, useScope } from '../../../lib/scope';
-import { propertyColors } from '../../../lib/cleans';
+import { Lingering } from '../../../components/ui/lingering';
 
 /**
  * Bookings for the month (stays overlapping it), for the property chosen in the switcher or all: the month's money at
@@ -60,9 +61,13 @@ function Bookings() {
   usePrefetchAdjacentMonths(month, (m) => queries.dashboard(api, m, propertyId || null), summary.isSuccess);
   const propertyList = properties.data?.items ?? [];
   const nameOf = (id: string) => propertyList.find((p) => p.id === id)?.name ?? '';
-  const colors = propertyColors(propertyList);
-  // The scene is the property's place in this list, as on the Properties page, so its stand-in picture is the same.
-  const photos = new Map(propertyList.map((p, i) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: i }]));
+  // Colour and stand-in scene by the order properties were created, as on the Properties page, so its stand-in
+  // picture is the same and nothing re-shuffles when one is archived.
+  const looks = useAdminPropertyLooks(propertyList);
+  const colors = looks.colors;
+  const photos = new Map(
+    propertyList.map((p) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: looks.rank(p.id) }]),
+  );
   const items = bookings.data?.items ?? [];
   const noProperties = properties.isSuccess && propertyList.length === 0;
   const showProperty = !propertyId && propertyList.length > 1;
@@ -136,12 +141,14 @@ function Bookings() {
           booking={editing === 'new' ? undefined : editing}
         />
       )}
-      {cancelling && <CancelDialog booking={cancelling} onClose={() => setCancelling(null)} />}
+      <Lingering value={cancelling}>
+        {(booking, open) => <CancelDialog booking={booking} open={open} onClose={() => setCancelling(null)} />}
+      </Lingering>
     </>
   );
 }
 
-function CancelDialog({ booking, onClose }: { booking: Booking; onClose: () => void }) {
+function CancelDialog({ booking, open, onClose }: { booking: Booking; open: boolean; onClose: () => void }) {
   const api = useApi();
   const qc = useQueryClient();
   const [note, setNote] = useState('');
@@ -160,8 +167,8 @@ function CancelDialog({ booking, onClose }: { booking: Booking; onClose: () => v
   });
   return (
     <Dialog
-      open
-      onOpenChange={(open) => !open && !cancel.isPending && onClose()}
+      open={open}
+      onOpenChange={(next) => !next && !cancel.isPending && onClose()}
       title="Cancel This Booking?"
       description={`${shortDate(booking.checkInDate)} → ${shortDate(booking.checkOutDate)}. The dates become available again. If a payout still arrives, edit the booking to record it.`}
       size="sm"

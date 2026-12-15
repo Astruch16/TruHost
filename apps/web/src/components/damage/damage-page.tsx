@@ -19,6 +19,7 @@ import { Skeleton } from '../ui/skeleton';
 import { DamageGrid } from './damage-grid';
 import { DamageReportDialog } from './damage-report-dialog';
 import { ReportDamageDialog } from './report-damage-dialog';
+import { Lingering } from '../ui/lingering';
 
 const FILTERS = [
   { key: 'OPEN', label: 'Open' },
@@ -158,7 +159,9 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
           initialPropertyId={propertyId ?? undefined}
         />
       )}
-      {open && <DamageReportDialog reportId={open} open onOpenChange={(o) => !o && setOpen(null)} />}
+      <Lingering value={open}>
+        {(id, shown) => <DamageReportDialog reportId={id} open={shown} onOpenChange={(o) => !o && setOpen(null)} />}
+      </Lingering>
     </>
   );
 }

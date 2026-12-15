@@ -18,6 +18,7 @@ import { initials, navItems, portalLabel, roleLabel, usesOwnerPortal } from '../
 import { accountLoadFailure, FAILURE_TEXT } from '../lib/account-load';
 import { applyMotion, PreferencesContext } from '../lib/preferences';
 import { useLeavePortal } from '../lib/portal-entry';
+import { useAdminPropertyLooks } from '../lib/property-looks';
 import { queries } from '../lib/queries';
 import { readStoredScope, ScopeContext, storeScope } from '../lib/scope';
 
@@ -44,6 +45,9 @@ function SignedInShell() {
   const me = useQuery(queries.me(api));
   const ownerPortal = me.data ? usesOwnerPortal(me.data) : false;
   const properties = useQuery({ ...queries.properties(api), enabled: me.isSuccess && !ownerPortal });
+  // Admins: each property's tint by the order properties were created, archived ones included, as on its cards, so
+  // archiving one doesn't re-tint the rest.
+  const looks = useAdminPropertyLooks([], { enabled: me.data?.staffRole === 'ADMIN' });
   // Owners switch between the properties they own (the owner portal's own list).
   const ownedProperties = useQuery({ ...queries.ownerProperties(api), enabled: ownerPortal });
   const matchRoute = useMatchRoute();
@@ -97,7 +101,11 @@ function SignedInShell() {
   const isAdmin = user.staffRole === 'ADMIN';
   const list: { id: string; name: string; city: string; province: string; photoUrl: string | null }[] = ownerPortal
     ? (ownedProperties.data?.items ?? []).map((p) => ({ ...p, photoUrl: p.photo?.thumbUrl ?? null }))
-    : (properties.data?.items ?? []).map((p) => ({ ...p, photoUrl: p.coverPhoto?.thumbUrl ?? null }));
+    : (properties.data?.items ?? []).map((p) => ({
+        ...p,
+        photoUrl: p.coverPhoto?.thumbUrl ?? null,
+        rank: user.staffRole === 'ADMIN' && looks.ready ? looks.rank(p.id) : undefined,
+      }));
   const known = (id: string | null | undefined): id is string => !!id && list.some((p) => p.id === id);
 
   // Admins: the switcher narrows the admin pages (null = all properties); on a property's own page it follows it.
