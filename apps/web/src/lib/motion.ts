@@ -134,3 +134,16 @@ export function useStepDirection(key: string): -1 | 0 | 1 {
   }
   return step.direction;
 }
+
+/**
+ * Where a sideways-scrolling track should scroll to so `item` is fully in view, or null when it already is: the
+ * nearest edge, like scrollIntoView's `inline: 'nearest'`, but for the track alone (scrollIntoView also scrolls the
+ * page to bring the track on screen).
+ */
+export function trackScrollToReveal(track: HTMLElement, item: HTMLElement): number | null {
+  const box = track.getBoundingClientRect();
+  const at = item.getBoundingClientRect();
+  if (at.left < box.left) return track.scrollLeft - (box.left - at.left);
+  if (at.right > box.right) return track.scrollLeft + (at.right - box.right);
+  return null;
+}

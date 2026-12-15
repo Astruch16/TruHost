@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { cx } from '../../lib/cx';
 import { headlineCase } from '../../lib/format';
-import { useSlidingHighlight } from '../../lib/motion';
+import { prefersReducedMotion, trackScrollToReveal, useSlidingHighlight } from '../../lib/motion';
 
 /**
  * A segmented switch: options on one grey track, the chosen one marked by a white pill with a blue border (no fill)
@@ -26,17 +26,18 @@ export function PillTabs<K extends string>({
   const group = useRef<HTMLDivElement>(null);
   const { style, ready } = useSlidingHighlight(group, value);
 
-  // When the choice changes (not on first paint, so the page never scrolls by itself), bring it into view if the
-  // track is scrolled.
-  const first = useRef(true);
+  // Keep the chosen option in view when the track is scrolled sideways (a narrow screen). Only the track moves, never
+  // the page: scrollIntoView would also scroll the window to bring the switch on screen, so a page with a switch far
+  // down would load scrolled to it.
+  const shown = useRef(false);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    group.current
-      ?.querySelector<HTMLElement>(`[data-option="${CSS.escape(value)}"]`)
-      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    const track = group.current;
+    const option = track?.querySelector<HTMLElement>(`[data-option="${CSS.escape(value)}"]`);
+    const smooth = shown.current && !prefersReducedMotion();
+    shown.current = true;
+    if (!track || !option) return;
+    const left = trackScrollToReveal(track, option);
+    if (left !== null) track.scrollTo?.({ left, behavior: smooth ? 'smooth' : 'auto' });
   }, [value]);
 
   return (
