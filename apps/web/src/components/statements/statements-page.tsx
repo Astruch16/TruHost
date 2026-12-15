@@ -5,11 +5,12 @@ import { unwrap } from '@truhost/api-client';
 import { CircleAlert, CircleCheck, Clock3, FilePlus2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import type { StatementMonth, StatementRow } from '../../lib/api-types';
-import { propertyColors } from '../../lib/cleans';
+
 import { cx } from '../../lib/cx';
 import { formatCents } from '../../lib/money';
 import { monthLabel, shortDate } from '../../lib/months';
 import { clampPage, pageCount, pageSlice } from '../../lib/paging';
+import { useAdminPropertyLooks } from '../../lib/property-looks';
 import { queries } from '../../lib/queries';
 import { usePrefetchStatement } from '../../lib/statement-query';
 import {
@@ -97,9 +98,12 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
   };
 
   const propertyList = properties.data?.items ?? [];
-  const colors = propertyColors(propertyList);
+  const propertyLooks = useAdminPropertyLooks(propertyList);
   const looks = new Map(
-    propertyList.map((p, i) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: i, color: colors.get(p.id) }]),
+    propertyList.map((p) => [
+      p.id,
+      { url: p.coverPhoto?.thumbUrl ?? null, scene: propertyLooks.rank(p.id), color: propertyLooks.colors.get(p.id) },
+    ]),
   );
   // Narrowing and paging what the API returned; the month's totals above always cover every property.
   const filters: { key: Filter; label: string; count?: number }[] = [

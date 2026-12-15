@@ -5,8 +5,9 @@ import { unwrap } from '@truhost/api-client';
 import type { Property, RestockItem, RestockUrgency } from '@truhost/shared';
 import { ArrowRight, Check, ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
+import { useAdminPropertyLooks } from '../../lib/property-looks';
 import { flowMs } from '../../lib/bar-flow';
-import { propertyColors } from '../../lib/cleans';
+
 import { cx } from '../../lib/cx';
 import { prefersReducedMotion } from '../../lib/motion';
 import {
@@ -99,7 +100,8 @@ export function RestockList({ items, properties }: { items: RestockItem[]; prope
   });
 
   const counts = urgencyCounts(items);
-  const colors = propertyColors(properties ?? []);
+  const propertyLooks = useAdminPropertyLooks(properties ?? []);
+  const colors = propertyLooks.colors;
   const groups = groupByProperty(items)
     .map((g) => ({
       ...g,
@@ -164,7 +166,7 @@ export function RestockList({ items, properties }: { items: RestockItem[]; prope
               place={look?.city ? `${look.city}, ${look.province}` : null}
               photo={{
                 url: look?.coverPhoto?.thumbUrl ?? null,
-                scene: i === -1 ? index : i,
+                scene: i === -1 ? index : propertyLooks.rank(property.id),
                 color: colors.get(property.id),
               }}
               all={all}

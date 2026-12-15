@@ -16,6 +16,7 @@ import {
   type PropertiesFilter,
   type Tonight,
 } from '../../lib/properties-overview';
+import { propertyRanks } from '../../lib/property-looks';
 import { queries } from '../../lib/queries';
 import { ArchivePropertyDialog } from '../archive-property-dialog';
 import { KpiCard, KpiOf } from '../dashboard/kpi-card';
@@ -108,8 +109,9 @@ export function AdminPropertiesPage() {
     { key: 'archived', label: 'Archived', count: archived.length },
   ];
   const shown = groups[filter].filter((p) => matchesSearch(p, search));
-  // A property keeps its stand-in scene and tint whatever the filter: its place among the active ones, then archived.
-  const order = new Map([...active, ...archived].map((p, i) => [p.id, i]));
+  // A property keeps its stand-in scene and tint whatever the filter, and when another is archived or added: its place in
+  // the order they were created, archived ones included (this list has them all).
+  const order = propertyRanks(all);
   const weekValue = (n: number | undefined) => (n === undefined ? '—' : n);
   const nextLine = (b: Booking | undefined, date: (b: Booking) => string) =>
     !week ? 'Loading…' : b ? `Next: ${nameOf(b.propertyId)}, ${shortDate(date(b))}` : 'None in the next week';

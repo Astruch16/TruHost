@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight, CalendarPlus, ReceiptText } from 'lucide-react';
 import type { DamageReport, Property, RestockItem } from '@truhost/shared';
 import type { Dashboard, DashboardYear } from '../../lib/api-types';
+import { useAdminPropertyLooks } from '../../lib/property-looks';
 import { formatChange, formatPoints, greeting, longDate } from '../../lib/dashboard-format';
 import { formatBps, formatOccupancy } from '../../lib/format';
 import { monthLabel } from '../../lib/months';
@@ -127,10 +128,10 @@ export function DashboardView({
   const failed = Boolean(dashboardError) && !d;
   // The figure whose trend is open, from a Year to date card.
   const [trend, setTrend] = useState<TrendMetric | null>(null);
-  const tintIndex = (id: string, fallback: number) => {
-    const i = propertyList.findIndex((p) => p.id === id);
-    return i === -1 ? fallback : i;
-  };
+  // Each property's tint and stand-in scene: its place in the order properties were created, archived ones included,
+  // so they stay put when one is archived.
+  const looks = useAdminPropertyLooks(propertyList);
+  const tintIndex = (id: string) => looks.rank(id);
   const railSkeleton = failed ? null : <Skeleton className="h-40 rounded-card" />;
   // While the next month loads, the figures on screen are still the previous month's: label them with their own
   // month and dim them, rather than blanking to skeletons.

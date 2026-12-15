@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { Plan } from '@truhost/shared';
 import { Plus } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
-import { propertyColors } from '../../lib/cleans';
+import { useAdminPropertyLooks } from '../../lib/property-looks';
+
 import { sortPlans } from '../../lib/plans';
 import { queries } from '../../lib/queries';
 import { LoadError } from '../ui/alert';
@@ -13,6 +14,7 @@ import { Skeleton } from '../ui/skeleton';
 import { DeletePlanDialog } from './delete-plan-dialog';
 import { PlanCard, type PlanPropertyLook } from './plan-card';
 import { PlanDialog } from './plan-dialog';
+import { Lingering } from '../ui/lingering';
 
 const GRID = 'grid grid-cols-1 gap-4 @3xl/content:grid-cols-2 @6xl/content:grid-cols-3';
 
@@ -29,9 +31,12 @@ export function PlansPage() {
   const [deleting, setDeleting] = useState<Plan | null>(null);
 
   const propertyList = properties.data?.items ?? [];
-  const colors = propertyColors(propertyList);
+  const propertyLooks = useAdminPropertyLooks(propertyList);
   const looks = new Map<string, PlanPropertyLook>(
-    propertyList.map((p, i) => [p.id, { url: p.coverPhoto?.thumbUrl ?? null, scene: i, color: colors.get(p.id) }]),
+    propertyList.map((p) => [
+      p.id,
+      { url: p.coverPhoto?.thumbUrl ?? null, scene: propertyLooks.rank(p.id), color: propertyLooks.colors.get(p.id) },
+    ]),
   );
   const items = sortPlans(plans.data?.items ?? []);
 
@@ -70,16 +75,21 @@ export function PlansPage() {
           ))}
         </ul>
       )}
-      {deleting && (
-        <DeletePlanDialog key={deleting.id} plan={deleting} open onOpenChange={(open) => !open && setDeleting(null)} />
-      )}
-      {editing && (
-        <PlanDialog
-          key={editing === 'new' ? 'new' : editing.id}
-          plan={editing === 'new' ? undefined : editing}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      <Lingering value={deleting}>
+        {(plan, open) => (
+          <DeletePlanDialog key={plan.id} plan={plan} open={open} onOpenChange={(o) => !o && setDeleting(null)} />
+        )}
+      </Lingering>
+      <Lingering value={editing}>
+        {(shown, open) => (
+          <PlanDialog
+            key={shown === 'new' ? 'new' : shown.id}
+            plan={shown === 'new' ? undefined : shown}
+            open={open}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </Lingering>
     </>
   );
 }

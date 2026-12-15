@@ -6,6 +6,7 @@ import { TwoStepCard } from './two-step-card';
 import { Skeleton } from '../ui/skeleton';
 import { ReverifyContext, type ReverifyRequest } from '../../lib/reverify';
 import { useSecurityUser } from '../../lib/security-user';
+import { Lingering } from '../ui/lingering';
 
 /** Password, two-step verification and devices, on Clerk's hooks with our own screens (no Clerk UI). */
 export function SecuritySettings() {
@@ -17,7 +18,9 @@ export function SecuritySettings() {
       <SignInMethodsCard />
       <TwoStepCard />
       <DevicesCard />
-      {request && <ReverifyDialog key={request.id} request={request.request} onClose={() => setRequest(null)} />}
+      <Lingering value={request}>
+        {(r, open) => <ReverifyDialog key={r.id} request={r.request} open={open} onClose={() => setRequest(null)} />}
+      </Lingering>
     </ReverifyContext.Provider>
   );
 }

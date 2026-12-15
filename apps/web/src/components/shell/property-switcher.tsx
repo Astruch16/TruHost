@@ -14,11 +14,13 @@ export interface SwitcherProperty {
   province: string;
   /** Card-sized cover photo (signed link), or null for none. */
   photoUrl?: string | null;
+  /** Picks its tint, as on its cards (lib/property-looks.ts); without it, its place in this list does. */
+  rank?: number;
 }
 
 /** The property's cover photo, or its initials on the tint it has on property cards. */
 function Thumb({ property, index, className }: { property: SwitcherProperty; index: number; className?: string }) {
-  const tint = TINTS[index % TINTS.length]!;
+  const tint = TINTS[(property.rank ?? index) % TINTS.length]!;
   return (
     <span className={cx('relative grid shrink-0 place-items-center overflow-hidden', tint.bg, className)}>
       <CoverImage

@@ -281,6 +281,16 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
     transform: translateY(-2px) scale(0.98);
   }
 }
+@keyframes th-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes th-slide-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
 /* Scrollbars inside cards and pop-ups (dialogs, the property switcher, tables and calendars that scroll sideways):
    thin, rounded, in the ink colour on a clear track, kept clear of the card's rounded corners, so they match the
    portal instead of the browser's square default. Chrome, Edge and Safari draw them from ::-webkit-scrollbar;
@@ -318,6 +328,15 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
 }
 @utility animate-fade-in {
   animation: th-fade-in 160ms ease-out;
+}
+/* Closing a dialog (Radix keeps it mounted until this ends): the dimmed backdrop fades away instead of snapping off,
+   and when one dialog hands over to another (Delete → Archive Instead) the two backdrops cross-fade, so the page
+   behind never flashes bright. */
+@utility animate-fade-out {
+  animation: th-fade-out 160ms ease-in forwards;
+}
+@utility animate-slide-out {
+  animation: th-slide-out 200ms ease-in forwards;
 }
 /* A view switching in place (the stay dialog's Details / Edit): fades in with a slight rise, in step with the switch's
    sliding pill and the height glide around it. */
