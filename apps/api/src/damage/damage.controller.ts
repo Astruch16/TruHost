@@ -25,7 +25,7 @@ import { DamageService } from './damage.service.js';
 export class DamageController {
   constructor(private readonly damage: DamageService) {}
 
-  /** Admins: across properties (or one), OPEN / RESOLVED / ALL. */
+  /** Admins: across properties (or one), OPEN / RESOLVED / ALL; archived ones left out, alone or included. */
   @Get('damage-reports')
   @ZodQuery(damageReportQuery)
   @ZodResponse(damageReportList)
@@ -106,6 +106,21 @@ export class DamageController {
   @ZodResponse(damageReportDetail)
   submit(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
     return this.damage.submit(actor, id);
+  }
+
+  /** Admins: out of the lists (still open from a link), or back in. */
+  @Post('damage-reports/:id/archive')
+  @HttpCode(200)
+  @ZodResponse(damageReportDetail)
+  archive(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
+    return this.damage.archive(actor, id);
+  }
+
+  @Post('damage-reports/:id/unarchive')
+  @HttpCode(200)
+  @ZodResponse(damageReportDetail)
+  unarchive(@CurrentActor() actor: Actor, @Param('id', uuidParam) id: string) {
+    return this.damage.unarchive(actor, id);
   }
 
   @Post('damage-reports/:id/status')

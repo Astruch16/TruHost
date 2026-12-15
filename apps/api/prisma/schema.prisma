@@ -892,6 +892,9 @@ model DamageReport {
   /// Set when a report is deleted in the app: it leaves every list, and the row and its photos stay. Only an unsent
   /// (DRAFT) or a RESOLVED report can be discarded (CHECK), and it stays discarded (guard).
   discardedAt        DateTime?      @db.Timestamptz
+  /// Set when an admin archives a sent report: it leaves the lists (admins find it under Archived) and can still be
+  /// opened, moved on and unarchived. Never on a draft (CHECK).
+  archivedAt         DateTime?      @db.Timestamptz
   /// The clean it was found on, when reported from a clean's checklist: at the same property (composite FK), fixed.
   cleanId            String?        @db.Uuid
   clean              Clean?         @relation(fields: [propertyId, cleanId], references: [propertyId, id], onDelete: Restrict)

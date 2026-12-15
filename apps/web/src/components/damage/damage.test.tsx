@@ -42,11 +42,12 @@ const REPORT: DamageReportDetail = {
   acknowledgedAt: null,
   claimFiledAt: null,
   resolvedAt: null,
+  archivedAt: null,
   createdAt: '2026-10-04T17:00:00.000Z',
   photoCount: 1,
   coverThumbUrl: '/thumb.jpg',
   claimDeadline: '2099-10-18',
-  can: { edit: false, addPhotos: true, submit: false, delete: false, manage: true },
+  can: { edit: false, addPhotos: true, submit: false, delete: false, manage: true, archive: true },
   photos: [
     {
       id: 'ph1',
@@ -298,7 +299,10 @@ describe('a damage report', () => {
     renderWith(
       {
         GET: vi.fn(() =>
-          ok({ ...REPORT, can: { edit: false, addPhotos: false, submit: false, delete: false, manage: false } }),
+          ok({
+            ...REPORT,
+            can: { edit: false, addPhotos: false, submit: false, delete: false, manage: false, archive: false },
+          }),
         ),
       } as unknown as ApiClient,
       <DamageReportDialog reportId="d1" open onOpenChange={() => undefined} />,
@@ -308,5 +312,31 @@ describe('a damage report', () => {
     expect(screen.queryByRole('button', { name: 'Delete Draft' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Next Step' })).not.toBeInTheDocument();
     expect(screen.queryByText('Add Photos')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument();
+  });
+
+  it('lets an admin archive a sent report and undo it, without closing', async () => {
+    const onOpenChange = vi.fn();
+    let current = REPORT;
+    const POST = vi.fn((path: string) => {
+      current = { ...REPORT, archivedAt: path.endsWith('/archive') ? '2026-10-05T10:00:00.000Z' : null };
+      return ok(current);
+    });
+    renderWith(
+      { GET: vi.fn(() => ok(current)), POST } as unknown as ApiClient,
+      <DamageReportDialog reportId="d1" open onOpenChange={onOpenChange} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    expect(POST).toHaveBeenCalledWith('/v1/damage-reports/{id}/archive', { params: { path: { id: 'd1' } } });
+    // Still open on it: marked Archived, with the way back.
+    expect(await screen.findByRole('button', { name: 'Unarchive' })).toBeInTheDocument();
+    expect(screen.getByText(/It’s out of every list, and under Archived on the Damage page/)).toBeInTheDocument();
+    const heading = screen.getByRole('heading', { name: 'Petersburg Retreat' });
+    expect(heading.parentElement).toHaveTextContent('Archived');
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Unarchive' }));
+    expect(POST).toHaveBeenLastCalledWith('/v1/damage-reports/{id}/unarchive', { params: { path: { id: 'd1' } } });
+    expect(await screen.findByRole('button', { name: 'Archive' })).toBeInTheDocument();
   });
 });

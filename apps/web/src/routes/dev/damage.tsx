@@ -66,7 +66,16 @@ function fakeApi(all: typeof DEV_DAMAGE): ApiClient {
         });
       return respond({ items: [] });
     },
-    POST: () => respond(reports[0]),
+    POST: (path: string, init?: { params?: { path?: { id?: string } } }) => {
+      const id = init?.params?.path?.id ?? '';
+      // Archiving and unarchiving, in memory, so the Archived filter can be tried.
+      if (path === '/v1/damage-reports/{id}/archive' || path === '/v1/damage-reports/{id}/unarchive') {
+        const archivedAt = path.endsWith('/archive') ? new Date().toISOString() : null;
+        reports = reports.map((r) => (r.id === id ? { ...r, archivedAt } : r));
+        return respond(reports.find((r) => r.id === id));
+      }
+      return respond(reports[0]);
+    },
     DELETE: (_path: string, init?: { params?: { path?: { id?: string } } }) => {
       reports = reports.filter((r) => r.id !== init?.params?.path?.id);
       return respond(undefined, 204);

@@ -27,36 +27,41 @@ const FILTERS = [
   { key: 'CLAIM_FILED', label: 'Claim filed' },
   { key: 'RESOLVED', label: 'Resolved' },
   { key: 'ALL', label: 'All' },
+  { key: 'ARCHIVED', label: 'Archived' },
 ] as const;
 type Filter = (typeof FILTERS)[number]['key'];
 
 /**
  * Damage reports across the properties (or `propertyId`, the one chosen in the switcher): summary tiles, filters,
- * the reports as a grid of cards (twelve to a page), and reporting. The admin Damage page.
+ * the reports as a grid of cards (twelve to a page), and reporting. The admin Damage page. Archived reports are only
+ * under Archived: the tiles and the other filters leave them out.
  */
 export function DamagePage({ propertyId }: { propertyId: string | null }) {
   const api = useApi();
-  const reports = useQuery(queries.damageReports(api, 'ALL', propertyId ?? undefined));
+  const reports = useQuery(queries.damageReports(api, 'ALL', propertyId ?? undefined, 'INCLUDE'));
   const properties = useQuery(queries.properties(api));
   const [filter, setFilter] = useState<Filter>('OPEN');
   const [page, setPage] = useState(1);
   const [reporting, setReporting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const today = todayIso();
-  const items = reports.data?.items ?? [];
+  const everything = reports.data?.items ?? [];
+  const items = everything.filter((r) => !r.archivedAt);
+  const archived = everything.filter((r) => r.archivedAt);
   const toClaim = (r: (typeof items)[number]) => {
     const w = claimWindow(r, today);
     return r.status !== 'DRAFT' && w !== null && !w.closed;
   };
-  const match: Record<Filter, (r: (typeof items)[number]) => boolean> = {
+  const match: Record<Exclude<Filter, 'ARCHIVED'>, (r: (typeof items)[number]) => boolean> = {
     OPEN: (r) => r.status !== 'RESOLVED',
     TO_CLAIM: toClaim,
     CLAIM_FILED: (r) => r.status === 'CLAIM_FILED',
     RESOLVED: (r) => r.status === 'RESOLVED',
     ALL: () => true,
   };
-  const count = (f: Filter) => items.filter(match[f]).length;
-  const shown = items.filter(match[filter]);
+  const pick = (f: Filter) => (f === 'ARCHIVED' ? archived : items.filter(match[f]));
+  const count = (f: Filter) => pick(f).length;
+  const shown = pick(filter);
   const nextDeadline = items
     .filter(toClaim)
     .map((r) => r.claimDeadline!)
@@ -126,9 +131,11 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
                 {shown.length === 0 ? (
                   <div className="animate-fade-in">
                     <EmptyState size="compact" illustration={<DamageIllustration />} title="Nothing here">
-                      {items.length === 0
-                        ? 'No damage has been reported. Cleaners can report it from their property page.'
-                        : 'No reports match this filter.'}
+                      {filter === 'ARCHIVED'
+                        ? 'Nothing is archived. Archive a report from its details to put it away here.'
+                        : items.length === 0
+                          ? 'No damage has been reported. Cleaners can report it from their property page.'
+                          : 'No reports match this filter.'}
                     </EmptyState>
                   </div>
                 ) : (

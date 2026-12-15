@@ -531,6 +531,18 @@ export const CASES: AuthzCase[] = [
     mutates: true,
   },
   {
+    route: 'POST /v1/damage-reports/:id/archive',
+    path: (w) => `/v1/damage-reports/${w.damage.sentA}/archive`,
+    allow: ADMIN,
+    mutates: true,
+  },
+  {
+    route: 'POST /v1/damage-reports/:id/unarchive',
+    path: (w) => `/v1/damage-reports/${w.damage.sentA}/unarchive`,
+    allow: ADMIN,
+    mutates: true,
+  },
+  {
     route: 'POST /v1/damage-reports/:id/status',
     path: (w) => `/v1/damage-reports/${w.damage.sentA}/status`,
     body: () => ({ status: 'ACKNOWLEDGED' }),

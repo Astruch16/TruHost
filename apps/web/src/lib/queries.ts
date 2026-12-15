@@ -179,10 +179,16 @@ export const queries = {
   restock: (api: ApiClient) =>
     queryOptions({ queryKey: ['supplies', 'restock'], queryFn: () => unwrap(api.GET('/v1/supplies/restock')) }),
   /** Damage reports sit under one key, so any change refreshes every list that shows them. */
-  damageReports: (api: ApiClient, status: 'OPEN' | 'RESOLVED' | 'ALL', propertyId?: string) =>
+  /** `archived`: archived reports left out (the default), alone, or included with the rest. */
+  damageReports: (
+    api: ApiClient,
+    status: 'OPEN' | 'RESOLVED' | 'ALL',
+    propertyId?: string,
+    archived: 'EXCLUDE' | 'ONLY' | 'INCLUDE' = 'EXCLUDE',
+  ) =>
     queryOptions({
-      queryKey: ['damage', 'all', { status, propertyId: propertyId ?? null }],
-      queryFn: () => unwrap(api.GET('/v1/damage-reports', { params: { query: { status, propertyId } } })),
+      queryKey: ['damage', 'all', { status, propertyId: propertyId ?? null, archived }],
+      queryFn: () => unwrap(api.GET('/v1/damage-reports', { params: { query: { status, propertyId, archived } } })),
     }),
   propertyDamage: (api: ApiClient, propertyId: string) =>
     queryOptions({
