@@ -1,0 +1,22 @@
+@import '@truhost/brand/fonts.css';
+@import 'tailwindcss';
+/* Design tokens (colours, fonts, radii, motion): packages/brand/src/theme.css, shared with the web app. */
+@import '@truhost/brand/theme.css';
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-deep);
+    outline-offset: 2px;
+  }
+
+  :where(button:not(:disabled), select, input[type='radio'], label:has(> input[type='radio'])) {
+    cursor: pointer;
+  }
+}

@@ -1,6 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
-import logoUrl from '../../assets/brand/truhost-logo-day.svg?url';
+import logoUrl from '@truhost/brand/logo/truhost-logo-day.svg?url';
 import { Spinner } from '../ui/spinner';
 
 /**
@@ -32,9 +32,9 @@ export function AuthCard({
 }
 
 /**
- * The TruHost logo (assets/brand/truhost-logo-day.svg: "TruHost" in navy and light blue with a soft extruded edge, the
- * U curving round a small bird), centred at the top of the sign-in page. The bird makes it tall for its width, so it
- * shows at 120px (96px on phones).
+ * The TruHost logo (packages/brand/src/logo/truhost-logo-day.svg: "TruHost" in navy and light blue with a soft
+ * extruded edge, the U curving round a small bird), centred at the top of the sign-in page. The bird makes it tall for
+ * its width, so it shows at 120px (96px on phones).
  */
 export function AuthBrand() {
   return (

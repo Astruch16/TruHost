@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * There is no orange in the app: gold (amber-mid, #D9AE3C) marks what's low or needs attention, the muted rose what's
- * empty, sky blue what's done. This fails on any orange colour in the web app's source: a hex value in the orange range
- * (hue 12–40°, saturated and neither near-black nor near-white, so wood browns, tans and golds pass), or an `orange`
- * colour token or class.
+ * empty, sky blue what's done. This fails on any orange colour in the web app's source or the shared brand package
+ * (its tokens and logos): a hex value in the orange range (hue 12–40°, saturated and neither near-black nor near-white,
+ * so wood browns, tans and golds pass), or an `orange` colour token or class.
  */
 // Vitest runs from apps/web.
 const SRC = join(process.cwd(), 'src');
+const BRAND = join(process.cwd(), '../../packages/brand/src');
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -45,9 +46,9 @@ describe('no orange in the app', () => {
     expect(['d9ae3c', '8a5a3b', 'b98a5e', 'cdaa80', 'ead9b2', 'c4473b', 'c2477a'].filter(isOrange)).toEqual([]);
   });
 
-  it('has no orange hex values, colour tokens or classes in src', () => {
+  it('has no orange hex values, colour tokens or classes in src or packages/brand', () => {
     const found: string[] = [];
-    for (const path of files(SRC)) {
+    for (const path of [...files(SRC), ...files(BRAND)]) {
       readFileSync(path, 'utf8')
         .split('\n')
         .forEach((line, i) => {

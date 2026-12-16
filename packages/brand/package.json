@@ -1,0 +1,18 @@
+{
+  "name": "@truhost/brand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./fonts.css": "./src/fonts.css",
+    "./theme.css": "./src/theme.css",
+    "./logo/*.svg": "./src/logo/*.svg"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0"
+  }
+}

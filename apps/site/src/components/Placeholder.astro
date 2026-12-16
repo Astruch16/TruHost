@@ -1,0 +1,22 @@
+---
+/** An empty section, clearly marked: scaffolding until the brief's copy and visuals replace it. */
+interface Props {
+  id: string;
+  name: string;
+  heading?: 'h1' | 'h2';
+}
+
+const { id, name, heading: Heading = 'h2' } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-heading`}
+  class="rounded-card border border-dashed border-blue-mid bg-surface px-6 py-12"
+>
+  <p class="text-sm text-muted">Placeholder section</p>
+  <Heading id={`${id}-heading`} class="font-display text-2xl font-semibold">
+    {name}
+  </Heading>
+  <slot />
+</section>

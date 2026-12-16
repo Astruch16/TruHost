@@ -1,0 +1,60 @@
+---
+import logoUrl from '@truhost/brand/logo/truhost-logo-day.svg?url';
+import Footer from '../components/Footer.astro';
+import { SITE_DESCRIPTION, SITE_NAME } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  /** The page's own name ("Privacy"). Left out on the home page. */
+  title?: string;
+  description?: string;
+  /** Path of a share image in public/ (1200×630). No default until there is one. */
+  image?: string;
+  /** Keep the page out of search results. */
+  noindex?: boolean;
+}
+
+const { title, description = SITE_DESCRIPTION, image, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = image && new URL(image, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <header class="mx-auto w-full max-w-5xl px-5 py-4">
+      <a href="/" class="inline-block">
+        {/* Logo placeholder: the app's logo, until the site has its own. */}
+        <img src={logoUrl} alt="TruHost" width="132" height="56" class="block h-14 w-auto" />
+      </a>
+    </header>
+    <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-5 pb-12">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

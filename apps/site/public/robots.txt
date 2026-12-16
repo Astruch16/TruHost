@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://truhost.ca/sitemap-index.xml
