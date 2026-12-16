@@ -5,15 +5,14 @@ import type { Me } from '@truhost/shared';
 import { Camera, Trash2 } from 'lucide-react';
 import { useApi } from '../../lib/api-context';
 import { AVATAR_INPUT_ACCEPT, uploadAvatar } from '../../lib/avatar';
-import { guideFromApi } from '../../lib/guides';
 import { initials, roleLabel } from '../../lib/nav';
 import { queries } from '../../lib/queries';
+import { roleTone } from '../../lib/team';
 import { ErrorAlert } from '../ui/alert';
 import { Avatar } from '../ui/avatar';
 import { Button } from '../ui/button';
 import { Confirmation } from '../ui/confirmation';
 import { Pill } from '../ui/pill';
-import { Guide } from '../guide/guide';
 
 /**
  * The profile header: photo (upload, replace, remove), name, role and email. The photo is cropped square and shrunk
@@ -41,7 +40,6 @@ export function AvatarCard({ me }: { me: Me }) {
   });
   const busy = upload.isPending || remove.isPending;
   const name = `${me.firstName} ${me.lastName}`;
-  const guide = guideFromApi(me.guide);
 
   const pick = (file: File | undefined) => {
     if (!file) return;
@@ -55,19 +53,16 @@ export function AvatarCard({ me }: { me: Me }) {
       aria-label="Profile photo"
       className="relative overflow-hidden rounded-card border border-line-soft bg-surface"
     >
-      <div aria-hidden className="relative h-20 bg-gradient-to-r from-sky-tint via-blue-tint/80 to-lavender-tint">
-        {/* Their guide keeps them company at the end of the banner (wide screens). */}
-        <span className="absolute top-2 right-5 hidden @2xl/content:block">
-          <Guide character={guide} size={76} decorative />
-        </span>
-      </div>
-      <div className="-mt-11 flex flex-col gap-4 px-5 pb-5 @xl/content:flex-row @xl/content:items-end @xl/content:gap-5 @2xl/content:px-6 @2xl/content:pb-6">
+      {/* Light blue, fading out to the card's white. */}
+      <div aria-hidden className="h-20 bg-gradient-to-r from-sky-tint to-surface" />
+      {/* Only the photo overlaps the banner; the name, email and buttons start clear of it. */}
+      <div className="flex flex-col gap-4 px-5 pb-5 @xl/content:flex-row @xl/content:items-start @xl/content:gap-5 @2xl/content:px-6 @2xl/content:pb-6">
         <button
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
           aria-label={me.avatar ? 'Change your photo' : 'Add a photo'}
-          className="group relative size-24 shrink-0 rounded-full ring-4 ring-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-deep"
+          className="group relative -mt-11 size-24 shrink-0 rounded-full ring-4 ring-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-deep"
         >
           <Avatar url={me.avatar?.url} initials={initials(me.firstName, me.lastName)} className="size-24 text-2xl" />
           <span
@@ -81,17 +76,17 @@ export function AvatarCard({ me }: { me: Me }) {
             )}
           </span>
         </button>
-        <div className="min-w-0 flex-1 @xl/content:pb-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 @xl/content:pt-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <h2 className="truncate font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {name}
             </h2>
-            <Pill tone="sky">{roleLabel(me)}</Pill>
+            <Pill tone={roleTone(me)}>{roleLabel(me)}</Pill>
           </div>
-          <p className="truncate text-sm text-muted">{me.email}</p>
+          <p className="mt-1 truncate text-sm text-muted">{me.email}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 @xl/content:pb-1">
-          <Button variant="secondary" size="sm" onClick={() => input.current?.click()} loading={upload.isPending}>
+        <div className="flex flex-wrap items-center gap-2 @xl/content:pt-4">
+          <Button size="sm" onClick={() => input.current?.click()} loading={upload.isPending}>
             <Camera aria-hidden className="size-4" /> {me.avatar ? 'Change Photo' : 'Add Photo'}
           </Button>
           {me.avatar && (

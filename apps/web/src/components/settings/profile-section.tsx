@@ -16,6 +16,7 @@ import { ToyIcon } from '../ui/toy-icon';
 import { useApi } from '../../lib/api-context';
 import { fieldErrors } from '../../lib/errors';
 import { queries } from '../../lib/queries';
+import { TEAM_ROLE_LABEL, TEAM_ROLE_TONE } from '../../lib/team';
 import { SettingsSectionSkeleton } from '../skeletons/cleaner-skeletons';
 
 export function ProfileSettings() {
@@ -110,8 +111,6 @@ function ProfileForm({ initial }: { initial: Me }) {
   );
 }
 
-const ROLE_LABEL = { OWNER: 'Owner', CLEANER: 'Cleaner' } as const;
-
 /** What this person can see: staff access, and each property they own or clean. Read-only; TruHost manages it. */
 function AccessCard({ me }: { me: Me }) {
   const isAdmin = me.staffRole === 'ADMIN';
@@ -122,7 +121,7 @@ function AccessCard({ me }: { me: Me }) {
           <SettingRow
             icon={<ToyIcon name="settings/staff" size={28} tile={false} motion="none" />}
             title="TruHost Staff"
-            status={<Pill tone="lavender">Admin</Pill>}
+            status={<Pill tone={TEAM_ROLE_TONE.ADMIN}>{TEAM_ROLE_LABEL.ADMIN}</Pill>}
             description="Every property, booking, expense and team member."
           />
         )}
@@ -131,7 +130,7 @@ function AccessCard({ me }: { me: Me }) {
             key={m.id}
             icon={<ToyIcon name="settings/property" size={28} tile={false} motion="none" />}
             title={m.property.name}
-            status={<Pill tone={m.role === 'OWNER' ? 'blue' : 'lavender'}>{ROLE_LABEL[m.role]}</Pill>}
+            status={<Pill tone={TEAM_ROLE_TONE[m.role]}>{TEAM_ROLE_LABEL[m.role]}</Pill>}
             description={
               m.role === 'OWNER'
                 ? 'Stays, earnings and statements for this property.'
