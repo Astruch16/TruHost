@@ -264,19 +264,19 @@ export function AccountSkeleton() {
 export function AvatarCardSkeleton() {
   return (
     <div aria-hidden className="skeleton-card relative overflow-hidden rounded-card border border-line-soft bg-surface">
-      <Skeleton className="h-20 rounded-none" />
-      <div className="-mt-11 flex flex-col gap-4 px-5 pb-5 @xl/content:flex-row @xl/content:items-end @xl/content:gap-5 @2xl/content:px-6 @2xl/content:pb-6">
-        <div className="size-24 shrink-0 rounded-full bg-surface p-1">
+      <div className="h-20 bg-gradient-to-r from-sky-tint to-surface" />
+      <div className="flex flex-col gap-4 px-5 pb-5 @xl/content:flex-row @xl/content:items-start @xl/content:gap-5 @2xl/content:px-6 @2xl/content:pb-6">
+        <div className="-mt-11 size-24 shrink-0 rounded-full bg-surface p-1">
           <Skeleton className="size-full rounded-full" />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2 pb-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 @xl/content:pt-4">
           <div className="flex items-center gap-3">
             <Skeleton className="h-6 w-44 rounded-full" />
             <SkeletonPill />
           </div>
           <Skeleton className="h-3.5 w-52 rounded-full" />
         </div>
-        <SkeletonButton size="sm" className="w-32" />
+        <SkeletonButton size="sm" className="w-32 @xl/content:mt-4" />
       </div>
     </div>
   );

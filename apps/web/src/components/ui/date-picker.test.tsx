@@ -5,6 +5,7 @@ import { DatePicker } from './date-picker';
 import { Field } from './field';
 import { MonthPicker } from './month-picker';
 import { MonthStepper } from './month-stepper';
+import { SkeletonStepper } from './skeleton';
 
 // Fix "today" at Thu Oct 8, 2026 (fake Date only, so user-event's timers keep working).
 beforeEach(() => vi.useFakeTimers({ now: new Date(2026, 9, 8, 12), toFake: ['Date'] }));
@@ -139,5 +140,17 @@ describe('MonthPicker and MonthStepper', () => {
     await u.click(screen.getByRole('button', { name: 'June 2026' }));
     expect(onChange).toHaveBeenLastCalledWith('2026-06');
     expect(screen.queryByRole('button', { name: 'June 2026' })).toBeNull(); // closed after picking
+  });
+
+  it('has a control’s corners, with the parts inside concentric, as does its loading placeholder', () => {
+    render(<MonthStepper month="2026-10" onChange={vi.fn()} />);
+    const inner = 'rounded-[calc(var(--radius-control)-4px)]';
+    const next = screen.getByRole('button', { name: 'Next month' });
+    expect(next.parentElement).toHaveClass('rounded-control', 'p-1');
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveClass(inner);
+
+    const { container } = render(<SkeletonStepper />);
+    expect(container.firstElementChild).toHaveClass('rounded-control', 'p-1');
+    expect(container.firstElementChild!.firstElementChild).toHaveClass(inner);
   });
 });

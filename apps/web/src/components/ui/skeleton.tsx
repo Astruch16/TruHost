@@ -164,13 +164,13 @@ export function SkeletonStepper() {
   return (
     <div
       aria-hidden
-      className="inline-flex items-center gap-1 rounded-full bg-surface p-1 shadow-[0_1px_2px_rgba(26,29,33,0.04)] ring-1 ring-line"
+      className="inline-flex items-center gap-1 rounded-control bg-surface p-1 shadow-[0_1px_2px_rgba(26,29,33,0.04)] ring-1 ring-line"
     >
-      <Skeleton className="size-9 rounded-full" />
+      <Skeleton className="size-9 rounded-[calc(var(--radius-control)-4px)]" />
       <div className="grid min-h-9 min-w-36 place-items-center">
         <Skeleton className="h-3.5 w-24 rounded-full" />
       </div>
-      <Skeleton className="size-9 rounded-full" />
+      <Skeleton className="size-9 rounded-[calc(var(--radius-control)-4px)]" />
     </div>
   );
 }

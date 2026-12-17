@@ -5,6 +5,14 @@ import type { PillTone } from './styles';
 export const TEAM_ROLE_LABEL: Record<TeamRole, string> = { ADMIN: 'Admin', OWNER: 'Owner', CLEANER: 'Cleaner' };
 export const TEAM_ROLE_TONE: Record<TeamRole, PillTone> = { ADMIN: 'lavender', OWNER: 'blue', CLEANER: 'amber' };
 
+/** The tone for someone's own role pill (the role `roleLabel` in lib/nav.ts names): the same colours as on Team. */
+export function roleTone(me: { staffRole: string | null; memberships: { role: string }[] }): PillTone {
+  if (me.staffRole === 'ADMIN') return TEAM_ROLE_TONE.ADMIN;
+  if (me.memberships.some((m) => m.role === 'OWNER')) return TEAM_ROLE_TONE.OWNER;
+  if (me.memberships.some((m) => m.role === 'CLEANER')) return TEAM_ROLE_TONE.CLEANER;
+  return 'neutral';
+}
+
 export const USER_STATUS_TONE: Record<string, PillTone> = {
   ACTIVE: 'sky',
   INVITED: 'lavender',
