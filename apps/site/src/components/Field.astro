@@ -1,0 +1,19 @@
+---
+/** A labelled field with room for its error, which the form's script fills in. */
+interface Props {
+  name: string;
+  label: string;
+  optional?: boolean;
+}
+
+const { name, label, optional = false } = Astro.props;
+---
+
+<div>
+  <label for={name} class="mb-1.5 block font-medium">
+    {optional ? `${label} ` : label}
+    {optional && <span class="font-normal text-muted">(optional)</span>}
+  </label>
+  <slot />
+  <p id={`${name}-error`} data-error-for={name} class="mt-1.5 text-sm text-danger-deep" hidden></p>
+</div>

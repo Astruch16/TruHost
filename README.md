@@ -3,6 +3,8 @@
 Internal app for TruHost's short-term rental management: an admin portal for TruHost staff, a read-only portal for
 property owners and a mobile-first portal for cleaners. Invite only.
 
+The repo also holds the public marketing site, [apps/site](#marketing-site), which is separate from the app.
+
 - **Design and data model:** [docs/spec.md](docs/spec.md)
 - **Architecture, rules and every command:** [CLAUDE.md](CLAUDE.md)
 
@@ -16,8 +18,45 @@ cp apps/api/.env.example apps/api/.env   # then fill in DATABASE_URL, Clerk dev 
 cp apps/web/.env.example apps/web/.env
 pnpm --filter @truhost/api db:deploy
 pnpm --filter @truhost/api bootstrap -- --admin-email you@example.com --first-name You --last-name Admin
-pnpm dev                                  # API on :3000, web on :3001
+pnpm dev                                  # API on :3000, web on :3001, marketing site on :4321
 ```
+
+## Marketing site
+
+`apps/site` is the public landing page for truhost.ca: static Astro pages and one Cloudflare Pages Function for the
+contact form. It doesn't use the API, the web app or the database, so it runs on its own:
+
+```bash
+pnpm install
+pnpm --filter site dev                          # pages on http://localhost:4321
+```
+
+The dev server doesn't run the contact form's Function, so sending the form there shows an error. To try the form, use
+the preview. It builds the site and runs it as Cloudflare Pages does, on the same port (stop the dev server first):
+
+```bash
+cp apps/site/.env.example apps/site/.env        # Cloudflare's Turnstile test keys; no accounts needed
+pnpm --filter site preview
+```
+
+Without a `RESEND_API_KEY`, the preview writes both emails to the terminal instead of sending them. After five
+submissions in an hour you reach the rate limit; delete `apps/site/.wrangler` and restart to clear it.
+
+The copy brief is [docs/site/BRIEF.md](docs/site/BRIEF.md). Colours, fonts and logos come from `packages/brand`, which
+the web app uses too.
+
+### Deploying it
+
+It needs its own Cloudflare Pages project (not set up yet):
+
+1. Create the project from this repo, with root directory `apps/site`, build command `pnpm build` and output directory
+   `dist`.
+2. Create a Turnstile widget for `truhost.ca`, and verify the sending domain in Resend.
+3. Create a KV namespace and bind it to the project as `RATE_LIMIT`.
+4. Set the variables listed in [apps/site/.env.example](apps/site/.env.example). Make `TURNSTILE_SECRET_KEY` and
+   `RESEND_API_KEY` secrets. The build stops if `PUBLIC_TURNSTILE_SITE_KEY` is missing, and the form refuses
+   submissions, naming what's missing in the Function's log, if any other is (only `PUBLIC_CONTACT_EMAIL` is optional).
+5. Deploy again, so the binding and variables take effect, and add the `truhost.ca` domain.
 
 ## Local test accounts
 

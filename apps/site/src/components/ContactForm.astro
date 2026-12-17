@@ -1,0 +1,118 @@
+---
+import { BEDROOMS, CURRENTLY_LISTED, MAX_LENGTH, PROPERTY_TYPES } from '../lib/estimate-options';
+import { CONTACT_EMAIL, TURNSTILE_SITE_KEY } from '../lib/site';
+import Field from './Field.astro';
+
+const control =
+  'block w-full rounded-control border border-blue-mid bg-surface px-3.5 py-2.5 aria-invalid:border-danger-deep';
+const described = (name: string) => ({ id: name, name, 'aria-describedby': `${name}-error`, class: control });
+---
+
+{/* Works without this page's script: the browser posts the form and the Function answers with a page. The script only
+     keeps the visitor here and shows errors beside their fields. */}
+<form id="estimate-form" method="post" action="/api/contact" class="mt-6 grid max-w-2xl gap-5">
+  <Field name="name" label="Name">
+    <input type="text" required maxlength={MAX_LENGTH.name} autocomplete="name" {...described('name')} />
+  </Field>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <Field name="email" label="Email">
+      <input type="email" required maxlength={MAX_LENGTH.email} autocomplete="email" {...described('email')} />
+    </Field>
+    <Field name="phone" label="Phone" optional>
+      <input type="tel" maxlength={MAX_LENGTH.phone} autocomplete="tel" {...described('phone')} />
+    </Field>
+  </div>
+  <Field name="address" label="Property address">
+    <input
+      type="text"
+      required
+      maxlength={MAX_LENGTH.address}
+      autocomplete="street-address"
+      {...described('address')}
+    />
+  </Field>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <Field name="propertyType" label="Property type">
+      <select required {...described('propertyType')}>
+        <option value="">Choose one</option>
+        {PROPERTY_TYPES.map((type) => (
+          <option value={type.value}>{type.label}</option>
+        ))}
+      </select>
+    </Field>
+    <Field name="bedrooms" label="Bedrooms">
+      <select required {...described('bedrooms')}>
+        <option value="">Choose one</option>
+        {BEDROOMS.map((count) => (
+          <option value={count.value}>{count.label}</option>
+        ))}
+      </select>
+    </Field>
+  </div>
+  <fieldset aria-describedby="currentlyListed-error">
+    <legend class="mb-1.5 font-medium">Is it currently listed?</legend>
+    <div class="flex gap-6">
+      {CURRENTLY_LISTED.map((option) => (
+        <label class="flex items-center gap-2 py-1">
+          <input type="radio" name="currentlyListed" value={option.value} required class="size-5 accent-primary" />
+          {option.label}
+        </label>
+      ))}
+    </div>
+    <p id="currentlyListed-error" data-error-for="currentlyListed" class="mt-1.5 text-sm text-danger-deep" hidden></p>
+  </fieldset>
+  <Field name="message" label="Message">
+    <textarea required rows="5" maxlength={MAX_LENGTH.message} {...described('message')}></textarea>
+  </Field>
+
+  <div class="cf-turnstile min-h-[65px]" data-sitekey={TURNSTILE_SITE_KEY}></div>
+  <noscript>
+    <p class="rounded-control bg-amber-tint px-4 py-3 text-amber-deep">
+      This form's spam check needs JavaScript. Please turn it on to send your request.
+      {CONTACT_EMAIL && (
+        <a href={`mailto:${CONTACT_EMAIL}`} class="underline">
+          Or email {CONTACT_EMAIL}
+        </a>
+      )}
+    </p>
+  </noscript>
+
+  <div id="estimate-error" role="alert" class="rounded-control bg-danger-tint px-4 py-3 text-danger-deep" hidden>
+    <p data-text></p>
+    {CONTACT_EMAIL && (
+      <p>
+        You can also email{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`} class="underline">
+          {CONTACT_EMAIL}
+        </a>
+      </p>
+    )}
+  </div>
+
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <button
+      type="submit"
+      class="rounded-control bg-primary px-5 py-3 font-semibold text-primary-ink hover:bg-primary-hover disabled:opacity-60"
+    >
+      Request Estimate
+    </button>
+    <p class="text-sm text-muted">
+      How we use your details:{' '}
+      <a href="/privacy/" class="underline underline-offset-4">
+        Privacy
+      </a>
+    </p>
+  </div>
+</form>
+
+<div id="estimate-success" tabindex="-1" class="mt-6 max-w-2xl rounded-control bg-sky-tint px-5 py-4" hidden>
+  <p class="font-semibold text-sky-deep">We got your request</p>
+  <p>We'll reply by email. A confirmation is on its way to you.</p>
+</div>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  import { enhanceEstimateForm } from '../lib/contact-form';
+
+  enhanceEstimateForm();
+</script>

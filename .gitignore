@@ -9,6 +9,11 @@ coverage/
 .DS_Store
 *.log
 
+# Astro's generated types, and wrangler's local state and secrets
+.astro/
+.wrangler/
+.dev.vars
+
 # TanStack Router plugin scratch files (written while the dev server runs)
 apps/web/.tanstack/
 

@@ -18,6 +18,10 @@ Change the spec in the same PR as the code that departs from it.
     deployed as static files to Cloudflare Pages. A **thin client** of the API:
     it never computes money or decides access, it only displays what the API
     returns.
+  - `apps/site`: the public marketing site for truhost.ca (Astro, static, Cloudflare Pages). Lead generation only: no
+    links to the app, no login, and no dependency on `apps/api`, `apps/web` or the database. Its contact form is a
+    Pages Function that emails through Resend; submissions aren't stored.
+  - `packages/brand`: design tokens, fonts and logos shared by web and site (plain CSS and SVG, no build).
   - `packages/shared`: zod schemas and TS types used by api, web and mobile.
     Contains no business logic that needs to be trusted. The API recomputes and
     re-validates everything.
@@ -75,7 +79,8 @@ Change the spec in the same PR as the code that departs from it.
 8. **Rate limiting** on every endpoint, with stricter tiers on auth-adjacent
    routes (invites, webhooks, upload URL issuance). The tiers live in
    `apps/api/src/throttling/`. Put a route on the strict tier with
-   `@RateTier('auth')`.
+   `@RateTier('auth')`. The marketing site's form has its own limit, in
+   `apps/site/server/rate-limit.ts`.
 
 Also:
 
@@ -115,9 +120,15 @@ apps/web/src/
   routes/                TanStack Router file routes (routeTree.gen.ts is generated and committed)
   lib/api-context.ts     useApi(): the typed client with the Clerk token
   lib/queries.ts         TanStack Query definitions, one per API read
+apps/site/
+  src/pages, components/ Astro pages and one component per section
+  functions/api/         Pages Functions: every .ts file here becomes a public route, so keep them thin
+  server/                the form's logic and its tests (validation, Turnstile, rate limit, emails)
+packages/brand/src/      theme.css (design tokens), fonts.css, logo/
 packages/shared/src/     zod schemas (request/response contracts), enums, primitives
 packages/api-client/     openapi.json + generated schema.ts (committed; CI checks drift)
 docs/spec.md             data model, API, permissions, phases, open questions
+docs/site/BRIEF.md       copy and design brief for the marketing site
 ```
 
 Controllers validate input with `@Body(new ZodPipe(schema))`, take the caller
@@ -143,17 +154,17 @@ create schemas only. `packages/shared` has a test for this.
 
 Requires Node 24+ and pnpm (`corepack enable`). Run from the repo root.
 
-| Task             | All packages                      | One package                                                           |
-| ---------------- | --------------------------------- | --------------------------------------------------------------------- |
-| Install          | `pnpm install`                    |                                                                       |
-| Dev servers      | `pnpm dev` (api :3000, web :3001) | `pnpm --filter @truhost/api dev`                                      |
-| Build            | `pnpm build`                      | `pnpm --filter @truhost/web build` (static output in `apps/web/dist`) |
-| Lint             | `pnpm lint`                       | `pnpm --filter @truhost/api lint`                                     |
-| Typecheck        | `pnpm typecheck`                  | `pnpm --filter @truhost/shared typecheck`                             |
-| Unit tests       | `pnpm test`                       | `pnpm --filter @truhost/api test`                                     |
-| E2E tests (api)  | `pnpm test:e2e`                   | `pnpm --filter @truhost/api test:e2e`                                 |
-| Single test file |                                   | `pnpm --filter @truhost/api exec vitest run src/access`               |
-| Format           | `pnpm format`                     | CI runs `prettier --check .`                                          |
+| Task             | All packages                                  | One package                                                           |
+| ---------------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| Install          | `pnpm install`                                |                                                                       |
+| Dev servers      | `pnpm dev` (api :3000, web :3001, site :4321) | `pnpm --filter @truhost/api dev`                                      |
+| Build            | `pnpm build`                                  | `pnpm --filter @truhost/web build` (static output in `apps/web/dist`) |
+| Lint             | `pnpm lint`                                   | `pnpm --filter @truhost/api lint`                                     |
+| Typecheck        | `pnpm typecheck`                              | `pnpm --filter @truhost/shared typecheck`                             |
+| Unit tests       | `pnpm test`                                   | `pnpm --filter @truhost/api test`                                     |
+| E2E tests (api)  | `pnpm test:e2e`                               | `pnpm --filter @truhost/api test:e2e`                                 |
+| Single test file |                                               | `pnpm --filter @truhost/api exec vitest run src/access`               |
+| Format           | `pnpm format`                                 | CI runs `prettier --check .`                                          |
 
 The dev API (`apps/api/scripts/dev.mjs`) compiles with `nest build --watch` and runs under `node --watch`, so it
 restarts whenever anything it loaded changes: its own code, the generated Prisma client or `packages/shared`, even
@@ -172,6 +183,10 @@ Tooling per package:
   `SignedIn`/`SignedOut`), ESLint, Vitest with jsdom. Env vars must be
   prefixed `VITE_` and are public. Files under `routes/` and `components/` may
   export only components (fast refresh). Helpers go in `lib/`.
+- **site:** Astro 7, Tailwind 4, ESLint, `astro check`, Vitest. `pnpm --filter site dev` serves the pages only;
+  `pnpm --filter site preview` builds and runs them with the contact form's Function (`wrangler pages dev`). Secrets
+  are set in Cloudflare and listed in `apps/site/.env.example`.
+- **brand:** edit tokens in `packages/brand/src/theme.css`; a change there restyles both web and site.
 - **shared, api-client:** compiled with `tsc` to `dist/`. Turbo builds them
   before dependents.
 

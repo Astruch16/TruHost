@@ -11,8 +11,8 @@ import { channelName, monthName, type StatementLine, type StatementTotals } from
  * bar's widths are only proportions of those totals. Letter size, built to fit a typical month on one page; longer
  * months flow onto more pages, each with a slim header and the table headings repeated.
  *
- * Branded like the app: the TruHost logo on the navy band (assets/brand, rendered from the web app's night logo), the
- * app's Hanken Grotesk, its 3D icons (assets/icons, from the web app's set) and its booking-channel colours.
+ * Branded like the app: the TruHost logo on the navy band (assets/brand, rendered from packages/brand's night logo),
+ * the app's Hanken Grotesk, its 3D icons (assets/icons, from the web app's set) and its booking-channel colours.
  */
 export interface StatementDocument {
   statementId: string;
@@ -33,7 +33,7 @@ export interface StatementDocument {
 type Channel = NonNullable<StatementLine['channel']>;
 type Category = NonNullable<StatementLine['category']>;
 
-/** The app's palette (apps/web/src/styles.css). */
+/** The app's palette (packages/brand/src/theme.css). */
 const C = {
   navy: '#102a44',
   navyMuted: '#b3c5d8',
