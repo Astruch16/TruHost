@@ -20,8 +20,9 @@ Change the spec in the same PR as the code that departs from it.
     returns.
   - `apps/site`: the public marketing site for truhost.ca (Astro, static, Cloudflare Pages). Lead generation only: no
     links to the app, no login, and no dependency on `apps/api`, `apps/web` or the database. Its contact form is a
-    Pages Function that emails through Resend; submissions aren't stored.
-  - `packages/brand`: design tokens, fonts and logos shared by web and site (plain CSS and SVG, no build).
+    Pages Function that emails through Resend; submissions aren't stored. It has its own design (Geist, its own
+    tokens, plain CSS), built in stages from `apps/site/_reference/BUILD-BRIEF.md`.
+  - `packages/brand`: the web app's design tokens, fonts and logos (plain CSS and SVG, no build).
   - `packages/shared`: zod schemas and TS types used by api, web and mobile.
     Contains no business logic that needs to be trusted. The API recomputes and
     re-validates everything.
@@ -121,10 +122,12 @@ apps/web/src/
   lib/api-context.ts     useApi(): the typed client with the Clerk token
   lib/queries.ts         TanStack Query definitions, one per API read
 apps/site/
+  _reference/             approved mockups and BUILD-BRIEF.md (the build plan, one stage per PR); not built or linted
   src/pages, components/ Astro pages and one component per section
+  src/styles/            tokens.css and base.css, ported from the mockups' design kit
   functions/api/         Pages Functions: every .ts file here becomes a public route, so keep them thin
   server/                the form's logic and its tests (validation, Turnstile, rate limit, emails)
-packages/brand/src/      theme.css (design tokens), fonts.css, logo/
+packages/brand/src/      the web app's theme.css (design tokens), fonts.css, logo/
 packages/shared/src/     zod schemas (request/response contracts), enums, primitives
 packages/api-client/     openapi.json + generated schema.ts (committed; CI checks drift)
 docs/spec.md             data model, API, permissions, phases, open questions
@@ -183,10 +186,11 @@ Tooling per package:
   `SignedIn`/`SignedOut`), ESLint, Vitest with jsdom. Env vars must be
   prefixed `VITE_` and are public. Files under `routes/` and `components/` may
   export only components (fast refresh). Helpers go in `lib/`.
-- **site:** Astro 7, Tailwind 4, ESLint, `astro check`, Vitest. `pnpm --filter site dev` serves the pages only;
+- **site:** Astro 7, plain CSS (no Tailwind), Geist through Astro's font API, ESLint, `astro check`, Vitest. `pnpm --filter site dev` serves the pages only;
   `pnpm --filter site preview` builds and runs them with the contact form's Function (`wrangler pages dev`). Secrets
   are set in Cloudflare and listed in `apps/site/.env.example`.
-- **brand:** edit tokens in `packages/brand/src/theme.css`; a change there restyles both web and site.
+- **brand:** edit the web app's tokens in `packages/brand/src/theme.css`. The site's are in
+  `apps/site/src/styles/tokens.css`.
 - **shared, api-client:** compiled with `tsc` to `dist/`. Turbo builds them
   before dependents.
 

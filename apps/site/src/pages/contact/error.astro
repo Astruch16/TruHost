@@ -6,16 +6,18 @@ import { CONTACT_EMAIL } from '../../lib/site';
 ---
 
 <BaseLayout title="Request not sent" noindex>
-  <h1 class="font-display text-2xl font-semibold">Your request wasn't sent</h1>
-  <p data-contact-message>Something went wrong. Please try again.</p>
-  <ul data-contact-errors class="list-disc pl-5"></ul>
-  <p>Use your browser's Back button to return to the form and try again.</p>
-  {CONTACT_EMAIL && (
-    <p>
-      You can also email{' '}
-      <a href={`mailto:${CONTACT_EMAIL}`} class="underline underline-offset-4">
-        {CONTACT_EMAIL}
-      </a>
-    </p>
-  )}
+  <div class="wrap sec">
+    <h1 class="h2">Your request wasn't sent</h1>
+    <p data-contact-message>Something went wrong. Please try again.</p>
+    <ul data-contact-errors></ul>
+    <p>Use your browser's Back button to return to the form and try again.</p>
+    {CONTACT_EMAIL && (
+      <p>
+        You can also email{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`} class="tl">
+          {CONTACT_EMAIL}
+        </a>
+      </p>
+    )}
+  </div>
 </BaseLayout>

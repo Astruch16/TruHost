@@ -42,21 +42,27 @@ pnpm --filter site preview
 Without a `RESEND_API_KEY`, the preview writes both emails to the terminal instead of sending them. After five
 submissions in an hour you reach the rate limit; delete `apps/site/.wrangler` and restart to clear it.
 
-The copy brief is [docs/site/BRIEF.md](docs/site/BRIEF.md). Colours, fonts and logos come from `packages/brand`, which
-the web app uses too.
+It's built in stages from the approved mockups, one pull request each: the plan and design rules are in
+[apps/site/\_reference/BUILD-BRIEF.md](apps/site/_reference/BUILD-BRIEF.md), next to the mockups. The site has its own
+design tokens (`apps/site/src/styles/tokens.css`) and uses Geist, self-hosted; it doesn't share the app's
+`packages/brand`.
 
 ### Deploying it
 
 It needs its own Cloudflare Pages project (not set up yet):
 
-1. Create the project from this repo, with root directory `apps/site`, build command `pnpm build` and output directory
-   `dist`.
+1. Create the project from this repo, with root directory `apps/site` and build command `pnpm build`. The output
+   directory and compatibility date come from [apps/site/wrangler.jsonc](apps/site/wrangler.jsonc), which the
+   dashboard then shows as locked. Set `PNPM_VERSION` to the version in the root `package.json` (`packageManager`);
+   Node comes from `apps/site/.node-version`.
 2. Create a Turnstile widget for `truhost.ca`, and verify the sending domain in Resend.
 3. Create a KV namespace and bind it to the project as `RATE_LIMIT`.
 4. Set the variables listed in [apps/site/.env.example](apps/site/.env.example). Make `TURNSTILE_SECRET_KEY` and
    `RESEND_API_KEY` secrets. The build stops if `PUBLIC_TURNSTILE_SITE_KEY` is missing, and the form refuses
    submissions, naming what's missing in the Function's log, if any other is (only `PUBLIC_CONTACT_EMAIL` is optional).
 5. Deploy again, so the binding and variables take effect, and add the `truhost.ca` domain.
+6. Add `www.truhost.ca` too, and a Redirect Rule (Rules → Redirect Rules) sending it to `https://truhost.ca` with the
+   path and query kept, status 301. Pages' own `_redirects` file can't redirect between hostnames.
 
 ## Local test accounts
 

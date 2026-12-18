@@ -9,11 +9,11 @@ interface Props {
 const { name, label, optional = false } = Astro.props;
 ---
 
-<div>
-  <label for={name} class="mb-1.5 block font-medium">
+<div class="field">
+  <label for={name}>
     {optional ? `${label} ` : label}
-    {optional && <span class="font-normal text-muted">(optional)</span>}
+    {optional && <span class="small">(optional)</span>}
   </label>
   <slot />
-  <p id={`${name}-error`} data-error-for={name} class="mt-1.5 text-sm text-danger-deep" hidden></p>
+  <p id={`${name}-error`} data-error-for={name} class="field-error" hidden></p>
 </div>

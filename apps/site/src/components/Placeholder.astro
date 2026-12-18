@@ -9,14 +9,26 @@ interface Props {
 const { id, name, heading: Heading = 'h2' } = Astro.props;
 ---
 
-<section
-  id={id}
-  aria-labelledby={`${id}-heading`}
-  class="rounded-card border border-dashed border-blue-mid bg-surface px-6 py-12"
->
-  <p class="text-sm text-muted">Placeholder section</p>
-  <Heading id={`${id}-heading`} class="font-display text-2xl font-semibold">
-    {name}
-  </Heading>
-  <slot />
+<section id={id} aria-labelledby={`${id}-heading`} class="wrap">
+  <div class="box">
+    <p class="small">Placeholder section</p>
+    <Heading id={`${id}-heading`} class="h3">
+      {name}
+    </Heading>
+    <slot />
+  </div>
 </section>
+
+<style>
+  section {
+    margin-block: 24px;
+  }
+  .box {
+    padding: 48px 24px;
+    border: 1px dashed var(--line);
+    border-radius: var(--r-card);
+  }
+  .box p {
+    margin: 0 0 6px;
+  }
+</style>

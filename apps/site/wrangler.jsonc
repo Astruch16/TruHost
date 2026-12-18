@@ -1,0 +1,11 @@
+// Cloudflare Pages project for truhost.ca (apps/site is the project's root directory).
+//
+// Only build fields live here. With a config file, Cloudflare takes every field the file sets from it and locks it in
+// the dashboard, so the KV binding (RATE_LIMIT) and the variables stay in the dashboard, where each environment can
+// differ and the secrets stay out of the repo (.env.example lists them). `pnpm preview` reads this file too.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "truhost-site",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01",
+}
