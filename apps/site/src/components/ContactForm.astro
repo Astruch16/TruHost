@@ -3,18 +3,16 @@ import { BEDROOMS, CURRENTLY_LISTED, MAX_LENGTH, PROPERTY_TYPES } from '../lib/e
 import { CONTACT_EMAIL, TURNSTILE_SITE_KEY } from '../lib/site';
 import Field from './Field.astro';
 
-const control =
-  'block w-full rounded-control border border-blue-mid bg-surface px-3.5 py-2.5 aria-invalid:border-danger-deep';
-const described = (name: string) => ({ id: name, name, 'aria-describedby': `${name}-error`, class: control });
+const described = (name: string) => ({ id: name, name, 'aria-describedby': `${name}-error` });
 ---
 
 {/* Works without this page's script: the browser posts the form and the Function answers with a page. The script only
      keeps the visitor here and shows errors beside their fields. */}
-<form id="estimate-form" method="post" action="/api/contact" class="mt-6 grid max-w-2xl gap-5">
+<form id="estimate-form" method="post" action="/api/contact" class="estimate">
   <Field name="name" label="Name">
     <input type="text" required maxlength={MAX_LENGTH.name} autocomplete="name" {...described('name')} />
   </Field>
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class="pair">
     <Field name="email" label="Email">
       <input type="email" required maxlength={MAX_LENGTH.email} autocomplete="email" {...described('email')} />
     </Field>
@@ -31,7 +29,7 @@ const described = (name: string) => ({ id: name, name, 'aria-describedby': `${na
       {...described('address')}
     />
   </Field>
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class="pair">
     <Field name="propertyType" label="Property type">
       <select required {...described('propertyType')}>
         <option value="">Choose one</option>
@@ -50,63 +48,52 @@ const described = (name: string) => ({ id: name, name, 'aria-describedby': `${na
     </Field>
   </div>
   <fieldset aria-describedby="currentlyListed-error">
-    <legend class="mb-1.5 font-medium">Is it currently listed?</legend>
-    <div class="flex gap-6">
+    <legend>Is it currently listed?</legend>
+    <div class="choices">
       {CURRENTLY_LISTED.map((option) => (
-        <label class="flex items-center gap-2 py-1">
-          <input type="radio" name="currentlyListed" value={option.value} required class="size-5 accent-primary" />
+        <label>
+          <input type="radio" name="currentlyListed" value={option.value} required />
           {option.label}
         </label>
       ))}
     </div>
-    <p id="currentlyListed-error" data-error-for="currentlyListed" class="mt-1.5 text-sm text-danger-deep" hidden></p>
+    <p id="currentlyListed-error" data-error-for="currentlyListed" class="field-error" hidden></p>
   </fieldset>
   <Field name="message" label="Message">
     <textarea required rows="5" maxlength={MAX_LENGTH.message} {...described('message')}></textarea>
   </Field>
 
-  <div class="cf-turnstile min-h-[65px]" data-sitekey={TURNSTILE_SITE_KEY}></div>
+  <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
   <noscript>
-    <p class="rounded-control bg-amber-tint px-4 py-3 text-amber-deep">
+    <p class="notice">
       This form's spam check needs JavaScript. Please turn it on to send your request.
-      {CONTACT_EMAIL && (
-        <a href={`mailto:${CONTACT_EMAIL}`} class="underline">
-          Or email {CONTACT_EMAIL}
-        </a>
-      )}
+      {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>Or email {CONTACT_EMAIL}</a>}
     </p>
   </noscript>
 
-  <div id="estimate-error" role="alert" class="rounded-control bg-danger-tint px-4 py-3 text-danger-deep" hidden>
+  <div id="estimate-error" role="alert" class="notice notice-error" hidden>
     <p data-text></p>
     {CONTACT_EMAIL && (
       <p>
-        You can also email{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`} class="underline">
-          {CONTACT_EMAIL}
-        </a>
+        You can also email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     )}
   </div>
 
-  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-    <button
-      type="submit"
-      class="rounded-control bg-primary px-5 py-3 font-semibold text-primary-ink hover:bg-primary-hover disabled:opacity-60"
-    >
+  <div class="actions">
+    <button type="submit" class="btn">
       Request Estimate
     </button>
-    <p class="text-sm text-muted">
-      How we use your details:{' '}
-      <a href="/privacy/" class="underline underline-offset-4">
-        Privacy
-      </a>
+    <p class="small">
+      How we use your details: <a href="/privacy/">Privacy</a>
     </p>
   </div>
 </form>
 
-<div id="estimate-success" tabindex="-1" class="mt-6 max-w-2xl rounded-control bg-sky-tint px-5 py-4" hidden>
-  <p class="font-semibold text-sky-deep">We got your request</p>
+<div id="estimate-success" tabindex="-1" class="estimate notice" hidden>
+  <p>
+    <strong>We got your request</strong>
+  </p>
   <p>We'll reply by email. A confirmation is on its way to you.</p>
 </div>
 
@@ -116,3 +103,73 @@ const described = (name: string) => ({ id: name, name, 'aria-describedby': `${na
 
   enhanceEstimateForm();
 </script>
+
+<style>
+  /* Interim styling from the base CSS; the form's own design comes in a later stage. */
+  .estimate {
+    display: grid;
+    gap: 20px;
+    max-width: 42rem;
+    margin-top: 24px;
+  }
+  .pair {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    color: var(--mute);
+  }
+  .choices {
+    display: flex;
+    gap: 24px;
+    margin-top: 8px;
+  }
+  .choices label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 16px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .choices input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--navy);
+  }
+  .cf-turnstile {
+    min-height: 65px;
+  }
+  .notice {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--r-ctl);
+    background: var(--card);
+    box-shadow: var(--e1);
+  }
+  .notice-error {
+    color: var(--error);
+  }
+  .notice p {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+  }
+</style>
