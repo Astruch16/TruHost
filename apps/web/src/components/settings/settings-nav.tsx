@@ -34,7 +34,7 @@ export function SettingsNav({
   return (
     <nav
       aria-label="Settings"
-      className="@4xl/content:rounded-card @4xl/content:border @4xl/content:border-line-soft @4xl/content:bg-surface @4xl/content:p-2"
+      className="@4xl/content:rounded-card @4xl/content:bg-surface @4xl/content:shadow-card @4xl/content:p-2"
     >
       <ul
         ref={list}

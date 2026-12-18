@@ -11,7 +11,7 @@ export const clerkAppearance = {
     borderRadius: '12px',
   },
   elements: {
-    card: { boxShadow: 'none', border: '1px solid #eeeeeb', borderRadius: '18px' },
+    card: { boxShadow: 'var(--shadow-card)', border: 'none', borderRadius: 'var(--radius-card)' },
     formButtonPrimary: { fontWeight: 600, textTransform: 'none' },
   },
 } as const;

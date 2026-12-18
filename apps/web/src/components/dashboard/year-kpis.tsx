@@ -26,6 +26,7 @@ export function YearKpis({
   return (
     <div className={grid}>
       <KpiCard
+        nested
         label="Gross Revenue"
         value={<KpiMoney cents={t.grossCents} />}
         chart={chart('gross')}
@@ -37,12 +38,14 @@ export function YearKpis({
         }
       />
       <KpiCard
+        nested
         label="TruPlan Fees Earned"
         value={<KpiMoney cents={t.managementFeeCents} />}
         chart={chart('fees')}
         support={t.feeShareBps === null ? 'No gross yet' : `${formatBps(t.feeShareBps)} of gross`}
       />
       <KpiCard
+        nested
         label="Nights Booked"
         value={<KpiOf value={t.nightsBooked} of={t.availableNights} />}
         chart={chart('nights')}
@@ -57,6 +60,7 @@ export function YearKpis({
         }
       />
       <KpiCard
+        nested
         label="Avg. Nightly Earnings"
         value={t.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={t.avgNightlyEarningsCents} />}
         chart={chart('nightly')}

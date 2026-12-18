@@ -97,10 +97,10 @@ export function SkeletonCard({
     <div
       aria-hidden
       className={cx(
-        'skeleton-card border bg-surface',
+        'bg-surface',
         inner
-          ? 'rounded-inner border-line p-4'
-          : 'rounded-card border-line-soft p-5 @2xl/content:p-6 @[100rem]/content:p-7',
+          ? 'rounded-inner p-4 shadow-card-inner'
+          : 'rounded-card p-5 shadow-card @2xl/content:p-6 @[100rem]/content:p-7',
         className,
       )}
     >
@@ -198,12 +198,22 @@ export function SkeletonTabs({ count, className }: { count: number; className?: 
  * A figure card (components/dashboard/kpi-card.tsx) while it loads: label, figure and support line in the card's
  * padding, and a small chart's room when the real card has one. Its pages size it with `className` (a min height).
  */
-export function SkeletonKpi({ chart = false, className }: { chart?: boolean; className?: string }) {
+export function SkeletonKpi({
+  chart = false,
+  nested = false,
+  className,
+}: {
+  chart?: boolean;
+  /** As KpiCard's `nested`: inside a card. */
+  nested?: boolean;
+  className?: string;
+}) {
   return (
     <div
       aria-hidden
       className={cx(
-        'skeleton-card flex min-w-0 flex-col gap-1.5 rounded-2xl border border-line bg-surface px-4 py-4 @2xl/content:px-[22px] @2xl/content:py-5',
+        'flex min-w-0 flex-col gap-1.5 bg-surface px-4 py-4 @2xl/content:px-[22px] @2xl/content:py-5',
+        nested ? 'rounded-inner shadow-card-inner' : 'rounded-card shadow-card',
         className,
       )}
     >

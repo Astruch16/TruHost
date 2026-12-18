@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 
 /**
- * Top-level content card (18px radius). Use `inner` for cards nested inside a card (14px). The header (title,
+ * Top-level content card (24px radius, lifted off the page by `shadow-card` rather than a border). Use `inner` for
+ * cards nested inside a card (16px, `shadow-card-inner`). The header (title,
  * description, actions) is set off from the content by a hairline across the card.
  */
 export function Card({
@@ -32,10 +33,10 @@ export function Card({
       data-tour={tour}
       aria-labelledby={labelledBy}
       className={cx(
-        'border bg-surface',
+        'bg-surface',
         inner
-          ? 'rounded-inner border-line p-4'
-          : 'rounded-card border-line-soft p-5 @2xl/content:p-6 @[100rem]/content:p-7',
+          ? 'rounded-inner p-4 shadow-card-inner'
+          : 'rounded-card p-5 shadow-card @2xl/content:p-6 @[100rem]/content:p-7',
         className,
       )}
     >

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { cx } from '../../lib/cx';
 import { splitCents } from '../../lib/money';
 import { useTweened } from '../../lib/motion';
 import { Pill } from '../ui/pill';
@@ -21,6 +22,7 @@ export function KpiCard({
   support,
   change,
   chart,
+  nested = false,
 }: {
   label: string;
   value: ReactNode;
@@ -33,9 +35,17 @@ export function KpiCard({
   change?: KpiChange | null;
   /** One small chart along the bottom; optional where there's nothing worth charting. */
   chart?: ReactNode;
+  /** Inside another card (the dashboard's month card, the owner's earnings): a nested card's corners and lower
+   * shadow. Otherwise the figures sit on the page as cards of their own. */
+  nested?: boolean;
 }) {
   return (
-    <section className="@container/kpi flex min-w-0 flex-col gap-1.5 rounded-2xl border border-line bg-surface px-4 py-4 @2xl/content:px-[22px] @2xl/content:py-5">
+    <section
+      className={cx(
+        '@container/kpi flex min-w-0 flex-col gap-1.5 bg-surface px-4 py-4 @2xl/content:px-[22px] @2xl/content:py-5',
+        nested ? 'rounded-inner shadow-card-inner' : 'rounded-card shadow-card',
+      )}
+    >
       <h3 className="text-sm font-bold text-balance text-ink">{label}</h3>
       {/* The board's 32px wherever the card is wide enough (its own width, not the page's). */}
       <p className="figure text-[1.625rem] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap text-ink @[13rem]/kpi:text-[2rem]">

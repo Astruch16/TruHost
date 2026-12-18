@@ -58,7 +58,7 @@ export function PlansPage() {
           <PlansBodySkeleton />
         </div>
       ) : items.length === 0 ? (
-        <p className="rounded-card border border-line-soft bg-surface px-6 py-8 text-center text-sm text-muted">
+        <p className="rounded-card bg-surface shadow-card px-6 py-8 text-center text-sm text-muted">
           No plans yet. Add one to set a property’s management fee.
         </p>
       ) : (

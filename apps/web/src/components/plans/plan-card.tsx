@@ -54,7 +54,7 @@ export function PlanCard({
   return (
     <li
       aria-label={plan.name}
-      className="flex animate-fade-in flex-col rounded-card border border-line-soft bg-surface p-5 @2xl/content:p-6"
+      className="flex animate-fade-in flex-col rounded-card bg-surface shadow-card p-5 @2xl/content:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink">

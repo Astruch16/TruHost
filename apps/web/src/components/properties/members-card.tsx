@@ -181,7 +181,7 @@ function PeopleGroup({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2 rounded-inner border border-line-soft p-4">
+    <section aria-labelledby={id} className="flex flex-col gap-2 rounded-inner bg-surface p-4 shadow-card-inner">
       <h3 className="flex items-center gap-2 text-[0.8125rem] font-bold tracking-[0.08em] text-ink/75 uppercase">
         <span id={id}>{title}</span>
         {!loading && (

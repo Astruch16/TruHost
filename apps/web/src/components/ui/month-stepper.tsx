@@ -8,7 +8,7 @@ import { MonthPopover } from './month-picker';
 /**
  * "‹ October 2026 ›": a white control that floats off its card, the month in blue with a calendar icon and a down arrow so it reads
  * as a control rather than part of the card. The arrows step a month; the month itself opens a year of months to jump
- * to any of them. Its corners step down from the card's (18px) to a control's (12px, as the buttons beside it), and
+ * to any of them. Its corners step down from the card's (24px) to a control's (12px, as the buttons beside it), and
  * the parts inside are concentric with it: 12px less the 4px padding.
  */
 export function MonthStepper({ month, onChange }: { month: string; onChange: (month: string) => void }) {

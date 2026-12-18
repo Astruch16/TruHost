@@ -42,8 +42,8 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
         viewTransition
         {...prefetch}
         className={cx(
-          'group flex h-full flex-col overflow-hidden rounded-card border border-line-soft bg-surface',
-          'transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_18px_40px_-24px_rgba(26,29,33,0.45)]',
+          'group flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card',
+          'transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
         )}
       >
@@ -100,7 +100,7 @@ export function MyPropertyCard({ item, onEdit }: { item: MyProperty; onEdit?: ()
 /** Placeholder while the list loads, the same shape as a card. */
 export function MyPropertyCardSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col overflow-hidden rounded-card border border-line-soft bg-surface">
+    <div aria-hidden className="flex flex-col overflow-hidden rounded-card bg-surface shadow-card">
       <div className="aspect-[16/10] animate-skeleton bg-line-soft" />
       <div className="flex flex-col gap-3 p-5">
         <div className="h-5 w-2/3 animate-skeleton rounded bg-line-soft" />

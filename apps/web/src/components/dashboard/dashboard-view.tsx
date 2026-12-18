@@ -187,7 +187,7 @@ export function DashboardView({
                   ) : !d ? (
                     <div className={KPI_GRID}>
                       {[0, 1, 2, 3].map((i) => (
-                        <SkeletonKpi key={i} chart className="min-h-36" />
+                        <SkeletonKpi key={i} chart nested className="min-h-36" />
                       ))}
                     </div>
                   ) : (
@@ -203,7 +203,7 @@ export function DashboardView({
                   kpiView === 'year' ? (
                     <div className={KPI_GRID}>
                       {[0, 1, 2, 3].map((i) => (
-                        <SkeletonKpi key={i} chart className="min-h-36" />
+                        <SkeletonKpi key={i} chart nested className="min-h-36" />
                       ))}
                     </div>
                   ) : (
@@ -390,6 +390,7 @@ function Kpis({ d }: { d: Dashboard }) {
     <div className="flex flex-col gap-2">
       <div className={KPI_GRID}>
         <KpiCard
+          nested
           label="Gross Revenue"
           value={<KpiMoney cents={k.grossCents} />}
           chart={<StaysBar stays={k.grossByStay} propertyNames={names} />}
@@ -402,6 +403,7 @@ function Kpis({ d }: { d: Dashboard }) {
           change={rel(d.comparison?.grossCents)}
         />
         <KpiCard
+          nested
           label="TruPlan Fees Earned"
           value={<KpiMoney cents={k.managementFeeCents} />}
           chart={<ShareBar shareBps={k.feeShareBps} />}
@@ -415,6 +417,7 @@ function Kpis({ d }: { d: Dashboard }) {
           change={rel(d.comparison?.managementFeeCents)}
         />
         <KpiCard
+          nested
           label="Nights Booked"
           value={<KpiOf value={k.nightsBooked} of={k.availableNights} />}
           chart={<NightsStrip month={d.month} nightsByDay={k.nightsByDay} />}
@@ -443,6 +446,7 @@ function Kpis({ d }: { d: Dashboard }) {
           }
         />
         <KpiCard
+          nested
           label="Avg. Nightly Earnings"
           value={k.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={k.avgNightlyEarningsCents} />}
           chart={<NightlyRange lowCents={k.nightlyLowCents} highCents={k.nightlyHighCents} />}

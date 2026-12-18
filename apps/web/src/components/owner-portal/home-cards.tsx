@@ -60,7 +60,7 @@ export function MonthEarningsHero({
     <section
       aria-labelledby="month-earnings"
       data-tour="owner-month"
-      className="rounded-card border border-line-soft bg-surface p-5 text-ink @2xl/content:p-6 @[100rem]/content:p-7"
+      className="rounded-card bg-surface shadow-card p-5 text-ink @2xl/content:p-6 @[100rem]/content:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -148,6 +148,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
   return (
     <div data-tour="owner-figures" className="mt-6 grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
       <KpiCard
+        nested
         label="Gross Revenue"
         value={<KpiMoney cents={m.grossCents} />}
         support={
@@ -159,6 +160,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         chart={<StaysBar stays={m.grossByStay} />}
       />
       <KpiCard
+        nested
         label="TruPlan Fee"
         value={<KpiMoney cents={m.managementFeeCents} />}
         support={
@@ -172,6 +174,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         chart={<ShareBar shareBps={m.feeShareBps} />}
       />
       <KpiCard
+        nested
         label="Expenses"
         value={<KpiMoney cents={m.expensesCents} />}
         support={
@@ -181,6 +184,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         chart={<ShareBar shareBps={m.expensesShareBps} tone="rose" />}
       />
       <KpiCard
+        nested
         label="Nights Booked"
         value={<KpiOf value={m.nightsBooked} of={m.availableNights} />}
         support={

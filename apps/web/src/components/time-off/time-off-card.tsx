@@ -37,8 +37,8 @@ export function TimeOffCard({
       aria-label={`${showCleaner ? `${name}: ` : ''}${timeOffDates(r)}, ${status}`}
       className={cx(
         'flex flex-col gap-3 border bg-surface',
-        inner ? 'rounded-inner p-4' : 'rounded-card p-4 @2xl/content:p-5',
-        r.status === 'PENDING' ? 'border-amber-mid/50' : 'border-line-soft',
+        inner ? 'rounded-inner p-4 shadow-card-inner' : 'rounded-card p-4 shadow-card @2xl/content:p-5',
+        r.status === 'PENDING' ? 'border-amber-mid/50' : 'border-transparent',
         (r.status === 'CANCELLED' || r.status === 'DECLINED') && 'opacity-75',
       )}
     >

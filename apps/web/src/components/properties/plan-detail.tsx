@@ -110,7 +110,7 @@ export function PlanDetail({ propertyId }: { propertyId: string }) {
                   e.preventDefault();
                   assign.mutate();
                 }}
-                className="mt-3 flex flex-col gap-3 rounded-inner border border-line-soft bg-surface p-3"
+                className="mt-3 flex flex-col gap-3 rounded-inner bg-surface shadow-card-inner p-3"
               >
                 <div className="grid gap-3 @md:grid-cols-[minmax(0,1fr)_auto]">
                   <Field label="Plan">

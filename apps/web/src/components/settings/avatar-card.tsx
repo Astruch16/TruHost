@@ -49,10 +49,7 @@ export function AvatarCard({ me }: { me: Me }) {
   };
 
   return (
-    <section
-      aria-label="Profile photo"
-      className="relative overflow-hidden rounded-card border border-line-soft bg-surface"
-    >
+    <section aria-label="Profile photo" className="relative overflow-hidden rounded-card bg-surface shadow-card">
       {/* Light blue, fading out to the card's white. */}
       <div aria-hidden className="h-20 bg-gradient-to-r from-sky-tint to-surface" />
       {/* Only the photo overlaps the banner; the name, email and buttons start clear of it. */}

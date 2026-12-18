@@ -16,7 +16,7 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
     <section
       aria-labelledby="ytd"
       data-tour="owner-ytd"
-      className="rounded-card border border-line-soft bg-surface p-5 @2xl/content:p-6"
+      className="rounded-card bg-surface shadow-card p-5 @2xl/content:p-6"
     >
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -68,7 +68,12 @@ export function YearToDateCard({ ytd, month }: { ytd: OwnerHome['yearToDate']; m
  */
 function YearStat({ label, value, support, edge }: { label: string; value: ReactNode; support: string; edge: string }) {
   return (
-    <div className={cx('@container/stat flex min-w-0 flex-col rounded-inner border bg-surface px-4 pt-3.5 pb-4', edge)}>
+    <div
+      className={cx(
+        '@container/stat flex min-w-0 flex-col rounded-inner border bg-surface px-4 shadow-card-inner pt-3.5 pb-4',
+        edge,
+      )}
+    >
       {/* Room for two lines, label at the bottom: the rule and the figure line up across tiles even when a label
           (e.g. "Avg. nightly earnings") wraps. */}
       <dt className="flex min-h-[calc(2lh+0.5rem+1px)] items-end border-b border-line pb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">

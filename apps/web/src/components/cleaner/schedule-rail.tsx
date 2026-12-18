@@ -17,8 +17,7 @@ import { Pill } from '../ui/pill';
 import type { PillTone } from '../../lib/styles';
 
 // Each card fills its cell of the schedule's grid, so cards side by side end on the same line.
-const railCard =
-  'toy-hover-target flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5';
+const railCard = 'toy-hover-target flex min-w-0 flex-col rounded-card bg-surface shadow-card p-4 @2xl/content:p-5';
 
 /** What a card says when it has nothing to list, so the card (and the grid) keeps its place. */
 function RailEmpty({ children }: { children: React.ReactNode }) {

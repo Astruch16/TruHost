@@ -347,7 +347,7 @@ function CountCard({
   detail: string;
 }) {
   return (
-    <div className="toy-hover-target flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-6">
+    <div className="toy-hover-target flex min-w-0 flex-col rounded-card bg-surface shadow-card p-4 @2xl/content:p-6">
       <span className="hidden shrink-0 @2xl/content:block">
         <ToyIcon name={icon} size={40} tile={false} />
       </span>
@@ -393,7 +393,7 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
         : 'See the Photos';
   const pct = c.progress.rooms ? Math.round((c.progress.done / c.progress.rooms) * 100) : 0;
   return (
-    <li className="group relative flex flex-col rounded-card border border-line-soft bg-surface p-5 transition-[border-color,box-shadow] hover:border-line hover:shadow-[0_6px_18px_rgb(16_20_18/0.06)]">
+    <li className="group relative flex flex-col rounded-card bg-surface p-5 shadow-card transition-shadow hover:shadow-card-hover">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg leading-snug font-bold text-ink">
@@ -499,7 +499,7 @@ function UpNextCard({
   const part = (o: Intl.DateTimeFormatOptions) => date.toLocaleDateString('en-CA', { ...o, timeZone: 'UTC' });
   const days = nightsBetween(today, c.scheduledDate);
   return (
-    <li className="group relative hidden flex-col rounded-card border border-line-soft bg-surface p-5 transition-[border-color,box-shadow] hover:border-line hover:shadow-[0_6px_18px_rgb(16_20_18/0.06)] @3xl/content:flex">
+    <li className="group relative hidden flex-col rounded-card bg-surface p-5 shadow-card transition-shadow hover:shadow-card-hover @3xl/content:flex">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">
