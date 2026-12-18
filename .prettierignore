@@ -9,4 +9,5 @@ apps/web/src/routeTree.gen.ts
 **/.wrangler
 AGENTS.md
 docs/design/*.html
+apps/site/_reference
 apps/api/.storage
