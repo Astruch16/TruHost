@@ -221,7 +221,7 @@ function Counter({ type, value, onChange }: { type: RoomType; value: number; onC
   const name = ROOM_TYPE_LABELS[type];
   const id = useId();
   const stepper =
-    'grid size-9 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-ink/30 disabled:opacity-35 disabled:hover:border-line';
+    'btn-depth grid size-9 place-items-center rounded-full border border-line bg-surface text-ink transition-[border-color,box-shadow] hover:border-ink/30 disabled:opacity-35 disabled:hover:border-line';
   return (
     <div
       role="group"

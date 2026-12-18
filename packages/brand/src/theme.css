@@ -93,6 +93,11 @@
     0 22px 44px -22px rgb(19 74 115 / 0.16);
   --shadow-card-inner:
     0 0 0 1px rgb(26 29 33 / 0.06), 0 1px 2px rgb(26 29 33 / 0.05), 0 6px 14px -8px rgb(19 74 115 / 0.14);
+  /* Buttons: a little depth, smaller than a card's. A tight contact shadow and a short blue-tinted one; on hover the
+     button lifts 1px and its shadow grows with it, and pressed it settles nearly flat (styles.css: btn-depth). */
+  --shadow-button: 0 1px 2px rgb(26 29 33 / 0.07), 0 3px 8px -3px rgb(19 74 115 / 0.18);
+  --shadow-button-hover: 0 2px 4px rgb(26 29 33 / 0.07), 0 8px 18px -8px rgb(19 74 115 / 0.32);
+  --shadow-button-pressed: 0 1px 1px rgb(26 29 33 / 0.08);
   --shadow-card-hover:
     0 0 0 1px rgb(26 29 33 / 0.07), 0 2px 4px rgb(26 29 33 / 0.05), 0 12px 24px -10px rgb(19 74 115 / 0.2),
     0 28px 52px -24px rgb(19 74 115 / 0.2);

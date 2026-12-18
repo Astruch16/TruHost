@@ -324,7 +324,7 @@ function SupplyRow({
         onClick={onRestocked}
         className={cx(
           // Lifts on hover and settles when pressed, like the app's buttons.
-          'btn-motion relative grid size-8 shrink-0 place-items-center rounded-full border',
+          'btn-motion btn-depth relative grid size-8 shrink-0 place-items-center rounded-full border',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
           phase
             ? 'cursor-progress border-green-deep bg-green-deep text-white'

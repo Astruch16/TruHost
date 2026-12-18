@@ -301,7 +301,7 @@ function ScheduleHero({
               <Link
                 to="/cleaner/cleans/$cleanId"
                 params={{ cleanId: next.id }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-ink transition-colors hover:bg-primary-hover"
+                className="inline-flex min-h-11 items-center gap-2 btn-depth rounded-full bg-primary px-5 text-sm font-semibold text-primary-ink transition-[background-color,box-shadow] hover:bg-primary-hover"
               >
                 Open the Next Clean <ArrowRight aria-hidden className="size-4" />
               </Link>
@@ -448,7 +448,7 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
           type="button"
           onClick={() => start.mutate()}
           disabled={start.isPending}
-          className="btn-primary relative z-10 mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep disabled:cursor-progress disabled:opacity-80"
+          className="btn-primary btn-depth relative z-10 mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep disabled:cursor-progress disabled:opacity-80"
         >
           {start.isPending ? 'Starting…' : action} <ArrowRight aria-hidden className="size-4" />
         </button>
@@ -459,8 +459,8 @@ function TodayCard({ clean: c, today }: { clean: CleanSummary; today: string }) 
           className={cx(
             'pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold',
             c.status === 'COMPLETE'
-              ? 'border border-line bg-surface text-ink transition-colors group-hover:bg-ground'
-              : 'btn-primary btn-primary-group',
+              ? 'btn-depth border border-line bg-surface text-ink transition-colors group-hover:bg-ground'
+              : 'btn-primary btn-primary-group btn-depth',
           )}
         >
           {action} <ArrowRight className="size-4" />

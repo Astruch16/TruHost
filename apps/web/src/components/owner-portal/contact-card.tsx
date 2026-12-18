@@ -19,7 +19,7 @@ export function ContactTruHostCard({ className }: { className?: string }) {
     >
       <a
         href={`mailto:${config.data?.contactEmail ?? ''}?subject=${encodeURIComponent('About my properties')}`}
-        className="btn-motion relative inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink hover:bg-ground active:bg-line-soft"
+        className="btn-motion btn-depth relative inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink hover:bg-ground active:bg-line-soft"
         aria-disabled={!config.data}
       >
         <Mail aria-hidden className="size-4" /> Message TruHost

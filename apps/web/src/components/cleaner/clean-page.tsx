@@ -356,7 +356,7 @@ function HeroButton({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-progress disabled:opacity-80"
+      className="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 btn-depth rounded-full bg-white px-6 text-sm font-semibold text-primary transition-[background-color,box-shadow] hover:bg-primary-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-progress disabled:opacity-80"
     >
       {busy ? busyLabel : children}
     </button>
