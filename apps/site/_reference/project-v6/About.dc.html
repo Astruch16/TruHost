@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airbnb interior design | TruHost</title>
-<meta name="claude:search" content="TruHost service page mockup for airbnb interior design in Chilliwack: product hero in depth, an interactive example, a portal feed that builds as you scroll, details, questions and the next service.">
+<title>About | TruHost</title>
+<meta name="claude:search" content="TruHost mockup about page: a parallax photo, and a sample story in eight chapters where the paragraph being read lights up and a sticky chapter index fills as you go.">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -48,7 +48,7 @@ body{margin:0;background:#F4F2EC}
 .btn:active{transform:translateY(0);transition-duration:.1s}
 .btn .ar,.tl .ar{transition:transform .35s var(--ease)}
 .btn:hover .ar,.tl:hover .ar{transform:translateX(4px)}
-.btn-light{background:linear-gradient(180deg,#FFFFFF,#F1EFE8);border-color:#FFFFFF;box-shadow:var(--e2)}
+.btn-light{background:#FFFFFF;border-color:#FFFFFF;box-shadow:var(--e2)}
 .r .btn-light{color:var(--navy)}
 .tl{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--ease),color .2s}
 .tl:hover{color:var(--link);background-size:0% 1px;background-position:100% 100%}
@@ -210,6 +210,19 @@ p{text-wrap:pretty}
 .nstack .nc{position:absolute;left:0;right:0;top:86px;will-change:transform,opacity;transform-origin:50% 0}
 .nframe{position:absolute;inset:0;border-radius:var(--r-dev);background:#F6F5F1;border:1px solid rgba(11,34,54,.1);box-shadow:var(--e3);overflow:hidden}
 .nfoot{position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;font-size:13px;color:#56626F}
+
+.chrome{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(11,34,54,.08);background:#F6F5F1;border-radius:14px 14px 0 0;font-size:12px;color:#6A7684}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#D5D9DE;display:block}
+.pv{position:absolute;inset:0;transition:opacity .5s var(--ease),transform .7s var(--ease)}
+.trow{display:flex;gap:28px;will-change:transform}
+.tcard{flex:none;width:min(430px,78vw);padding:30px 30px 26px;will-change:transform}
+.hl p{transition:color .4s}
+.ab-nav [data-step] .t2{color:var(--dim);transition:color .4s}
+.ab-nav [data-step][data-on="1"] .t2{color:var(--ink)}
+.ab-nav [data-step][data-on="past"] .t2{color:#6F7B87}
+.ab-nav .bar3{height:1px;background:rgba(11,34,54,.14);position:relative}
+.ab-nav .bar3::after{content:'';position:absolute;left:0;top:0;height:1px;width:calc(var(--w,0)*100%);background:var(--ink)}
+.chip{min-height:44px}
 </style>
 </helmet>
 <div class="r {{rootClass}}" ref="{{rootRef}}">
@@ -273,134 +286,44 @@ p{text-wrap:pretty}
 </div>
 
 <main>
-<!-- HERO: the service as it shows up in the portal, in depth -->
-<section style="position: relative; padding: clamp(140px, 14vw, 200px) 0 clamp(80px, 9vw, 130px); overflow: hidden">
-<div class="wrap g2b" style="align-items: center; position: relative">
+<!-- HERO: the photo drifts against the page as you scroll -->
+<section style="padding: clamp(130px, 13vw, 180px) 0 clamp(70px, 8vw, 110px); overflow: hidden">
+<div class="wrap g2b" style="align-items: end">
 <div>
-<nav aria-label="Breadcrumb" class="small ld" style="--d: 0s"><a href="Management.dc.html" style="text-decoration: none">Airbnb management</a><span aria-hidden="true" style="margin: 0 10px">/</span><span aria-current="page" style="color: #0B2236">Interior design</span></nav>
-<h1 class="h1 ld" style="--d: .08s; margin-top: 28px; font-size: clamp(40px, 6.4vw, 79px)">Furnished for guests, <span class="it">not a showroom.</span></h1>
-<p class="lede ld" style="--d: .2s; margin-top: 30px">We plan, buy, set up and photograph everything a guest touches, on a budget you approve first.</p>
-<div class="ld" style="--d: .3s; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 36px"><a class="btn" href="Contact.dc.html" >Get a free estimate<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="tl" href="#how">How it works<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<p class="kick ld">About us</p>
+<h1 class="h1 ld" style="--d: .08s">Two locals, running rentals <span class="it">the way we'd want ours run.</span></h1>
+<p class="small ld" style="--d: .2s; margin-top: 26px">Sample story for the mockup, to be replaced with yours.</p>
 </div>
-<div class="ld-tilt" style="--d: .25s">
-<div data-tilt="9" class="tilt sheen surf" style="overflow: visible; background: #FBFAF7">
-<div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(11,34,54,.08); background: #F6F5F1; border-radius: 14px 14px 0 0; font-size: 12px; color: #6A7684"><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="margin-left: 8px">TruHost portal · Interior design</span></div>
-<div style="padding: 22px; transform-style: preserve-3d"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><div style="font-weight: 600">Living room plan</div><div style="font-size: 12px; color: #6A7684">Approved</div></div>
-<div style="height: 8px; border-radius: 4px; background: #E6E9EC; margin-top: 14px; overflow: hidden"><div style="height: 100%; width: 72%; background: #0D3A5C; border-radius: 4px"></div></div>
-<div style="display: flex; justify-content: space-between; font-size: 12px; color: #6A7684; margin-top: 6px"><span>$2,257.25 spent</span><span>Budget $3,100</span></div>
-<div style="margin-top: 8px"><div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span>Sofa, 3 seat</span><span style="font-variant-numeric: tabular-nums">$1,240.00</span></div><div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span>Bedding, 2 sets</span><span style="font-variant-numeric: tabular-nums">$318.40</span></div><div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span>Lamps and art</span><span style="font-variant-numeric: tabular-nums">$286.75</span></div><div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span>Kitchen kit</span><span style="font-variant-numeric: tabular-nums">$412.10</span></div></div>
-<div class="note z1" style="margin-top: 14px"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5h6l3 3v10H5zM11 2.5v3h3M7.5 9h4M7.5 12h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Receipt added</div><div style="color: #6A7684; font-size: 13px">Sofa, at cost</div></div><div></div></div></div>
-</div>
-<p class="small" style="margin: 16px 0 0; color: #6A7684">Illustration of the owner portal, until real screens are in.</p>
-</div>
-</div>
-</section>
-<!-- TRY IT: the example rises into place as it enters -->
-<div data-reveal class="rv-tilt"><section style="padding: 0 0 clamp(90px, 10vw, 150px)">
-<div class="wrap">
-<div style="position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; border: 1px solid rgba(11,34,54,.12); background: #E4E1D9">
-<div style="position: absolute; inset: 0"><svg viewBox="0 0 800 450" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
-<rect width="800" height="450" fill="#E4E1D9"/><rect y="330" width="800" height="120" fill="#CFC8BA"/>
-<rect x="470" y="70" width="190" height="170" fill="#DCE8F2" stroke="#C3BCAE" stroke-width="8"/><line x1="565" y1="70" x2="565" y2="240" stroke="#C3BCAE" stroke-width="6"/>
-<line x1="300" y1="0" x2="300" y2="60" stroke="#9AA3AC" stroke-width="2"/><circle cx="300" cy="68" r="9" fill="#F3EFE3"/>
-<rect x="120" y="300" width="70" height="40" fill="#BDB4A3"/><rect x="200" y="314" width="50" height="26" fill="#C6BEAE"/>
-</svg></div>
-<div style="position: absolute; inset: 0; clip-path: inset(0 0 0 {{w.cut}})"><svg viewBox="0 0 800 450" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
-<rect width="800" height="450" fill="#ECEAE3"/><rect y="330" width="800" height="120" fill="#B89F80"/>
-<rect x="470" y="70" width="190" height="170" fill="#CFE6F7" stroke="#F7F5EF" stroke-width="8"/><line x1="565" y1="70" x2="565" y2="240" stroke="#F7F5EF" stroke-width="6"/>
-<rect x="440" y="60" width="26" height="200" fill="#9DB7CC"/><rect x="664" y="60" width="26" height="200" fill="#9DB7CC"/>
-<rect x="110" y="110" width="120" height="86" fill="#F7F5EF" stroke="#0D3A5C" stroke-width="4"/><path d="M122 186 L160 140 L184 166 L200 150 L220 186Z" fill="#7CC8FF"/>
-<rect x="250" y="130" width="70" height="56" fill="#F7F5EF" stroke="#0D3A5C" stroke-width="4"/>
-<ellipse cx="360" cy="400" rx="300" ry="34" fill="#E6DDCF"/>
-<rect x="150" y="268" width="330" height="70" rx="10" fill="#0D3A5C"/><rect x="140" y="246" width="350" height="40" rx="12" fill="#2B6FA3"/><rect x="132" y="262" width="30" height="80" rx="8" fill="#0D3A5C"/><rect x="468" y="262" width="30" height="80" rx="8" fill="#0D3A5C"/>
-<rect x="180" y="226" width="70" height="40" rx="8" fill="#F3EFE3"/><rect x="380" y="226" width="70" height="40" rx="8" fill="#DCE8F2"/>
-<rect x="560" y="330" width="110" height="10" fill="#6D5A44"/><rect x="570" y="340" width="8" height="40" fill="#6D5A44"/><rect x="652" y="340" width="8" height="40" fill="#6D5A44"/>
-<line x1="720" y1="190" x2="720" y2="380" stroke="#0B2236" stroke-width="4"/><path d="M690 190 h60 l-12 -44 h-36z" fill="#F3EFE3"/>
-<rect x="606" y="300" width="26" height="30" fill="#C9B79C"/><circle cx="619" cy="290" r="22" fill="#5E8A6E"/><circle cx="604" cy="276" r="14" fill="#6E9A7D"/>
-</svg></div>
-<div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{w.cut}}; width: 2px; margin-left: -1px; background: #F4F2EC"></div>
-<span style="position: absolute; left: 16px; top: 14px; background: rgba(244,242,236,.92); border-radius: 4px; padding: 4px 10px; font-size: 13px">Before</span>
-<span style="position: absolute; right: 16px; top: 14px; background: rgba(244,242,236,.92); border-radius: 4px; padding: 4px 10px; font-size: 13px">After</span>
-</div>
-<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; margin-top: 18px">
-<label for="cut" class="small">Drag to compare. A drawn example; your real before and after photos go in your portal.
-<input id="cut" type="range" min="0" max="100" step="0.5" value="{{w.cutRaw}}" onInput="{{w.setCut}}" style="--v: {{w.cut}}; margin-top: 8px"></label>
-<button type="button" class="ghost" onClick="{{w.reset}}">Reset</button>
-</div>
-</div>
-</section>
-</div>
-<!-- HOW IT WORKS: each scroll adds the next update to a portal feed -->
-<section id="how" data-scene="proc" style="position: relative; height: calc(5 * 80vh + 100vh)">
-<div class="stage" style="display: flex; align-items: safe center; padding: 92px 0 24px">
-<div class="wrap g2" style="width: 100%; align-items: center">
-<div>
-<p class="kick">How it works</p>
-<h2 class="h2" style="font-size: clamp(36px, min(4.8vw, 8vh), 76px)">From empty rooms to first guest.</h2>
-<p style="margin: min(20px, 2.4vh) 0 min(26px, 3vh); max-width: 440px; color: #4A5664">Nothing is bought until you have seen the plan and the budget.</p>
-<div style="border-top: 1px solid var(--line)"><div class="stp" data-step="0">
-<button type="button" class="stp-btn" onClick="{{jump0}}"><span class="t">Walkthrough</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We visit, measure every room and note what stays, what goes and what the place needs.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="1">
-<button type="button" class="stp-btn" onClick="{{jump1}}"><span class="t">Plan and budget</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">A simple plan for each room and a line-by-line budget. You approve it, change it or say no.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="2">
-<button type="button" class="stp-btn" onClick="{{jump2}}"><span class="t">Buy</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We source and order everything on the approved list. Every purchase is at cost, with the receipt.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="3">
-<button type="button" class="stp-btn" onClick="{{jump3}}"><span class="t">Set up</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">Delivery, assembly, beds made, art hung and the small things guests notice.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="4">
-<button type="button" class="stp-btn" onClick="{{jump4}}"><span class="t">Photograph</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">Listing photos taken once the place is ready, then used on every site.</span></span></div>
-<span class="bar"></span></div></div>
-</div>
-<div class="hide9 nstack">
-<div class="nframe" data-frame>
-<div style="display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid rgba(11,34,54,.08); font-size: 12px; color: #6A7684"><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="margin-left: 8px">TruHost portal · Activity</span></div>
-<div style="padding: 18px 22px 0; font-weight: 600; font-size: 15px">Updates for your place</div>
-<div class="nfoot"><span><span data-count>0</span> of 5 done</span><span>Every update stays in your portal</span></div>
-</div>
-<div style="position: absolute; inset: 0 22px 50px; perspective: 1400px; overflow: hidden"><div class="nc" data-card="0"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5h6l3 3v10H5zM11 2.5v3h3M7.5 9h4M7.5 12h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Walkthrough</div><div style="color: #6A7684; font-size: 13px">Room-by-room notes and photos</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="1"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5h6l3 3v10H5zM11 2.5v3h3M7.5 9h4M7.5 12h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Plan and budget</div><div style="color: #6A7684; font-size: 13px">The plan and budget to approve</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="2"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9V3h6l6 6-6 6zM6 6h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Buy</div><div style="color: #6A7684; font-size: 13px">Each receipt as it happens</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="3"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M2 9h14v4H2zM4 13v2M14 13v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Set up</div><div style="color: #6A7684; font-size: 13px">Progress photos</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="4"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h3l1.5-2h3L12 6h3v8H3zM9 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Photograph</div><div style="color: #6A7684; font-size: 13px">The final photo set</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div></div>
+<div class="ld-tilt" style="--d: .2s" data-par>
+<div data-tilt="7" class="tilt surf" style="aspect-ratio: 4 / 5; overflow: hidden; transform: perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(calc(var(--y, 0) * -40px))">
+<div data-picture-slot="about-photo" style="position: absolute; inset: -8% 0; background: linear-gradient(160deg, #DCE8F2, #C3D3E1); transform: translateY(calc(var(--y, 0) * 40px)); display: flex; align-items: flex-end; padding: 26px; font-size: 14px; color: #33475A">Photo of Adam and [NAME]</div>
 </div>
 </div>
 </div>
 </section>
-<!-- THE DETAILS: rows slide in one after another -->
-<section class="sec" style="background: #E9E6DD">
-<div class="wrap g2" style="align-items: start">
-<div data-reveal class="rv-rise"><p class="kick">The details</p><h2 class="h2">What you can count on.</h2></div>
-<dl data-reveal class="rv-sx" style="margin: 0"><div style="--i: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">What it costs</dt><dd style="margin: 0">Quoted per project, before anything is bought. [DESIGN FEE TO CONFIRM]</dd></div>
-<div style="--i: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Purchases</dt><dd style="margin: 0">At cost, with every receipt in your portal</dd></div>
-<div style="--i: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Who owns it</dt><dd style="margin: 0">Everything bought is yours</dd></div>
-<div style="--i: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Timing</dt><dd style="margin: 0">[TYPICAL TIMELINE TO CONFIRM]</dd></div></dl>
+
+<!-- STORY: the line you're reading lights up; the index keeps your place -->
+<section data-scene="story" style="padding: 0 0 clamp(60px, 6vw, 100px)">
+<div class="wrap" style="display: flex; flex-wrap: wrap; gap: clamp(40px, 6vw, 110px); align-items: flex-start">
+<nav aria-label="Chapters" class="hide9 ab-nav" style="flex: 0 0 280px; position: sticky; top: 120px"><a href="#ch-0" data-step="0" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">Where it started</span><span class="bar3"></span></a>
+<a href="#ch-1" data-step="1" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">The statement problem</span><span class="bar3"></span></a>
+<a href="#ch-2" data-step="2" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">Building TruPlan</span><span class="bar3"></span></a>
+<a href="#ch-3" data-step="3" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">Building the portal</span><span class="bar3"></span></a>
+<a href="#ch-4" data-step="4" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">How we work</span><span class="bar3"></span></a>
+<a href="#ch-5" data-step="5" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">What we will not do</span><span class="bar3"></span></a>
+<a href="#ch-6" data-step="6" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">Where we work</span><span class="bar3"></span></a>
+<a href="#ch-7" data-step="7" style="display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.12); text-decoration: none; font-size: 15px; min-height: 44px"><span class="t2">Your turn</span><span class="bar3"></span></a></nav>
+<div class="hl" style="flex: 999 1 560px; min-width: 0">
+<section id="ch-0" data-ch="0" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">Where it started</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">We bought a small place near the Vedder River, meaning to rent it out long-term. A friend talked us into trying it on Airbnb for one summer instead.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">That summer taught us more about hosting than any course could: a late check-in at midnight, a burst pipe on a long weekend, a cleaner who did not show, and a statement from our manager that we could not make sense of.</p></section>
+<section id="ch-1" data-ch="1" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">The statement problem</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">The last one stuck with us. We were paying someone to run the place, and every month we got one number. No receipts, no photos, no way to check.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">When we asked where a maintenance charge came from, it took two weeks to get an answer. So we took the place back and ran it ourselves.</p></section>
+<section id="ch-2" data-ch="2" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">Building TruPlan</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">Running it ourselves, we wrote down everything we wished a manager had done for us. One price instead of a menu of fees. Supplies at cost, with the receipt. Photos after every clean. A statement where every line traces back to something real.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">That list became TruPlan: 22% of booking revenue, and nothing added on top.</p></section>
+<section id="ch-3" data-ch="3" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">Building the portal</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">Adam built the owner portal so we could see our own place the way we wanted owners to see theirs. Bookings, receipts, cleaning photos and the calendar in one place, updated as things happen.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">We use it every day for our own rental. Yours would sit right next to it.</p></section>
+<section id="ch-4" data-ch="4" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">How we work</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">We keep it small on purpose. We would rather run a handful of places well than a long list badly.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">You will have our phone numbers, and you will talk to us, not a call centre. When something goes wrong at your place, we are the ones who go.</p></section>
+<section id="ch-5" data-ch="5" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">What we will not do</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">We will not add a fee you did not agree to. We will not buy supplies without a receipt. We will not go ahead with a bigger repair without asking you first.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">And we will not tell you a number we cannot show you the working for.</p></section>
+<section id="ch-6" data-ch="6" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">Where we work</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">Chilliwack, Sardis, Cultus Lake and the places close by, so we can be at your door when it matters. [SERVICE AREA TO CONFIRM]</p></section>
+<section id="ch-7" data-ch="7" style="padding: 0 0 clamp(70px, 8vw, 110px)"><h2 class="sf" style="margin: 0 0 22px; font-size: clamp(30px, 4.2vw, 46px); line-height: 1; font-weight: 400">Your turn</h2><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">If that sounds like how you would want your place run, tell us about it. We will come back with an honest estimate, and if it is not a good fit, we will say so.</p><p data-hl style="margin: 0 0 18px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; color: #2F3E4D; max-width: 640px">Adam and [NAME]</p></section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center"><a class="btn" href="Contact.dc.html" >Tell us about your place<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="tl" href="Management.dc.html">See what we do<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div>
-</section>
-<!-- QUESTIONS -->
-<section class="sec">
-<div class="wrap g2">
-<div data-reveal class="rv-rise"><p class="kick">Questions</p><h2 class="h2">About interior design.</h2><div style="margin-top: 32px"><a class="tl" href="Contact.dc.html">Ask us anything<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
-<div data-reveal class="faq rv-st"><details style="--i: 0"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Do I have to use your design service?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">No. If your place is already furnished, we will suggest small changes and leave the rest to you.</p></details>
-<details style="--i: 1"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Can I keep my own furniture?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">Yes. We plan around what you have and only buy what is missing.</p></details>
-<details style="--i: 2"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Who picks the style?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">We propose it, you approve it. The aim is a place that photographs well and is easy to keep clean.</p></details><hr class="rule"></div>
-</div>
-</section>
-<!-- NEXT: the next service slides in from the side -->
-<section style="padding: 0 0 var(--sec); overflow: hidden">
-<div class="wrap g2">
-<div data-reveal class="rv-x"><p class="kick">Next</p><a href="GuestBooks.dc.html" class="sf" style="display: block; font-size: clamp(33px, 5vw, 58px); line-height: 1; text-decoration: none">Guest books&nbsp;<span aria-hidden="true">&rarr;</span></a><p class="muted" style="margin: 14px 0 0; max-width: 380px">Every answer a guest needs, printed and online</p></div>
-<div data-reveal class="rv-st"><div class="small" style="margin-bottom: 4px">The rest of Airbnb management</div><a class="row-link" href="Cleaning.dc.html" style="--i: 0"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Cleaning</span><span class="arr" aria-hidden="true">&rarr;</span></a>
-<a class="row-link" href="PriceOptimization.dc.html" style="--i: 1"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Price optimization</span><span class="arr" aria-hidden="true">&rarr;</span></a>
-<a class="row-link" href="Licensing.dc.html" style="--i: 2"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Licensing</span><span class="arr" aria-hidden="true">&rarr;</span></a>
-<a class="row-link" href="BookingManagement.dc.html" style="--i: 3"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Booking management</span><span class="arr" aria-hidden="true">&rarr;</span></a></div>
 </div>
 </section>
 </main>
@@ -452,22 +375,18 @@ class Component extends DCLogic {
     this.els = {};
     this.state = Object.assign({ y: 0, navOpen: false, navMob: false }, {}, this.initState ? this.initState(props) : {});
     this.sceneFx = {
-    proc(el, p) {
-      const cards = el.querySelectorAll('[data-card]'), n = cards.length;
-      const s = Math.min(n - 0.001, p * n * 1.05), cur = Math.floor(s), f = s - cur;
-      this.markSteps(el, cur, f);
-      const a = []; for (let i = 0; i < n; i++) a.push(this.sm((s - i) / 0.35));
-      cards.forEach(k => {
-        const i = Number(k.dataset.card);
-        let below = 0; for (let j = i + 1; j < n; j++) below += a[j];
-        const ai = a[i];
-        const y = -(1 - ai) * 56 + below * 64, sc = 1 - below * 0.035, rx = -(1 - ai) * 24;
-        k.style.transform = 'translateY(' + y.toFixed(1) + 'px) rotateX(' + rx.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
-        k.style.opacity = Math.max(0, Math.min(ai, 1 - Math.max(0, below - 2.2) * 0.8)).toFixed(3);
-        k.style.zIndex = String(10 + i);
+    story(el) {
+      const vh = window.innerHeight || 900;
+      let cur = 0, within = 0;
+      el.querySelectorAll('[data-ch]').forEach((c, i) => { const r = c.getBoundingClientRect(); if (r.top < vh * 0.45) { cur = i; within = this.cl((vh * 0.45 - r.top) / Math.max(r.height, 1)); } });
+      this.markSteps(el, cur, within);
+      el.querySelectorAll('[data-hl]').forEach(p => {
+        const r = p.getBoundingClientRect();
+        const d = Math.abs((r.top + r.height / 2) - vh * 0.48) / (vh * 0.5);
+        const v = 1 - this.cl(d);
+        const c = Math.round(150 - v * 103);
+        p.style.color = 'rgb(' + Math.round(c * 0.75) + ',' + Math.round(c * 0.85) + ',' + Math.round(c * 0.98) + ')';
       });
-      const cnt = el.querySelector('[data-count]'); const v = String(Math.min(n, cur + (f > 0.35 ? 1 : 0)));
-      if (cnt && cnt.textContent !== v) cnt.textContent = v;
     },
     };
   }
@@ -593,7 +512,7 @@ class Component extends DCLogic {
 
   navVals(ctaHref) {
     const s = this.state;
-    const page = "InteriorDesign";
+    const page = "About";
     const keys = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Pricing", "About", "Blog", "Contact", "Management"];
     const svcKeys = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement"];
     const cur = {}, fg = {};
@@ -614,7 +533,7 @@ class Component extends DCLogic {
     };
   }
 
-  navVals2(v) { const sv = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Management"]; v.mgCls = sv.indexOf("InteriorDesign") >= 0 ? 'on' : ''; v.leaveNow = () => { clearTimeout(this._navT); if (this.state.navOpen) this.setState({ navOpen: false }); }; return v; }
+  navVals2(v) { const sv = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Management"]; v.mgCls = sv.indexOf("About") >= 0 ? 'on' : ''; v.leaveNow = () => { clearTimeout(this._navT); if (this.state.navOpen) this.setState({ navOpen: false }); }; return v; }
   refFor(k) { this._refs = this._refs || {}; if (!this._refs[k]) this._refs[k] = (el) => { this.els[k] = el; }; return this._refs[k]; }
   renderVals() {
     const solid = this.state.y > 20 || this.state.navOpen || this.state.navMob || this.forceSolid;
@@ -627,16 +546,7 @@ class Component extends DCLogic {
     }, this.renderVals2 ? this.renderVals2() : {});
   }
 
-  initState() { return {"cut": 50}; }
-  renderVals2() {
-
-    const w = { cut: this.state.cut + '%', cutRaw: String(this.state.cut), setCut: (e) => this.setState({ cut: Number(e.target.value) }), reset: () => this.setState({ cut: 50 }) };
-
-    const out = { w };
-    const sc = () => this.els.root && this.els.root.querySelector('[data-scene="proc"]');
-    for (let i = 0; i < 5; i++) out['jump' + i] = () => this.scrollToStep(sc(), i, 5);
-    return out;
-  }
+  renderVals2() { return {}; }
 }
 </script>
 </body>

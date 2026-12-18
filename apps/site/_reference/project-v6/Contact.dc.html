@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airbnb cleaning | TruHost</title>
-<meta name="claude:search" content="TruHost service page mockup for airbnb cleaning in Chilliwack: product hero in depth, an interactive example, a portal feed that builds as you scroll, details, questions and the next service.">
+<title>Contact | TruHost</title>
+<meta name="claude:search" content="TruHost mockup contact page: details that slide in, a raised form card that changes with the topic and shows a thank-you state, and what happens next.">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -48,7 +48,7 @@ body{margin:0;background:#F4F2EC}
 .btn:active{transform:translateY(0);transition-duration:.1s}
 .btn .ar,.tl .ar{transition:transform .35s var(--ease)}
 .btn:hover .ar,.tl:hover .ar{transform:translateX(4px)}
-.btn-light{background:linear-gradient(180deg,#FFFFFF,#F1EFE8);border-color:#FFFFFF;box-shadow:var(--e2)}
+.btn-light{background:#FFFFFF;border-color:#FFFFFF;box-shadow:var(--e2)}
 .r .btn-light{color:var(--navy)}
 .tl{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--ease),color .2s}
 .tl:hover{color:var(--link);background-size:0% 1px;background-position:100% 100%}
@@ -210,6 +210,19 @@ p{text-wrap:pretty}
 .nstack .nc{position:absolute;left:0;right:0;top:86px;will-change:transform,opacity;transform-origin:50% 0}
 .nframe{position:absolute;inset:0;border-radius:var(--r-dev);background:#F6F5F1;border:1px solid rgba(11,34,54,.1);box-shadow:var(--e3);overflow:hidden}
 .nfoot{position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;font-size:13px;color:#56626F}
+
+.chrome{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(11,34,54,.08);background:#F6F5F1;border-radius:14px 14px 0 0;font-size:12px;color:#6A7684}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#D5D9DE;display:block}
+.pv{position:absolute;inset:0;transition:opacity .5s var(--ease),transform .7s var(--ease)}
+.trow{display:flex;gap:28px;will-change:transform}
+.tcard{flex:none;width:min(430px,78vw);padding:30px 30px 26px;will-change:transform}
+.hl p{transition:color .4s}
+.ab-nav [data-step] .t2{color:var(--dim);transition:color .4s}
+.ab-nav [data-step][data-on="1"] .t2{color:var(--ink)}
+.ab-nav [data-step][data-on="past"] .t2{color:#6F7B87}
+.ab-nav .bar3{height:1px;background:rgba(11,34,54,.14);position:relative}
+.ab-nav .bar3::after{content:'';position:absolute;left:0;top:0;height:1px;width:calc(var(--w,0)*100%);background:var(--ink)}
+.chip{min-height:44px}
 </style>
 </helmet>
 <div class="r {{rootClass}}" ref="{{rootRef}}">
@@ -273,148 +286,67 @@ p{text-wrap:pretty}
 </div>
 
 <main>
-<!-- HERO: the service as it shows up in the portal, in depth -->
-<section style="position: relative; padding: clamp(140px, 14vw, 200px) 0 clamp(80px, 9vw, 130px); overflow: hidden">
-<div class="wrap g2b" style="align-items: center; position: relative">
-<div>
-<nav aria-label="Breadcrumb" class="small ld" style="--d: 0s"><a href="Management.dc.html" style="text-decoration: none">Airbnb management</a><span aria-hidden="true" style="margin: 0 10px">/</span><span aria-current="page" style="color: #0B2236">Cleaning</span></nav>
-<h1 class="h1 ld" style="--d: .08s; margin-top: 28px; font-size: clamp(40px, 6.4vw, 79px)">A reset after every stay, <span class="it">with photos.</span></h1>
-<p class="lede ld" style="--d: .2s; margin-top: 30px">Every clean follows the same checklist and ends with photos in your portal, so you always know the state of your place.</p>
-<div class="ld" style="--d: .3s; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 36px"><a class="btn" href="Contact.dc.html" >Get a free estimate<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="tl" href="#how">How it works<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-</div>
-<div class="ld-tilt" style="--d: .25s">
-<div data-tilt="9" class="tilt sheen surf" style="overflow: visible; background: #FBFAF7">
-<div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(11,34,54,.08); background: #F6F5F1; border-radius: 14px 14px 0 0; font-size: 12px; color: #6A7684"><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="margin-left: 8px">TruHost portal · Cleaning</span></div>
-<div style="padding: 22px; transform-style: preserve-3d"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><div style="font-weight: 600">Clean, Mar 14</div><div style="font-size: 12px; color: #6A7684">After photos</div></div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px"><div style="aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(160deg, #E3EEF6, #C7DAEA); display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; color: #0B2236">Kitchen</div><div style="aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(160deg, #EAF2F8, #D1E2EF); display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; color: #0B2236">Bath</div><div style="aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(160deg, #DCE8F2, #BFD3E5); display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; color: #0B2236">Bedroom</div><div style="aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(160deg, #E6EEF5, #CADBEA); display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; color: #0B2236">Living</div><div style="aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(160deg, #EEF3F7, #D6E3EE); display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; color: #0B2236">Entry</div><div style="aspect-ratio: 4 / 3; border-radius: 8px; background: linear-gradient(160deg, #DDEAF3, #C2D6E8); display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; color: #0B2236">Deck</div></div>
-<div class="note z1" style="margin-top: 16px"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h3l1.5-2h3L12 6h3v8H3zM9 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Clean done</div><div style="color: #6A7684; font-size: 13px">14 photos, room by room</div></div><div style="font-size: 12px; color: #2B6FA3">View</div></div></div>
-</div>
-<p class="small" style="margin: 16px 0 0; color: #6A7684">Illustration of the owner portal, until real screens are in.</p>
-</div>
-</div>
-</section>
-<!-- TRY IT: the example rises into place as it enters -->
-<div data-reveal class="rv-tilt"><section style="padding: 0 0 clamp(90px, 10vw, 150px)">
-<div class="wrap">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px"><h2 class="h3">A sample turnover day.</h2><span class="small">Times are an example. Each clean is booked around your guests.</span></div>
-<div style="position: relative; margin-top: 44px">
-<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 9px; height: 1px; background: rgba(11,34,54,.16)"></div>
-<div aria-hidden="true" style="position: absolute; left: 0; top: 9px; height: 1px; width: {{w.line}}; background: #0B2236; transition: width .5s cubic-bezier(.2,.8,.2,1)"></div>
-<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; position: relative">
-<sc-for list="{{w.times}}" as="t" hint-placeholder-count="7">
-<li><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.selected}}" style="background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font: inherit; color: {{t.fg}}; width: 100%">
-<span style="display: block; width: 19px; height: 19px; border-radius: 50%; border: 1px solid {{t.ring}}; background: {{t.dot}}; transition: background .3s, border-color .3s"></span>
-<span style="display: block; margin-top: 14px; font-size: 14px; font-variant-numeric: tabular-nums">{{t.time}}</span>
-<span class="hidem" style="display: block; font-size: 15px; line-height: 1.3; margin-top: 2px">{{t.short}}</span>
-</button></li>
-</sc-for>
-</ol>
-</div>
-<div class="g2b" style="margin-top: 48px; align-items: start">
-<div style="border-top: 1px solid #0B2236; padding-top: 20px">
-<div class="small" style="font-variant-numeric: tabular-nums">{{w.time}}</div>
-<div class="sf" style="font-size: clamp(26px, 3.4vw, 38px); line-height: 1.02; margin-top: 6px">{{w.title}}</div>
-<p class="muted" style="margin: 14px 0 0; max-width: 520px">{{w.body}}</p>
-</div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<sc-for list="{{w.photos}}" as="ph" hint-placeholder-count="6">
-<div style="aspect-ratio: 1; border-radius: 4px; background: {{ph.bg}}; display: flex; align-items: flex-end; padding: 8px; font-size: 12px; color: #33475A; transition: background .4s">{{ph.label}}</div>
-</sc-for>
-</div>
-</div>
-</div>
-</section>
-</div>
-<!-- HOW IT WORKS: each scroll adds the next update to a portal feed -->
-<section id="how" data-scene="proc" style="position: relative; height: calc(5 * 80vh + 100vh)">
-<div class="stage" style="display: flex; align-items: safe center; padding: 92px 0 24px">
-<div class="wrap g2" style="width: 100%; align-items: center">
-<div>
-<p class="kick">How it works</p>
-<h2 class="h2" style="font-size: clamp(36px, min(4.8vw, 8vh), 76px)">What happens at every clean.</h2>
-<p style="margin: min(20px, 2.4vh) 0 min(26px, 3vh); max-width: 440px; color: #4A5664">The same steps, every time, whoever is cleaning.</p>
-<div style="border-top: 1px solid var(--line)"><div class="stp" data-step="0">
-<button type="button" class="stp-btn" onClick="{{jump0}}"><span class="t">Before photos</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">The place is photographed as the guest left it, so damage is caught the same day.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="1">
-<button type="button" class="stp-btn" onClick="{{jump1}}"><span class="t">Linens</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">Beds stripped, linens washed or swapped for a fresh set.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="2">
-<button type="button" class="stp-btn" onClick="{{jump2}}"><span class="t">Clean to the checklist</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">Kitchen, bathrooms, floors and every surface, on one checklist.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="3">
-<button type="button" class="stp-btn" onClick="{{jump3}}"><span class="t">Restock and report</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">Supplies topped up at cost. Anything broken or missing is reported to you.</span></span></div>
-<span class="bar"></span></div>
-<div class="stp" data-step="4">
-<button type="button" class="stp-btn" onClick="{{jump4}}"><span class="t">After photos</span></button>
-<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">Every room photographed again, ready for the next guest.</span></span></div>
-<span class="bar"></span></div></div>
-</div>
-<div class="hide9 nstack">
-<div class="nframe" data-frame>
-<div style="display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid rgba(11,34,54,.08); font-size: 12px; color: #6A7684"><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="margin-left: 8px">TruHost portal · Activity</span></div>
-<div style="padding: 18px 22px 0; font-weight: 600; font-size: 15px">Updates for your place</div>
-<div class="nfoot"><span><span data-count>0</span> of 5 done</span><span>Every update stays in your portal</span></div>
-</div>
-<div style="position: absolute; inset: 0 22px 50px; perspective: 1400px; overflow: hidden"><div class="nc" data-card="0"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12v10H3zM3 8h12M6 3v3M12 3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Before photos</div><div style="color: #6A7684; font-size: 13px">Added to your portal</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="1"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Linens</div><div style="color: #6A7684; font-size: 13px">Linen count</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="2"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h3l1.5-2h3L12 6h3v8H3zM9 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Clean to the checklist</div><div style="color: #6A7684; font-size: 13px">The checklist, ticked</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="3"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5h6l3 3v10H5zM11 2.5v3h3M7.5 9h4M7.5 12h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Restock and report</div><div style="color: #6A7684; font-size: 13px">Receipts and any issues</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
-<div class="nc" data-card="4"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12v10H3zM3 8h12M6 3v3M12 3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">After photos</div><div style="color: #6A7684; font-size: 13px">Added to your portal</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div></div>
-</div>
-</div>
-</div>
-</section>
-<!-- THE DETAILS: rows slide in one after another -->
-<section class="sec" style="background: #E9E6DD">
+<section style="padding: clamp(150px, 16vw, 220px) 0 clamp(90px, 10vw, 150px)">
 <div class="wrap g2" style="align-items: start">
-<div data-reveal class="rv-rise"><p class="kick">The details</p><h2 class="h2">What you can count on.</h2></div>
-<dl data-reveal class="rv-sx" style="margin: 0"><div style="--i: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Who pays</dt><dd style="margin: 0">Guests pay the cleaning fee. It comes to us because we pay the cleaners</dd></div>
-<div style="--i: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Owner stays</dt><dd style="margin: 0">A standard cleaning charge</dd></div>
-<div style="--i: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Supplies</dt><dd style="margin: 0">At cost, with receipts</dd></div>
-<div style="--i: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Photos</dt><dd style="margin: 0">Before and after, every clean</dd></div></dl>
+<div>
+<p class="kick ld">Contact</p>
+<h1 class="h1 ld" style="--d: .08s">Talk to us <span class="it">about your place.</span></h1>
+<p class="lede ld" style="--d: .18s; margin-top: 28px">You'll hear back from one of us, not a call centre. [REPLY TIME TO CONFIRM]</p>
+<dl data-reveal class="rv-sx" style="margin: 48px 0 0">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.16)"><dt class="muted">Phone</dt><dd style="margin: 0">[PHONE]</dd></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.16)"><dt class="muted">Email</dt><dd style="margin: 0">[EMAIL]</dd></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.16)"><dt class="muted">Based in</dt><dd style="margin: 0">Chilliwack, BC</dd></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.16); border-bottom: 1px solid rgba(11,34,54,.16)"><dt class="muted">Owners</dt><dd style="margin: 0"><a href="Main.dc.html#portal">Log in to your portal</a></dd></div>
+</dl>
 </div>
-</section>
-<!-- QUESTIONS -->
-<section class="sec">
-<div class="wrap g2">
-<div data-reveal class="rv-rise"><p class="kick">Questions</p><h2 class="h2">About cleaning.</h2><div style="margin-top: 32px"><a class="tl" href="Contact.dc.html">Ask us anything<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
-<div data-reveal class="faq rv-st"><details style="--i: 0"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Who are the cleaners?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">[TO CONFIRM: your own team or local contractors]</p></details>
-<details style="--i: 1"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">What if a guest leaves damage?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">It is photographed before the clean, reported to you the same day and claimed through the booking site where possible.</p></details>
-<details style="--i: 2"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Is the cleaning fee part of the 22%?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">No. It is left out of booking revenue, so the 22% never applies to it.</p></details><hr class="rule"></div>
+<div class="ld-tilt" style="--d: .22s"><div class="surf" style="padding: clamp(26px, 3.4vw, 48px); box-shadow: var(--e4)">
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 420px; display: flex; flex-direction: column; justify-content: center">
+<div class="sf" style="font-size: clamp(30px, 4vw, 46px); line-height: 1">Thanks, {{sentName}}.</div>
+<p class="muted" style="margin: 16px 0 0; max-width: 420px">We have your message and will be in touch soon [INBOX TO CONFIRM].</p>
+<button type="button" class="ghost" onClick="{{again}}" style="margin-top: 28px; align-self: flex-start">Send another</button>
 </div>
-</section>
-<!-- NEXT: the next service slides in from the side -->
-<section style="padding: 0 0 var(--sec); overflow: hidden">
-<div class="wrap g2">
-<div data-reveal class="rv-x"><p class="kick">Next</p><a href="PriceOptimization.dc.html" class="sf" style="display: block; font-size: clamp(33px, 5vw, 58px); line-height: 1; text-decoration: none">Price optimization&nbsp;<span aria-hidden="true">&rarr;</span></a><p class="muted" style="margin: 14px 0 0; max-width: 380px">Nightly rates that move with the calendar</p></div>
-<div data-reveal class="rv-st"><div class="small" style="margin-bottom: 4px">The rest of Airbnb management</div><a class="row-link" href="InteriorDesign.dc.html" style="--i: 0"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Interior design</span><span class="arr" aria-hidden="true">&rarr;</span></a>
-<a class="row-link" href="GuestBooks.dc.html" style="--i: 1"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Guest books</span><span class="arr" aria-hidden="true">&rarr;</span></a>
-<a class="row-link" href="Licensing.dc.html" style="--i: 2"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Licensing</span><span class="arr" aria-hidden="true">&rarr;</span></a>
-<a class="row-link" href="BookingManagement.dc.html" style="--i: 3"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Booking management</span><span class="arr" aria-hidden="true">&rarr;</span></a></div>
+</sc-if>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<form onSubmit="{{submit}}">
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-weight: 600; margin-bottom: 12px">What can we help with?</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{topics}}" as="t" hint-placeholder-count="3">
+<button type="button" class="chip" onClick="{{t.pick}}" aria-pressed="{{t.selected}}" style="border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+</sc-for>
 </div>
-</section>
-</main>
-<!-- Closing call to action, with the product in hand -->
-<section style="background: #0D3A5C; color: #FFFFFF; padding: var(--sec) 0; overflow: hidden">
-<div class="wrap g2b" style="align-items: center">
-<div data-reveal class="rv-rise">
-<h2 class="h2">Thinking about your place?</h2>
-<p style="margin: 24px 0 0; color: #C7D7E6; max-width: 440px">Tell us about it and we'll come back with an honest estimate, or tell you plainly if it isn't a fit.</p>
-<div style="margin-top: 32px"><a class="btn btn-light" href="Contact.dc.html" >Get a free estimate<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</fieldset>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 26px">
+<label class="field" for="c-name">Name<input id="c-name" name="name" type="text" autocomplete="name"></label>
+<label class="field" for="c-email">Email<input id="c-email" name="email" type="email" autocomplete="email"></label>
+<label class="field" for="c-phone">Phone, optional<input id="c-phone" name="phone" type="tel" autocomplete="tel"></label>
+<sc-if value="{{isProperty}}" hint-placeholder-val="{{ true }}">
+<label class="field" for="c-beds">Bedrooms<select id="c-beds" name="beds"><option>1</option><option>2</option><option>3</option><option>4 or more</option></select></label>
+</sc-if>
 </div>
-<div data-reveal class="rv-tilt" style="display: flex; justify-content: center"><div data-tilt="10" class="tilt sheen surf" style="padding: 26px 28px; width: min(400px, 100%); color: #0B2236">
-<div class="z1" style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 600">March statement</div><span style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #E3EEF7; color: #0D3A5C">PDF</span></div>
-<div class="z1" style="margin-top: 14px"><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.1); font-size: 15px; color: #0B2236; font-variant-numeric: tabular-nums"><span>Booking revenue</span><span>$6,320.00</span></div><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.1); font-size: 15px; color: #56626F; font-variant-numeric: tabular-nums"><span>TruPlan, 22%</span><span>-$1,390.40</span></div><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid rgba(11,34,54,.1); font-size: 15px; color: #56626F; font-variant-numeric: tabular-nums"><span>Supplies, at cost</span><span>-$109.60</span></div></div>
-<div class="z2" style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid #0B2236"><span style="font-weight: 600">Paid to you</span><span class="sf" style="font-size: 37px; line-height: 1">$4,820.00</span></div>
+<sc-if value="{{isProperty}}" hint-placeholder-val="{{ true }}">
+<label class="field" for="c-addr" style="margin-top: 14px">Property address<input id="c-addr" name="address" type="text" placeholder="123 Example Rd, Chilliwack"></label>
+</sc-if>
+<label class="field" for="c-msg" style="margin-top: 14px">{{msgLabel}}<textarea id="c-msg" name="message"></textarea></label>
+<sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; color: #9B2C2C; font-size: 15px">Please add your name and an email we can reply to.</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: 26px">
+<span class="small">We only use this to reply to you.</span>
+<button type="submit" class="btn">Send</button>
+</div>
+</form>
+</sc-if>
 </div></div>
 </div>
 </section>
-
+<!-- WHAT HAPPENS NEXT: three rows that land in turn -->
+<section class="sec" style="background: #E9E6DD">
+<div class="wrap">
+<div data-reveal class="rv-rise"><p class="kick">What happens next</p><h2 class="h2">After you press send.</h2></div>
+<div data-reveal class="rv-st" style="margin-top: 48px; border-bottom: 1px solid rgba(11,34,54,.16)"><div style="--i: 0; display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 26px 0; border-top: 1px solid rgba(11,34,54,.16); align-items: baseline"><span class="sf" style="font-size: 35px; line-height: 1; color: #0D3A5C">01</span><span class="sf" style="font-size: clamp(21px, 2.4vw, 27px); line-height: 1.05">We read it</span><span class="muted">One of us reads every message. No forms routed to a call centre.</span></div><div style="--i: 1; display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 26px 0; border-top: 1px solid rgba(11,34,54,.16); align-items: baseline"><span class="sf" style="font-size: 35px; line-height: 1; color: #0D3A5C">02</span><span class="sf" style="font-size: clamp(21px, 2.4vw, 27px); line-height: 1.05">We call or write back</span><span class="muted">With questions about the place, or an honest no if it isn't a fit. [REPLY TIME TO CONFIRM]</span></div><div style="--i: 2; display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 26px 0; border-top: 1px solid rgba(11,34,54,.16); align-items: baseline"><span class="sf" style="font-size: 35px; line-height: 1; color: #0D3A5C">03</span><span class="sf" style="font-size: clamp(21px, 2.4vw, 27px); line-height: 1.05">A walkthrough</span><span class="muted">If it looks like a fit, we visit, check it qualifies in Chilliwack and send an estimate.</span></div></div>
+</div>
+</section>
+</main>
 <!-- Footer -->
 <footer style="background: #F4F2EC; padding: 0 0 40px">
 <div class="wrap">
@@ -440,30 +372,13 @@ p{text-wrap:pretty}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 6400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2600}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.els = {};
     this.state = Object.assign({ y: 0, navOpen: false, navMob: false }, {}, this.initState ? this.initState(props) : {});
     this.sceneFx = {
-    proc(el, p) {
-      const cards = el.querySelectorAll('[data-card]'), n = cards.length;
-      const s = Math.min(n - 0.001, p * n * 1.05), cur = Math.floor(s), f = s - cur;
-      this.markSteps(el, cur, f);
-      const a = []; for (let i = 0; i < n; i++) a.push(this.sm((s - i) / 0.35));
-      cards.forEach(k => {
-        const i = Number(k.dataset.card);
-        let below = 0; for (let j = i + 1; j < n; j++) below += a[j];
-        const ai = a[i];
-        const y = -(1 - ai) * 56 + below * 64, sc = 1 - below * 0.035, rx = -(1 - ai) * 24;
-        k.style.transform = 'translateY(' + y.toFixed(1) + 'px) rotateX(' + rx.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
-        k.style.opacity = Math.max(0, Math.min(ai, 1 - Math.max(0, below - 2.2) * 0.8)).toFixed(3);
-        k.style.zIndex = String(10 + i);
-      });
-      const cnt = el.querySelector('[data-count]'); const v = String(Math.min(n, cur + (f > 0.35 ? 1 : 0)));
-      if (cnt && cnt.textContent !== v) cnt.textContent = v;
-    },
     };
   }
   componentDidMount() { this.startMotion(); if (this.mounted2) this.mounted2(); }
@@ -588,7 +503,7 @@ class Component extends DCLogic {
 
   navVals(ctaHref) {
     const s = this.state;
-    const page = "Cleaning";
+    const page = "Contact";
     const keys = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Pricing", "About", "Blog", "Contact", "Management"];
     const svcKeys = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement"];
     const cur = {}, fg = {};
@@ -609,7 +524,7 @@ class Component extends DCLogic {
     };
   }
 
-  navVals2(v) { const sv = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Management"]; v.mgCls = sv.indexOf("Cleaning") >= 0 ? 'on' : ''; v.leaveNow = () => { clearTimeout(this._navT); if (this.state.navOpen) this.setState({ navOpen: false }); }; return v; }
+  navVals2(v) { const sv = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Management"]; v.mgCls = sv.indexOf("Contact") >= 0 ? 'on' : ''; v.leaveNow = () => { clearTimeout(this._navT); if (this.state.navOpen) this.setState({ navOpen: false }); }; return v; }
   refFor(k) { this._refs = this._refs || {}; if (!this._refs[k]) this._refs[k] = (el) => { this.els[k] = el; }; return this._refs[k]; }
   renderVals() {
     const solid = this.state.y > 20 || this.state.navOpen || this.state.navMob || this.forceSolid;
@@ -621,31 +536,24 @@ class Component extends DCLogic {
       nav: this.navVals2(this.navVals("Contact.dc.html"))
     }, this.renderVals2 ? this.renderVals2() : {});
   }
-
-  initState() { return {"tstep": 0}; }
+  initState() { return { topic: 0, sent: false, err: false, name: '' }; }
   renderVals2() {
-
-    const day = [
-      ['11:00', 'Checkout', 'Guest checks out', 'The lock code changes as soon as the guest leaves.'],
-      ['11:30', 'Arrive', 'Cleaner arrives', 'The first thing they do is walk the place and photograph it as the guest left it.'],
-      ['12:00', 'Linens', 'Strip and wash', 'Beds stripped, linens into the wash or swapped for a fresh set.'],
-      ['13:00', 'Clean', 'Clean to the checklist', 'Kitchen, bathrooms, floors, every surface, the same checklist every time.'],
-      ['14:30', 'Restock', 'Restock and check', 'Supplies topped up at cost, and anything broken or missing is reported to you.'],
-      ['15:00', 'Photos', 'After photos to your portal', 'Every room photographed again, so you can see the place ready for the next guest.'],
-      ['16:00', 'Check-in', 'Next guest arrives', 'A fresh code, a made bed and a clean place.']
-    ];
-    const t = this.state.tstep;
-    const after = t >= 5;
-    const w = {
-      line: (t / (day.length - 1) * 100).toFixed(1) + '%', time: day[t][0], title: day[t][2], body: day[t][3],
-      times: day.map((d, i) => ({ time: d[0], short: d[1], selected: i === t ? 'true' : 'false', fg: i <= t ? '#0B2236' : '#7D8894', ring: i <= t ? '#0B2236' : 'rgba(11,34,54,.3)', dot: i === t ? '#0B2236' : (i < t ? '#7CC8FF' : '#F4F2EC'), pick: () => this.setState({ tstep: i }) })),
-      photos: ['Kitchen', 'Bathroom', 'Main bed', 'Living room', 'Second bed', 'Entry'].map((l, i) => ({ label: (t >= 1 ? (after ? 'After: ' : 'Before: ') : '') + l, bg: t < 1 ? '#E9E6DD' : (after ? ['#DCE8F2', '#E3EEF6', '#D5E4F0', '#E0EBF4', '#D9E6F1', '#E6EFF6'][i] : ['#DCD6CB', '#E0DBD1', '#D6D0C4', '#DDD7CC', '#D9D3C8', '#E2DDD3'][i]) }))
+    const s = this.state;
+    const labels = ['A free estimate', 'I already host', 'Something else'];
+    return {
+      sent: s.sent, notSent: !s.sent, sentName: s.name || 'there', hasError: s.err, isProperty: s.topic < 2,
+      msgLabel: s.topic === 0 ? 'Anything we should know about the place?' : (s.topic === 1 ? 'How is it going now, and what would you change?' : 'Your message'),
+      topics: labels.map((l, i) => { const on = i === s.topic; return { label: l, selected: on ? 'true' : 'false', border: on ? '#0D3A5C' : 'rgba(11,34,54,.2)', bg: on ? '#0D3A5C' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B2236', pick: () => this.setState({ topic: i }) }; }),
+      submit: (e) => {
+        e.preventDefault();
+        const f = e.currentTarget;
+        const name = (f.elements.name && f.elements.name.value || '').trim();
+        const email = (f.elements.email && f.elements.email.value || '').trim();
+        if (!name || email.indexOf('@') < 1) { this.setState({ err: true }); return; }
+        this.setState({ sent: true, err: false, name: name.split(' ')[0] });
+      },
+      again: () => this.setState({ sent: false, err: false })
     };
-
-    const out = { w };
-    const sc = () => this.els.root && this.els.root.querySelector('[data-scene="proc"]');
-    for (let i = 0; i < 5; i++) out['jump' + i] = () => this.scrollToStep(sc(), i, 5);
-    return out;
   }
 }
 </script>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pricing | TruHost</title>
-<meta name="claude:search" content="TruHost mockup pricing page: a tilting owner statement you can drag, a line-by-line list of what is included or at cost that lands row by row, and money questions.">
+<title>Airbnb licensing | TruHost</title>
+<meta name="claude:search" content="TruHost service page mockup for airbnb licensing in Chilliwack: product hero in depth, an interactive example, a portal feed that builds as you scroll, details, questions and the next service.">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -48,7 +48,7 @@ body{margin:0;background:#F4F2EC}
 .btn:active{transform:translateY(0);transition-duration:.1s}
 .btn .ar,.tl .ar{transition:transform .35s var(--ease)}
 .btn:hover .ar,.tl:hover .ar{transform:translateX(4px)}
-.btn-light{background:linear-gradient(180deg,#FFFFFF,#F1EFE8);border-color:#FFFFFF;box-shadow:var(--e2)}
+.btn-light{background:#FFFFFF;border-color:#FFFFFF;box-shadow:var(--e2)}
 .r .btn-light{color:var(--navy)}
 .tl{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--ease),color .2s}
 .tl:hover{color:var(--link);background-size:0% 1px;background-position:100% 100%}
@@ -210,19 +210,6 @@ p{text-wrap:pretty}
 .nstack .nc{position:absolute;left:0;right:0;top:86px;will-change:transform,opacity;transform-origin:50% 0}
 .nframe{position:absolute;inset:0;border-radius:var(--r-dev);background:#F6F5F1;border:1px solid rgba(11,34,54,.1);box-shadow:var(--e3);overflow:hidden}
 .nfoot{position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;font-size:13px;color:#56626F}
-
-.chrome{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(11,34,54,.08);background:#F6F5F1;border-radius:14px 14px 0 0;font-size:12px;color:#6A7684}
-.chrome i{width:9px;height:9px;border-radius:50%;background:#D5D9DE;display:block}
-.pv{position:absolute;inset:0;transition:opacity .5s var(--ease),transform .7s var(--ease)}
-.trow{display:flex;gap:28px;will-change:transform}
-.tcard{flex:none;width:min(430px,78vw);padding:30px 30px 26px;will-change:transform}
-.hl p{transition:color .4s}
-.ab-nav [data-step] .t2{color:var(--dim);transition:color .4s}
-.ab-nav [data-step][data-on="1"] .t2{color:var(--ink)}
-.ab-nav [data-step][data-on="past"] .t2{color:#6F7B87}
-.ab-nav .bar3{height:1px;background:rgba(11,34,54,.14);position:relative}
-.ab-nav .bar3::after{content:'';position:absolute;left:0;top:0;height:1px;width:calc(var(--w,0)*100%);background:var(--ink)}
-.chip{min-height:44px}
 </style>
 </helmet>
 <div class="r {{rootClass}}" ref="{{rootRef}}">
@@ -286,67 +273,123 @@ p{text-wrap:pretty}
 </div>
 
 <main>
-<!-- HERO: the statement card lifts off the page; drag to change it -->
-<section style="position: relative; padding: clamp(130px, 13vw, 180px) 0 clamp(80px, 9vw, 130px); overflow: hidden">
+<!-- HERO: the service as it shows up in the portal, in depth -->
+<section style="position: relative; padding: clamp(140px, 14vw, 200px) 0 clamp(80px, 9vw, 130px); overflow: hidden">
 <div class="wrap g2b" style="align-items: center; position: relative">
 <div>
-<p class="kick ld">Pricing</p>
-<h1 class="h1 ld" style="--d: .08s">One plan, <span class="it">at 22% of booking revenue.</span></h1>
-<p class="lede ld" style="--d: .2s; margin-top: 32px">No set-up menu, no markups and no line you can't trace, so drag the numbers to see a month's statement.</p>
+<nav aria-label="Breadcrumb" class="small ld" style="--d: 0s"><a href="Management.dc.html" style="text-decoration: none">Airbnb management</a><span aria-hidden="true" style="margin: 0 10px">/</span><span aria-current="page" style="color: #0B2236">Licensing</span></nav>
+<h1 class="h1 ld" style="--d: .08s; margin-top: 28px; font-size: clamp(40px, 6.4vw, 79px)">Licensed and registered <span class="it">before the first guest.</span></h1>
+<p class="lede ld" style="--d: .2s; margin-top: 30px">We check your place qualifies, then prepare and renew the city business licence and provincial registration for you.</p>
+<div class="ld" style="--d: .3s; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 36px"><a class="btn" href="Contact.dc.html" >Get a free estimate<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="tl" href="#how">How it works<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div>
 <div class="ld-tilt" style="--d: .25s">
-<div data-tilt="6" class="tilt sheen surf" style="padding: clamp(24px, 3vw, 38px)">
-<div class="z1" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
-<div><div style="font-weight: 600">Owner statement</div><div style="font-size: 13px; color: #6A7684; margin-top: 2px">Example month. Drag to try your own numbers.</div></div>
-<button type="button" onClick="{{resetCalc}}" class="ghost">Reset</button>
+<div data-tilt="9" class="tilt sheen surf" style="overflow: visible; background: #FBFAF7">
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(11,34,54,.08); background: #F6F5F1; border-radius: 14px 14px 0 0; font-size: 12px; color: #6A7684"><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="margin-left: 8px">TruHost portal · Licensing</span></div>
+<div style="padding: 22px; transform-style: preserve-3d"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><div style="font-weight: 600">Licensing</div><div style="font-size: 12px; color: #6A7684">4 of 5 done</div></div>
+<div style="margin-top: 10px"><div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #0D3A5C; border: 1px solid #0D3A5C; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg></span>Principal residence check</div><div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #0D3A5C; border: 1px solid #0D3A5C; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg></span>Fire safety self-inspection</div><div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #0D3A5C; border: 1px solid #0D3A5C; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg></span>City business licence</div><div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #0D3A5C; border: 1px solid #0D3A5C; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg></span>Provincial registration</div><div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(11,34,54,.08); font-size: 13px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 1px solid rgba(11,34,54,.25); display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="transparent" stroke-width="2"/></svg></span>Renewal reminder set</div></div>
+<div class="note z1" style="margin-top: 14px"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3a3.5 3.5 0 1 1-3.3 4.7L3 13v2h2v-1.5h1.5V12h1.5l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Registration approved</div><div style="color: #6A7684; font-size: 13px">Number added to every listing</div></div><div></div></div></div>
 </div>
-<div class="z1" style="margin-top: 26px">
-<label for="rev" style="display: flex; justify-content: space-between; font-size: 15px" class="muted">Booking revenue<span style="color: #0B2236; font-variant-numeric: tabular-nums">{{calc.rev}}</span></label>
-<input id="rev" type="range" min="1000" max="15000" step="10" value="{{calc.revRaw}}" onInput="{{setRev}}" style="--v: {{calc.revPct}}">
-<label for="exp" style="display: flex; justify-content: space-between; font-size: 15px; margin-top: 10px" class="muted">Supplies for your place<span style="color: #0B2236; font-variant-numeric: tabular-nums">{{calc.exp}}</span></label>
-<input id="exp" type="range" min="0" max="600" step="0.4" value="{{calc.expRaw}}" onInput="{{setExp}}" style="--v: {{calc.expPct}}">
+<p class="small" style="margin: 16px 0 0; color: #6A7684">Illustration of the owner portal, until real screens are in.</p>
 </div>
-<div class="z1" style="margin-top: 22px; font-variant-numeric: tabular-nums; font-size: 15px">
-<div class="" style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(11,34,54,.12)"><span>Booking revenue</span><span>{{calc.rev}}</span></div><div class="muted" style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(11,34,54,.12)"><span>TruPlan, 22%</span><span>{{calc.fee}}</span></div><div class="muted" style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(11,34,54,.12)"><span>Supplies, at cost, with receipts</span><span>{{calc.expNeg}}</span></div>
 </div>
-<div class="z2" style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 0; border-top: 1px solid #0B2236"><span style="font-weight: 600">Paid to you</span><span class="sf" style="font-size: clamp(36px, 5vw, 55px); line-height: 1; font-variant-numeric: tabular-nums">{{calc.net}}</span></div>
-<p class="z1" style="margin: 16px 0 0; font-size: 13px; color: #6A7684">Starts on our worked example, as an illustration rather than an estimate.</p>
+</section>
+<!-- TRY IT: the example rises into place as it enters -->
+<div data-reveal class="rv-tilt"><section style="padding: 0 0 clamp(90px, 10vw, 150px)">
+<div class="wrap g2" style="align-items: start">
+<div>
+<h2 class="h3">Can your place be a short-term rental?</h2>
+<p class="muted" style="margin: 16px 0 0; max-width: 400px">Pick the answer that fits and one question gets you most of the way.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 28px">
+<sc-for list="{{w.opts}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.selected}}" style="text-align: left; min-height: 56px; padding: 12px 18px; border-radius: 6px; cursor: pointer; font: 500 16px 'Geist', sans-serif; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; transition: background .2s, color .2s, border-color .2s">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="background: #FBFAF7; border: 1px solid rgba(11,34,54,.12); border-radius: 4px; padding: clamp(28px, 3.4vw, 44px); min-height: 360px">
+<div class="small">{{w.tag}}</div>
+<div class="sf" style="font-size: clamp(26px, 3.2vw, 35px); line-height: 1.02; margin-top: 8px">{{w.title}}</div>
+<p style="margin: 16px 0 0; color: #3E4C5A">{{w.body}}</p>
+<sc-if value="{{w.hasList}}" hint-placeholder-val="{{ true }}">
+<ul style="margin: 22px 0 0; padding: 0; list-style: none">
+<sc-for list="{{w.list}}" as="li" hint-placeholder-count="4"><li style="padding: 12px 0; border-top: 1px solid rgba(11,34,54,.12); font-size: 16px">{{li.t}}</li></sc-for>
+</ul>
+</sc-if>
+<p class="small" style="margin: 22px 0 0">A plain-language summary checked in December 2026, not legal advice, and we confirm yours before anything is listed.</p>
+</div>
+</div>
+</section>
+</div>
+<!-- HOW IT WORKS: each scroll adds the next update to a portal feed -->
+<section id="how" data-scene="proc" style="position: relative; height: calc(5 * 80vh + 100vh)">
+<div class="stage" style="display: flex; align-items: safe center; padding: 92px 0 24px">
+<div class="wrap g2" style="width: 100%; align-items: center">
+<div>
+<p class="kick">How it works</p>
+<h2 class="h2" style="font-size: clamp(36px, min(4.8vw, 8vh), 76px)">What we handle for you.</h2>
+<p style="margin: min(20px, 2.4vh) 0 min(26px, 3vh); max-width: 440px; color: #4A5664">You sign, and we do the forms, follow-ups and renewals.</p>
+<div style="border-top: 1px solid var(--line)"><div class="stp" data-step="0">
+<button type="button" class="stp-btn" onClick="{{jump0}}"><span class="t">Check eligibility</span></button>
+<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We confirm your place fits the principal residence rule and the city's zoning.</span></span></div>
+<span class="bar"></span></div>
+<div class="stp" data-step="1">
+<button type="button" class="stp-btn" onClick="{{jump1}}"><span class="t">Fire safety</span></button>
+<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We walk through the fire safety self-inspection and prepare the fire plan for each sleeping unit.</span></span></div>
+<span class="bar"></span></div>
+<div class="stp" data-step="2">
+<button type="button" class="stp-btn" onClick="{{jump2}}"><span class="t">City licence</span></button>
+<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We prepare your City of Chilliwack business licence application, with parking plan and floor plan.</span></span></div>
+<span class="bar"></span></div>
+<div class="stp" data-step="3">
+<button type="button" class="stp-btn" onClick="{{jump3}}"><span class="t">Provincial registration</span></button>
+<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We register the unit with the B.C. short-term rental registry and add the number to every listing.</span></span></div>
+<span class="bar"></span></div>
+<div class="stp" data-step="4">
+<button type="button" class="stp-btn" onClick="{{jump4}}"><span class="t">Renewals</span></button>
+<div class="b"><span><span style="display: block; margin-top: 10px; max-width: 460px; color: #4A5664">We track every renewal date, so nothing lapses.</span></span></div>
+<span class="bar"></span></div></div>
+</div>
+<div class="hide9 nstack">
+<div class="nframe" data-frame>
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid rgba(11,34,54,.08); font-size: 12px; color: #6A7684"><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #D5D9DE"></span><span style="margin-left: 8px">TruHost portal · Activity</span></div>
+<div style="padding: 18px 22px 0; font-weight: 600; font-size: 15px">Updates for your place</div>
+<div class="nfoot"><span><span data-count>0</span> of 5 done</span><span>Every update stays in your portal</span></div>
+</div>
+<div style="position: absolute; inset: 0 22px 50px; perspective: 1400px; overflow: hidden"><div class="nc" data-card="0"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5 7.5 13 14 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Check eligibility</div><div style="color: #6A7684; font-size: 13px">Our eligibility notes</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
+<div class="nc" data-card="1"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5h6l3 3v10H5zM11 2.5v3h3M7.5 9h4M7.5 12h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Fire safety</div><div style="color: #6A7684; font-size: 13px">The completed forms</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
+<div class="nc" data-card="2"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5h6l3 3v10H5zM11 2.5v3h3M7.5 9h4M7.5 12h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">City licence</div><div style="color: #6A7684; font-size: 13px">The application and licence</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
+<div class="nc" data-card="3"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3a3.5 3.5 0 1 1-3.3 4.7L3 13v2h2v-1.5h1.5V12h1.5l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Provincial registration</div><div style="color: #6A7684; font-size: 13px">Your registration number</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div>
+<div class="nc" data-card="4"><div class="note" style="box-shadow: var(--e3)"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12v10H3zM3 8h12M6 3v3M12 3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div style="font-weight: 600">Renewals</div><div style="color: #6A7684; font-size: 13px">Upcoming renewals</div></div><div style="font-size: 12px; color: #2B6FA3">Just now</div></div></div></div>
 </div>
 </div>
 </div>
 </section>
-
-<!-- LINE BY LINE: rows land one after another -->
+<!-- THE DETAILS: rows slide in one after another -->
 <section class="sec" style="background: #E9E6DD">
-<div class="wrap">
-<div class="g2" style="align-items: end"><div data-reveal class="rv-rise"><p class="kick">Line by line</p><h2 class="h2">What's in, what's at cost.</h2></div><p class="lede rv-rise" data-reveal>If it isn't on this list, it isn't on your statement.</p></div>
-<div role="table" aria-label="What TruPlan covers" style="margin-top: 56px; border-bottom: 1px solid rgba(11,34,54,.14)">
-<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 0 0 12px; font-size: 14px; color: #6A7684"><span role="columnheader">Service</span><span role="columnheader">How it's paid</span><span role="columnheader">Notes</span></div>
-<div data-reveal class="rv-st"><div style="--i: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Listing set-up and photos</span><span style="color: #0D3A5C; font-weight: 600"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0D3A5C; margin-right: 10px; vertical-align: middle"></span>Included</span><span style="color: #56626F; font-size: 15px"></span></div>
-<div style="--i: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Nightly pricing</span><span style="color: #0D3A5C; font-weight: 600"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0D3A5C; margin-right: 10px; vertical-align: middle"></span>Included</span><span style="color: #56626F; font-size: 15px"></span></div>
-<div style="--i: 2; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Guest messages and screening</span><span style="color: #0D3A5C; font-weight: 600"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0D3A5C; margin-right: 10px; vertical-align: middle"></span>Included</span><span style="color: #56626F; font-size: 15px"></span></div>
-<div style="--i: 3; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Guest book</span><span style="color: #0D3A5C; font-weight: 600"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0D3A5C; margin-right: 10px; vertical-align: middle"></span>Included</span><span style="color: #56626F; font-size: 15px">Printing at cost [TO CONFIRM]</span></div>
-<div style="--i: 4; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Licensing paperwork</span><span style="color: #0D3A5C; font-weight: 600"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0D3A5C; margin-right: 10px; vertical-align: middle"></span>Included</span><span style="color: #56626F; font-size: 15px">Government fees at cost [TO CONFIRM]</span></div>
-<div style="--i: 5; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Owner portal and monthly statement</span><span style="color: #0D3A5C; font-weight: 600"><span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0D3A5C; margin-right: 10px; vertical-align: middle"></span>Included</span><span style="color: #56626F; font-size: 15px"></span></div>
-<div style="--i: 6; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Cleaning after each stay</span><span style="color: #0B2236; font-weight: 400">Paid by guests</span><span style="color: #56626F; font-size: 15px">The guest cleaning fee comes to us, because we pay the cleaners</span></div>
-<div style="--i: 7; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Owner stays</span><span style="color: #0B2236; font-weight: 400">Cleaning charge</span><span style="color: #56626F; font-size: 15px">A standard cleaning charge per stay</span></div>
-<div style="--i: 8; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Supplies and restocking</span><span style="color: #0B2236; font-weight: 400">At cost</span><span style="color: #56626F; font-size: 15px">Every receipt in your portal</span></div>
-<div style="--i: 9; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Repairs</span><span style="color: #0B2236; font-weight: 400">Your approval first</span><span style="color: #56626F; font-size: 15px">Anything over [AMOUNT TO CONFIRM] waits for your yes</span></div>
-<div style="--i: 10; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; padding: 18px 0; border-top: 1px solid rgba(11,34,54,.14); font-size: 17px; align-items: baseline"><span>Interior design</span><span style="color: #0B2236; font-weight: 400">Quoted per project</span><span style="color: #56626F; font-size: 15px">Purchases at cost, nothing bought before you approve</span></div></div>
-</div>
+<div class="wrap g2" style="align-items: start">
+<div data-reveal class="rv-rise"><p class="kick">The details</p><h2 class="h2">What you can count on.</h2></div>
+<dl data-reveal class="rv-sx" style="margin: 0"><div style="--i: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Our help</dt><dd style="margin: 0">Included in TruPlan. [TO CONFIRM]</dd></div>
+<div style="--i: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Government fees</dt><dd style="margin: 0">Yours, paid at cost with receipts</dd></div>
+<div style="--i: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Provincial registration</dt><dd style="margin: 0">$100 a year for your home, $450 for a suite or cottage</dd></div>
+<div style="--i: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; padding: 20px 0; border-top: 1px solid rgba(11,34,54,.16); font-size: 16px"><dt class="muted">Sources</dt><dd style="margin: 0">gov.bc.ca short-term rental pages and the City of Chilliwack operator guide</dd></div></dl>
 </div>
 </section>
-
 <!-- QUESTIONS -->
 <section class="sec">
 <div class="wrap g2">
-<div data-reveal class="rv-rise"><p class="kick">Questions</p><h2 class="h2">About the money.</h2><div style="margin-top: 32px"><a class="tl" href="Contact.dc.html">Ask us anything<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
-<div data-reveal class="faq rv-st"><details style="--i: 0"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">What does the 22% include?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">Listing, pricing, guest messages, cleaning management, restocking, maintenance coordination and your monthly statement. Supplies are passed through at cost, with receipts.</p></details>
-<details style="--i: 1"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">What counts as booking revenue?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">What Airbnb, Vrbo and Booking.com pay out, minus the guest cleaning fee. The 22% is worked out on that.</p></details>
-<details style="--i: 2"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Who gets the guest cleaning fee?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">It comes to TruHost, because we pay the cleaners. It is left out of booking revenue, so the 22% never applies to it.</p></details>
-<details style="--i: 3"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">When do I get paid?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">Each month ends with a statement before funds are released. [PAYOUT DATE TO CONFIRM]</p></details>
-<details style="--i: 4"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Is there a contract or minimum term?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">[TO CONFIRM]</p></details>
-<details style="--i: 5"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Are there set-up fees?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">[TO CONFIRM]</p></details><hr class="rule"></div>
+<div data-reveal class="rv-rise"><p class="kick">Questions</p><h2 class="h2">About licensing.</h2><div style="margin-top: 32px"><a class="tl" href="Contact.dc.html">Ask us anything<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
+<div data-reveal class="faq rv-st"><details style="--i: 0"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">What is the principal residence requirement?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">A B.C. rule that, in places like Chilliwack, limits short-term rentals to the home you live in plus one suite or cottage on the same property.</p></details>
+<details style="--i: 1"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">Do I need both a city licence and a provincial registration?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">Yes. The province requires registration, and staying within local bylaws is a condition of it.</p></details>
+<details style="--i: 2"><summary style="display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 24px 0; font-size: 20px; font-weight: 500; min-height: 44px">What if my place doesn't qualify?<span class="pl" aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(11,34,54,.16); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; color: #2B6FA3; transition: transform .5s var(--ease)">+</span></summary><p style="margin: 0 0 26px; max-width: 600px; color: #4A5664">We will tell you straight away, and talk through other options such as stays of 90 days or more.</p></details><hr class="rule"></div>
+</div>
+</section>
+<!-- NEXT: the next service slides in from the side -->
+<section style="padding: 0 0 var(--sec); overflow: hidden">
+<div class="wrap g2">
+<div data-reveal class="rv-x"><p class="kick">Next</p><a href="BookingManagement.dc.html" class="sf" style="display: block; font-size: clamp(33px, 5vw, 58px); line-height: 1; text-decoration: none">Booking management&nbsp;<span aria-hidden="true">&rarr;</span></a><p class="muted" style="margin: 14px 0 0; max-width: 380px">Every booking, from inquiry to review</p></div>
+<div data-reveal class="rv-st"><div class="small" style="margin-bottom: 4px">The rest of Airbnb management</div><a class="row-link" href="InteriorDesign.dc.html" style="--i: 0"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Interior design</span><span class="arr" aria-hidden="true">&rarr;</span></a>
+<a class="row-link" href="GuestBooks.dc.html" style="--i: 1"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Guest books</span><span class="arr" aria-hidden="true">&rarr;</span></a>
+<a class="row-link" href="Cleaning.dc.html" style="--i: 2"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Cleaning</span><span class="arr" aria-hidden="true">&rarr;</span></a>
+<a class="row-link" href="PriceOptimization.dc.html" style="--i: 3"><span class="sf" style="font-size: clamp(21px, 2.6vw, 29px); line-height: 1.05">Price optimization</span><span class="arr" aria-hidden="true">&rarr;</span></a></div>
 </div>
 </section>
 </main>
@@ -354,8 +397,8 @@ p{text-wrap:pretty}
 <section style="background: #0D3A5C; color: #FFFFFF; padding: var(--sec) 0; overflow: hidden">
 <div class="wrap g2b" style="align-items: center">
 <div data-reveal class="rv-rise">
-<h2 class="h2">See your own numbers.</h2>
-<p style="margin: 24px 0 0; color: #C7D7E6; max-width: 440px">Tell us about your place and we'll send an estimate of what it could earn, and what TruPlan would cost.</p>
+<h2 class="h2">Thinking about your place?</h2>
+<p style="margin: 24px 0 0; color: #C7D7E6; max-width: 440px">Tell us about it and we'll come back with an honest estimate, or tell you plainly if it isn't a fit.</p>
 <div style="margin-top: 32px"><a class="btn btn-light" href="Contact.dc.html" >Get a free estimate<svg class="ar" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div>
 <div data-reveal class="rv-tilt" style="display: flex; justify-content: center"><div data-tilt="10" class="tilt sheen surf" style="padding: 26px 28px; width: min(400px, 100%); color: #0B2236">
@@ -391,13 +434,30 @@ p{text-wrap:pretty}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 4400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 6400}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.els = {};
     this.state = Object.assign({ y: 0, navOpen: false, navMob: false }, {}, this.initState ? this.initState(props) : {});
     this.sceneFx = {
+    proc(el, p) {
+      const cards = el.querySelectorAll('[data-card]'), n = cards.length;
+      const s = Math.min(n - 0.001, p * n * 1.05), cur = Math.floor(s), f = s - cur;
+      this.markSteps(el, cur, f);
+      const a = []; for (let i = 0; i < n; i++) a.push(this.sm((s - i) / 0.35));
+      cards.forEach(k => {
+        const i = Number(k.dataset.card);
+        let below = 0; for (let j = i + 1; j < n; j++) below += a[j];
+        const ai = a[i];
+        const y = -(1 - ai) * 56 + below * 64, sc = 1 - below * 0.035, rx = -(1 - ai) * 24;
+        k.style.transform = 'translateY(' + y.toFixed(1) + 'px) rotateX(' + rx.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+        k.style.opacity = Math.max(0, Math.min(ai, 1 - Math.max(0, below - 2.2) * 0.8)).toFixed(3);
+        k.style.zIndex = String(10 + i);
+      });
+      const cnt = el.querySelector('[data-count]'); const v = String(Math.min(n, cur + (f > 0.35 ? 1 : 0)));
+      if (cnt && cnt.textContent !== v) cnt.textContent = v;
+    },
     };
   }
   componentDidMount() { this.startMotion(); if (this.mounted2) this.mounted2(); }
@@ -522,7 +582,7 @@ class Component extends DCLogic {
 
   navVals(ctaHref) {
     const s = this.state;
-    const page = "Pricing";
+    const page = "Licensing";
     const keys = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Pricing", "About", "Blog", "Contact", "Management"];
     const svcKeys = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement"];
     const cur = {}, fg = {};
@@ -543,7 +603,7 @@ class Component extends DCLogic {
     };
   }
 
-  navVals2(v) { const sv = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Management"]; v.mgCls = sv.indexOf("Pricing") >= 0 ? 'on' : ''; v.leaveNow = () => { clearTimeout(this._navT); if (this.state.navOpen) this.setState({ navOpen: false }); }; return v; }
+  navVals2(v) { const sv = ["InteriorDesign", "GuestBooks", "Cleaning", "PriceOptimization", "Licensing", "BookingManagement", "Management"]; v.mgCls = sv.indexOf("Licensing") >= 0 ? 'on' : ''; v.leaveNow = () => { clearTimeout(this._navT); if (this.state.navOpen) this.setState({ navOpen: false }); }; return v; }
   refFor(k) { this._refs = this._refs || {}; if (!this._refs[k]) this._refs[k] = (el) => { this.els[k] = el; }; return this._refs[k]; }
   renderVals() {
     const solid = this.state.y > 20 || this.state.navOpen || this.state.navMob || this.forceSolid;
@@ -556,13 +616,25 @@ class Component extends DCLogic {
     }, this.renderVals2 ? this.renderVals2() : {});
   }
 
-  initState() { return { rev: 6320, exp: 109.6 }; }
+  initState() { return {"ans": 0}; }
   renderVals2() {
-    const s = this.state;
-    const money = (n) => '$' + n.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const fee = s.rev * 0.22, net = s.rev - fee - s.exp;
-    const calc = { rev: money(s.rev), revRaw: String(s.rev), revPct: ((s.rev - 1000) / 140).toFixed(1) + '%', exp: money(s.exp), expRaw: String(s.exp), expPct: (s.exp / 6).toFixed(1) + '%', expNeg: '-' + money(s.exp), fee: '-' + money(fee), net: money(net) };
-    return { calc, setRev: (e) => this.setState({ rev: Number(e.target.value) }), setExp: (e) => this.setState({ exp: Number(e.target.value) }), resetCalc: () => this.setState({ rev: 6320, exp: 109.6 }) };
+
+    const opts = [
+      ['The home I live in', 'Likely yes', 'Your principal residence can be rented short-term.', 'B.C.\'s principal residence requirement applies in Chilliwack. Renting the home you live in, while you are away or a room at a time, fits within it.', ['City of Chilliwack business licence', 'Provincial short-term rental registration, $100 a year', 'Fire safety self-inspection and posted fire plan', 'One signed guest parking space per sleeping unit']],
+      ['A suite or cottage on the property I live on', 'Likely yes', 'A suite or cottage beside your home can be rented short-term.', 'The provincial rule allows one secondary suite or accessory unit on the same property as your principal residence.', ['City of Chilliwack business licence', 'Provincial registration for the unit, $450 a year', 'Building permits in place for the suite', 'Fire safety self-inspection and posted fire plan']],
+      ['A separate property I don\'t live in', 'Usually not', 'Stays under 90 days are generally not allowed here.', 'In Chilliwack, a property that is not your principal residence generally cannot be rented for stays under 90 days. A few exemptions exist, such as some farm land. Longer stays may still work, and we can talk it through.', []]
+    ];
+    const a = this.state.ans;
+    const pickd = opts[a];
+    const w = {
+      opts: opts.map((o, i) => { const on = i === a; return { label: o[0], selected: on ? 'true' : 'false', border: on ? '#0D3A5C' : 'rgba(11,34,54,.2)', bg: on ? '#0D3A5C' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B2236', pick: () => this.setState({ ans: i }) }; }),
+      tag: pickd[1], title: pickd[2], body: pickd[3], hasList: pickd[4].length > 0, list: pickd[4].map(t => ({ t }))
+    };
+
+    const out = { w };
+    const sc = () => this.els.root && this.els.root.querySelector('[data-scene="proc"]');
+    for (let i = 0; i < 5; i++) out['jump' + i] = () => this.scrollToStep(sc(), i, 5);
+    return out;
   }
 }
 </script>
