@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { OwnerSupplies, RestockUrgency } from '@truhost/shared';
 import { useSpotlight, useSpotlightRequest } from '../../lib/spotlight';
+import { cardLinkStyles } from '../../lib/styles';
 import { checkedAgo, restockSummary } from '../../lib/supplies';
 import { SuppliesIllustration } from '../illustrations/supplies';
 import { SupplyLevelRow } from '../supplies/supply-level-row';
 import { Card } from '../ui/card';
+import { CardLinkLabel } from '../ui/card-link';
 import { EmptyState } from '../ui/empty-state';
 
 /** Items shown before "See All": everything that needs restocking, then enough to make this many rows. */
@@ -51,16 +53,16 @@ export function OwnerSuppliesCard({ data }: { data: OwnerSupplies }) {
       aria-expanded={all}
       aria-controls="owner-supplies-list"
       onClick={() => setAll(!all)}
-      className="text-sm font-semibold text-primary link-underline"
+      className={cardLinkStyles}
     >
-      {all ? 'Show Fewer' : 'See All'}
+      <CardLinkLabel arrow={false}>{all ? 'Show Fewer' : 'See All'}</CardLinkLabel>
     </button>
   );
   return (
     <Card
       title="Supplies"
       description={items.length === 0 ? undefined : summary || 'All stocked'}
-      actions={toggle || undefined}
+      link={toggle || undefined}
       tour="owner-supplies"
     >
       {items.length === 0 ? (

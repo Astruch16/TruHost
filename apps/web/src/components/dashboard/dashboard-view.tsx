@@ -14,7 +14,7 @@ import { EmptyState } from '../ui/empty-state';
 import { MonthStepper } from '../ui/month-stepper';
 import { cx } from '../../lib/cx';
 import { updatingStyles } from '../../lib/styles';
-import { Skeleton, SkeletonCard, SkeletonKpi, SkeletonRows } from '../ui/skeleton';
+import { Skeleton, SkeletonButton, SkeletonCard, SkeletonKpi, SkeletonRows } from '../ui/skeleton';
 import { ComingUp } from './coming-up';
 import { RevenueIllustration } from '../illustrations/revenue';
 import { PropertyCard } from '../property-card';
@@ -326,7 +326,7 @@ export function DashboardView({
             <ComingUp items={d.upcoming.items} total={d.upcoming.total} showProperty={multi} />
           </div>
         ) : failed ? null : (
-          <SkeletonCard title="Coming Up" description="Next 14 days" className="@2xl/content:row-span-2">
+          <SkeletonCard title="Coming Up" description="Next 14 days" link className="@2xl/content:row-span-2">
             <SkeletonRows count={4} className="h-14" />
           </SkeletonCard>
         )}
@@ -339,7 +339,7 @@ export function DashboardView({
               <LoadError what="supplies" onRetry={() => onRetrySupplies?.()} retrying={false} />
             </Card>
           ) : failed ? null : (
-            <SkeletonCard title="Supplies">
+            <SkeletonCard title="Supplies" link>
               <SkeletonRows count={3} />
             </SkeletonCard>
           ))}
@@ -363,6 +363,8 @@ export function DashboardView({
             ) : (
               <SkeletonCard
                 title="Damage Reports"
+                link
+                actions={<SkeletonButton size="sm" className="w-36" />}
                 className="min-h-48 @[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
               >
                 <Skeleton className="h-32 rounded-inner" />

@@ -205,7 +205,7 @@ export function RailSupplies({
               <Link
                 to="/cleaner/properties/$propertyId"
                 params={{ propertyId: p.id }}
-                className="mb-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-primary link-underline"
+                className="link-arrow mb-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-primary link-underline"
               >
                 {items.length - SHOWN} More <ChevronRight aria-hidden className="size-3.5" />
               </Link>

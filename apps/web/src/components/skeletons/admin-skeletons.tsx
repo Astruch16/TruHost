@@ -85,15 +85,17 @@ export function AdminDashboardSkeleton() {
             <SkeletonButton className="w-full" />
           </div>
         </SkeletonCard>
-        <SkeletonCard title="Coming Up" description="Next 14 days" className="@2xl/content:row-span-2">
+        <SkeletonCard title="Coming Up" description="Next 14 days" link className="@2xl/content:row-span-2">
           <SkeletonRows count={4} className="h-14" />
         </SkeletonCard>
-        <SkeletonCard title="Supplies">
+        <SkeletonCard title="Supplies" link>
           <SkeletonRows count={3} />
         </SkeletonCard>
         <div className="min-w-0 @2xl/content:col-span-2 @[68.75rem]/content:relative @[68.75rem]/content:min-h-[24rem] @[68.75rem]/content:flex-1">
           <SkeletonCard
             title="Damage Reports"
+            link
+            actions={<SkeletonButton size="sm" className="w-36" />}
             className="min-h-48 @[68.75rem]/content:absolute @[68.75rem]/content:inset-0"
           >
             <Skeleton className="h-32 rounded-inner" />

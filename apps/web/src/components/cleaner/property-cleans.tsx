@@ -3,8 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../lib/api-context';
 import { addDays, todayIso } from '../../lib/dates';
 import { queries } from '../../lib/queries';
+import { cardLinkStyles } from '../../lib/styles';
 import { LoadError } from '../ui/alert';
 import { Card } from '../ui/card';
+import { CardLinkLabel } from '../ui/card-link';
 import { Skeleton } from '../ui/skeleton';
 import { CleanRow } from './clean-row';
 
@@ -20,9 +22,9 @@ export function PropertyCleansCard({ propertyId }: { propertyId: string }) {
     <Card
       title="Your Cleans Here"
       tour="cleaner-cleans"
-      actions={
-        <Link to="/cleaner" className="text-sm font-semibold text-primary link-underline">
-          Your Schedule
+      link={
+        <Link to="/cleaner" className={cardLinkStyles}>
+          <CardLinkLabel>Your Schedule</CardLinkLabel>
         </Link>
       }
     >

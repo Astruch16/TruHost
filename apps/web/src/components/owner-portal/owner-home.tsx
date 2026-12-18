@@ -96,7 +96,7 @@ export function OwnerHomePage({
               ) : supplies.data ? (
                 <OwnerSuppliesCard data={supplies.data} />
               ) : (
-                <SkeletonCard title="Supplies">
+                <SkeletonCard title="Supplies" link>
                   <SkeletonRows count={3} />
                 </SkeletonCard>
               )}

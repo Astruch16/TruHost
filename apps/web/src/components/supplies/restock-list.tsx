@@ -275,7 +275,7 @@ function PropertySupplies({
               <Link
                 to="/admin/properties/$propertyId"
                 params={{ propertyId: property.id }}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary link-underline"
+                className="link-arrow inline-flex items-center gap-1 text-sm font-semibold text-primary link-underline"
               >
                 All Supplies at {property.name} <ArrowRight aria-hidden className="size-3.5" />
               </Link>
