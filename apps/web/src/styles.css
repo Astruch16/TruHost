@@ -281,7 +281,7 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
 /* The main action button (Button's primary variant, and the cleaner's "Start clean"): white with a blue border and
    blue text, like the danger button in blue. On hover it fills with a faded blue and lifts 1px, easing in gently;
    pressed, the fill deepens a little and it settles back. On touch screens (no hover) the fill shows only while
-   pressed. No shadow. `btn-primary-group` does the same when a parent `.group` (a whole-card link) is hovered.
+   pressed. Its depth comes from btn-depth. `btn-primary-group` does the same when a parent `.group` (a whole-card link) is hovered.
    Instant under reduced motion (the global rule).
 
    The label stays blue throughout (about 4.1:1 on the hover fill, 3.7:1 pressed; bold 14px text). The ::after strip
@@ -290,10 +290,10 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
   border: 1px solid var(--color-primary);
   background-color: var(--color-surface);
   color: var(--color-primary);
-  box-shadow: none;
   transform: translateY(0);
   transition:
     background-color 280ms cubic-bezier(0.25, 1, 0.5, 1),
+    box-shadow 320ms cubic-bezier(0.25, 1, 0.5, 1),
     transform 320ms cubic-bezier(0.25, 1, 0.5, 1);
   &::after {
     content: '';
@@ -316,6 +316,31 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
     transition-duration: 120ms;
   }
 }
+/* A button's depth (every button: Button's variants, links styled as buttons, and the hand-made ones). A small shadow
+   at rest that grows as the button lifts on hover and settles nearly flat when pressed; it eases with btn-primary's and
+   btn-motion's transitions. `btn-depth-hover` is for the quiet (borderless) button: no shadow at rest, so it still
+   reads as text, and the same lift on hover as its fill appears. Nothing for a disabled button beyond its rest. */
+@utility btn-depth {
+  box-shadow: var(--shadow-button);
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      box-shadow: var(--shadow-button-hover);
+    }
+  }
+  &:active:not(:disabled, [aria-disabled='true']) {
+    box-shadow: var(--shadow-button-pressed);
+  }
+}
+@utility btn-depth-hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      box-shadow: var(--shadow-button-hover);
+    }
+  }
+  &:active:not(:disabled, [aria-disabled='true']) {
+    box-shadow: var(--shadow-button-pressed);
+  }
+}
 /* Every other button moves like the primary: it lifts 1px on hover, easing in gently, and settles back when pressed
    (quicker), its fill and border easing with it. Each variant brings its own colours for rest, hover and pressed
    (lib/styles.ts: buttonStyles). The strip under a raised button keeps the pointer on it at the bottom edge, as on the
@@ -326,6 +351,7 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
     background-color 280ms cubic-bezier(0.25, 1, 0.5, 1),
     border-color 280ms cubic-bezier(0.25, 1, 0.5, 1),
     color 280ms cubic-bezier(0.25, 1, 0.5, 1),
+    box-shadow 320ms cubic-bezier(0.25, 1, 0.5, 1),
     transform 320ms cubic-bezier(0.25, 1, 0.5, 1);
   &::after {
     content: '';
@@ -351,6 +377,7 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
     :where(.group):hover & {
       background-color: var(--color-primary-tint);
       transform: translateY(-1px);
+      box-shadow: var(--shadow-button-hover);
     }
   }
 }
@@ -509,6 +536,7 @@ html:active-view-transition-type(leave-portal)::view-transition-new(root) {
 .lg-ghost {
   transition:
     background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lg-btn:active:not(:disabled),

@@ -646,7 +646,7 @@ function AddSupply({
                   type="button"
                   disabled={add.isPending}
                   onClick={() => add.mutate({ name: s.name, category: s.category, thresholdPct: 25 })}
-                  className="btn-motion relative inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-sky-tint enabled:active:bg-primary-tint-strong disabled:opacity-60"
+                  className="btn-motion btn-depth relative inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-sky-tint enabled:active:bg-primary-tint-strong disabled:opacity-60"
                 >
                   <Plus aria-hidden className="size-3.5" /> {s.name}
                 </button>

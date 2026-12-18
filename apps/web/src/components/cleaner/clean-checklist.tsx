@@ -397,7 +397,7 @@ function PhotoSlot({
           <label
             htmlFor={inputId}
             className={cx(
-              'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold whitespace-nowrap transition-colors',
+              'btn-depth inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold whitespace-nowrap transition-[background-color,box-shadow]',
               latest ? 'border-line bg-surface text-ink hover:bg-ground' : 'border-primary bg-primary text-primary-ink',
               add.isPending && 'pointer-events-none opacity-60',
             )}

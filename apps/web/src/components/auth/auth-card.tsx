@@ -147,7 +147,7 @@ export function AuthButton({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        'lg-btn flex h-11 items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-white hover:bg-primary-hover disabled:opacity-70',
+        'lg-btn btn-depth flex h-11 items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-white hover:bg-primary-hover disabled:opacity-70',
         loading && 'cursor-progress',
       )}
     >
@@ -173,7 +173,7 @@ export function GoogleButton({
       onClick={onClick}
       disabled={disabled || loading}
       className={cx(
-        'lg-ghost flex h-11 items-center justify-center gap-2.5 rounded-full bg-[#F1F3F6] text-[15px] font-medium text-ink disabled:opacity-70',
+        'lg-ghost btn-depth flex h-11 items-center justify-center gap-2.5 rounded-full bg-[#F1F3F6] text-[15px] font-medium text-ink disabled:opacity-70',
         loading && 'cursor-progress',
       )}
     >

@@ -7,7 +7,8 @@ export type ButtonSize = 'sm' | 'md';
 /**
  * Button classes, shared by <Button> and by router <Link>s that should look like buttons.
  * Every variant moves the same way: it lifts 1px on hover and settles back, a little deeper, when pressed (styles.css:
- * btn-primary for the primary, which fills with a faded blue; btn-motion for the rest, each with its own colours).
+ * btn-primary for the primary, which fills with a faded blue; btn-motion for the rest, each with its own colours), and
+ * has a little depth that moves with it (btn-depth; btn-depth-hover for the quiet one).
  */
 export function buttonStyles({
   variant = 'primary',
@@ -18,6 +19,9 @@ export function buttonStyles({
     'relative inline-flex shrink-0 select-none items-center justify-center gap-2 font-sans font-semibold whitespace-nowrap',
     // The primary's lift and press, for every other variant (the primary has its own, with its fill).
     variant !== 'primary' && 'btn-motion',
+    // A little depth: a small shadow that grows on hover and flattens when pressed. The quiet button shows it only on
+    // hover, so at rest it still reads as text.
+    variant === 'quiet' ? 'btn-depth-hover' : 'btn-depth',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
     'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     size === 'md' ? 'min-h-11 rounded-control px-4 text-sm' : 'min-h-9 rounded-control-sm px-3 text-sm',
