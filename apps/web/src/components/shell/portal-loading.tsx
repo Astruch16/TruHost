@@ -67,7 +67,7 @@ export function PortalLoading({
           />
           <div className="min-w-0 flex-1">
             {/* The property switcher, as it will look: photo, name and city, and its arrows. */}
-            <div className="skeleton-card flex min-h-12 w-full max-w-xs items-center gap-3 rounded-full border border-line bg-surface py-1.5 pr-4 pl-1.5">
+            <div className="flex min-h-12 w-full max-w-xs items-center gap-3 rounded-full bg-surface shadow-card py-1.5 pr-4 pl-1.5">
               <Skeleton className="size-9 shrink-0 rounded-full" />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <Skeleton className="h-3 w-32 rounded-full" />
@@ -78,7 +78,7 @@ export function PortalLoading({
           </div>
           {portal !== 'cleaner' && <Skeleton className="size-11 shrink-0 rounded-full bg-line/80!" />}
           {/* The profile menu: picture, then name and role on wider screens. */}
-          <div className="skeleton-card flex min-h-11 items-center gap-3 rounded-full border border-line bg-surface p-1 sm:pr-4">
+          <div className="flex min-h-11 items-center gap-3 rounded-full bg-surface shadow-card p-1 sm:pr-4">
             <Skeleton className="size-10 shrink-0 rounded-full" />
             <div className="hidden flex-col gap-1.5 sm:flex">
               <Skeleton className="h-3 w-24 rounded-full" />

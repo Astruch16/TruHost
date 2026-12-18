@@ -133,9 +133,9 @@ export function PropertySwitcher({
       <Popover.Trigger
         data-tour="property-switcher"
         className={cx(
-          'group flex min-h-12 w-full max-w-xs items-center gap-3 rounded-full border border-line bg-surface py-1.5 pr-4 pl-1.5 text-left',
-          'transition-[border-color,box-shadow] duration-150 hover:border-ink/25 hover:shadow-sm',
-          'data-[state=open]:border-sky-deep/40 data-[state=open]:shadow-[0_0_0_4px_rgba(19,74,115,0.08)]',
+          'group flex min-h-12 w-full max-w-xs items-center gap-3 rounded-full bg-surface py-1.5 pr-4 pl-1.5 text-left shadow-card',
+          'transition-shadow duration-150 hover:shadow-card-hover',
+          'data-[state=open]:ring-4 data-[state=open]:ring-sky-deep/10',
         )}
         aria-label={
           selected

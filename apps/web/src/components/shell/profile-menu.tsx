@@ -30,10 +30,10 @@ export function ProfileMenu({
         aria-label={`Account menu for ${name}`}
         data-tour="profile-menu"
         className={cx(
-          // Outlined like the property switcher across the header.
-          'flex min-h-11 items-center gap-3 rounded-full border border-line bg-surface py-1 pr-1 pl-1 sm:pr-4',
-          'transition-[border-color,box-shadow] duration-150 hover:border-ink/25 hover:shadow-sm',
-          'data-[state=open]:border-sky-deep/40 data-[state=open]:shadow-[0_0_0_4px_rgba(19,74,115,0.08)]',
+          // Lifted off the page like the cards (and the property switcher across the header).
+          'flex min-h-11 items-center gap-3 rounded-full bg-surface py-1 pr-1 pl-1 shadow-card sm:pr-4',
+          'transition-shadow duration-150 hover:shadow-card-hover',
+          'data-[state=open]:ring-4 data-[state=open]:ring-sky-deep/10',
         )}
       >
         <Avatar url={avatarUrl} initials={initials} className="size-10 text-sm" />
