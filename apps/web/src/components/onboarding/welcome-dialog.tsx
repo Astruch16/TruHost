@@ -48,7 +48,7 @@ export function WelcomeDialog({
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40 animate-fade-in" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          className="@container/content fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[38rem] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card border border-line-soft bg-surface shadow-xl animate-pop-in focus:outline-none"
+          className="@container/content fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[38rem] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card bg-surface shadow-xl animate-pop-in focus:outline-none"
         >
           {/* The padding sits on this inner box: the dialog is the size container, and an element can't query itself. */}
           <div className="px-6 pt-6 @md/content:px-8 @md/content:pt-8">

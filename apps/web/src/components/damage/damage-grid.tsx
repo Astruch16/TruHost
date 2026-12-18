@@ -67,7 +67,7 @@ export function DamageGrid({
                 type="button"
                 onClick={() => onOpen(r.id)}
                 className={cx(
-                  'group flex w-full min-w-0 flex-col overflow-hidden rounded-inner border border-line-soft bg-surface text-left',
+                  'group flex w-full min-w-0 flex-col overflow-hidden rounded-inner bg-surface shadow-card-inner text-left',
                   'transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-line hover:shadow-[0_10px_24px_-16px_rgb(23_63_58/0.55)]',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
                 )}

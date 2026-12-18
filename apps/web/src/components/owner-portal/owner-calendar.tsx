@@ -222,7 +222,7 @@ function GlanceTile({
       onClick={onOpen}
       // Edged in the stay's colour, so each tile matches its bar on the calendar and the key.
       className={cx(
-        'flex h-full w-full items-center gap-3.5 rounded-inner border bg-surface p-3 text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
+        'flex h-full w-full items-center gap-3.5 rounded-inner border bg-surface p-3 shadow-card-inner text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep',
         style.outline,
       )}
     >

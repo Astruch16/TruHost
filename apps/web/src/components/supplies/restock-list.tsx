@@ -212,10 +212,7 @@ function PropertySupplies({
   const meta = [place, checked && checkedAgo(new Date(checked))].filter(Boolean).join(' · ');
 
   return (
-    <section
-      data-property={property.id}
-      className="overflow-hidden rounded-card border border-line-soft bg-surface shadow-[0_1px_2px_rgba(26,29,33,0.04)]"
-    >
+    <section data-property={property.id} className="overflow-hidden rounded-card bg-surface shadow-card">
       <h2>
         <button
           type="button"
@@ -261,7 +258,7 @@ function PropertySupplies({
                   <div className="px-1">
                     <CategoryHeading category={group.category} label={group.label} count={group.items.length} />
                   </div>
-                  <ul className="flex flex-col rounded-inner bg-surface ring-1 ring-line-soft">
+                  <ul className="flex flex-col rounded-inner bg-surface shadow-card-inner">
                     {group.items.map((item) => (
                       <SupplyRow
                         key={item.id}

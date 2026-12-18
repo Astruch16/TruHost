@@ -99,7 +99,7 @@ export function PropertyCard({
       viewTransition
       {...prefetch}
       className={cx(
-        'group flex h-full flex-col overflow-hidden rounded-inner border border-line bg-surface transition-[border-color,box-shadow] hover:border-ink/25 hover:shadow-sm',
+        'group flex h-full flex-col overflow-hidden rounded-inner bg-surface shadow-card-inner transition-shadow hover:shadow-card-hover',
         wide && '@[34rem]/card:flex-row',
       )}
     >

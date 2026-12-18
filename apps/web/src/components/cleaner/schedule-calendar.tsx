@@ -65,7 +65,7 @@ export function ScheduleCalendar({
   return (
     <section
       aria-labelledby="schedule-calendar"
-      className={cx('flex flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5', className)}
+      className={cx('flex flex-col rounded-card bg-surface shadow-card p-4 @2xl/content:p-5', className)}
       data-tour="cleaner-calendar"
     >
       <div className="flex items-center justify-between gap-2">

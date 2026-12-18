@@ -76,11 +76,26 @@
   --color-danger-line: #e6b3ad;
   --color-green-deep: #1d7a4f;
 
-  /* Radii */
-  --radius-card: 18px;
-  --radius-inner: 14px;
+  /* Radii, a step down at each level of nesting: a card (24), a card inside it (16), a button or field (12), a small
+     one (10), and the parts inside a padded control (its radius less the padding: the month stepper's 8). A nested
+     radius is only "outer less the gap" when the gap is smaller than the outer radius; a card's padding (20-28px)
+     isn't, so the levels step down instead of reaching zero. */
+  --radius-card: 24px;
+  --radius-inner: 16px;
   --radius-control: 12px;
   --radius-control-sm: 10px;
+
+  /* Depth in place of a solid border: a hairline edge only just darker than the page, a tight contact shadow and a
+     soft, wide one tinted with the brand's deep blue. A card inside a card sits lower (shadow-card-inner); a card you
+     can click lifts on hover (shadow-card-hover). */
+  --shadow-card:
+    0 0 0 1px rgb(26 29 33 / 0.05), 0 1px 2px rgb(26 29 33 / 0.04), 0 6px 16px -6px rgb(19 74 115 / 0.08),
+    0 22px 44px -22px rgb(19 74 115 / 0.16);
+  --shadow-card-inner:
+    0 0 0 1px rgb(26 29 33 / 0.06), 0 1px 2px rgb(26 29 33 / 0.05), 0 6px 14px -8px rgb(19 74 115 / 0.14);
+  --shadow-card-hover:
+    0 0 0 1px rgb(26 29 33 / 0.07), 0 2px 4px rgb(26 29 33 / 0.05), 0 12px 24px -10px rgb(19 74 115 / 0.2),
+    0 28px 52px -24px rgb(19 74 115 / 0.2);
 
   /* Motion: state changes only */
   --default-transition-duration: 160ms;

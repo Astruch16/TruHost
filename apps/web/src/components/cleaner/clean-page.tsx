@@ -270,7 +270,7 @@ function FactCard({
   figure?: boolean;
 }) {
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-x-3 rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-x-3 rounded-card bg-surface shadow-card p-4 @2xl/content:p-5">
       <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
         <span className="mb-3 block w-fit">{icon}</span>
         {label}
@@ -394,10 +394,7 @@ function BookClean({ clean: c, onBooked }: { clean: Clean; onBooked: (c: Clean) 
 /** Before the start: the five steps the checklist will take them through. */
 function StepsAhead() {
   return (
-    <section
-      aria-labelledby="steps-ahead"
-      className="rounded-card border border-line-soft bg-surface p-5 @2xl/content:p-6"
-    >
+    <section aria-labelledby="steps-ahead" className="rounded-card bg-surface shadow-card p-5 @2xl/content:p-6">
       <h2
         id="steps-ahead"
         className="font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-ink"
@@ -455,7 +452,7 @@ function RoomsAtAGlance({ clean: c }: { clean: Clean }) {
           {done} of {c.rooms.length} done
         </p>
       </div>
-      <ul className="flex flex-col gap-2.5 rounded-card border border-line-soft bg-surface p-4">
+      <ul className="flex flex-col gap-2.5 rounded-card bg-surface shadow-card p-4">
         {c.rooms.map((room) => {
           const latest = room.after.at(-1) ?? room.before.at(-1);
           return (

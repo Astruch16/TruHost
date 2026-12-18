@@ -429,6 +429,7 @@ function StyleGuide() {
           >
             <div className="grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
               <KpiCard
+                nested
                 label="Gross revenue"
                 value={<KpiMoney cents={285_600} />}
                 support="From 5 stays"
@@ -436,18 +437,21 @@ function StyleGuide() {
                 chart={<StaysBar stays={SAMPLE_STAYS} />}
               />
               <KpiCard
+                nested
                 label="TruPlan fees earned"
                 value={<KpiMoney cents={62_832} />}
                 support="22% of gross"
                 chart={<ShareBar shareBps={2200} />}
               />
               <KpiCard
+                nested
                 label="Nights booked"
                 value={<KpiOf value={17} of={31} />}
                 support="55% occupancy"
                 chart={<NightsStrip month="2026-10" nightsByDay={SAMPLE_NIGHTS} />}
               />
               <KpiCard
+                nested
                 label="Avg. nightly earnings"
                 value={<KpiMoney cents={16_800} />}
                 support="Across 17 nights"
@@ -660,7 +664,7 @@ function StyleGuide() {
                 {GUIDE_CHARACTERS.map((character) => (
                   <figure
                     key={character}
-                    className="flex flex-col gap-2 rounded-inner border border-line bg-surface p-3"
+                    className="flex flex-col gap-2 rounded-inner bg-surface shadow-card-inner p-3"
                   >
                     <div
                       className="grid aspect-square place-items-center rounded-[12px]"

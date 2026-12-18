@@ -228,7 +228,7 @@ function StepCard({
             ? 'border-primary/30 bg-surface shadow-[0_10px_30px_rgb(16_20_18/0.07)]'
             : state === 'locked'
               ? 'border-dashed border-line bg-transparent'
-              : 'border-line-soft bg-surface',
+              : 'border-transparent bg-surface shadow-card',
         )}
       >
         {onToggle ? (
@@ -296,7 +296,7 @@ function RoomPhotos({
                   ? 'border-sky-mid/40 bg-sky-tint/25'
                   : flagged
                     ? 'border-amber-mid bg-amber-tint/30'
-                    : 'border-line-soft bg-surface',
+                    : 'border-transparent bg-surface shadow-card-inner',
               )}
             >
               {/* Narrow cells (two to a row on a phone): the picture above the name, so the name has the width. */}
@@ -478,7 +478,7 @@ function DamageStep({ clean: c, onUpdated }: { clean: Clean; onUpdated: (c: Clea
                   <button
                     type="button"
                     onClick={() => setViewing(r.id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-inner border border-line-soft bg-surface px-3 py-2.5 text-left hover:bg-ground"
+                    className="flex w-full items-center justify-between gap-3 rounded-inner bg-surface shadow-card-inner px-3 py-2.5 text-left hover:bg-ground"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-ink">{r.title}</span>
@@ -679,7 +679,7 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
       </h2>
       <ul className="grid grid-cols-1 gap-3 @xl/content:grid-cols-2">
         {c.rooms.map((room) => (
-          <li key={room.id} className="rounded-card border border-line-soft bg-surface p-3.5">
+          <li key={room.id} className="rounded-card bg-surface shadow-card p-3.5">
             <div className="flex items-center gap-3 px-0.5">
               <ToyIcon name={ROOM_TOY_ICON[room.type]} size={36} />
               <h3 className="min-w-0 font-semibold text-ink">{room.displayName}</h3>
@@ -719,7 +719,7 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
         ))}
       </ul>
       <div className="grid grid-cols-1 gap-3 @xl/content:grid-cols-2">
-        <div className="rounded-card border border-line-soft bg-surface p-4">
+        <div className="rounded-card bg-surface shadow-card p-4">
           <div className="flex items-center gap-3">
             <DamageAlertIcon className="shrink-0" />
             <div className="min-w-0">
@@ -744,7 +744,7 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
             </ul>
           )}
         </div>
-        <div className="rounded-card border border-line-soft bg-surface p-4">
+        <div className="rounded-card bg-surface shadow-card p-4">
           <div className="flex items-center gap-3">
             <SuppliesIcon className="shrink-0" />
             <div className="min-w-0">

@@ -40,7 +40,7 @@ export function OwnerHomeBodySkeleton() {
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content:gap-4">
           {[0, 1, 2, 3].map((i) => (
-            <SkeletonKpi key={i} chart className="min-h-36" />
+            <SkeletonKpi key={i} chart nested className="min-h-36" />
           ))}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -209,10 +209,7 @@ export function MyPropertiesBodySkeleton() {
   return (
     <div aria-hidden className={PROPERTIES_GRID}>
       {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="skeleton-card flex h-full flex-col overflow-hidden rounded-card border border-line-soft bg-surface"
-        >
+        <div key={i} className="flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card">
           <Skeleton className="aspect-[16/10] rounded-none" />
           <div className="flex flex-col gap-3 p-5">
             <Skeleton className="h-5 w-2/3 rounded-full" />

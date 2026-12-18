@@ -25,16 +25,18 @@ const KPI_GRID_4 = 'grid grid-cols-2 gap-3 @2xl/content:grid-cols-4 @2xl/content
 export function KpiGridSkeleton({
   chart = false,
   count = 4,
+  nested = false,
   className = KPI_GRID_4,
 }: {
   chart?: boolean;
+  nested?: boolean;
   count?: number;
   className?: string;
 }) {
   return (
     <div aria-hidden className={className}>
       {Array.from({ length: count }, (_, i) => (
-        <SkeletonKpi key={i} chart={chart} className={chart ? 'min-h-36' : 'min-h-28'} />
+        <SkeletonKpi key={i} chart={chart} nested={nested} className={chart ? 'min-h-36' : 'min-h-28'} />
       ))}
     </div>
   );
@@ -61,7 +63,7 @@ export function AdminDashboardSkeleton() {
           </div>
           <div className="mt-6 flex flex-col gap-3">
             <SkeletonTabs count={3} className="self-start" />
-            <KpiGridSkeleton chart />
+            <KpiGridSkeleton chart nested />
           </div>
         </SkeletonCard>
         <SkeletonCard title="Property Performance" description>
@@ -231,12 +233,12 @@ export function PhotoCardGridSkeleton() {
           key={i}
           className={
             i === 0
-              ? 'skeleton-card overflow-hidden rounded-inner border border-line-soft bg-surface'
+              ? 'overflow-hidden rounded-inner bg-surface shadow-card-inner'
               : i === 1
-                ? 'skeleton-card hidden overflow-hidden rounded-inner border border-line-soft bg-surface @lg/content:block'
+                ? 'hidden overflow-hidden rounded-inner bg-surface shadow-card-inner @lg/content:block'
                 : i === 2
-                  ? 'skeleton-card hidden overflow-hidden rounded-inner border border-line-soft bg-surface @4xl/content:block'
-                  : 'skeleton-card hidden overflow-hidden rounded-inner border border-line-soft bg-surface @6xl/content:block'
+                  ? 'hidden overflow-hidden rounded-inner bg-surface shadow-card-inner @4xl/content:block'
+                  : 'hidden overflow-hidden rounded-inner bg-surface shadow-card-inner @6xl/content:block'
           }
         >
           <Skeleton className="aspect-[16/9] rounded-none" />
@@ -307,7 +309,7 @@ export function AdminPlansSkeleton() {
 function PropertyCardSkeleton({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <div className="skeleton-card flex h-full flex-col overflow-hidden rounded-inner border border-line-soft bg-surface">
+      <div className="flex h-full flex-col overflow-hidden rounded-inner bg-surface shadow-card-inner">
         <Skeleton className="aspect-[16/10] rounded-none" />
         <div className="flex flex-col gap-3 p-4">
           <Skeleton className="h-4 w-2/3 rounded-full" />

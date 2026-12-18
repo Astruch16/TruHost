@@ -201,7 +201,7 @@ function SuppliesBody({ propertyId, mode }: { propertyId: string; mode: Supplies
     >
       {list.map((item) =>
         editing === item.id ? (
-          <li key={item.id} className="col-span-full rounded-inner border border-line bg-surface p-4">
+          <li key={item.id} className="col-span-full rounded-inner bg-surface shadow-card-inner p-4">
             <EditSupply item={item} existing={items} onDone={() => setEditing(null)} />
           </li>
         ) : (

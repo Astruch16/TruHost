@@ -39,7 +39,7 @@ export function HelpDialog({
       <div className="flex flex-col gap-6">
         <section className="flex flex-col gap-2.5" aria-label="Welcome tour">
           {roles.map((role) => (
-            <div key={role} className="flex items-center gap-3.5 rounded-inner border border-line bg-surface p-3.5">
+            <div key={role} className="flex items-center gap-3.5 rounded-inner bg-surface shadow-card-inner p-3.5">
               <span
                 className="grid size-12 shrink-0 place-items-center rounded-full"
                 style={{ backgroundColor: g.tint }}

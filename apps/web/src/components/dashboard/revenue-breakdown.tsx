@@ -118,7 +118,7 @@ export function RevenueBreakdown({
 
         <div className="flex min-w-0 flex-col gap-4">
           {pending ? (
-            <div className="flex flex-1 flex-col justify-center gap-2 rounded-inner bg-surface px-4 py-3.5 ring-1 ring-line">
+            <div className="flex flex-1 flex-col justify-center gap-2 rounded-inner bg-surface px-4 py-3.5 shadow-card-inner">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold text-ink">Net to owners</p>
                 <Pill tone="amber">Not Final Yet</Pill>
@@ -132,7 +132,7 @@ export function RevenueBreakdown({
               </p>
             </div>
           ) : (
-            <div className="flex flex-1 items-center justify-between gap-4 rounded-inner bg-surface px-4 py-3.5 ring-1 ring-sky-deep/15">
+            <div className="flex flex-1 items-center justify-between gap-4 rounded-inner bg-surface px-4 py-3.5 shadow-card-inner ring-1 ring-sky-deep/15">
               <div>
                 <p className="font-semibold text-ink">Net to owners</p>
                 <p className="text-xs text-muted">Gross, less the fee and expenses</p>

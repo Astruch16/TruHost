@@ -58,7 +58,7 @@ export function WeekBoard({
   return (
     <section
       aria-labelledby="week-board"
-      className="@container/board min-w-0 rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-6"
+      className="@container/board min-w-0 rounded-card bg-surface shadow-card p-4 @2xl/content:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

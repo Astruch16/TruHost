@@ -15,8 +15,7 @@ import { TimeOffListSkeleton } from './admin-skeletons';
  * loads.
  */
 
-const RAIL_CARD =
-  'skeleton-card flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5';
+const RAIL_CARD = 'flex min-w-0 flex-col rounded-card bg-surface shadow-card p-4 @2xl/content:p-5';
 
 /** A rail card's heading (components/cleaner/schedule-rail.tsx): its picture, title and a line. */
 function RailHeading({ title }: { title: string }) {
@@ -51,10 +50,7 @@ export function ScheduleBodySkeleton() {
           <Skeleton className="mt-auto h-11 w-48 rounded-full" />
         </div>
         {['This Week', 'Next 30 Days', 'Properties'].map((label) => (
-          <div
-            key={label}
-            className="skeleton-card flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-6"
-          >
+          <div key={label} className="flex min-w-0 flex-col rounded-card bg-surface shadow-card p-4 @2xl/content:p-6">
             <Skeleton className="hidden size-10 rounded-xl @2xl/content:block" />
             <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase @2xl/content:mt-4 @2xl/content:text-xs">
               {label}
@@ -69,7 +65,7 @@ export function ScheduleBodySkeleton() {
         ))}
       </div>
       <div className="grid grid-flow-row-dense gap-6 @2xl/content:grid-cols-2 @5xl/content:grid-cols-3">
-        <div className="skeleton-card col-span-full rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-6">
+        <div className="col-span-full rounded-card bg-surface shadow-card p-4 @2xl/content:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-display text-[1.375rem] leading-tight font-semibold">
@@ -90,7 +86,7 @@ export function ScheduleBodySkeleton() {
             ))}
           </div>
         </div>
-        <div className="skeleton-card flex min-w-0 flex-col rounded-card border border-line-soft bg-surface p-4 @2xl/content:row-span-2 @2xl/content:p-5">
+        <div className="flex min-w-0 flex-col rounded-card bg-surface shadow-card p-4 @2xl/content:row-span-2 @2xl/content:p-5">
           <div className="flex items-center justify-between">
             <Skeleton className="size-9 rounded-full" />
             <Skeleton className="h-4 w-28 rounded-full" />
@@ -137,10 +133,7 @@ export function CleanBodySkeleton() {
         </div>
         <div className="grid auto-rows-fr grid-cols-2 gap-3 @2xl/content:gap-4">
           {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="skeleton-card flex flex-col gap-2 rounded-card border border-line-soft bg-surface p-4 @2xl/content:p-5"
-            >
+            <div key={i} className="flex flex-col gap-2 rounded-card bg-surface shadow-card p-4 @2xl/content:p-5">
               <Skeleton className="h-3 w-16 rounded-full" />
               <Skeleton className="h-6 w-24 rounded-full" />
             </div>
@@ -237,7 +230,7 @@ export function AccountSkeleton() {
       <div aria-hidden className="flex flex-col gap-6">
         <AvatarCardSkeleton />
         <div className="grid grid-cols-1 gap-6 @4xl/content:grid-cols-[16rem_minmax(0,1fr)] @4xl/content:gap-8">
-          <div className="flex gap-1.5 overflow-hidden @4xl/content:flex-col @4xl/content:gap-0.5 @4xl/content:self-start @4xl/content:rounded-card @4xl/content:border @4xl/content:border-line-soft @4xl/content:bg-surface @4xl/content:p-2">
+          <div className="flex gap-1.5 overflow-hidden @4xl/content:flex-col @4xl/content:gap-0.5 @4xl/content:self-start @4xl/content:rounded-card @4xl/content:bg-surface @4xl/content:shadow-card @4xl/content:p-2">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
@@ -263,7 +256,7 @@ export function AccountSkeleton() {
 /** The profile banner (components/settings/avatar-card.tsx) while it loads. */
 export function AvatarCardSkeleton() {
   return (
-    <div aria-hidden className="skeleton-card relative overflow-hidden rounded-card border border-line-soft bg-surface">
+    <div aria-hidden className="relative overflow-hidden rounded-card bg-surface shadow-card">
       <div className="h-20 bg-gradient-to-r from-sky-tint to-surface" />
       <div className="flex flex-col gap-4 px-5 pb-5 @xl/content:flex-row @xl/content:items-start @xl/content:gap-5 @2xl/content:px-6 @2xl/content:pb-6">
         <div className="-mt-11 size-24 shrink-0 rounded-full bg-surface p-1">

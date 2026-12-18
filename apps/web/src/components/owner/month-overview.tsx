@@ -125,7 +125,7 @@ function Tile({
   className?: string;
 }) {
   return (
-    <div className={cx('flex flex-col gap-1 rounded-inner border border-line-soft p-4', className)}>
+    <div className={cx('flex flex-col gap-1 rounded-inner bg-surface p-4 shadow-card-inner', className)}>
       <p className="text-sm font-bold text-ink">{label}</p>
       <p className="figure text-2xl font-bold tracking-tight text-ink">{value}</p>
       <div className="text-xs text-muted">{note}</div>
@@ -157,7 +157,7 @@ function Breakdown({ f }: { f: MonthFigures }) {
   return (
     <section
       aria-labelledby="month-breakdown"
-      className="flex flex-col gap-4 rounded-inner border border-line-soft bg-surface p-4 @2xl/content:p-5"
+      className="flex flex-col gap-4 rounded-inner bg-surface shadow-card-inner p-4 @2xl/content:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="month-breakdown" className="font-semibold text-ink">

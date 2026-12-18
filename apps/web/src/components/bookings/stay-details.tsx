@@ -79,7 +79,7 @@ export function StayDetails({ booking: b, propertyName }: { booking: Booking; pr
 
 function Fact({ label, value, figure = false }: { label: string; value: string; figure?: boolean }) {
   return (
-    <div className="min-w-0 rounded-inner border border-line-soft px-3 py-2.5">
+    <div className="min-w-0 rounded-inner bg-surface px-3 py-2.5 shadow-card-inner">
       <dt className="text-xs text-muted">{label}</dt>
       <dd className={cx('font-semibold break-words text-ink', figure && 'figure')}>{value}</dd>
     </div>

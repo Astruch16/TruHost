@@ -45,7 +45,7 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
   };
 
   return (
-    <article className="grid overflow-hidden rounded-card border border-line-soft bg-surface @3xl/content:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <article className="grid overflow-hidden rounded-card bg-surface shadow-card @3xl/content:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       {/* The photo opens the property too, for the mouse; keyboards and screen readers use the button. */}
       <Link
         {...link}
@@ -86,7 +86,10 @@ export function MyPropertyFeature({ item, onEdit }: { item: MyProperty; onEdit?:
           {figures.map(({ label, value, border }) => (
             <div
               key={label}
-              className={cx('min-w-0 rounded-inner border bg-surface px-2.5 py-3 @md/content:px-3', border)}
+              className={cx(
+                'min-w-0 rounded-inner border bg-surface px-2.5 shadow-card-inner py-3 @md/content:px-3',
+                border,
+              )}
             >
               {/* Tighter on a phone, so "Check-out" fits its tile. */}
               <dt className="truncate text-[11px] font-bold tracking-[0.04em] text-ink uppercase @md/content:tracking-[0.1em]">

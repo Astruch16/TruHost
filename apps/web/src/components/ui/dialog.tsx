@@ -38,7 +38,7 @@ export function Dialog({
         <RadixDialog.Content
           className={cx(
             'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
-            'rounded-card border border-line-soft bg-surface shadow-xl animate-pop-in focus:outline-none',
+            'rounded-card bg-surface shadow-xl animate-pop-in focus:outline-none',
             // Closing: it fades and settles away with its backdrop rather than vanishing.
             'data-[state=closed]:animate-pop-out',
             size === 'sm' && 'max-w-md',

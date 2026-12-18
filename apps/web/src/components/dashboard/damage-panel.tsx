@@ -109,7 +109,7 @@ export function DamagePanel({
                     <button
                       type="button"
                       onClick={() => onOpen(r.id)}
-                      className="flex w-full items-center gap-3.5 rounded-inner border border-line-soft p-3 text-left transition-colors hover:border-line hover:bg-ground focus-visible:bg-ground"
+                      className="flex w-full items-center gap-3.5 rounded-inner bg-surface p-3 text-left shadow-card-inner transition-colors hover:bg-ground focus-visible:bg-ground"
                     >
                       <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-inner bg-ground">
                         {r.coverThumbUrl ? (
