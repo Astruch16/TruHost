@@ -77,10 +77,26 @@ describe('the link hover', () => {
     }
   });
 
-  it('moves a link’s trailing arrow forward with it', () => {
+  it('moves a link’s trailing arrow forward with it, from a transform it already has', () => {
     const body = utility('link-arrow');
+    // At rest it's already moved (by nothing): a hover that adds a transform changes layout, which made Chrome
+    // re-check the empty Damage Reports card's size queries and replay its illustration's spring-in.
+    expect(body).toMatch(/& > svg:last-child \{[^}]*transform: translateX\(0\);/);
     expect(body).toContain('> svg:last-child');
     expect(body).toContain('transform: translateX(3px)');
     expect(body).toContain('&:focus-visible > svg:last-child');
+  });
+});
+
+describe('the empty Damage Reports card', () => {
+  it('hides its illustration without display: none, so a re-check of its height never replays the spring-in', () => {
+    const start = css.indexOf('@container content (min-width: 68.75rem) {\n  .damage-empty {');
+    expect(start).toBeGreaterThan(-1);
+    const rules = css.slice(start, css.indexOf('/* A table row', start));
+    const art = [...rules.matchAll(/\.damage-empty-art \{([^}]*)\}/g)].map((m) => m[1]);
+    expect(art).toHaveLength(2);
+    for (const body of art) expect(body).not.toContain('display');
+    expect(art[0]).toContain('visibility: hidden');
+    expect(art[1]).toContain('visibility: visible');
   });
 });
