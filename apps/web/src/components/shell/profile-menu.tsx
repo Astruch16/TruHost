@@ -30,13 +30,18 @@ export function ProfileMenu({
         aria-label={`Account menu for ${name}`}
         data-tour="profile-menu"
         className={cx(
-          // Lifted off the page like the cards (and the property switcher across the header).
-          'flex min-h-11 items-center gap-3 rounded-full bg-surface py-1 pr-1 pl-1 shadow-card sm:pr-4',
+          // Lifted off the page like the cards, with a control's corners (as the property switcher across the header). The
+          // photo inside is concentric: 12px less the 4px it sits in from the edge.
+          'flex min-h-11 items-center gap-3 rounded-control bg-surface py-1 pr-1 pl-1 shadow-card sm:pr-4',
           'transition-shadow duration-150 hover:shadow-card-hover',
           'data-[state=open]:ring-4 data-[state=open]:ring-sky-deep/10',
         )}
       >
-        <Avatar url={avatarUrl} initials={initials} className="size-10 text-sm" />
+        <Avatar
+          url={avatarUrl}
+          initials={initials}
+          className="size-10 rounded-[calc(var(--radius-control)-4px)]! text-sm"
+        />
         <span className="hidden text-left leading-tight sm:block">
           <span className="block font-semibold text-ink">{name}</span>
           <span className="block text-xs text-muted">{role}</span>

@@ -130,10 +130,11 @@ export function PropertySwitcher({
         if (!next) setQuery('');
       }}
     >
+      {/* A control's corners; the photo inside is concentric: 12px less the 6px it sits in from the edge. */}
       <Popover.Trigger
         data-tour="property-switcher"
         className={cx(
-          'group flex min-h-12 w-full max-w-xs items-center gap-3 rounded-full bg-surface py-1.5 pr-4 pl-1.5 text-left shadow-card',
+          'group flex min-h-12 w-full max-w-xs items-center gap-3 rounded-control bg-surface py-1.5 pr-4 pl-1.5 text-left shadow-card',
           'transition-shadow duration-150 hover:shadow-card-hover',
           'data-[state=open]:ring-4 data-[state=open]:ring-sky-deep/10',
         )}
@@ -146,13 +147,19 @@ export function PropertySwitcher({
         }
       >
         {selected ? (
-          <Thumb property={selected} index={selectedIndex} className="size-9 rounded-full" />
+          <Thumb
+            property={selected}
+            index={selectedIndex}
+            className="size-9 rounded-[calc(var(--radius-control)-6px)]"
+          />
         ) : allowAll && properties.length > 0 ? (
           <span className="grid h-9 shrink-0 place-items-center pl-1">
             <AllThumb properties={properties} small />
           </span>
         ) : (
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-line-soft text-muted">—</span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius-control)-6px)] bg-line-soft text-muted">
+            —
+          </span>
         )}
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate font-semibold text-ink">
