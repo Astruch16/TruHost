@@ -119,13 +119,27 @@ describe('PropertySwitcher', () => {
 });
 
 describe('the header buttons', () => {
-  it('lift off the page like the cards, with a shadow rather than a border', () => {
+  it('lift off the page like the cards, with a control’s corners and a shadow rather than a border', () => {
     setup();
     render(<ProfileMenu name="Sam Fixture" initials="SF" role="Admin" email="sam@example.com" onSignOut={vi.fn()} />);
     for (const name of [/Switch property/, /Account menu for Sam Fixture/]) {
       const button = screen.getByRole('button', { name });
-      expect(button).toHaveClass('rounded-full', 'shadow-card', 'hover:shadow-card-hover');
+      expect(button).toHaveClass('rounded-control', 'shadow-card', 'hover:shadow-card-hover');
       expect(button.className).not.toMatch(/(^|\s)border(\s|$)/);
     }
+  });
+
+  it('keeps what sits inside them concentric with their corners', () => {
+    setup({ selectedId: 'a' });
+    render(<ProfileMenu name="Sam Fixture" initials="SF" role="Admin" email="sam@example.com" onSignOut={vi.fn()} />);
+    const switcher = screen.getByRole('button', { name: /Switch property/ });
+    const account = screen.getByRole('button', { name: /Account menu for Sam Fixture/ });
+    // 12px less the padding each sits in from the edge: 6px (pl-1.5) and 4px (py-1 pl-1).
+    expect(switcher.querySelector('[class*="radius-control"]')).toHaveClass(
+      'rounded-[calc(var(--radius-control)-6px)]',
+    );
+    expect(switcher).toHaveClass('pl-1.5');
+    expect(screen.getByText('SF').closest('span.grid')).toHaveClass('rounded-[calc(var(--radius-control)-4px)]!');
+    expect(account).toHaveClass('py-1', 'pl-1');
   });
 });
