@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import type { OwnerHome, OwnerMonth } from '@truhost/shared';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Moon } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Moon } from 'lucide-react';
 import { cx } from '../../lib/cx';
 import { formatCents, splitCents } from '../../lib/money';
 import { formatChange, formatPoints } from '../../lib/dashboard-format';
 import { channelLabel, formatBps, formatOccupancy } from '../../lib/format';
-import { buttonStyles, NIGHT_COLORS, sheenStyles, tintedBarStyle } from '../../lib/styles';
+import { buttonStyles, cardLinkStyles, NIGHT_COLORS, sheenStyles, tintedBarStyle } from '../../lib/styles';
 import { monthLabel, shortDate } from '../../lib/months';
 import { barHeights, changeAmount, monthOnly, monthShort } from '../../lib/owner';
 import { useMyGuide } from '../../lib/guide-context';
@@ -14,6 +14,7 @@ import { Guide } from '../guide/guide';
 import { ComingUpIllustration } from '../illustrations/coming-up';
 import { RevenueIllustration } from '../illustrations/revenue';
 import { Card } from '../ui/card';
+import { CardLinkLabel } from '../ui/card-link';
 import { KpiCard, KpiMoney, KpiOf, type KpiChange } from '../dashboard/kpi-card';
 import { NightsStrip, ShareBar, StaysBar } from '../dashboard/kpi-charts';
 import { EmptyState } from '../ui/empty-state';
@@ -401,12 +402,9 @@ export function ComingUpCard({ items, showProperty }: { items: OwnerHome['coming
     <Card
       tour="owner-coming-up"
       title="Coming Up"
-      actions={
-        <Link
-          to="/owner/calendar"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-primary link-underline"
-        >
-          Calendar <ArrowRight aria-hidden className="size-4" />
+      link={
+        <Link to="/owner/calendar" className={cardLinkStyles}>
+          <CardLinkLabel>Calendar</CardLinkLabel>
         </Link>
       }
     >

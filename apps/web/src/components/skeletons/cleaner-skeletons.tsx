@@ -174,7 +174,7 @@ export function CleanerPropertySkeleton() {
           <SkeletonCard title="Address">
             <Skeleton className="h-32 rounded-inner" />
           </SkeletonCard>
-          <SkeletonCard title="Your Cleans Here" className="@2xl/content:col-span-2">
+          <SkeletonCard title="Your Cleans Here" link className="@2xl/content:col-span-2">
             <Skeleton className="h-24 rounded-inner" />
           </SkeletonCard>
           <SkeletonCard

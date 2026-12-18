@@ -45,6 +45,14 @@ export function buttonStyles({
 }
 
 /**
+ * A card's text link (See All, Full Calendar, Your Schedule), for Card's `link`: bold blue text whose underline draws
+ * in on hover, with a trailing arrow that nudges forward (styles.css: link-underline-inner, link-arrow). Put the label
+ * in CardLinkLabel. Also for the same kind of link at the foot of a list.
+ */
+export const cardLinkStyles =
+  'link-arrow inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-deep';
+
+/**
  * Shared look for text inputs, selects and the date, month and time pickers. Hovering eases in a blue edge, a faint
  * blue wash and a soft halo (a lighter version of the focus ring), so a field answers the pointer before it's clicked.
  */

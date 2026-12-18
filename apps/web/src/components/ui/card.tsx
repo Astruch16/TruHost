@@ -10,6 +10,7 @@ export function Card({
   title,
   description,
   actions,
+  link,
   inner = false,
   className,
   tour,
@@ -19,6 +20,11 @@ export function Card({
   title?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  /**
+   * A text link for the card (See All, Full Calendar): at the right end of the title's line, sitting on the title's
+   * baseline, and kept there when `actions` wrap below. Use CardLinkLabel inside it for the label and its arrow.
+   */
+  link?: ReactNode;
   inner?: boolean;
   className?: string;
   /** Anchor for a welcome tour step (`data-tour`). */
@@ -27,7 +33,7 @@ export function Card({
   labelledBy?: string;
   children?: ReactNode;
 }) {
-  const hasHeader = title || description || actions;
+  const hasHeader = title || description || actions || link;
   return (
     <section
       data-tour={tour}
@@ -51,16 +57,21 @@ export function Card({
                 : '-mx-5 mb-5 border-b border-line-soft px-5 pb-4 @2xl/content:-mx-6 @2xl/content:px-6 @[100rem]/content:-mx-7 @[100rem]/content:px-7'),
           )}
         >
-          <div className="min-w-0">
-            {title && (
-              <h2
-                className={cx(
-                  'font-display font-semibold tracking-[-0.01em] text-ink',
-                  inner ? 'text-lg' : 'text-[1.375rem] leading-tight',
+          <div className={cx('min-w-0', link != null && 'grow')}>
+            {(title || link) && (
+              <div className="flex items-baseline justify-between gap-3">
+                {title && (
+                  <h2
+                    className={cx(
+                      'min-w-0 font-display font-semibold tracking-[-0.01em] text-ink',
+                      inner ? 'text-lg' : 'text-[1.375rem] leading-tight',
+                    )}
+                  >
+                    {title}
+                  </h2>
                 )}
-              >
-                {title}
-              </h2>
+                {link && <div className="ml-auto shrink-0">{link}</div>}
+              </div>
             )}
             {description && <p className="mt-1 text-[13px] leading-relaxed text-muted">{description}</p>}
           </div>

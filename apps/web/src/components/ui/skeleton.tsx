@@ -81,6 +81,7 @@ export function SkeletonCard({
   title,
   description,
   actions,
+  link,
   inner = false,
   className,
   children,
@@ -88,11 +89,13 @@ export function SkeletonCard({
   title?: string | true;
   description?: string | true;
   actions?: ReactNode;
+  /** As Card's `link`: a short line at the right end of the title's line. */
+  link?: boolean;
   inner?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
-  const hasHeader = title || description || actions;
+  const hasHeader = title || description || actions || link;
   return (
     <div
       aria-hidden
@@ -115,15 +118,25 @@ export function SkeletonCard({
           )}
         >
           <div className="min-w-0 flex-1">
-            {title && (
-              <p
-                className={cx(
-                  'font-display font-semibold tracking-[-0.01em] text-ink',
-                  inner ? 'text-lg' : 'text-[1.375rem] leading-tight',
+            {(title || link) && (
+              <div className="flex items-baseline justify-between gap-3">
+                {title && (
+                  <p
+                    className={cx(
+                      'font-display font-semibold tracking-[-0.01em] text-ink',
+                      inner ? 'text-lg' : 'text-[1.375rem] leading-tight',
+                    )}
+                  >
+                    {title === true ? <SkeletonText className="w-40" /> : title}
+                  </p>
                 )}
-              >
-                {title === true ? <SkeletonText className="w-40" /> : title}
-              </p>
+                {link && (
+                  // In a line of small text, so it sits on the title's baseline as the real link does.
+                  <span className="ml-auto shrink-0 text-sm">
+                    <SkeletonText className="w-16" />
+                  </span>
+                )}
+              </div>
             )}
             {description && (
               <p className="mt-1 text-[13px] leading-relaxed text-muted">

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { DAMAGE_SEVERITY_LABELS, DAMAGE_STATUS_LABELS, type DamageReport } from '@truhost/shared';
 import { TriangleAlert } from 'lucide-react';
 import { cx } from '../../lib/cx';
+import { cardLinkStyles } from '../../lib/styles';
 import {
   claimWindow,
   DAMAGE_SORT_LABELS,
@@ -17,6 +18,7 @@ import { shortDate } from '../../lib/months';
 import { DamageAlertIcon, DamageIllustration } from '../illustrations/damage';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { CardLinkLabel } from '../ui/card-link';
 import { Pill } from '../ui/pill';
 import { PillTabs } from '../ui/pill-tabs';
 
@@ -63,15 +65,15 @@ export function DamagePanel({
       title="Damage Reports"
       description={items.length ? `${items.length} open` : undefined}
       className={cx('flex flex-col', className)}
+      link={
+        <Link to="/admin/damage" className={cardLinkStyles}>
+          <CardLinkLabel>See All</CardLinkLabel>
+        </Link>
+      }
       actions={
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm" onClick={onReport}>
-            <TriangleAlert aria-hidden className="size-4" /> Report Damage
-          </Button>
-          <Link to="/admin/damage" className="text-sm font-semibold text-primary link-underline">
-            See All
-          </Link>
-        </div>
+        <Button size="sm" onClick={onReport}>
+          <TriangleAlert aria-hidden className="size-4" /> Report Damage
+        </Button>
       }
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4">

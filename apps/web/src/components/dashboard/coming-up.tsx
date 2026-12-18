@@ -2,10 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { afterStay, sentence } from '../../lib/calendar';
 import { dayLabel } from '../../lib/dashboard-format';
+import { cardLinkStyles } from '../../lib/styles';
 import { byProperty, readUpcomingSort, saveUpcomingSort, type UpcomingSort } from '../../lib/upcoming';
 import { ComingUpIllustration } from '../illustrations/coming-up';
 import { AnimatedHeight } from '../ui/animated-height';
 import { Card } from '../ui/card';
+import { CardLinkLabel } from '../ui/card-link';
 import { EmptyState } from '../ui/empty-state';
 import { PillTabs } from '../ui/pill-tabs';
 import { CalendarLink } from './calendar-link';
@@ -65,14 +67,20 @@ export function ComingUp({
     setSwitches((n) => n + 1);
     saveUpcomingSort(next);
   };
-  const actions = (
-    <div className="flex flex-wrap items-center gap-3">
-      {showProperty && items.length > 0 && <PillTabs label="Sort" options={SORTS} value={sort} onChange={choose} />}
-      <CalendarLink className="text-sm font-semibold text-primary link-underline">Full Calendar</CalendarLink>
-    </div>
+  const sorter = showProperty && items.length > 0 && (
+    <PillTabs label="Sort" options={SORTS} value={sort} onChange={choose} />
   );
   return (
-    <Card title="Coming Up" description="Next 14 days" actions={actions}>
+    <Card
+      title="Coming Up"
+      description="Next 14 days"
+      link={
+        <CalendarLink className={cardLinkStyles}>
+          <CardLinkLabel>Full Calendar</CardLinkLabel>
+        </CalendarLink>
+      }
+      actions={sorter || undefined}
+    >
       {items.length === 0 ? (
         <EmptyState size="compact" illustration={<ComingUpIllustration />} title="Nothing in the next 14 days">
           Check-ins and check-outs will be listed here as they're booked.

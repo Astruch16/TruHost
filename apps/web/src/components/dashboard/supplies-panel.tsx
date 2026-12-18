@@ -1,9 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import type { RestockItem } from '@truhost/shared';
+import { cardLinkStyles } from '../../lib/styles';
 import { restockSummary } from '../../lib/supplies';
 import { AllClearIllustration } from '../illustrations/all-clear';
 import { SupplyLevelRow } from '../supplies/supply-level-row';
 import { Card } from '../ui/card';
+import { CardLinkLabel } from '../ui/card-link';
 import { EmptyState } from '../ui/empty-state';
 
 /** The most this card lists; the Supplies page has the rest. */
@@ -17,12 +19,12 @@ export function SuppliesPanel({ items, showProperty }: { items: RestockItem[]; s
   const shown = items.slice(0, SHOWN);
   const more = items.length - shown.length;
   const link = (
-    <Link to="/admin/supplies" className="text-sm font-semibold text-primary link-underline">
-      See All
+    <Link to="/admin/supplies" className={cardLinkStyles}>
+      <CardLinkLabel>See All</CardLinkLabel>
     </Link>
   );
   return (
-    <Card title="Supplies" description={restockSummary(items) || undefined} actions={link}>
+    <Card title="Supplies" description={restockSummary(items) || undefined} link={link}>
       {items.length === 0 ? (
         <EmptyState size="compact" illustration={<AllClearIllustration />} title="All stocked">
           Nothing is at or near its restock point. Low supplies will show up here.

@@ -77,10 +77,10 @@ export function OwnerHomeBodySkeleton() {
           </SkeletonCard>
         </div>
         <div className="flex flex-col gap-6">
-          <SkeletonCard title="Coming Up" actions={<SkeletonText className="w-20" />}>
+          <SkeletonCard title="Coming Up" link>
             <SkeletonRows count={3} className="h-16" />
           </SkeletonCard>
-          <SkeletonCard title="Supplies">
+          <SkeletonCard title="Supplies" link>
             <SkeletonRows count={3} />
           </SkeletonCard>
         </div>
