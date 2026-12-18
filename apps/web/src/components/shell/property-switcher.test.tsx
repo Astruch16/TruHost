@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ProfileMenu } from './profile-menu';
 import { PropertySwitcher, type SwitcherProperty } from './property-switcher';
 
 vi.mock('@tanstack/react-router', () => ({
@@ -114,5 +115,17 @@ describe('PropertySwitcher', () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: /Switch property/ }));
     expect(screen.getByRole('link', { name: /Manage properties/ })).toHaveAttribute('href', '/admin/properties');
+  });
+});
+
+describe('the header buttons', () => {
+  it('lift off the page like the cards, with a shadow rather than a border', () => {
+    setup();
+    render(<ProfileMenu name="Sam Fixture" initials="SF" role="Admin" email="sam@example.com" onSignOut={vi.fn()} />);
+    for (const name of [/Switch property/, /Account menu for Sam Fixture/]) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveClass('rounded-full', 'shadow-card', 'hover:shadow-card-hover');
+      expect(button.className).not.toMatch(/(^|\s)border(\s|$)/);
+    }
   });
 });
