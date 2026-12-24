@@ -40,12 +40,12 @@ describe('dashboard supplies card', () => {
       item('f', 'p2', 'Paper towels', 50, 'SOON'),
       item('g', 'p1', 'Laundry detergent', 50, 'SOON'),
     ]);
-    expect(screen.getByText('4 to restock · 3 low soon')).toBeInTheDocument();
+    expect(screen.getByText('4 to Restock · 3 Running Low')).toBeInTheDocument();
     const rows = within(screen.getByRole('list', { name: 'Most urgent' })).getAllByRole('listitem');
     expect(rows).toHaveLength(5);
-    expect(rows[0]).toHaveTextContent('Coffee pods: OutSeaside LoftEmpty');
+    expect(rows[0]).toHaveTextContent('Coffee Pods: OutSeaside LoftEmpty');
     expect(within(rows[1]!).getByRole('meter', { name: 'Toilet paper level' })).toHaveAttribute('aria-valuenow', '25');
-    expect(screen.getByText(/\+2 more on/)).toBeInTheDocument();
+    expect(screen.getByText(/\+2 More in/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See All' })).toHaveAttribute('href', '/admin/supplies');
   });
 

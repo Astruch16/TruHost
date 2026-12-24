@@ -19,7 +19,7 @@ import { cx } from '../../lib/cx';
 import { STATUS_TONE } from '../../lib/damage';
 import { queries } from '../../lib/queries';
 import { ROOM_TOY_ICON } from '../../lib/toy-icons';
-import { LEVEL_OPTIONS } from '../../lib/supplies';
+import { LEVEL_OPTIONS, supplyName } from '../../lib/supplies';
 import { DamageReportDialog } from '../damage/damage-report-dialog';
 import { CleanStepIcon } from '../illustrations/clean-step-icons';
 import { DamageAlertIcon } from '../illustrations/damage';
@@ -568,7 +568,7 @@ function StockStep({ clean: c, onUpdated }: { clean: Clean; onUpdated: (c: Clean
           const value = levelOf(item.id, item.levelPct);
           return (
             <li key={item.id} className="flex flex-col gap-2 py-3 @xl/content:flex-row @xl/content:items-center">
-              <span className="min-w-0 flex-1 font-semibold text-ink">{item.name}</span>
+              <span className="min-w-0 flex-1 font-semibold text-ink">{supplyName(item.name)}</span>
               <div role="radiogroup" aria-label={`${item.name} level`} className="grid grid-cols-5 gap-1.5">
                 {LEVEL_OPTIONS.map((o) => (
                   <button
@@ -618,7 +618,7 @@ function StockStep({ clean: c, onUpdated }: { clean: Clean; onUpdated: (c: Clean
             <ul className="mt-2 flex flex-col gap-1.5">
               {restock.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-ink">{r.name}</span>
+                  <span className="text-ink">{supplyName(r.name)}</span>
                   <Pill tone={r.state === 'OUT' ? 'danger' : 'amber'}>{r.state === 'OUT' ? 'Out' : 'Low'}</Pill>
                 </li>
               ))}
@@ -762,7 +762,7 @@ export function CompletedClean({ clean: c }: { clean: Clean }) {
             <ul className="mt-3 flex flex-col gap-1.5 border-t border-line-soft pt-3">
               {restock.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-ink">{r.name}</span>
+                  <span className="text-ink">{supplyName(r.name)}</span>
                   <Pill tone={r.state === 'OUT' ? 'danger' : 'amber'}>{r.state === 'OUT' ? 'Out' : 'Low'}</Pill>
                 </li>
               ))}

@@ -463,7 +463,7 @@ describe('owner statements', () => {
 describe('owner supplies', () => {
   it('lists what to restock first with each level, as the admin dashboard’s card, and the rest on request', async () => {
     renderWith(() => ({}), <OwnerSuppliesCard data={SUPPLIES} />);
-    expect(await screen.findByText('1 to restock · 1 low soon')).toBeInTheDocument();
+    expect(await screen.findByText('1 to Restock · 1 Running Low')).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Supplies' });
     expect(
       within(list)
@@ -472,8 +472,8 @@ describe('owner supplies', () => {
     ).toEqual(['Coffee pods level', 'Toilet paper level', 'Dish soap level', 'Shampoo level', 'Paper towels level']);
     // Each row: the name (with where it stands, for screen readers), then its level in words over the bar.
     const [coffee, paper] = within(list).getAllByRole('listitem');
-    expect(coffee).toHaveTextContent('Coffee pods: OutEmpty');
-    expect(paper).toHaveTextContent('Toilet paper: Low Soon½ left');
+    expect(coffee).toHaveTextContent('Coffee Pods: OutEmpty');
+    expect(paper).toHaveTextContent('Toilet Paper: Running Low½ left');
     expect(screen.getByText(/^\+3 more · Checked/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'See All' }));
     expect(within(list).getAllByRole('meter')).toHaveLength(8);

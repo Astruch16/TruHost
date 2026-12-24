@@ -1,5 +1,5 @@
 import type { RestockItem } from '@truhost/shared';
-import { checkedAgo, levelText } from '../../lib/supplies';
+import { checkedAgo, levelText, supplyName } from '../../lib/supplies';
 import { KpiCard } from '../dashboard/kpi-card';
 import { Point } from '../dashboard/kpi-charts';
 
@@ -32,13 +32,13 @@ export function RestockSummary({ items }: { items: RestockItem[] }) {
         chart={<Marks items={outItems} color="var(--color-rose-mid)" />}
       />
       <KpiCard
-        label="Running Low"
+        label="Low"
         value={low}
         support={where(lowItems) ?? (low ? 'At or Below Their Restock Point' : 'Nothing at Its Restock Point')}
         chart={<Marks items={lowItems} color="var(--color-amber-mid)" />}
       />
       <KpiCard
-        label="Low Soon"
+        label="Running Low"
         value={soon}
         support={where(soonItems) ?? (soon ? 'Within a Quarter of Their Restock Point' : 'Nothing Close Yet')}
         chart={<Marks items={soonItems} color="var(--color-blue-deep)" />}
@@ -70,7 +70,7 @@ function Marks({ items, color }: { items: RestockItem[]; color: string }) {
           return (
             <Point
               key={i}
-              title={item.name}
+              title={supplyName(item.name)}
               lines={[
                 item.property.name,
                 `${levelText(item.levelPct)} · restock at ${item.thresholdPct}%`,
@@ -85,7 +85,7 @@ function Marks({ items, color }: { items: RestockItem[]; color: string }) {
         }
         if (rest.length > 0 && i === MAX_MARKS - 1) {
           // The names that fit, then how many are left over.
-          const named = rest.slice(0, 5).map((r) => `${r.name}, ${r.property.name}`);
+          const named = rest.slice(0, 5).map((r) => `${supplyName(r.name)}, ${r.property.name}`);
           return (
             <Point
               key={i}

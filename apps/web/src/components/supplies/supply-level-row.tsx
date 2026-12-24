@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 import type { RestockUrgency, SupplyState } from '@truhost/shared';
 import { cx } from '../../lib/cx';
-import { levelText, URGENCY_LABELS } from '../../lib/supplies';
+import { levelText, supplyName, URGENCY_LABELS } from '../../lib/supplies';
 import { SupplyBar } from './supply-bar';
 
 /** The level's colour by where the item stands: empty (muted rose), running low (gold), low soon or stocked (muted). */
@@ -44,7 +44,7 @@ export function SupplyLevelRow({
     >
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-ink">
-          {item.name}
+          {supplyName(item.name)}
           {item.urgency && <span className="sr-only">: {URGENCY_LABELS[item.urgency]}</span>}
         </p>
         {propertyName && <p className="truncate text-sm text-muted">{propertyName}</p>}

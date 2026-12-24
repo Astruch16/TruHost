@@ -7,7 +7,7 @@ import { cx } from '../../lib/cx';
 import { dayLabel } from '../../lib/dashboard-format';
 import { queries } from '../../lib/queries';
 import { propertyColorValue } from '../../lib/cleans';
-import { checkedAgo, levelText } from '../../lib/supplies';
+import { checkedAgo, levelText, supplyName } from '../../lib/supplies';
 import type { ToyIconName } from '../../lib/toy-icons';
 import { SupplyBar } from '../supplies/supply-bar';
 import { Skeleton } from '../ui/skeleton';
@@ -180,7 +180,7 @@ export function RailSupplies({
               {items.slice(0, SHOWN).map((s) => (
                 <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5">
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-ink">{s.name}</span>
+                    <span className="block truncate text-sm font-semibold text-ink">{supplyName(s.name)}</span>
                     <span className="block truncate text-xs text-muted">
                       {s.lastCheckedAt
                         ? `${levelText(s.levelPct)} · ${checkedAgo(new Date(s.lastCheckedAt)).toLowerCase()}`

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  supplyName,
+  URGENCY_LABELS,
   checkedAgo,
   groupByCategory,
   inCategories,
@@ -142,9 +144,9 @@ describe('restock list helpers', () => {
 
   it('sums up what to restock now and soon', () => {
     expect(restockSummary([item('a', 'p', 'OUT'), item('b', 'p', 'LOW'), item('c', 'p', 'SOON')])).toBe(
-      '2 to restock · 1 low soon',
+      '2 to Restock · 1 Running Low',
     );
-    expect(restockSummary([item('c', 'p', 'SOON')])).toBe('1 low soon');
+    expect(restockSummary([item('c', 'p', 'SOON')])).toBe('1 Running Low');
     expect(restockSummary([])).toBe('');
   });
 
@@ -183,5 +185,18 @@ describe('supply filters', () => {
     expect(
       (['OUT', 'LOW', 'OK', 'UNKNOWN'] as const).filter((state) => matchesSupplyFilter({ state }, filter)),
     ).toEqual(shown);
+  });
+});
+
+describe('supply names and groups', () => {
+  it('shows a name in Title Case whatever case it was entered in', () => {
+    expect(supplyName('Laundry detergent')).toBe('Laundry Detergent');
+    expect(supplyName('paper towels')).toBe('Paper Towels');
+    expect(supplyName('Salt and pepper')).toBe('Salt and Pepper');
+    expect(supplyName('Shampoo')).toBe('Shampoo');
+  });
+
+  it('names each restock group once: out, low (at its restock point), running low (close to it)', () => {
+    expect(URGENCY_LABELS).toEqual({ OUT: 'Out', LOW: 'Low', SOON: 'Running Low' });
   });
 });
