@@ -38,7 +38,7 @@ describe('sidebarSketch', () => {
     expect(portalOf('/admin/team')).toBe('admin');
     const admin = sidebarSketch('/admin/team');
     expect(admin.portal).toBe('Admin Portal');
-    expect(admin.groups.map((g) => g.section)).toEqual([null, 'Money', 'Operations', 'People', null]);
+    expect(admin.groups.map((g) => g.section)).toEqual([null, 'Revenue', 'Operations', 'People', null]);
     expect(sidebarSketch('/owner').groups).toEqual([{ section: null, count: 6 }]);
     expect(sidebarSketch('/cleaner/time-off').portal).toBe('Cleaner Portal');
     expect(sidebarSketch('/account').portal).toBeNull();

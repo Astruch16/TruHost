@@ -69,7 +69,7 @@ export function Sidebar({
           )}
           style={style}
         />
-        {/* Admin items sit in small labelled groups (Money, Operations, People); the rest have no label. */}
+        {/* Admin items sit in small labelled groups (Revenue, Operations, People); the rest have no label. */}
         {navGroups(items).map((group, g) => (
           // Every group after the first sits below a hairline; a section's label is in Outfit and the brand sky blue,
           // so it reads as a heading rather than another item.
