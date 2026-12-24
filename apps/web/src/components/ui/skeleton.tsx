@@ -226,7 +226,7 @@ export function SkeletonKpi({
       aria-hidden
       className={cx(
         'flex min-w-0 flex-col gap-1.5 bg-surface px-4 py-4 @2xl/content:px-[22px] @2xl/content:py-5',
-        nested ? 'rounded-inner shadow-card-inner' : 'rounded-card shadow-card',
+        nested ? 'rounded-inner shadow-card' : 'rounded-card shadow-card',
         className,
       )}
     >

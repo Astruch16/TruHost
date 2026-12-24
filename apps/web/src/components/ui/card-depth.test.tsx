@@ -42,7 +42,10 @@ describe('card depth', () => {
       </>,
     );
     expect(screen.getByText('On the page').closest('section')).toHaveClass('rounded-card', 'shadow-card');
-    expect(screen.getByText('In a card').closest('section')).toHaveClass('rounded-inner', 'shadow-card-inner');
+    // A figure inside a card keeps a card's full depth (inner corners), so it stands up off the card it sits in.
+    const nested = screen.getByText('In a card').closest('section');
+    expect(nested).toHaveClass('rounded-inner', 'shadow-card');
+    expect(nested).not.toHaveClass('shadow-card-inner');
   });
 
   it('gives the loading placeholders the same corners and depth as what they stand in for', () => {
@@ -58,6 +61,7 @@ describe('card depth', () => {
     expect(card).toHaveClass('rounded-card', 'shadow-card');
     expect(inner).toHaveClass('rounded-inner', 'shadow-card-inner');
     expect(kpi).toHaveClass('rounded-card', 'shadow-card');
-    expect(nestedKpi).toHaveClass('rounded-inner', 'shadow-card-inner');
+    expect(nestedKpi).toHaveClass('rounded-inner', 'shadow-card');
+    expect(nestedKpi).not.toHaveClass('shadow-card-inner');
   });
 });
