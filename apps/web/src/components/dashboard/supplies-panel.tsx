@@ -12,7 +12,7 @@ import { EmptyState } from '../ui/empty-state';
 const SHOWN = 5;
 
 /**
- * Dashboard: a compact look at supplies. What needs restocking ("9 to restock · 8 low soon"), then the five most urgent
+ * Dashboard: a compact look at supplies. What needs restocking ("9 to Restock · 8 Running Low"), then the five most urgent
  * items (as the API orders them), each with its property and level. "See all" opens the Supplies page.
  */
 export function SuppliesPanel({ items, showProperty }: { items: RestockItem[]; showProperty: boolean }) {
@@ -38,7 +38,7 @@ export function SuppliesPanel({ items, showProperty }: { items: RestockItem[]; s
           </ul>
           {more > 0 && (
             <p className="mt-3 text-sm text-muted">
-              +{more} more on{' '}
+              +{more} More in{' '}
               <Link to="/admin/supplies" className="font-semibold text-primary link-underline">
                 Supplies
               </Link>

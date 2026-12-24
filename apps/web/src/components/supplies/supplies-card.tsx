@@ -25,6 +25,7 @@ import {
   suggestedSupplies,
   suppliesSummary,
   THRESHOLD_OPTIONS,
+  supplyName,
 } from '../../lib/supplies';
 import { SuppliesIllustration } from '../illustrations/supplies';
 import { ErrorAlert, LoadError } from '../ui/alert';
@@ -370,7 +371,7 @@ function SupplyArea({
                 )}
                 {low > 0 && (
                   <Pill tone="amber">
-                    <span className="figure">{low}</span> Running Low
+                    <span className="figure">{low}</span> Low
                   </Pill>
                 )}
               </span>
@@ -427,10 +428,10 @@ function SupplyRow({
             className="min-w-0 rounded-sm pt-0.5 text-left font-semibold text-pretty text-ink underline-offset-4 hover:underline"
             aria-label={`${item.name}: history`}
           >
-            {item.name}
+            {supplyName(item.name)}
           </button>
         ) : (
-          <span className="min-w-0 pt-0.5 font-semibold text-pretty text-ink">{item.name}</span>
+          <span className="min-w-0 pt-0.5 font-semibold text-pretty text-ink">{supplyName(item.name)}</span>
         )}
         <span className="flex shrink-0 items-center gap-1">
           <StatePill state={item.state} />
@@ -494,7 +495,7 @@ function SupplyRow({
             <p
               className={cx('pt-2.5 text-xs font-medium', item.state === 'OUT' ? 'text-rose-deep' : 'text-amber-deep')}
             >
-              {item.state === 'OUT' ? 'Out. ' : 'Running low. '}TruHost and the owner have been told.
+              {item.state === 'OUT' ? 'Out. ' : 'At its restock point. '}TruHost and the owner have been told.
             </p>
           )}
         </AnimatedHeight>
@@ -511,7 +512,7 @@ function lastChecked(items: SupplyItem[]): string {
 
 function StatePill({ state }: { state: SupplyItem['state'] }) {
   if (state === 'OUT') return <Pill tone="rose">Out</Pill>;
-  if (state === 'LOW') return <Pill tone="amber">Running Low</Pill>;
+  if (state === 'LOW') return <Pill tone="amber">Low</Pill>;
   // Not checked yet says so beside the bar; stocked needs no badge.
   return null;
 }
@@ -648,7 +649,7 @@ function AddSupply({
                   onClick={() => add.mutate({ name: s.name, category: s.category, thresholdPct: 25 })}
                   className="btn-motion btn-depth relative inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-sky-tint enabled:active:bg-primary-tint-strong disabled:opacity-60"
                 >
-                  <Plus aria-hidden className="size-3.5" /> {s.name}
+                  <Plus aria-hidden className="size-3.5" /> {supplyName(s.name)}
                 </button>
               </li>
             ))}
@@ -751,7 +752,7 @@ function EditSupply({ item, existing, onDone }: { item: SupplyItem; existing: Su
       <ConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title={`Stop Tracking ${item.name}?`}
+        title={`Stop Tracking ${supplyName(item.name)}?`}
         description="It leaves the list for everyone. Its past readings are kept."
         confirmLabel="Stop Tracking"
         destructive
@@ -814,7 +815,7 @@ function StarterSetup({ propertyId }: { propertyId: string }) {
                     onChange={(e) => toggle(s.name, e.target.checked)}
                     className="size-4 accent-primary"
                   />
-                  {s.name}
+                  {supplyName(s.name)}
                 </label>
               ))}
             </div>
@@ -876,7 +877,7 @@ function HistoryDialog({
       onOpenChange={onOpenChange}
       title={
         <span className="flex items-center gap-2">
-          <History aria-hidden className="size-5 text-muted" /> {item.name}
+          <History aria-hidden className="size-5 text-muted" /> {supplyName(item.name)}
         </span>
       }
       description="Every check, newest first."

@@ -201,7 +201,7 @@ describe('SuppliesCard areas fold away (manage)', () => {
     const bathroom = await screen.findByRole('region', { name: 'Bathroom' });
     const toggle = within(bathroom).getByRole('button', { name: /^Bathroom/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveTextContent('Bathroom2 items1 Out1 Running Low');
+    expect(toggle).toHaveTextContent('Bathroom2 items1 Out1 Low');
     // Room above the tiles, so their borders aren't clipped while the panel glides open.
     expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toHaveClass('pt-1', 'px-3', 'pb-3');
     expect(within(bathroom).getByRole('button', { name: 'Toilet paper: history' })).toBeInTheDocument();

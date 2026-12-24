@@ -1,3 +1,4 @@
+import { headlineCase } from './format';
 import {
   COMMON_SUPPLIES,
   type RestockItem,
@@ -30,10 +31,16 @@ export function levelText(levelPct: number | null): string {
   return `${option ? option.label : `${levelPct}%`} left`;
 }
 
+/**
+ * A supply's name as shown: Title Case ("Laundry detergent" → "Laundry Detergent"), whatever case it was entered in.
+ * Edit fields keep the name as stored.
+ */
+export const supplyName = (name: string) => headlineCase(name);
+
 export const STATE_LABELS: Record<SupplyState, string> = {
   UNKNOWN: 'Not checked',
   OK: 'Stocked',
-  LOW: 'Running low',
+  LOW: 'Low',
   OUT: 'Out',
 };
 
@@ -130,7 +137,11 @@ export function since(when: Date, now: Date = new Date()): string {
 /** "Checked just now", "Checked 4 days ago", "Checked Oct 2". */
 export const checkedAgo = (when: Date, now: Date = new Date()) => `Checked ${since(when, now)}`;
 
-export const URGENCY_LABELS: Record<RestockUrgency, string> = { OUT: 'Out', LOW: 'Running Low', SOON: 'Low Soon' };
+/**
+ * Where an item on the restock list stands: out, low (at or below its restock point) or running low (within a quarter
+ * of it). Each name means one group wherever it's shown.
+ */
+export const URGENCY_LABELS: Record<RestockUrgency, string> = { OUT: 'Out', LOW: 'Low', SOON: 'Running Low' };
 
 /** Restock items by property, in the API's order (the property with the most urgent item first). */
 export function groupByProperty<T extends Pick<RestockItem, 'property'>>(items: readonly T[]) {
@@ -143,17 +154,17 @@ export function groupByProperty<T extends Pick<RestockItem, 'property'>>(items: 
   return [...groups.values()];
 }
 
-/** "2 to restock · 1 low soon", "1 low soon", or "" for none. */
+/** "2 to Restock · 1 Running Low", "1 Running Low", or "" for none: out and low items need restocking now. */
 export function restockSummary(items: readonly Pick<RestockItem, 'urgency'>[]): string {
   const now = items.filter((i) => i.urgency !== 'SOON').length;
   const soon = items.length - now;
-  return [now && `${now} to restock`, soon && `${soon} low soon`].filter(Boolean).join(' · ');
+  return [now && `${now} to Restock`, soon && `${soon} ${URGENCY_LABELS.SOON}`].filter(Boolean).join(' · ');
 }
 
-/** What the Supplies page shows: everything on the restock list, or only what's out, running low or low soon. */
+/** What the Supplies page shows: everything on the restock list, or only what's out, low or running low. */
 export type RestockFilter = 'ALL' | RestockUrgency;
 
-/** How many items are out, running low and low soon. */
+/** How many items are out, low and running low. */
 export function urgencyCounts(items: readonly Pick<RestockItem, 'urgency'>[]): Record<RestockUrgency, number> {
   const counts: Record<RestockUrgency, number> = { OUT: 0, LOW: 0, SOON: 0 };
   for (const i of items) counts[i.urgency] += 1;

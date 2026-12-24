@@ -19,6 +19,7 @@ import {
   urgencyCounts,
   URGENCY_LABELS,
   type RestockFilter,
+  supplyName,
 } from '../../lib/supplies';
 import { ErrorAlert } from '../ui/alert';
 import { AnimatedHeight } from '../ui/animated-height';
@@ -39,7 +40,7 @@ type PropertyLook = Pick<Property, 'id' | 'city' | 'province' | 'coverPhoto'>;
 const URGENCIES: readonly RestockUrgency[] = ['OUT', 'LOW', 'SOON'];
 /** Each urgency's pill tone, as on an item's own pill (UrgencyPill). */
 const TONE = { OUT: 'rose', LOW: 'amber', SOON: 'blue' } as const;
-/** "2 out", "1 running low", "3 low soon". */
+/** "2 Out", "1 Low", "3 Running Low". */
 const countLabel = (u: RestockUrgency, n: number) => `${n} ${URGENCY_LABELS[u]}`;
 
 /**
@@ -311,7 +312,7 @@ function SupplyRow({
       )}
     >
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-semibold text-pretty text-ink">{item.name}</span>
+        <span className="font-semibold text-pretty text-ink">{supplyName(item.name)}</span>
         {!phase && <UrgencyPill urgency={item.urgency} />}
       </span>
       {/* A small round tick in green: tinted on hover, filled once tapped while it saves and the row goes. */}

@@ -76,8 +76,8 @@ describe('supplies page', () => {
     const tile = (label: string) => screen.getByRole('heading', { name: label, level: 3 }).closest('section')!;
     expect(within(tile('Out')).getByText('2')).toBeInTheDocument();
     expect(within(tile('Out')).getByText('Across 2 Properties')).toBeInTheDocument();
+    expect(within(tile('Low')).getByText('1')).toBeInTheDocument();
     expect(within(tile('Running Low')).getByText('1')).toBeInTheDocument();
-    expect(within(tile('Low Soon')).getByText('1')).toBeInTheDocument();
   });
 
   it('shows each item behind a mark when it is hovered: its name, property, level and restock point', async () => {
@@ -90,11 +90,11 @@ describe('supplies page', () => {
     // One filled mark, with a tip, per item; the rest of the strip says nothing.
     expect(tile('Out').querySelectorAll('[data-mark]')).toHaveLength(2);
     expect(tips('Out')).toEqual([
-      'Coffee pods | Petersburg Retreat | Empty · restock at 25%',
+      'Coffee Pods | Petersburg Retreat | Empty · restock at 25%',
       'Conditioner | Cedar Cabin | Empty · restock at 25%',
     ]);
-    expect(tips('Running Low')).toEqual(['Hand soap | Petersburg Retreat | ¼ left · restock at 25%']);
-    expect(tips('Low Soon')).toEqual(['Shampoo | Petersburg Retreat | ½ left · restock at 25%']);
+    expect(tips('Low')).toEqual(['Hand Soap | Petersburg Retreat | ¼ left · restock at 25%']);
+    expect(tips('Running Low')).toEqual(['Shampoo | Petersburg Retreat | ½ left · restock at 25%']);
   });
 
   it('says when an item was last checked, and lets the last mark stand for the items that don’t fit', () => {
@@ -107,7 +107,7 @@ describe('supplies page', () => {
     );
     // 31 items on a strip of 24: 23 marks of their own, and the last for the other 8.
     expect(tips).toHaveLength(24);
-    expect(tips[0]).toBe('Dish soap | Petersburg Retreat | Empty · restock at 25% | Checked just now');
+    expect(tips[0]).toBe('Dish Soap | Petersburg Retreat | Empty · restock at 25% | Checked just now');
     expect(tips[23]).toBe(
       '8 more | Item 23, Cedar Cabin | Item 24, Cedar Cabin | Item 25, Cedar Cabin | Item 26, Cedar Cabin | Item 27, Cedar Cabin | and 3 more',
     );
@@ -118,7 +118,7 @@ describe('supplies page', () => {
     const toggle = screen.getByRole('button', { name: /Petersburg Retreat/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(toggle).toHaveTextContent('Chilliwack, BC');
-    expect(toggle).toHaveTextContent('1 Out1 Running Low1 Low Soon');
+    expect(toggle).toHaveTextContent('1 Out1 Low1 Running Low');
     const card = card1();
     expect(within(card).getAllByRole('listitem')).toHaveLength(3);
     expect(within(card).getByRole('link', { name: /All Supplies at Petersburg Retreat/ })).toHaveAttribute(
@@ -133,7 +133,7 @@ describe('supplies page', () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(within(card1()).queryAllByRole('listitem')).toHaveLength(0);
-    expect(toggle).toHaveTextContent('1 Out1 Running Low1 Low Soon');
+    expect(toggle).toHaveTextContent('1 Out1 Low1 Running Low');
     await userEvent.click(toggle);
     expect(within(card1()).getAllByRole('listitem')).toHaveLength(3);
   });
@@ -153,8 +153,8 @@ describe('supplies page', () => {
   it('narrows the list to what’s out, running low or low soon', async () => {
     await renderPage();
     const show = screen.getByRole('group', { name: 'Show' });
-    await userEvent.click(within(show).getByRole('button', { name: /^Running Low/ }));
-    // Only Petersburg Retreat has an item running low, so Cedar Cabin's card goes.
+    await userEvent.click(within(show).getByRole('button', { name: /^Low/ }));
+    // Only Petersburg Retreat has an item that's low, so Cedar Cabin's card goes.
     expect(screen.queryByRole('button', { name: /Cedar Cabin/ })).not.toBeInTheDocument();
     expect(
       within(card1())
@@ -193,7 +193,7 @@ describe('supplies page', () => {
     const POST = await renderPage();
     // The list's tile, not the hover tip on the summary strip.
     const tile = screen
-      .getAllByText('Hand soap')
+      .getAllByText('Hand Soap')
       .map((el) => el.closest('li'))
       .find(Boolean)!;
     const tick = within(tile).getByRole('button', { name: 'Restocked: Hand soap' });
