@@ -49,13 +49,13 @@ describe('sidebar', () => {
     expect(label.parentElement).toContainElement(screen.getByRole('img', { name: 'TruHost' }));
   });
 
-  it('groups the admin’s pages under Money, Operations and People', async () => {
+  it('groups the admin’s pages under Revenue, Operations and People', async () => {
     await renderSidebar();
     const group = (name: string) =>
       within(screen.getByRole('list', { name }))
         .getAllByRole('link')
         .map((a) => a.textContent);
-    expect(group('Money')).toEqual(['Bookings', 'Expenses', 'Statements', 'Plans']);
+    expect(group('Revenue')).toEqual(['Bookings', 'Expenses', 'Statements', 'Plans']);
     expect(group('Operations')).toEqual(['Properties', 'Supplies', 'Damage', 'Time Off']);
     expect(group('People')).toEqual(['Team']);
   });

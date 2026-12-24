@@ -88,7 +88,7 @@ export function sidebarSketch(pathname: string): {
         portal: 'Admin Portal',
         groups: [
           { section: null, count: 2 },
-          { section: 'Money', count: 4 },
+          { section: 'Revenue', count: 4 },
           { section: 'Operations', count: 4 },
           { section: 'People', count: 1 },
           { section: null, count: 1 },
