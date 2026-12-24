@@ -114,7 +114,7 @@ export function AdminPropertiesPage() {
   const order = propertyRanks(all);
   const weekValue = (n: number | undefined) => (n === undefined ? '—' : n);
   const nextLine = (b: Booking | undefined, date: (b: Booking) => string) =>
-    !week ? 'Loading…' : b ? `Next: ${nameOf(b.propertyId)}, ${shortDate(date(b))}` : 'None In The Next Week';
+    !week ? 'Loading…' : b ? `Next: ${nameOf(b.propertyId)}, ${shortDate(date(b))}` : 'None in the Next Week';
 
   return (
     <>
@@ -182,7 +182,7 @@ export function AdminPropertiesPage() {
                   archived.length > 0 ? `${archived.length} Archived` : null,
                 ]
                   .filter(Boolean)
-                  .join(' · ') || 'None active'
+                  .join(' · ') || 'None Active'
               }
             />
             <KpiCard

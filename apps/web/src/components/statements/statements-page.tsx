@@ -143,25 +143,25 @@ export function StatementsPage({ month, onMonthChange }: { month: string; onMont
             <KpiCard
               label="Net to Owners"
               value={<KpiMoney cents={m.totals.netCents} />}
-              support={`${total} propert${total === 1 ? 'y' : 'ies'}, ${monthLabel(m.month)}`}
+              support={`${total} Propert${total === 1 ? 'y' : 'ies'}, ${monthLabel(m.month)}`}
             />
             <KpiCard
               label="To Release"
               value={<KpiMoney cents={m.totals.toReleaseCents} />}
               support={
-                counts!.FINALIZED === 1 ? '1 finalized, not paid yet' : `${counts!.FINALIZED} finalized, not paid yet`
+                counts!.FINALIZED === 1 ? '1 Finalized, Not Paid Yet' : `${counts!.FINALIZED} Finalized, Not Paid Yet`
               }
             />
             <KpiCard
               label="Released"
               value={<KpiMoney cents={m.totals.releasedCents} />}
-              support={`${counts!.RELEASED} of ${total} paid out`}
+              support={`${counts!.RELEASED} of ${total} Paid Out`}
             />
             <KpiCard
               label="Still to Finalize"
               value={counts!.DRAFT + counts!.NOT_STARTED}
               support={
-                counts!.NOT_STARTED > 0 ? `${counts!.NOT_STARTED} not started yet` : 'Every property has a draft'
+                counts!.NOT_STARTED > 0 ? `${counts!.NOT_STARTED} Not Started Yet` : 'Every Property Has a Draft'
               }
             />
           </div>
