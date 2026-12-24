@@ -16,7 +16,7 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
         value={<KpiMoney cents={k.grossCents} />}
         support={
           <>
-            From <strong className="text-ink">{k.stays}</strong> stay{k.stays === 1 ? '' : 's'}
+            From <strong className="text-ink">{k.stays}</strong> Stay{k.stays === 1 ? '' : 's'}
           </>
         }
         chart={<StaysBar stays={k.grossByStay} />}
@@ -27,12 +27,12 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
         support={
           k.incompleteBookings > 0 ? (
             <>
-              <strong className="text-ink">{k.incompleteBookings}</strong> waiting on payout
+              <strong className="text-ink">{k.incompleteBookings}</strong> Waiting on Payout
             </>
           ) : k.stays > 0 ? (
-            'All in'
+            'All In'
           ) : (
-            'No stays yet'
+            'No Stays Yet'
           )
         }
         chart={<ProgressBar done={entered} of={k.stays} />}
@@ -40,14 +40,14 @@ export function BookingsSummary({ data }: { data: Dashboard }) {
       <KpiCard
         label="Cleaning Fees"
         value={<KpiMoney cents={data.breakdown.cleaningFeesCents} />}
-        support="Kept by TruHost, not owner gross"
+        support="Kept by TruHost, Not Owner Gross"
       />
       <KpiCard
         label="Avg. Nightly Earnings"
         value={k.avgNightlyEarningsCents === null ? '—' : <KpiMoney cents={k.avgNightlyEarningsCents} />}
         support={
           <>
-            Across <strong className="text-ink">{k.completeNights}</strong> night{k.completeNights === 1 ? '' : 's'}
+            Across <strong className="text-ink">{k.completeNights}</strong> Night{k.completeNights === 1 ? '' : 's'}
           </>
         }
         chart={<NightlyRange lowCents={k.nightlyLowCents} highCents={k.nightlyHighCents} />}

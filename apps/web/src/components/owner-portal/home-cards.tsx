@@ -154,7 +154,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         value={<KpiMoney cents={m.grossCents} />}
         support={
           <>
-            From <strong className="text-ink">{plural(m.stays, 'stay', 'stays')}</strong>
+            From <strong className="text-ink">{plural(m.stays, 'Stay', 'Stays')}</strong>
           </>
         }
         change={rel(m.changes.grossBps)}
@@ -166,10 +166,10 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         value={<KpiMoney cents={m.managementFeeCents} />}
         support={
           m.feeRatesBps.length === 0
-            ? 'No plan in force'
+            ? 'No Plan in Force'
             : m.feeRatesBps.length === 1
-              ? `${formatBps(m.feeRatesBps[0]!)} of gross`
-              : 'Across your plans'
+              ? `${formatBps(m.feeRatesBps[0]!)} of Gross`
+              : 'Across Your Plans'
         }
         change={rel(m.changes.managementFeeBps)}
         chart={<ShareBar shareBps={m.feeShareBps} />}
@@ -179,7 +179,7 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         label="Expenses"
         value={<KpiMoney cents={m.expensesCents} />}
         support={
-          m.expensesShareBps === null ? 'No gross to compare' : `${formatOccupancy(m.expensesShareBps)} of gross`
+          m.expensesShareBps === null ? 'No Gross to Compare' : `${formatOccupancy(m.expensesShareBps)} of Gross`
         }
         change={rel(m.changes.expensesBps, false)}
         chart={<ShareBar shareBps={m.expensesShareBps} tone="rose" />}
@@ -190,10 +190,10 @@ function MonthKpis({ m }: { m: OwnerMonth }) {
         value={<KpiOf value={m.nightsBooked} of={m.availableNights} />}
         support={
           m.occupancyBps === null ? (
-            'No nights available'
+            'No Nights Available'
           ) : (
             <>
-              <strong className="text-ink">{formatOccupancy(m.occupancyBps)}</strong> occupancy
+              <strong className="text-ink">{formatOccupancy(m.occupancyBps)}</strong> Occupancy
             </>
           )
         }

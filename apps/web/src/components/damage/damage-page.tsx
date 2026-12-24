@@ -23,8 +23,8 @@ import { DamageBodySkeleton } from '../skeletons/admin-skeletons';
 
 const FILTERS = [
   { key: 'OPEN', label: 'Open' },
-  { key: 'TO_CLAIM', label: 'Claims to file' },
-  { key: 'CLAIM_FILED', label: 'Claim filed' },
+  { key: 'TO_CLAIM', label: 'Claims to File' },
+  { key: 'CLAIM_FILED', label: 'Claim Filed' },
   { key: 'RESOLVED', label: 'Resolved' },
   { key: 'ALL', label: 'All' },
   { key: 'ARCHIVED', label: 'Archived' },
@@ -93,8 +93,8 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
               value={count('OPEN')}
               support={
                 items.some((r) => r.status === 'DRAFT')
-                  ? `${items.filter((r) => r.status === 'DRAFT').length} still drafts`
-                  : 'Not resolved yet'
+                  ? `${items.filter((r) => r.status === 'DRAFT').length} Still Drafts`
+                  : 'Not Resolved Yet'
               }
             />
             <KpiCard
@@ -103,15 +103,15 @@ export function DamagePage({ propertyId }: { propertyId: string | null }) {
               support={
                 nextDeadline ? (
                   <>
-                    Next due <strong className="text-ink">{shortDate(nextDeadline)}</strong>
+                    Next Due <strong className="text-ink">{shortDate(nextDeadline)}</strong>
                   </>
                 ) : (
-                  'None due'
+                  'None Due'
                 )
               }
             />
-            <KpiCard label="Claim Filed" value={count('CLAIM_FILED')} support="Waiting on the outcome" />
-            <KpiCard label="Resolved" value={count('RESOLVED')} support="Closed reports" />
+            <KpiCard label="Claim Filed" value={count('CLAIM_FILED')} support="Waiting on the Outcome" />
+            <KpiCard label="Resolved" value={count('RESOLVED')} support="Closed Reports" />
           </div>
           <Card>
             <div className="flex flex-col gap-4">

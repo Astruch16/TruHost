@@ -15,7 +15,7 @@ export function RestockSummary({ items }: { items: RestockItem[] }) {
   const of = (u: RestockItem['urgency']) => items.filter((i) => i.urgency === u);
   const where = (group: RestockItem[]) => {
     const n = new Set(group.map((i) => i.property.id)).size;
-    return n > 1 ? `Across ${n} properties` : null;
+    return n > 1 ? `Across ${n} Properties` : null;
   };
   const outItems = of('OUT');
   const lowItems = of('LOW');
@@ -28,19 +28,19 @@ export function RestockSummary({ items }: { items: RestockItem[] }) {
       <KpiCard
         label="Out"
         value={out}
-        support={where(outItems) ?? (out ? 'Restock these first' : 'Nothing has run out')}
+        support={where(outItems) ?? (out ? 'Restock These First' : 'Nothing Has Run Out')}
         chart={<Marks items={outItems} color="var(--color-rose-mid)" />}
       />
       <KpiCard
         label="Running Low"
         value={low}
-        support={where(lowItems) ?? (low ? 'At or below their restock point' : 'Nothing at its restock point')}
+        support={where(lowItems) ?? (low ? 'At or Below Their Restock Point' : 'Nothing at Its Restock Point')}
         chart={<Marks items={lowItems} color="var(--color-amber-mid)" />}
       />
       <KpiCard
         label="Low Soon"
         value={soon}
-        support={where(soonItems) ?? (soon ? 'Within a quarter of their restock point' : 'Nothing close yet')}
+        support={where(soonItems) ?? (soon ? 'Within a Quarter of Their Restock Point' : 'Nothing Close Yet')}
         chart={<Marks items={soonItems} color="var(--color-blue-deep)" />}
       />
     </div>

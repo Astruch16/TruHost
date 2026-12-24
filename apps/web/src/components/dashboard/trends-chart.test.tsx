@@ -102,16 +102,16 @@ describe('the year so far', () => {
   it('shows the year’s four cards from the API’s totals, each with its best month', () => {
     render(<YearKpis year={YEAR} grid="" onOpenTrend={() => undefined} />);
     expect(screen.getByRole('heading', { name: 'Gross Revenue' }).closest('section')).toHaveTextContent(
-      '$1,530.00From 3 stays · 2 waiting on payout',
+      '$1,530.00From 3 Stays · 2 Waiting on Payout',
     );
     expect(screen.getByRole('heading', { name: 'Gross Revenue' }).closest('section')).toHaveTextContent(
       'Best Feb $1,020.00',
     );
     expect(screen.getByRole('heading', { name: 'TruPlan Fees Earned' }).closest('section')).toHaveTextContent(
-      '22% of gross',
+      '22% of Gross',
     );
     expect(screen.getByRole('heading', { name: 'Nights Booked' }).closest('section')).toHaveTextContent(
-      '9 of 9010% occupancy',
+      '9 of 9010% Occupancy',
     );
   });
 
@@ -223,5 +223,14 @@ describe('the trend', () => {
     await userEvent.click(within(rows[1]!).getByRole('button', { name: 'January 2026' }));
     expect(within(rows[1]!).getByRole('button', { name: 'January 2026' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/^Occupancy ·/)).toHaveTextContent('January 2026');
+  });
+});
+
+describe('the cards’ support lines', () => {
+  it('are in Title Case, short joining words aside', () => {
+    render(<YearKpis year={YEAR} grid="" onOpenTrend={() => undefined} />);
+    for (const line of ['From 3 Stays · 2 Waiting on Payout', '22% of Gross', '10% Occupancy']) {
+      expect(document.body).toHaveTextContent(line);
+    }
   });
 });

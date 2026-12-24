@@ -398,8 +398,8 @@ function Kpis({ d }: { d: Dashboard }) {
           chart={<StaysBar stays={k.grossByStay} propertyNames={names} />}
           support={
             <>
-              From <strong className="text-ink">{plural(k.stays, 'stay', 'stays')}</strong>
-              {k.incompleteBookings > 0 && <> · {k.incompleteBookings} waiting on payout</>}
+              From <strong className="text-ink">{plural(k.stays, 'Stay', 'Stays')}</strong>
+              {k.incompleteBookings > 0 && <> · {k.incompleteBookings} Waiting on Payout</>}
             </>
           }
           change={rel(d.comparison?.grossCents)}
@@ -411,10 +411,10 @@ function Kpis({ d }: { d: Dashboard }) {
           chart={<ShareBar shareBps={k.feeShareBps} />}
           support={
             k.feeRatesBps.length === 0
-              ? 'No plan in force'
+              ? 'No Plan in Force'
               : k.feeRatesBps.length === 1
-                ? `${formatBps(k.feeRatesBps[0]!)} of gross`
-                : `Across ${plural(d.scope.propertyCount, 'property', 'properties')}`
+                ? `${formatBps(k.feeRatesBps[0]!)} of Gross`
+                : `Across ${plural(d.scope.propertyCount, 'Property', 'Properties')}`
           }
           change={rel(d.comparison?.managementFeeCents)}
         />
@@ -425,10 +425,10 @@ function Kpis({ d }: { d: Dashboard }) {
           chart={<NightsStrip month={d.month} nightsByDay={k.nightsByDay} />}
           support={
             k.occupancyBps === null ? (
-              'No nights available'
+              'No Nights Available'
             ) : (
               <>
-                <strong className="text-ink">{formatOccupancy(k.occupancyBps)}</strong> occupancy
+                <strong className="text-ink">{formatOccupancy(k.occupancyBps)}</strong> Occupancy
               </>
             )
           }
@@ -455,10 +455,10 @@ function Kpis({ d }: { d: Dashboard }) {
           support={
             k.completeNights > 0 ? (
               <>
-                Across <strong className="text-ink">{plural(k.completeNights, 'night', 'nights')}</strong>
+                Across <strong className="text-ink">{plural(k.completeNights, 'Night', 'Nights')}</strong>
               </>
             ) : (
-              'No completed stays yet'
+              'No Completed Stays Yet'
             )
           }
           change={rel(d.comparison?.avgNightlyEarningsCents)}

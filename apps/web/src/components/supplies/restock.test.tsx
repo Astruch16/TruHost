@@ -75,7 +75,7 @@ describe('supplies page', () => {
     await renderPage();
     const tile = (label: string) => screen.getByRole('heading', { name: label, level: 3 }).closest('section')!;
     expect(within(tile('Out')).getByText('2')).toBeInTheDocument();
-    expect(within(tile('Out')).getByText('Across 2 properties')).toBeInTheDocument();
+    expect(within(tile('Out')).getByText('Across 2 Properties')).toBeInTheDocument();
     expect(within(tile('Running Low')).getByText('1')).toBeInTheDocument();
     expect(within(tile('Low Soon')).getByText('1')).toBeInTheDocument();
   });

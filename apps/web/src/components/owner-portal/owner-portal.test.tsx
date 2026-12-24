@@ -255,11 +255,11 @@ describe('owner home', () => {
       expect(within(hero).getByRole('heading', { name: label })).toBeInTheDocument();
     }
     expect(hero.textContent).toContain('$875.60');
-    expect(hero.textContent).toContain('22% of gross');
-    expect(hero.textContent).toContain('10% of gross');
-    expect(hero.textContent).toContain('From 3 stays');
+    expect(hero.textContent).toContain('22% of Gross');
+    expect(hero.textContent).toContain('10% of Gross');
+    expect(hero.textContent).toContain('From 3 Stays');
     expect(hero.textContent).toContain('12 of 30');
-    expect(hero.textContent).toContain('40% occupancy');
+    expect(hero.textContent).toContain('40% Occupancy');
     expect(hero.textContent).toContain('+13%vs. Aug');
     expect(hero.textContent).toContain('+3.3 ptsvs. Aug');
     expect(hero.textContent).toContain('Includes +$42.50 in adjustments');

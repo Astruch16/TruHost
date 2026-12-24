@@ -32,8 +32,8 @@ export function YearKpis({
         chart={chart('gross')}
         support={
           <>
-            From <strong className="text-ink">{plural(t.stays, 'stay', 'stays')}</strong>
-            {t.incompleteBookings > 0 && <> · {t.incompleteBookings} waiting on payout</>}
+            From <strong className="text-ink">{plural(t.stays, 'Stay', 'Stays')}</strong>
+            {t.incompleteBookings > 0 && <> · {t.incompleteBookings} Waiting on Payout</>}
           </>
         }
       />
@@ -42,7 +42,7 @@ export function YearKpis({
         label="TruPlan Fees Earned"
         value={<KpiMoney cents={t.managementFeeCents} />}
         chart={chart('fees')}
-        support={t.feeShareBps === null ? 'No gross yet' : `${formatBps(t.feeShareBps)} of gross`}
+        support={t.feeShareBps === null ? 'No Gross Yet' : `${formatBps(t.feeShareBps)} of Gross`}
       />
       <KpiCard
         nested
@@ -51,10 +51,10 @@ export function YearKpis({
         chart={chart('nights')}
         support={
           t.occupancyBps === null ? (
-            'No nights available'
+            'No Nights Available'
           ) : (
             <>
-              <strong className="text-ink">{formatOccupancy(t.occupancyBps)}</strong> occupancy
+              <strong className="text-ink">{formatOccupancy(t.occupancyBps)}</strong> Occupancy
             </>
           )
         }
@@ -67,10 +67,10 @@ export function YearKpis({
         support={
           t.completeNights > 0 ? (
             <>
-              Across <strong className="text-ink">{plural(t.completeNights, 'night', 'nights')}</strong>
+              Across <strong className="text-ink">{plural(t.completeNights, 'Night', 'Nights')}</strong>
             </>
           ) : (
-            'No completed stays yet'
+            'No Completed Stays Yet'
           )
         }
       />

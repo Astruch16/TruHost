@@ -27,7 +27,7 @@ export function ExpensesSummary({
       <KpiCard
         label="Owner Expenses"
         value={<KpiMoney cents={ownerExpensesCents} />}
-        support="Deducted on owners’ statements"
+        support="Deducted on Owners’ Statements"
       />
       <KpiCard
         label="Receipts In"
@@ -35,12 +35,12 @@ export function ExpensesSummary({
         support={
           missing > 0 ? (
             <>
-              <strong className="text-ink">{missing}</strong> missing a receipt
+              <strong className="text-ink">{missing}</strong> Missing a Receipt
             </>
           ) : active.length > 0 ? (
-            'All in'
+            'All In'
           ) : (
-            'No expenses yet'
+            'No Expenses Yet'
           )
         }
         chart={<ProgressBar done={withReceipt} of={active.length} />}
@@ -50,11 +50,11 @@ export function ExpensesSummary({
         value={active.length}
         support={
           active.length === 0 ? (
-            'None this month'
+            'None This Month'
           ) : (
             <>
-              <strong className="text-ink">{owner}</strong> owner-borne ·{' '}
-              <strong className="text-ink">{active.length - owner}</strong> TruHost cost
+              <strong className="text-ink">{owner}</strong> Owner-Borne ·{' '}
+              <strong className="text-ink">{active.length - owner}</strong> TruHost Cost
             </>
           )
         }

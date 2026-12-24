@@ -51,7 +51,7 @@ export function MonthSummary({
           Next <strong className="text-ink">{shortDate(date)}</strong>
         </>
       );
-    return month < today.slice(0, 7) ? 'All done' : 'None still to come';
+    return month < today.slice(0, 7) ? 'All Done' : 'None Still to Come';
   };
 
   return (
@@ -61,10 +61,10 @@ export function MonthSummary({
         value={<KpiOf value={kpis.nightsBooked} of={kpis.availableNights} />}
         support={
           kpis.occupancyBps === null ? (
-            'No nights available'
+            'No Nights Available'
           ) : (
             <>
-              <strong className="text-ink">{formatOccupancy(kpis.occupancyBps)}</strong> occupancy
+              <strong className="text-ink">{formatOccupancy(kpis.occupancyBps)}</strong> Occupancy
             </>
           )
         }
@@ -76,12 +76,12 @@ export function MonthSummary({
         support={
           kpis.incompleteBookings > 0 ? (
             <>
-              <strong className="text-ink">{kpis.incompleteBookings}</strong> waiting on payout
+              <strong className="text-ink">{kpis.incompleteBookings}</strong> Waiting on Payout
             </>
           ) : kpis.stays > 0 ? (
-            'All payouts entered'
+            'All Payouts Entered'
           ) : (
-            'None yet'
+            'None Yet'
           )
         }
         chart={<StaysBar stays={kpis.grossByStay} propertyNames={propertyNames} />}
