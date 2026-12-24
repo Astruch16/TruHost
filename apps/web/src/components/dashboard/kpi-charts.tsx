@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { Dashboard } from '../../lib/api-types';
 import { cx } from '../../lib/cx';
-import { NIGHT_COLORS, sheenStyles, tintedBarStyle } from '../../lib/styles';
+import { NIGHT_COLORS } from '../../lib/styles';
 import { formatCents, formatCentsShort } from '../../lib/money';
 import { shortDate } from '../../lib/months';
 import { monthInitial } from '../../lib/trends';
+import { sparkline } from '../../lib/sparkline';
 
 /**
  * The small charts under each KPI (docs/design/KpiCards.dc.html, Option A). Decorative: the figures beside them
@@ -216,10 +217,13 @@ export function NightlyRange({ lowCents, highCents }: { lowCents: number | null;
 }
 
 /**
- * The year's months as small bars, each lettered underneath (J F M…, in the small-label style: bold tracked caps, the latest in ink). Hovering a bar shows its month and value;
- * months still to come are paler. The bars are a glance: the card opens the full trend for numbers and a table.
+ * The year's months as a small line chart, each month lettered underneath (J F M…, in the small-label style: bold
+ * tracked caps, the latest in ink). A 2px line in the figure's colour over a soft fade, with a dot on the latest
+ * month; hovering a month shows its dot, a guide line and its month and value. Months still to come are dashed and paler, and a
+ * month without a figure breaks the line. A glance at the trend: the card opens the full chart and a table. Where
+ * the points go is lib/sparkline.ts.
  */
-export function MonthBars({
+export function MonthLine({
   months,
   values,
   upcoming,
@@ -233,40 +237,97 @@ export function MonthBars({
   /** The month and its figure, for the tooltip: "Aug 2026 · $6,125.00". */
   describe: (i: number) => string;
 }) {
-  const max = Math.max(0, ...values.map((v) => v ?? 0));
+  const s = sparkline(values, upcoming);
+  const fade = `spark-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  // Nothing above zero yet: a quiet grey line along the bottom rather than a coloured one.
+  const ink = s.empty ? 'var(--color-line)' : color;
   const latest = upcoming.lastIndexOf(false);
+  const n = Math.max(values.length, 1);
+  // Dots only where they say something: the latest month with a figure, and a month with no neighbour to draw a line
+  // to (it would otherwise not show at all). The rest appear on hover.
+  const lastWithFigure = s.points.findLastIndex((p, i) => p !== null && i <= latest);
+  const shown = s.points.map((p, i) => p !== null && (i === lastWithFigure || (!s.points[i - 1] && !s.points[i + 1])));
   return (
-    <span aria-hidden className="flex flex-col gap-1">
-      <span className="flex h-7 items-end gap-[3px]">
-        {values.map((v, i) => {
-          const share = max > 0 && v ? Math.max(0, v) / max : 0;
-          return (
-            <span key={i} className="group/bar relative flex h-full min-w-px flex-1 items-end">
-              {share > 0 ? (
-                // Drawn like the calendar's stay pills: a light tint of the colour, outlined a shade darker, a soft
-                // shadow in the colour and a sheen. Months still to come are fainter.
+    <span aria-hidden className="flex flex-col gap-1.5">
+      <span className="relative block h-14">
+        <svg
+          className="absolute inset-0 size-full overflow-visible"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={ink} stopOpacity="0.24" />
+              <stop offset="1" stopColor={ink} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <line
+            x1="0"
+            x2="100"
+            y1={s.baseline}
+            y2={s.baseline}
+            stroke="var(--color-line-soft)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+          {!s.empty && s.area && <path d={s.area} fill={`url(#${fade})`} />}
+          {s.solid && (
+            <path
+              d={s.solid}
+              fill="none"
+              stroke={ink}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {s.dashed && (
+            <path
+              d={s.dashed}
+              fill="none"
+              stroke={ink}
+              strokeOpacity="0.55"
+              strokeWidth="2"
+              strokeDasharray="3 4"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </svg>
+        {/* A column per month: the dot (drawn here, not in the SVG, so it stays round however wide the card), a guide
+            line and the tip on hover. Columns are as wide as the letters' below, so each dot sits over its letter. */}
+        <span className="absolute inset-0 flex">
+          {s.points.map((p, i) => {
+            const at = (i + 0.5) / n;
+            return (
+              <span key={i} className="group/pt relative h-full min-w-px flex-1">
+                <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-line opacity-0 transition-opacity duration-150 group-hover/pt:opacity-100" />
+                {p && (
+                  <span
+                    className={cx(
+                      'absolute left-1/2 size-2 -translate-1/2 rounded-full ring-2 ring-surface transition-[opacity,scale] duration-150 group-hover:ring-ground group-hover/pt:scale-[1.35] group-hover/pt:opacity-100',
+                      !shown[i] && 'scale-75 opacity-0',
+                    )}
+                    style={{ top: `${p.y}%`, background: ink, ...(upcoming[i] && shown[i] ? { opacity: 0.55 } : {}) }}
+                  />
+                )}
                 <span
-                  className="relative w-full overflow-hidden rounded-[6px] border transition-[height,translate,box-shadow] duration-500 ease-out group-hover/bar:-translate-y-px"
-                  style={{
-                    height: `max(${share * 100}%, 6px)`,
-                    ...tintedBarStyle(color),
-                    opacity: upcoming[i] ? 0.45 : 1,
-                  }}
+                  className={cx(
+                    'pointer-events-none absolute bottom-full z-10 mb-1.5 hidden rounded-control bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white shadow-lg group-hover/pt:block',
+                    at < 0.25 ? 'left-0' : at > 0.75 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+                  )}
                 >
-                  <span className={sheenStyles} />
+                  {describe(i)}
                 </span>
-              ) : (
-                <span className="h-[3px] w-full rounded-full bg-line" style={{ opacity: upcoming[i] ? 0.45 : 1 }} />
-              )}
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white shadow-lg group-hover/bar:block">
-                {describe(i)}
               </span>
-            </span>
-          );
-        })}
+            );
+          })}
+        </span>
       </span>
       {/* Lettered like the app's small labels (bold tracked caps); the latest month that isn't still to come is in ink. */}
-      <span className="flex gap-[2px]">
+      <span className="flex">
         {months.map((m, i) => (
           <span
             key={m}

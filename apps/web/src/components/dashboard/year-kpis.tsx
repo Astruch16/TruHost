@@ -3,14 +3,14 @@ import type { DashboardYear } from '../../lib/api-types';
 import { formatBps, formatOccupancy } from '../../lib/format';
 import { bestMonth, monthShort, periodNote, trendMetric, type TrendMetric, type TrendMonth } from '../../lib/trends';
 import { KpiCard, KpiMoney, KpiOf } from './kpi-card';
-import { MonthBars } from './kpi-charts';
+import { MonthLine } from './kpi-charts';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Year to date, as the month's four cards: gross, TruPlan fees, nights booked and avg. nightly earnings, each over
- * January through the chosen month. Along the bottom, a bar per month (lettered, with its value on hover) and the
- * year's best month; clicking there opens that figure's trend. Every figure is the API's (GET /v1/dashboard/year).
+ * January through the chosen month. Along the bottom, a small line chart of the months (lettered, with each value
+ * on hover) and the year's best month; clicking there opens that figure's trend. Every figure is the API's (GET /v1/dashboard/year).
  */
 export function YearKpis({
   year,
@@ -78,7 +78,7 @@ export function YearKpis({
   );
 }
 
-/** A card's month bars with the year's best month under them; the whole area opens the figure's trend. */
+/** A card's month line chart with the year's best month under it; the whole area opens the figure's trend. */
 function MonthChart({ year, metric, onOpen }: { year: DashboardYear; metric: TrendMetric; onOpen: () => void }) {
   const m = trendMetric(metric);
   const best = bestMonth(year.months, m.value);
@@ -94,7 +94,7 @@ function MonthChart({ year, metric, onOpen }: { year: DashboardYear; metric: Tre
       aria-label={`${m.label} by month: view the trend`}
       className="group -m-1.5 flex w-[calc(100%+0.75rem)] flex-col gap-2 rounded-inner p-1.5 text-left transition-colors hover:bg-ground focus-visible:outline-2 focus-visible:outline-sky-deep"
     >
-      <MonthBars
+      <MonthLine
         months={year.months.map((x) => x.month)}
         values={year.months.map(m.value)}
         upcoming={year.months.map((x) => x.period === 'UPCOMING')}
