@@ -385,7 +385,9 @@ function SupplyArea({
           </span>
         </button>
       </h3>
-      <AnimatedHeight>
+      {/* Clipped at its own edge as it opens (the padding below keeps the tiles' borders whole), so no tile shows
+          past the panel before the panel has opened to it. */}
+      <AnimatedHeight bleed="0px">
         {open && (
           // The tiles' borders (and a notification's spotlight ring) are drawn just outside them, and the panel clips while
           // it glides open: room on every side keeps them whole.
